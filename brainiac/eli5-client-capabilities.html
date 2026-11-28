@@ -61,7 +61,7 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
   <h1>brainiac client capabilities</h1>
   <p>brainiac has a window you type in, and a brain program behind it. We want to change both without losing the window or the memory. First: the window screen. Then two ways to change the brain program, A and B.</p>
   <p>Point at a box, tap it, or move to it with the Tab key to see the latest facts.</p>
-  <div class="stamp">updated <span id="upd">2026-11-28 13:07 PST</span></div>
+  <div class="stamp">updated <span id="upd">2026-11-28 13:36 PST</span></div>
   <div class="legend">
     <span class="chip s-done">done</span><span class="chip s-build">being built</span><span class="chip s-queue">queued</span><span class="chip s-none">not scheduled</span><span class="chip s-limit">known limit</span>
   </div>
@@ -80,7 +80,7 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
 <section id="ga">
   <div class="eyebrow">A · restart</div>
   <h2>Restart the brain program on a new build, window stays</h2>
-  <p>Like changing the engine while you stay in your seat. There is a short pause.</p>
+  <p>Like changing the engine while you stay in your seat. There is a short pause. Passed: you turn it on yourself, the normal start is unchanged, and the real brain does not use it yet.</p>
   <div class="count" id="count-a"></div>
   <div class="bar" aria-hidden="true"><i id="bar-a"></i></div>
   <div class="grid" id="grid-a"></div>
@@ -89,14 +89,14 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
 <section id="gl">
   <div class="eyebrow">A · known limits</div>
   <h2>Three rough edges we already know</h2>
-  <p>They do not decide whether A passes. They are not counted in the A number.</p>
+  <p>They did not decide whether A passed. They are not counted in the A number.</p>
   <div class="grid" id="grid-l"></div>
 </section>
 
 <section id="gb">
   <div class="eyebrow">B · swap while running</div>
   <h2>Change what brainiac does without stopping it</h2>
-  <p>Like changing the engine while it is still running. Design comes first. Nothing is built yet.</p>
+  <p>Like changing the engine while it is still running. The design is being drawn now. Nothing is built yet.</p>
   <div class="count" id="count-b"></div>
   <div class="bar" aria-hidden="true"><i id="bar-b"></i></div>
   <div class="grid" id="grid-b"></div>
@@ -108,13 +108,11 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
 <script>
 "use strict";
 var LABEL={done:["done"],build:["being built"],queue:["queued"],none:["not scheduled"],limit:["known limit","not scheduled"]};
-var ETA_A="ETA: A done about 11-28 13:30 PST (rough guess)";
-var BASIS_A="Why: the separate check passed steps S0 to S5; break-the-fix checks are still running.";
 var NOM="Measured: no measurement yet.";
-var A_CARD="Card KB-4352, In Progress, not passed yet, not merged. Separate checker, fresh run on the work branch, 12:45 to 12:50 PST: steps S0 to S5 all passed; break-the-fix checks still running.";
-var B_CARD="Card KB-4354, in Backlog, waits for KB-4352. No verdict.";
-var B_BASIS="Why: no design yet; A is still being built.";
-var B_ETA="ETA: after A, no date (rough guess)";
+var A_CARD="Card KB-4352, PASS 11-28 13:32 PST, merged 1ee53afa4. Separate checker, fresh run: steps S0 to S5 passed, 71 checks, 0 failed, 0 Claude calls.";
+var B_CARD="Card KB-4354, in Design since 11-28 13:33 PST. No verdict.";
+var B_BASIS="Why: A passed; no build before the design is accepted.";
+var B_ETA="ETA: after the design is accepted, no date (rough guess)";
 var LIM="ETA: not scheduled; about 2 to 4 h of work once started (rough guess)";
 var TODAY="Re-run today 11-28 11:54 PST at dec7bc20f, machine load 80 to 140 on 16 cores.";
 var LATER="ETA: not scheduled (rough guess: no start planned)";
@@ -137,28 +135,28 @@ var BOXES=[
   tip:["Card KB-4134: PASS 11-27 08:57 PST, merged a353fccff.","Steps setup and s1 to s10 passed; failed first tries stay on record.","Merged code: 281 tests pass, 0 warnings.","Found the restarted brain again in 1.00 s after 7 failed tries (pass line 5 s).","Lines typed during the gap: 3 of 3 arrived once, in order."]},
  {g:"a",s:"done",t:"Typed lines are sent again after a drop",p:"If the connection breaks, the window waits, keeps what you typed, and sends it when it is back.",id:"KB-4144",
   tip:["Card KB-4144: PASS 11-27 05:36 PST, merged a44739844.","Shortest wait between retries: 1.0002 s.","Typed lines that arrived: 3 of 3.","Client tests: 155 pass, 0 fail, 1 skipped, 0 warnings.","Add-on round: 3 of 3 break-the-fix checks turned red, as they should."]},
- {g:"a",s:"build",t:"One command restarts in a safe order",p:"Build, test, save and stop, wait until the old one is really gone, back up, start the new one. Never two brains at once.",id:"KB-4352 · checks C1, C5",
-  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C1 pass line: same window, back within 60 s of the new brain listening, 0 keys lost, a line typed during the pause arrives once.","C5 pass line: no new brain starts before the old one has exited.","Work branch, not merged: step S2 (checks C1, C2, C3) 26 checks passed at 12:30 PST; a run at 12:26 PST failed on C1 and stays on record.","Step S3 (check C5): 5 checks passed at 12:31 PST."]},
- {g:"a",s:"build",t:"A new build is tried on a copy first",p:"The new program practices on a copy of the memory. If it is bad, the old one just keeps running.",id:"KB-4352 · check C4",
-  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C4 pass line: after a bad build or a failed test, the old brain is the same process and still answers, and the tool reports an error.","Work branch, not merged: release build 0 warnings in 538 s (12:11 PST).","C4 step (S1): 13 checks passed at 12:28 PST; the first run at 12:11 PST failed and stays on record."]},
- {g:"a",s:"build",t:"The brain keeps its memory",p:"What brainiac learned before the restart is still there after it.",id:"KB-4352 · check C2",
-  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C2 pass line: something learned after the old brain started is present in the new one.","Work branch, not merged: step S2 (checks C1, C2, C3) 26 checks passed at 12:30 PST; a run at 12:26 PST failed on C1 and stays on record."]},
- {g:"a",s:"build",t:"The old program comes back if the new one dies",p:"If the new program falls over while starting, the previous one is started again.",id:"KB-4352 · check C6",
-  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C6 pass line: a new program that exits before listening leads to the previous one running on the same memory, with an error reported.","Separate checker, step S4 (check C6), 12:49 PST: 6 checks passed; the previous program came back."]},
- {g:"a",s:"build",t:"Optional: watch and restart by itself",p:"Only if you ask for it: when a new program file is ready, it restarts once.",id:"KB-4352 · check C7",
-  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C7 pass line: a replaced file gives exactly one restart; an unchanged file, a half-written file, or no watch option give none.","Separate checker, step S5 (check C7), 12:50 PST: 21 checks passed."]},
- {g:"a",s:"build",t:"The restarted brain is still looked after",p:"Someone is still in charge of it, and it stops if that owner goes away.",id:"KB-4352 · check C3",
-  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C3 pass line: the new brain has a live owner, and losing the owner still stops it.","Work branch, not merged: step S2 (checks C1, C2, C3) 26 checks passed at 12:30 PST; a run at 12:26 PST failed on C1 and stays on record."]},
- {g:"a",s:"queue",t:"Switch the running live brain over",p:"Use the new tool on the real brain. This happens only after A passes.",id:"after KB-4352 passes",
-  eta:"ETA: after PASS, so not before about 11-28 13:30 PST; exact time not set (rough guess)",basis:"Why: waits for A; the session that runs the live brain picks the time.",tip:["Not part of card KB-4352.","Waits for a PASS on KB-4352.","Done by the session holding the live brain.",NOM]},
+ {g:"a",s:"done",t:"One command restarts in a safe order",p:"Build, test, save and stop, wait until the old one is really gone, back up, start the new one. Never two brains at once.",id:"KB-4352 · checks C1, C5",
+  tip:[A_CARD,"Separate checker, step S2 (checks C1, C2, C3): 26 checks passed.","Window back in 1.5 s, 0 keys lost.","Step S3 (check C5, never two brains): 5 checks passed.","Limit: some guard layers have no test of their own yet (KB-4380)."]},
+ {g:"a",s:"done",t:"A new build is tried on a copy first",p:"The new program practices on a copy of the memory. If it is bad, the old one just keeps running.",id:"KB-4352 · check C4",
+  tip:[A_CARD,"Separate checker, step S0: release build, 0 warning lines.","Step S1 (check C4, bad build or failed test): 13 checks passed."]},
+ {g:"a",s:"done",t:"The brain keeps its memory",p:"What brainiac learned before the restart is still there after it.",id:"KB-4352 · check C2",
+  tip:[A_CARD,"Separate checker, step S2 (checks C1, C2, C3): 26 checks passed.","C2: what the old brain learned after its start was loaded by the new one."]},
+ {g:"a",s:"done",t:"The old program comes back if the new one dies",p:"If the new program falls over while starting, the previous one is started again.",id:"KB-4352 · check C6",
+  tip:[A_CARD,"Separate checker, step S4 (check C6): 6 checks passed; the previous program came back.","Covers a new program that exits before listening.","Gap: one that starts and then fails a health check stays running, with no roll back (KB-4382)."]},
+ {g:"a",s:"done",t:"Optional: watch and restart by itself",p:"Only if you ask for it: when a new program file is ready, it restarts once.",id:"KB-4352 · check C7",
+  tip:[A_CARD,"Separate checker, step S5 (check C7): 21 checks passed; window back in 1.8 s.","Off unless you ask for it."]},
+ {g:"a",s:"done",t:"The restarted brain is still looked after",p:"Someone is still in charge of it, and it stops if that owner goes away.",id:"KB-4352 · check C3",
+  tip:[A_CARD,"Separate checker, step S2 (checks C1, C2, C3): 26 checks passed.","C3: the new brain has a live owner, and losing the owner still stops it."]},
+ {g:"a",s:"none",t:"Switch the running live brain over",p:"Use the new tool on the real brain. First, a new program that fails after starting must be rolled back.",id:"KB-4382 comes first",
+  eta:"ETA: not scheduled (rough guess: no start planned)",basis:"Why: waits for KB-4382, which sits in Backlog.",tip:["Card KB-4382, in Backlog, no verdict.","If the new program starts but fails a health check, it stays running; nothing rolls back.","KB-4352 passed, but the tool has not been used on the live brain.",NOM]},
  {g:"l",s:"limit",t:"A line can be lost or sent twice",p:"If the connection drops at just the wrong moment.",id:"KB-4158",
   eta:LIM,basis:"Why: sits in Backlog; the cards it waited for are done.",tip:["Card KB-4158, in Backlog, no verdict.","Found by KB-4144.","Needs a message number from the window and a receipt from the brain.","Board note: waits for KB-4134 and KB-4146 part 2; both are now in Done.",NOM]},
  {g:"l",s:"limit",t:"One kind of reply can go missing",p:"After a restart, a reply for a turn the window does not know yet is not shown.",id:"KB-4196",
   eta:LIM,basis:"Why: sits in Backlog; the card it queued behind is done.",tip:["Card KB-4196, in Backlog, no verdict.","Code read 11-27: the dropped case happens only when a window joins or reconnects between a reply and its final form.","Board note: queued after KB-4148 part 2, now in Done.",NOM]},
  {g:"l",s:"limit",t:"The text-only chat does not reconnect",p:"The terminal chat can wait forever at the start, and it quits when the brain restarts.",id:"KB-4262",
   eta:LIM,basis:"Why: sits in Backlog, no start planned.",tip:["Card KB-4262, in Backlog, no verdict.","Found 11-28 by an earlier read.","Wanted: a time limit while connecting, then reconnect.",NOM]},
- {g:"b",s:"queue",t:"Draw the plan",p:"Decide how a swap could work. No building before the plan is accepted.",id:"KB-4354 · design",
-  eta:B_ETA,basis:"Why: design can start only after A passes.",tip:[B_CARD,"Board: design first, no build before the design is accepted.",NOM]},
+ {g:"b",s:"build",t:"Draw the plan",p:"Decide how a swap could work. No building before the plan is accepted.",id:"KB-4354 · design",
+  eta:"ETA: design about 11-28 14:30 PST (rough guess)",basis:"Why: design started 13:33 PST, after A passed.",tip:[B_CARD,"Board: design first, no build before the design is accepted.",NOM]},
  {g:"b",s:"queue",t:"Split memory from behavior",p:"One part is what brainiac keeps. The other part is how it acts, which can be changed.",id:"KB-4354",
   eta:B_ETA,basis:B_BASIS,tip:[B_CARD,"Plan: split the brain into kept state and swappable logic.","Nothing built.",NOM]},
  {g:"b",s:"queue",t:"Swap behavior while it runs",p:"The new way of acting goes in and the brain program never stops.",id:"KB-4354",
