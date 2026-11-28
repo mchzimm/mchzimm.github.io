@@ -61,7 +61,7 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
   <h1>brainiac client capabilities</h1>
   <p>brainiac has a window you type in, and a brain program behind it. We want to change both without losing the window or the memory. First: the window screen. Then two ways to change the brain program, A and B.</p>
   <p>Point at a box, tap it, or move to it with the Tab key to see the latest facts.</p>
-  <div class="stamp">updated <span id="upd">2026-11-28 15:04 PST</span></div>
+  <div class="stamp">updated <span id="upd">2026-11-28 15:07 PST</span></div>
   <div class="legend">
     <span class="chip s-done">done</span><span class="chip s-build">being built</span><span class="chip s-queue">queued</span><span class="chip s-none">not scheduled</span><span class="chip s-limit">known limit</span>
   </div>
@@ -71,7 +71,7 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
 <section id="gw">
   <div class="eyebrow">window · screen</div>
   <h2>Window screen: change while open</h2>
-  <p>Like moving furniture while you stay in the room. Mostly built.</p>
+  <p>Like moving furniture while you stay in the room. Mostly built. Check 11-28 14:38 PST: all screen moves worked in a real run with no window shown; one blocker (KB-4402), so the goal is not claimed yet.</p>
   <div class="count" id="count-w"></div>
   <div class="bar" aria-hidden="true"><i id="bar-w"></i></div>
   <div class="grid" id="grid-w"></div>
@@ -111,8 +111,8 @@ var LABEL={done:["done"],build:["being built"],queue:["queued"],none:["not sched
 var NOM="Measured: no measurement yet.";
 var A_CARD="Card KB-4352, PASS 11-28 13:32 PST, merged 1ee53afa4. Separate checker, fresh run: steps S0 to S5 passed, 71 checks, 0 failed, 0 Claude calls.";
 var B_CARD="Card KB-4354, Ready: design accepted 11-28 13:42 PST, merged 02184463c. Build waits for KB-4382. No verdict.";
-var B_BASIS="Why: the plan is accepted; the build waits for the roll-back fix (about 16:00 PST).";
-var B_ETA="ETA: done about 11-28 17:15 PST (rough guess)";
+var B_BASIS="Why: the plan is accepted; the build waits for the roll-back fix (about 15:45 PST).";
+var B_ETA="ETA: done about 11-28 17:15 PST or later (rough guess)";
 var LIM="ETA: not scheduled; about 2 to 4 h of work once started (rough guess)";
 var TODAY="Re-run today 11-28 11:54 PST at dec7bc20f, machine load 80 to 140 on 16 cores.";
 var LATER="ETA: not scheduled (rough guess: no start planned)";
@@ -125,6 +125,12 @@ var BOXES=[
   tip:["KB-4152: FAIL 11-28 06:56 PST (stays on record). Shipped by KB-4308: PASS 11-28 11:12 PST, merged f272f098d.","Verify: 499 tests pass, 0 fail, 6 skipped, 0 warnings.",TODAY,"Same window host process; screen program fingerprint 492a97fd884d to 3d71f1ec37f6; new one seen after 2013 ms; keys lost 0.","Pictures byte-equal to reference before and after. A layout edit after the swap applied in 421 ms.","That run had no real window.","Debug test builds time out under heavy load (3 tests).","Release build (what ./brainiac-live.sh runs): screen-swap tests pass (c2a_swap, swap_keeps_state), rerun 12:08 PST at load 69-99.","Keys typed during a pending swap: 8, keys lost 0. Selection and highlight kept.","Fresh release build at 238127913 (0 warnings), 11-28 12:15 PST: c2a_swap and swap_keeps_state passed.","A window started from an older build needs one restart."]},
  {g:"w",s:"done",t:"A broken new screen program cannot hurt",p:"If the new screen part breaks, crashes or hangs, your typing is kept and the window stays open. An error line tells you.",id:"KB-4154",
   tip:["Card KB-4154: PASS 11-28 14:25 PST, merged 0f7e343f9.","Separate checker: all 10 break-the-fix checks and 2 controls turned red, as they should.","Merged code: 0 build warnings; 511 tests pass, 0 fail, 6 skipped; 0 start warnings.","The first try failed at step S5 (12:11 PST); that read stays on record.","A restart check that failed once did not fail again in 6 full test runs; watch card KB-4364 stays open."]},
+ {g:"w",s:"build",t:"A broken settings file keeps your last good screen",p:"Today a broken file at start gives the default screen. The last good one should load, and the bad part should be named. This blocks the goal.",id:"KB-4402",
+  eta:"ETA: done about 11-28 16:13 PST (rough guess)",basis:"Why: started 11-28 14:43 PST.",tip:["Card KB-4402, started 11-28 14:43 PST, no verdict.","Found by the goal check at 14:38 PST.",NOM]},
+ {g:"w",s:"none",t:"The normal tests swap two different screen builds",p:"Today the normal tests swap the same build only.",id:"KB-4404",
+  eta:LATER,basis:"Why: sits in Backlog.",tip:["Card KB-4404, in Backlog, no verdict.","The different-build tests are off by default; they pass when run by hand.",NOM]},
+ {g:"w",s:"none",t:"A new window kind shows with an old settings file",p:"A later build's new window may stay hidden if you already have a settings file. To be proven by a run first.",id:"KB-4406",
+  eta:LATER,basis:"Why: sits in Backlog.",tip:["Card KB-4406, in Backlog, no verdict.","Read from code, not run.",NOM]},
  {g:"w",s:"none",t:"Move the parts inside the test and sleep screens",p:"Today each of those screens moves as one block. Later, each small part inside can move or hide.",id:"KB-4306",
   eta:LATER,basis:"Why: sits in Backlog.",tip:["Card KB-4306, in Backlog, no verdict.","Rule file written; no build yet.","Board note: queued after the KB-4274 merge, which is done.",NOM]},
  {g:"w",s:"none",t:"Text notes on the test and sleep screens",p:"A note added in the settings file should show on those screens too, not only the live screen.",id:"KB-4312",
@@ -148,9 +154,9 @@ var BOXES=[
  {g:"a",s:"done",t:"The restarted brain is still looked after",p:"Someone is still in charge of it, and it stops if that owner goes away.",id:"KB-4352 · check C3",
   tip:[A_CARD,"Separate checker, step S2 (checks C1, C2, C3): 26 checks passed.","C3: the new brain has a live owner, and losing the owner still stops it."]},
  {g:"a",s:"build",t:"A new program that fails a health check is rolled back",p:"If the new program starts but then fails a check, the old one should come back. Today the new one stays running.",id:"KB-4382",
-  eta:"ETA: done about 11-28 16:00 PST (rough guess)",basis:"Why: the code is built; its tests are running now.",tip:["Card KB-4382, started 11-28 13:43 PST, no verdict.","Code built; tests running, no result yet.","Today: a new program that reaches listening and fails a later check is left running; nothing rolls back.","Nothing merged.",NOM]},
+  eta:"ETA: done about 11-28 15:45 PST (rough guess)",basis:"Why: the code is built; test steps S0 to S7 are running now.",tip:["Card KB-4382, started 11-28 13:43 PST, no verdict.","Code built; tests running, no result yet.","Today: a new program that reaches listening and fails a later check is left running; nothing rolls back.","Nothing merged.",NOM]},
  {g:"a",s:"none",t:"Switch the running live brain over",p:"Use the new tool on the real brain. First, a new program that fails after starting must be rolled back.",id:"KB-4382 comes first",
-  eta:"ETA: not scheduled (rough guess: no start planned)",basis:"Why: waits for KB-4382, built, tests running (about 16:00 PST).",tip:["No switch of the live brain is planned yet.","Card KB-4382 (roll-back fix), tests running, no verdict.","KB-4352 passed, but the tool has not been used on the live brain.",NOM]},
+  eta:"ETA: not scheduled (rough guess: no start planned)",basis:"Why: waits for KB-4382, built, tests running (about 15:45 PST).",tip:["No switch of the live brain is planned yet.","Card KB-4382 (roll-back fix), tests running, no verdict.","KB-4352 passed, but the tool has not been used on the live brain.",NOM]},
  {g:"l",s:"limit",t:"A line can be lost or sent twice",p:"If the connection drops at just the wrong moment.",id:"KB-4158",
   eta:LIM,basis:"Why: sits in Backlog; the cards it waited for are done.",tip:["Card KB-4158, in Backlog, no verdict.","Found by KB-4144.","Needs a message number from the window and a receipt from the brain.","Board note: waits for KB-4134 and KB-4146 part 2; both are now in Done.",NOM]},
  {g:"l",s:"limit",t:"One kind of reply can go missing",p:"After a restart, a reply for a turn the window does not know yet is not shown.",id:"KB-4196",
