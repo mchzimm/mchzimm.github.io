@@ -62,7 +62,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;background:var(--surfac
 .ftag,.fnote{font-size:12px;color:var(--muted);margin-bottom:4px}.fnote{margin:6px 0 0}
 </style></head><body>
 <h1><a href="https://mchzimm.github.io/brainiac/understudy-progress.html">Brainiac Understudy</a></h1>
-<div class="stamp">updated <span id="upd">2026-11-28 03:48 PST</span></div>
+<div class="stamp">updated <span id="upd">2026-11-28 10:01 PST</span></div>
 <div class="intro"><p>The understudy is a small helper that answers questions about stories while the real brainiac is still growing up. You read it a story, it keeps some sentences, and then you can ask it things. It is only a stand-in, like a substitute teacher, and it is NOT brainiac: every answer starts with "[understudy, not brainiac]". When brainiac learns to answer well, the understudy goes away.</p></div>
 <!-- KB-3572 per-question progress chart (ids + R/W/- states only). refresh: see brainiac/tools/kb3572_chart_data.py docstring -->
 <section id="kb3572" aria-labelledby="kb3572-h">
@@ -1896,7 +1896,8 @@ if(window.ResizeObserver){var ro=new ResizeObserver(later);roots.forEach(functio
 <div class="chip ch-ok"><span>Sealed check of outgoing prompt (KB-3408)</span><b>PASSED, live: understudy refuses sealed sentences in its own Claude prompts (edited, partial, cross-session copies 8/8 -> 0/8; replay same score, 0 misses); live via KB-3982: helper on 1f37744 since 2026-11-26 07:54 UTC</b></div>
 <div class="chip ch-ok"><span>KB-3970 design delta (KB-3984)</span><b>Done: KB-3970 design approved at review 3; rule pre-registered, 19 clauses (C1-C12, C14-C20); 0 Claude calls</b></div>
 </div>
-<div class="bcol bc-no"><div class="bh bh-no">NOT WORKING <b>25</b></div>
+<div class="bcol bc-no"><div class="bh bh-no">NOT WORKING <b>26</b></div>
+<div class="chip ch-no"><span>Greeting fill line reworded (KB-4318)</span><b>FAIL: own greeting replies with full marks 1/6, then 2/6 (needed 3); same sentence with the greeting word 8,8,8,7,8, without it 5 x5; not merged, off; follow-ups KB-4330, KB-4332</b></div>
 <div class="chip ch-no"><span>Greeting gets the helper name (KB-4224)</span><b>VOID: name reply 0 of 160 without the line; prompt line merged off; follow-up KB-4238</b></div>
 <div class="chip ch-no"><span>Brainiac chat verify (KB-3792)</span><b>FAIL (leg 2); follow-up KB-3882 Done PASS (flagged 2/3, kept 4/5), not built for live</b></div>
 <div class="chip ch-no"><span>Live-code replay gate (KB-3886)</span><b>UNREADABLE: gate, not a verdict; KB-3890 read the live-bound code directly</b></div>
@@ -1992,7 +1993,7 @@ if(window.ResizeObserver){var ro=new ResizeObserver(later);roots.forEach(functio
 <div class="vrow"><div class="vlab">why</div><div class="vtrk"><div class="vbar v-bad" style="width:66.0%"></div><div class="vline" style="left:85%"></div><span class="vnum">33/50</span></div></div>
 <div class="vcap">Total 212 of 332 = 63.9 %, 0 model calls. Base 332 = 166 questions x 2 seeds pooled; no per-type read since (KB-3362 read totals only).</div></div>
 <script>
-const UPDATED="2026-11-28 03:48 PST";
+const UPDATED="2026-11-28 10:01 PST";
 const LANES={chat:"Answering a question (live chat)",study:"Background self-study",tests:"Tests",link:"Link to brainiac"};
 const PIECES=[
 {id:"user",name:"User / live chat",lane:"chat",status:"done",chip:"done",what:"You type one line, the understudy answers with one line.",how:"A plain text loop: read a line, make one reply, repeat.",works:"Yes, every reply starts with a label saying it is not brainiac.",nums:"One reply per line, max 8 words.",next:"Nothing planned.",to:["repl"]},
