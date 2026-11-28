@@ -61,7 +61,7 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
   <h1>brainiac client capabilities</h1>
   <p>brainiac has a window you type in, and a brain program behind it. We want to change both without losing the window or the memory. First: the window screen. Then two ways to change the brain program, A and B.</p>
   <p>Point at a box, tap it, or move to it with the Tab key to see the latest facts.</p>
-  <div class="stamp">updated <span id="upd">2026-11-28 12:02 PST</span></div>
+  <div class="stamp">updated <span id="upd">2026-11-28 12:22 PST</span></div>
   <div class="legend">
     <span class="chip s-done">done</span><span class="chip s-build">being built</span><span class="chip s-queue">queued</span><span class="chip s-none">not scheduled</span><span class="chip s-limit">known limit</span>
   </div>
@@ -108,13 +108,13 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
 <script>
 "use strict";
 var LABEL={done:["done"],build:["being built"],queue:["queued"],none:["not scheduled"],limit:["known limit","not scheduled"]};
-var ETA_A="ETA: checks done ~11-28 14:48 PST (rough guess)";
-var BASIS_A="Why: build expected ~11-28 13:30, then the checks.";
+var ETA_A="ETA: A done about 11-28 15:00 PST (rough guess)";
+var BASIS_A="Why: building resumed 11-28 after a short pause.";
 var NOM="Measured: no measurement yet.";
-var A_CARD="Card KB-4352, In Progress, no verdict yet.";
+var A_CARD="Card KB-4352, In Progress, no verdict yet. Paused 12:18 PST, then resumed.";
 var B_CARD="Card KB-4354, in Backlog, waits for KB-4352. No verdict.";
-var B_BASIS="Why: no design yet. Weekly AI work allowance is about 7 % left and resets about 12-03 05:00 PST.";
-var B_ETA="ETA: first working swap ~12-05 to 12-10 (low-confidence guess)";
+var B_BASIS="Why: no design yet; A is still being built.";
+var B_ETA="ETA: after A, no date (rough guess)";
 var LIM="ETA: not scheduled; about 2 to 4 h of work once started (rough guess)";
 var TODAY="Re-run today 11-28 11:54 PST at dec7bc20f, machine load 80 to 140 on 16 cores.";
 var LATER="ETA: not scheduled (rough guess: no start planned)";
@@ -122,11 +122,11 @@ var BOXES=[
  {g:"w",s:"done",t:"Move, hide or add screen parts without a restart",p:"Change the settings file and save. The open window follows it.",id:"KB-4272 · KB-4274",
   tip:["KB-4272: PASS 11-28 03:08 PST; 383 tests pass, 0 fail, 3 skipped; 21 of 21 break-the-fix checks red.","KB-4274: PASS 11-28 09:14 PST, merged 1592edd7a; 494 pass, 0 fail, 3 skipped, 0 warnings.",TODAY,"File edits shown on screen: 4 of 4 and 12 of 12; slowest 557 ms.","Keys lost: 0. Typed text and selection kept.","Limit: today's run used a test host inside one process, not the separate screen program. That path is covered by restart tests and the default swap run.","Noted at the first pass: with a silent or missing brain, a change shows only at the next redraw."]},
  {g:"w",s:"done",t:"The layout comes back on the next start",p:"Close the window, open it again, and the parts are where you left them. The test and sleep screens use the same file.",id:"KB-4274 · KB-4276",
-  tip:["KB-4274 and KB-4276: PASS 11-28 09:14 PST, merged 1592edd7a.",TODAY,"Same picture after restore: yes (restore_equal=1).","Restart tests: 13 of 14 pass. The one test that puts all parts in one screen process hit its own 120 s timer, so it is not shown today.","The screen-process runs compare picture bytes only."]},
+  tip:["KB-4274 and KB-4276: PASS 11-28 09:14 PST, merged 1592edd7a.",TODAY,"Same picture after restore: yes (restore_equal=1).","Debug test builds time out under heavy load (3 tests).","Fresh release build at 238127913 (0 warnings), 11-28 12:15 PST: restart all-parts-in-one test passed.","Full release suite 11-28 12:18 PST: 498 pass, 1 fail (a restart test, cause not read).","The screen-process runs compare picture bytes only."]},
  {g:"w",s:"done",t:"Swap the screen program while the window is open",p:"A newly built screen part takes over. No need to close the window. Changing the outer window code still needs a window restart.",id:"KB-4152, shipped by KB-4308",
-  tip:["KB-4152: FAIL 11-28 06:56 PST (stays on record). Shipped by KB-4308: PASS 11-28 11:12 PST, merged f272f098d.","Verify: 499 tests pass, 0 fail, 6 skipped, 0 warnings.",TODAY,"Same window host process; screen program fingerprint 492a97fd884d to 3d71f1ec37f6; new one seen after 2013 ms; keys lost 0.","Pictures byte-equal to reference before and after. A layout edit after the swap applied in 421 ms.","That run had no real window; keys typed during a pending swap and selection across it were not shown by it.","Two swap tests (typing during a swap, selection) failed today with no reply. The same code passed earlier; load is the likely cause, not proven.","A window started from an older build needs one restart."]},
+  tip:["KB-4152: FAIL 11-28 06:56 PST (stays on record). Shipped by KB-4308: PASS 11-28 11:12 PST, merged f272f098d.","Verify: 499 tests pass, 0 fail, 6 skipped, 0 warnings.",TODAY,"Same window host process; screen program fingerprint 492a97fd884d to 3d71f1ec37f6; new one seen after 2013 ms; keys lost 0.","Pictures byte-equal to reference before and after. A layout edit after the swap applied in 421 ms.","That run had no real window.","Debug test builds time out under heavy load (3 tests).","Release build (what ./brainiac-live.sh runs): screen-swap tests pass (c2a_swap, swap_keeps_state), rerun 12:08 PST at load 69-99.","Keys typed during a pending swap: 8, keys lost 0. Selection and highlight kept.","Fresh release build at 238127913 (0 warnings), 11-28 12:15 PST: c2a_swap and swap_keeps_state passed.","A window started from an older build needs one restart."]},
  {g:"w",s:"build",t:"A broken new screen program cannot hurt",p:"If the new screen part breaks, crashes or hangs, your typing is kept and the window stays open.",id:"KB-4154",
-  eta:"ETA: builder done ~11-28 13:44 PST, checks after (rough guess)",basis:"Why: the builder's own estimate; checks are not timed yet.",tip:["Card KB-4154, In Progress since 11-28 11:13 PST, no verdict.","Waited for KB-4308, which is now merged.",NOM]},
+  eta:"ETA: done about 11-28 14:00 PST (rough guess)",basis:"Why: building resumed 11-28 after a short pause.",tip:["Card KB-4154, In Progress since 11-28 11:13 PST, no verdict.","Paused 12:18 PST, then resumed.","Work branch, not merged: step S4 passed on a re-read; step S5 at 12:11 PST failed, 2 of 517 client tests red (code-scan tests hit by the new code)."]},
  {g:"w",s:"none",t:"Move the parts inside the test and sleep screens",p:"Today each of those screens moves as one block. Later, each small part inside can move or hide.",id:"KB-4306",
   eta:LATER,basis:"Why: sits in Backlog.",tip:["Card KB-4306, in Backlog, no verdict.","Rule file written; no build yet.","Board note: queued after the KB-4274 merge, which is done.",NOM]},
  {g:"w",s:"none",t:"Text notes on the test and sleep screens",p:"A note added in the settings file should show on those screens too, not only the live screen.",id:"KB-4312",
@@ -140,7 +140,7 @@ var BOXES=[
  {g:"a",s:"build",t:"One command restarts in a safe order",p:"Build, test, save and stop, wait until the old one is really gone, back up, start the new one. Never two brains at once.",id:"KB-4352 · checks C1, C5",
   eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C1 pass line: same window, back within 60 s of the new brain listening, 0 keys lost, a line typed during the pause arrives once.","C5 pass line: no new brain starts before the old one has exited.",NOM]},
  {g:"a",s:"build",t:"A new build is tried on a copy first",p:"The new program practices on a copy of the memory. If it is bad, the old one just keeps running.",id:"KB-4352 · check C4",
-  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C4 pass line: after a bad build or a failed test, the old brain is the same process and still answers, and the tool reports an error.",NOM]},
+  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C4 pass line: after a bad build or a failed test, the old brain is the same process and still answers, and the tool reports an error.","Work branch, not merged: release build 0 warnings in 538 s (12:11 PST).","C4 step: 12 checks passed at 12:15 PST; the first run failed and stays on record."]},
  {g:"a",s:"build",t:"The brain keeps its memory",p:"What brainiac learned before the restart is still there after it.",id:"KB-4352 · check C2",
   eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C2 pass line: something learned after the old brain started is present in the new one.",NOM]},
  {g:"a",s:"build",t:"The old program comes back if the new one dies",p:"If the new program falls over while starting, the previous one is started again.",id:"KB-4352 · check C6",
@@ -150,7 +150,7 @@ var BOXES=[
  {g:"a",s:"build",t:"The restarted brain is still looked after",p:"Someone is still in charge of it, and it stops if that owner goes away.",id:"KB-4352 · check C3",
   eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C3 pass line: the new brain has a live owner, and losing the owner still stops it.",NOM]},
  {g:"a",s:"queue",t:"Switch the running live brain over",p:"Use the new tool on the real brain. This happens only after A passes.",id:"after KB-4352 passes",
-  eta:"ETA: after PASS, so not before ~11-28 14:48 PST; exact time not set (rough guess)",basis:"Why: the session that runs the live brain picks the time.",tip:["Not part of card KB-4352.","Waits for a PASS on KB-4352.","Done by the session holding the live brain.",NOM]},
+  eta:"ETA: after PASS, so not before about 11-28 15:00 PST; exact time not set (rough guess)",basis:"Why: waits for A; the session that runs the live brain picks the time.",tip:["Not part of card KB-4352.","Waits for a PASS on KB-4352.","Done by the session holding the live brain.",NOM]},
  {g:"l",s:"limit",t:"A line can be lost or sent twice",p:"If the connection drops at just the wrong moment.",id:"KB-4158",
   eta:LIM,basis:"Why: sits in Backlog; the cards it waited for are done.",tip:["Card KB-4158, in Backlog, no verdict.","Found by KB-4144.","Needs a message number from the window and a receipt from the brain.","Board note: waits for KB-4134 and KB-4146 part 2; both are now in Done.",NOM]},
  {g:"l",s:"limit",t:"One kind of reply can go missing",p:"After a restart, a reply for a turn the window does not know yet is not shown.",id:"KB-4196",
@@ -158,7 +158,7 @@ var BOXES=[
  {g:"l",s:"limit",t:"The text-only chat does not reconnect",p:"The terminal chat can wait forever at the start, and it quits when the brain restarts.",id:"KB-4262",
   eta:LIM,basis:"Why: sits in Backlog, no start planned.",tip:["Card KB-4262, in Backlog, no verdict.","Found 11-28 by an earlier read.","Wanted: a time limit while connecting, then reconnect.",NOM]},
  {g:"b",s:"queue",t:"Draw the plan",p:"Decide how a swap could work. No building before the plan is accepted.",id:"KB-4354 · design",
-  eta:"ETA: design ~11-29 PST, after A (rough guess)",basis:"Why: it can start only after A passes.",tip:[B_CARD,"Board: design first, no build before the design is accepted.",NOM]},
+  eta:B_ETA,basis:"Why: design can start only after A passes.",tip:[B_CARD,"Board: design first, no build before the design is accepted.",NOM]},
  {g:"b",s:"queue",t:"Split memory from behavior",p:"One part is what brainiac keeps. The other part is how it acts, which can be changed.",id:"KB-4354",
   eta:B_ETA,basis:B_BASIS,tip:[B_CARD,"Plan: split the brain into kept state and swappable logic.","Nothing built.",NOM]},
  {g:"b",s:"queue",t:"Swap behavior while it runs",p:"The new way of acting goes in and the brain program never stops.",id:"KB-4354",
