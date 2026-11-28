@@ -61,7 +61,7 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
   <h1>brainiac client capabilities</h1>
   <p>brainiac has a window you type in, and a brain program behind it. We want to change both without losing the window or the memory. First: the window screen. Then two ways to change the brain program, A and B.</p>
   <p>Point at a box, tap it, or move to it with the Tab key to see the latest facts.</p>
-  <div class="stamp">updated <span id="upd">2026-11-28 12:22 PST</span></div>
+  <div class="stamp">updated <span id="upd">2026-11-28 12:32 PST</span></div>
   <div class="legend">
     <span class="chip s-done">done</span><span class="chip s-build">being built</span><span class="chip s-queue">queued</span><span class="chip s-none">not scheduled</span><span class="chip s-limit">known limit</span>
   </div>
@@ -138,17 +138,17 @@ var BOXES=[
  {g:"a",s:"done",t:"Typed lines are sent again after a drop",p:"If the connection breaks, the window waits, keeps what you typed, and sends it when it is back.",id:"KB-4144",
   tip:["Card KB-4144: PASS 11-27 05:36 PST, merged a44739844.","Shortest wait between retries: 1.0002 s.","Typed lines that arrived: 3 of 3.","Client tests: 155 pass, 0 fail, 1 skipped, 0 warnings.","Add-on round: 3 of 3 break-the-fix checks turned red, as they should."]},
  {g:"a",s:"build",t:"One command restarts in a safe order",p:"Build, test, save and stop, wait until the old one is really gone, back up, start the new one. Never two brains at once.",id:"KB-4352 · checks C1, C5",
-  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C1 pass line: same window, back within 60 s of the new brain listening, 0 keys lost, a line typed during the pause arrives once.","C5 pass line: no new brain starts before the old one has exited.",NOM]},
+  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C1 pass line: same window, back within 60 s of the new brain listening, 0 keys lost, a line typed during the pause arrives once.","C5 pass line: no new brain starts before the old one has exited.","Work branch, not merged: step S2 (checks C1, C2, C3) 26 checks passed at 12:30 PST; a run at 12:26 PST failed on C1 and stays on record.","Step S3 (check C5): 5 checks passed at 12:31 PST."]},
  {g:"a",s:"build",t:"A new build is tried on a copy first",p:"The new program practices on a copy of the memory. If it is bad, the old one just keeps running.",id:"KB-4352 · check C4",
-  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C4 pass line: after a bad build or a failed test, the old brain is the same process and still answers, and the tool reports an error.","Work branch, not merged: release build 0 warnings in 538 s (12:11 PST).","C4 step: 12 checks passed at 12:15 PST; the first run failed and stays on record."]},
+  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C4 pass line: after a bad build or a failed test, the old brain is the same process and still answers, and the tool reports an error.","Work branch, not merged: release build 0 warnings in 538 s (12:11 PST).","C4 step (S1): 13 checks passed at 12:28 PST; the first run at 12:11 PST failed and stays on record."]},
  {g:"a",s:"build",t:"The brain keeps its memory",p:"What brainiac learned before the restart is still there after it.",id:"KB-4352 · check C2",
-  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C2 pass line: something learned after the old brain started is present in the new one.",NOM]},
+  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C2 pass line: something learned after the old brain started is present in the new one.","Work branch, not merged: step S2 (checks C1, C2, C3) 26 checks passed at 12:30 PST; a run at 12:26 PST failed on C1 and stays on record."]},
  {g:"a",s:"build",t:"The old program comes back if the new one dies",p:"If the new program falls over while starting, the previous one is started again.",id:"KB-4352 · check C6",
   eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C6 pass line: a new program that exits before listening leads to the previous one running on the same memory, with an error reported.",NOM]},
  {g:"a",s:"build",t:"Optional: watch and restart by itself",p:"Only if you ask for it: when a new program file is ready, it restarts once.",id:"KB-4352 · check C7",
   eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C7 pass line: a replaced file gives exactly one restart; an unchanged file, a half-written file, or no watch option give none.",NOM]},
  {g:"a",s:"build",t:"The restarted brain is still looked after",p:"Someone is still in charge of it, and it stops if that owner goes away.",id:"KB-4352 · check C3",
-  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C3 pass line: the new brain has a live owner, and losing the owner still stops it.",NOM]},
+  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C3 pass line: the new brain has a live owner, and losing the owner still stops it.","Work branch, not merged: step S2 (checks C1, C2, C3) 26 checks passed at 12:30 PST; a run at 12:26 PST failed on C1 and stays on record."]},
  {g:"a",s:"queue",t:"Switch the running live brain over",p:"Use the new tool on the real brain. This happens only after A passes.",id:"after KB-4352 passes",
   eta:"ETA: after PASS, so not before about 11-28 15:00 PST; exact time not set (rough guess)",basis:"Why: waits for A; the session that runs the live brain picks the time.",tip:["Not part of card KB-4352.","Waits for a PASS on KB-4352.","Done by the session holding the live brain.",NOM]},
  {g:"l",s:"limit",t:"A line can be lost or sent twice",p:"If the connection drops at just the wrong moment.",id:"KB-4158",
