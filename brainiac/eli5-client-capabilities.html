@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>brainiac client capabilities</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f141c; --panel:#161d29; --panel2:#1c2533; --line:#2c3748;
+  --ink:#e9edf4; --ink2:#b4bfd0; --muted:#8e9ab0; --accent:#7fd6c2;
+  --done:#5cc98d; --build:#6cb2f5; --queue:#b9a9ff; --none:#aab4c4; --limit:#f0a45c;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 64px}
+.wrap{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(30px,6vw,48px);font-weight:800}
+h2{font-size:clamp(22px,4vw,30px);font-weight:800}
+h3{font-size:18px;font-weight:600}
+p{margin:0;max-width:62ch;color:var(--ink2)}
+.eyebrow{font:500 12px/1 var(--f-num);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.stamp{font:500 12px var(--f-num);color:var(--muted)}
+header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-block;align-self:flex-start;font:500 12px/1.3 var(--f-num);padding:3px 8px;border-radius:999px;border:1px solid currentColor;color:var(--c)}
+.count{font:500 14px var(--f-num);color:var(--ink)}
+.bar{height:10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;max-width:420px}
+.bar i{display:block;height:100%;width:0;background:var(--done)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.box{--c:var(--none);background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0;cursor:pointer;text-align:left}
+.box:hover{background:var(--panel2)}
+.box:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.box p{font-size:14px}
+.eta{font:500 12px/1.4 var(--f-num);color:var(--ink)}
+.basis{font-size:13px;color:var(--muted)}
+.id{font:500 12px var(--f-num);color:var(--muted)}
+.s-done{--c:var(--done)} .s-build{--c:var(--build)} .s-queue{--c:var(--queue)} .s-none{--c:var(--none)} .s-limit{--c:var(--limit)}
+#tip{position:fixed;left:0;top:0;z-index:10;width:min(340px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;
+  background:var(--panel2);color:var(--ink);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.45;
+  box-shadow:0 8px 28px rgba(0,0,0,.6);pointer-events:none;overflow-wrap:anywhere}
+#tip[hidden]{display:none}
+#tip.touch{pointer-events:auto}
+#tip b{display:block;font-family:var(--f-display);font-size:15px;margin-bottom:4px}
+#tip ul{margin:0;padding-left:16px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">brainiac · the window and the brain program</div>
+  <h1>brainiac client capabilities</h1>
+  <p>brainiac has a window you type in, and a brain program behind it. We want to change both without losing the window or the memory. First: the window screen. Then two ways to change the brain program, A and B.</p>
+  <p>Point at a box, tap it, or move to it with the Tab key to see the latest facts.</p>
+  <div class="stamp">updated <span id="upd">2026-11-28 12:02 PST</span></div>
+  <div class="legend">
+    <span class="chip s-done">done</span><span class="chip s-build">being built</span><span class="chip s-queue">queued</span><span class="chip s-none">not scheduled</span><span class="chip s-limit">known limit</span>
+  </div>
+  <p class="basis">All times are PST. Every ETA is a rough guess.</p>
+</header>
+
+<section id="gw">
+  <div class="eyebrow">window · screen</div>
+  <h2>Window screen: change while open</h2>
+  <p>Like moving furniture while you stay in the room. Mostly built.</p>
+  <div class="count" id="count-w"></div>
+  <div class="bar" aria-hidden="true"><i id="bar-w"></i></div>
+  <div class="grid" id="grid-w"></div>
+</section>
+
+<section id="ga">
+  <div class="eyebrow">A · restart</div>
+  <h2>Restart the brain program on a new build, window stays</h2>
+  <p>Like changing the engine while you stay in your seat. There is a short pause.</p>
+  <div class="count" id="count-a"></div>
+  <div class="bar" aria-hidden="true"><i id="bar-a"></i></div>
+  <div class="grid" id="grid-a"></div>
+</section>
+
+<section id="gl">
+  <div class="eyebrow">A · known limits</div>
+  <h2>Three rough edges we already know</h2>
+  <p>They do not decide whether A passes. They are not counted in the A number.</p>
+  <div class="grid" id="grid-l"></div>
+</section>
+
+<section id="gb">
+  <div class="eyebrow">B · swap while running</div>
+  <h2>Change what brainiac does without stopping it</h2>
+  <p>Like changing the engine while it is still running. Design comes first. Nothing is built yet.</p>
+  <div class="count" id="count-b"></div>
+  <div class="bar" aria-hidden="true"><i id="bar-b"></i></div>
+  <div class="grid" id="grid-b"></div>
+</section>
+
+<noscript><p>This page needs JavaScript to show the boxes.</p></noscript>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+<script>
+"use strict";
+var LABEL={done:["done"],build:["being built"],queue:["queued"],none:["not scheduled"],limit:["known limit","not scheduled"]};
+var ETA_A="ETA: checks done ~11-28 14:48 PST (rough guess)";
+var BASIS_A="Why: build expected ~11-28 13:30, then the checks.";
+var NOM="Measured: no measurement yet.";
+var A_CARD="Card KB-4352, In Progress, no verdict yet.";
+var B_CARD="Card KB-4354, in Backlog, waits for KB-4352. No verdict.";
+var B_BASIS="Why: no design yet. Weekly AI work allowance is about 7 % left and resets about 12-03 05:00 PST.";
+var B_ETA="ETA: first working swap ~12-05 to 12-10 (low-confidence guess)";
+var LIM="ETA: not scheduled; about 2 to 4 h of work once started (rough guess)";
+var TODAY="Re-run today 11-28 11:54 PST at dec7bc20f, machine load 80 to 140 on 16 cores.";
+var LATER="ETA: not scheduled (rough guess: no start planned)";
+var BOXES=[
+ {g:"w",s:"done",t:"Move, hide or add screen parts without a restart",p:"Change the settings file and save. The open window follows it.",id:"KB-4272 · KB-4274",
+  tip:["KB-4272: PASS 11-28 03:08 PST; 383 tests pass, 0 fail, 3 skipped; 21 of 21 break-the-fix checks red.","KB-4274: PASS 11-28 09:14 PST, merged 1592edd7a; 494 pass, 0 fail, 3 skipped, 0 warnings.",TODAY,"File edits shown on screen: 4 of 4 and 12 of 12; slowest 557 ms.","Keys lost: 0. Typed text and selection kept.","Limit: today's run used a test host inside one process, not the separate screen program. That path is covered by restart tests and the default swap run.","Noted at the first pass: with a silent or missing brain, a change shows only at the next redraw."]},
+ {g:"w",s:"done",t:"The layout comes back on the next start",p:"Close the window, open it again, and the parts are where you left them. The test and sleep screens use the same file.",id:"KB-4274 · KB-4276",
+  tip:["KB-4274 and KB-4276: PASS 11-28 09:14 PST, merged 1592edd7a.",TODAY,"Same picture after restore: yes (restore_equal=1).","Restart tests: 13 of 14 pass. The one test that puts all parts in one screen process hit its own 120 s timer, so it is not shown today.","The screen-process runs compare picture bytes only."]},
+ {g:"w",s:"done",t:"Swap the screen program while the window is open",p:"A newly built screen part takes over. No need to close the window. Changing the outer window code still needs a window restart.",id:"KB-4152, shipped by KB-4308",
+  tip:["KB-4152: FAIL 11-28 06:56 PST (stays on record). Shipped by KB-4308: PASS 11-28 11:12 PST, merged f272f098d.","Verify: 499 tests pass, 0 fail, 6 skipped, 0 warnings.",TODAY,"Same window host process; screen program fingerprint 492a97fd884d to 3d71f1ec37f6; new one seen after 2013 ms; keys lost 0.","Pictures byte-equal to reference before and after. A layout edit after the swap applied in 421 ms.","That run had no real window; keys typed during a pending swap and selection across it were not shown by it.","Two swap tests (typing during a swap, selection) failed today with no reply. The same code passed earlier; load is the likely cause, not proven.","A window started from an older build needs one restart."]},
+ {g:"w",s:"build",t:"A broken new screen program cannot hurt",p:"If the new screen part breaks, crashes or hangs, your typing is kept and the window stays open.",id:"KB-4154",
+  eta:"ETA: builder done ~11-28 13:44 PST, checks after (rough guess)",basis:"Why: the builder's own estimate; checks are not timed yet.",tip:["Card KB-4154, In Progress since 11-28 11:13 PST, no verdict.","Waited for KB-4308, which is now merged.",NOM]},
+ {g:"w",s:"none",t:"Move the parts inside the test and sleep screens",p:"Today each of those screens moves as one block. Later, each small part inside can move or hide.",id:"KB-4306",
+  eta:LATER,basis:"Why: sits in Backlog.",tip:["Card KB-4306, in Backlog, no verdict.","Rule file written; no build yet.","Board note: queued after the KB-4274 merge, which is done.",NOM]},
+ {g:"w",s:"none",t:"Text notes on the test and sleep screens",p:"A note added in the settings file should show on those screens too, not only the live screen.",id:"KB-4312",
+  eta:LATER,basis:"Why: sits in Backlog.",tip:["Card KB-4312, in Backlog, no verdict.","Board note: queued after KB-4274, which is done.",NOM]},
+ {g:"w",s:"none",t:"Keep the highlight on all selected words",p:"If you select words outside the chat, a swap or restart keeps the copied text but the highlight disappears.",id:"KB-4310",
+  eta:LATER,basis:"Why: sits in Backlog.",tip:["Card KB-4310, in Backlog, no verdict.","Seen again across a window restart (11-28 08:59 PST): saved data equal, highlight picture differs.","Board note: queued after KB-4308, which is done.",NOM]},
+ {g:"a",s:"done",t:"The window follows a restarted brain",p:"When the brain program starts again, the window finds it and connects. It also shows “update” when newer work has passed.",id:"KB-4134",
+  tip:["Card KB-4134: PASS 11-27 08:57 PST, merged a353fccff.","Steps setup and s1 to s10 passed; failed first tries stay on record.","Merged code: 281 tests pass, 0 warnings.","Found the restarted brain again in 1.00 s after 7 failed tries (pass line 5 s).","Lines typed during the gap: 3 of 3 arrived once, in order."]},
+ {g:"a",s:"done",t:"Typed lines are sent again after a drop",p:"If the connection breaks, the window waits, keeps what you typed, and sends it when it is back.",id:"KB-4144",
+  tip:["Card KB-4144: PASS 11-27 05:36 PST, merged a44739844.","Shortest wait between retries: 1.0002 s.","Typed lines that arrived: 3 of 3.","Client tests: 155 pass, 0 fail, 1 skipped, 0 warnings.","Add-on round: 3 of 3 break-the-fix checks turned red, as they should."]},
+ {g:"a",s:"build",t:"One command restarts in a safe order",p:"Build, test, save and stop, wait until the old one is really gone, back up, start the new one. Never two brains at once.",id:"KB-4352 · checks C1, C5",
+  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C1 pass line: same window, back within 60 s of the new brain listening, 0 keys lost, a line typed during the pause arrives once.","C5 pass line: no new brain starts before the old one has exited.",NOM]},
+ {g:"a",s:"build",t:"A new build is tried on a copy first",p:"The new program practices on a copy of the memory. If it is bad, the old one just keeps running.",id:"KB-4352 · check C4",
+  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C4 pass line: after a bad build or a failed test, the old brain is the same process and still answers, and the tool reports an error.",NOM]},
+ {g:"a",s:"build",t:"The brain keeps its memory",p:"What brainiac learned before the restart is still there after it.",id:"KB-4352 · check C2",
+  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C2 pass line: something learned after the old brain started is present in the new one.",NOM]},
+ {g:"a",s:"build",t:"The old program comes back if the new one dies",p:"If the new program falls over while starting, the previous one is started again.",id:"KB-4352 · check C6",
+  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C6 pass line: a new program that exits before listening leads to the previous one running on the same memory, with an error reported.",NOM]},
+ {g:"a",s:"build",t:"Optional: watch and restart by itself",p:"Only if you ask for it: when a new program file is ready, it restarts once.",id:"KB-4352 · check C7",
+  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C7 pass line: a replaced file gives exactly one restart; an unchanged file, a half-written file, or no watch option give none.",NOM]},
+ {g:"a",s:"build",t:"The restarted brain is still looked after",p:"Someone is still in charge of it, and it stops if that owner goes away.",id:"KB-4352 · check C3",
+  eta:ETA_A,basis:BASIS_A,tip:[A_CARD,"C3 pass line: the new brain has a live owner, and losing the owner still stops it.",NOM]},
+ {g:"a",s:"queue",t:"Switch the running live brain over",p:"Use the new tool on the real brain. This happens only after A passes.",id:"after KB-4352 passes",
+  eta:"ETA: after PASS, so not before ~11-28 14:48 PST; exact time not set (rough guess)",basis:"Why: the session that runs the live brain picks the time.",tip:["Not part of card KB-4352.","Waits for a PASS on KB-4352.","Done by the session holding the live brain.",NOM]},
+ {g:"l",s:"limit",t:"A line can be lost or sent twice",p:"If the connection drops at just the wrong moment.",id:"KB-4158",
+  eta:LIM,basis:"Why: sits in Backlog; the cards it waited for are done.",tip:["Card KB-4158, in Backlog, no verdict.","Found by KB-4144.","Needs a message number from the window and a receipt from the brain.","Board note: waits for KB-4134 and KB-4146 part 2; both are now in Done.",NOM]},
+ {g:"l",s:"limit",t:"One kind of reply can go missing",p:"After a restart, a reply for a turn the window does not know yet is not shown.",id:"KB-4196",
+  eta:LIM,basis:"Why: sits in Backlog; the card it queued behind is done.",tip:["Card KB-4196, in Backlog, no verdict.","Code read 11-27: the dropped case happens only when a window joins or reconnects between a reply and its final form.","Board note: queued after KB-4148 part 2, now in Done.",NOM]},
+ {g:"l",s:"limit",t:"The text-only chat does not reconnect",p:"The terminal chat can wait forever at the start, and it quits when the brain restarts.",id:"KB-4262",
+  eta:LIM,basis:"Why: sits in Backlog, no start planned.",tip:["Card KB-4262, in Backlog, no verdict.","Found 11-28 by an earlier read.","Wanted: a time limit while connecting, then reconnect.",NOM]},
+ {g:"b",s:"queue",t:"Draw the plan",p:"Decide how a swap could work. No building before the plan is accepted.",id:"KB-4354 · design",
+  eta:"ETA: design ~11-29 PST, after A (rough guess)",basis:"Why: it can start only after A passes.",tip:[B_CARD,"Board: design first, no build before the design is accepted.",NOM]},
+ {g:"b",s:"queue",t:"Split memory from behavior",p:"One part is what brainiac keeps. The other part is how it acts, which can be changed.",id:"KB-4354",
+  eta:B_ETA,basis:B_BASIS,tip:[B_CARD,"Plan: split the brain into kept state and swappable logic.","Nothing built.",NOM]},
+ {g:"b",s:"queue",t:"Swap behavior while it runs",p:"The new way of acting goes in and the brain program never stops.",id:"KB-4354",
+  eta:B_ETA,basis:B_BASIS,tip:[B_CARD,"Nothing built.",NOM]},
+ {g:"b",s:"queue",t:"Broken new behavior keeps the old one",p:"If the new part is broken, the old part keeps working.",id:"KB-4354",
+  eta:B_ETA,basis:B_BASIS,tip:[B_CARD,"Nothing built; no pass lines written yet.",NOM]}
+];
+function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
+var tip=document.getElementById("tip"),cur=null,lastPointer="mouse";
+function place(){
+  if(!cur)return;
+  var vw=document.documentElement.clientWidth,vh=window.innerHeight,r=cur.getBoundingClientRect();
+  tip.style.left="0px";tip.style.top="0px";
+  var w=tip.offsetWidth,h=tip.offsetHeight;
+  var left=Math.max(8,Math.min(r.left,vw-w-8)),top=r.bottom+8;
+  if(top+h>vh-8)top=r.top-h-8;
+  if(top<8){
+    top=vh-h-8;
+    if(r.right+8+w<=vw-8)left=r.right+8;else if(r.left-8-w>=8)left=r.left-8-w;
+  }
+  top=Math.max(8,Math.min(top,vh-h-8));
+  tip.style.left=left+"px";tip.style.top=top+"px";
+}
+function show(box){
+  var d=BOXES[box.dataset.i];
+  tip.textContent="";tip.appendChild(el("b",null,d.t+": "+LABEL[d.s].join(", ")));
+  var ul=el("ul");d.tip.forEach(function(x){ul.appendChild(el("li",null,x));});
+  if(d.eta)ul.appendChild(el("li",null,d.eta));
+  tip.appendChild(ul);
+  tip.classList.toggle("touch",lastPointer==="touch");
+  tip.hidden=false;
+  if(cur&&cur!==box)cur.removeAttribute("aria-describedby");
+  cur=box;box.setAttribute("aria-describedby","tip");place();
+}
+function hide(){if(cur)cur.removeAttribute("aria-describedby");cur=null;tip.hidden=true;}
+BOXES.forEach(function(d,i){
+  var b=el("article","box s-"+d.s);b.tabIndex=0;b.dataset.i=i;
+  LABEL[d.s].forEach(function(l,k){b.appendChild(el("span","chip s-"+(k?"none":d.s),l));});
+  b.appendChild(el("h3",null,d.t));b.appendChild(el("p",null,d.p));
+  if(d.eta){b.appendChild(el("div","eta",d.eta));b.appendChild(el("div","basis",d.basis));}
+  b.appendChild(el("div","id",d.id));
+  b.addEventListener("pointerenter",function(e){lastPointer=e.pointerType;if(e.pointerType!=="touch")show(b);});
+  b.addEventListener("pointerleave",function(e){if(e.pointerType!=="touch"&&cur===b)hide();});
+  b.addEventListener("pointerdown",function(e){lastPointer=e.pointerType;});
+  b.addEventListener("focus",function(){if(lastPointer!=="touch")show(b);});
+  b.addEventListener("blur",function(){if(cur===b)hide();});
+  b.addEventListener("click",function(){show(b);});
+  document.getElementById("grid-"+d.g).appendChild(b);
+});
+["w","a","b"].forEach(function(g){
+  var all=BOXES.filter(function(d){return d.g===g;});
+  var n=all.filter(function(d){return d.s==="done";}).length;
+  document.getElementById("count-"+g).textContent=n+" of "+all.length+" done";
+  document.getElementById("bar-"+g).style.width=(100*n/all.length)+"%";
+});
+var downOnTip=false;
+tip.addEventListener("pointerdown",function(){downOnTip=true;});
+tip.addEventListener("click",function(){if(downOnTip)hide();downOnTip=false;});
+document.addEventListener("click",function(e){if(cur&&!e.target.closest(".box")&&!e.target.closest("#tip"))hide();});
+document.addEventListener("keydown",function(e){lastPointer="key";if(e.key==="Escape")hide();},true);
+window.addEventListener("resize",place);
+window.addEventListener("scroll",function(){
+  if(!cur)return;var r=cur.getBoundingClientRect();
+  if(r.bottom<0||r.top>window.innerHeight)hide();else place();
+},{passive:true});
+</script>
+</body>
+</html>
