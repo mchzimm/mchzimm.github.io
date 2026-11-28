@@ -61,7 +61,7 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
   <h1>brainiac client capabilities</h1>
   <p>brainiac has a window you type in, and a brain program behind it. We want to change both without losing the window or the memory. First: the window screen. Then two ways to change the brain program, A and B.</p>
   <p>Point at a box, tap it, or move to it with the Tab key to see the latest facts.</p>
-  <div class="stamp">updated <span id="upd">2026-11-28 14:29 PST</span></div>
+  <div class="stamp">updated <span id="upd">2026-11-28 15:03 PST</span></div>
   <div class="legend">
     <span class="chip s-done">done</span><span class="chip s-build">being built</span><span class="chip s-queue">queued</span><span class="chip s-none">not scheduled</span><span class="chip s-limit">known limit</span>
   </div>
@@ -148,9 +148,9 @@ var BOXES=[
  {g:"a",s:"done",t:"The restarted brain is still looked after",p:"Someone is still in charge of it, and it stops if that owner goes away.",id:"KB-4352 · check C3",
   tip:[A_CARD,"Separate checker, step S2 (checks C1, C2, C3): 26 checks passed.","C3: the new brain has a live owner, and losing the owner still stops it."]},
  {g:"a",s:"build",t:"A new program that fails a health check is rolled back",p:"If the new program starts but then fails a check, the old one should come back. Today the new one stays running.",id:"KB-4382",
-  eta:"ETA: done about 11-28 16:00 PST (rough guess)",basis:"Why: the code is built; its tests have not run yet.",tip:["Card KB-4382, started 11-28 13:43 PST, no verdict.","Code built; tests not run yet.","Today: a new program that reaches listening and fails a later check is left running; nothing rolls back.","Nothing merged.",NOM]},
+  eta:"ETA: done about 11-28 16:00 PST (rough guess)",basis:"Why: the code is built; its tests are running now.",tip:["Card KB-4382, started 11-28 13:43 PST, no verdict.","Code built; tests not run yet.","Today: a new program that reaches listening and fails a later check is left running; nothing rolls back.","Nothing merged.",NOM]},
  {g:"a",s:"none",t:"Switch the running live brain over",p:"Use the new tool on the real brain. First, a new program that fails after starting must be rolled back.",id:"KB-4382 comes first",
-  eta:"ETA: not scheduled (rough guess: no start planned)",basis:"Why: waits for KB-4382, built but not tested yet (about 16:00 PST).",tip:["No switch of the live brain is planned yet.","Card KB-4382 (roll-back fix), tests not run, no verdict.","KB-4352 passed, but the tool has not been used on the live brain.",NOM]},
+  eta:"ETA: not scheduled (rough guess: no start planned)",basis:"Why: waits for KB-4382, built, tests running (about 16:00 PST).",tip:["No switch of the live brain is planned yet.","Card KB-4382 (roll-back fix), tests not run, no verdict.","KB-4352 passed, but the tool has not been used on the live brain.",NOM]},
  {g:"l",s:"limit",t:"A line can be lost or sent twice",p:"If the connection drops at just the wrong moment.",id:"KB-4158",
   eta:LIM,basis:"Why: sits in Backlog; the cards it waited for are done.",tip:["Card KB-4158, in Backlog, no verdict.","Found by KB-4144.","Needs a message number from the window and a receipt from the brain.","Board note: waits for KB-4134 and KB-4146 part 2; both are now in Done.",NOM]},
  {g:"l",s:"limit",t:"One kind of reply can go missing",p:"After a restart, a reply for a turn the window does not know yet is not shown.",id:"KB-4196",
