@@ -29,8 +29,8 @@ svg{display:block;width:100%;height:auto;margin:4px 0}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px}
 .sw-pass{background:var(--pass)}.sw-fail{background:var(--fail)}.sw-undec{background:var(--undec)}.sw-queued{background:var(--queued)}.sw-held{background:var(--held)}
-.sw-have{background:transparent;border:2px solid var(--have)}.sw-heldb{background:transparent;border:2px dashed var(--held)}
-.o-pass{color:var(--pass);font-weight:700}.o-fail{color:var(--fail);font-weight:700}.o-undec{color:var(--undec);font-weight:700}.o-queued{color:var(--queued);font-weight:700}.o-held{color:var(--held);font-weight:700}
+.sw-have{background:transparent;border:2px solid var(--have)}.sw-none{background:transparent;border:2px dotted var(--dim)}.sw-heldb{background:transparent;border:2px dashed var(--held)}
+.o-pass{color:var(--pass);font-weight:700}.o-fail{color:var(--fail);font-weight:700}.o-undec{color:var(--undec);font-weight:700}.o-queued{color:var(--queued);font-weight:700}.o-held{color:var(--held);font-weight:700}.o-none{color:var(--dim);font-style:italic}
 .parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 14px}
 .parts .card{margin:6px 0}
 ol.next li{margin:.45em 0}
@@ -64,7 +64,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <main>
 <h1><a href="https://mchzimm.github.io/brainiac/eli5-growable-hybrid-learner.html">brainiac's growable hybrid learner</a></h1>
 <p class="sub">A new way for brainiac to learn sentences: one network that guesses the next word, learns from its misses, and grows its own cells. It works beside the word memory brainiac already has.</p>
-<p class="upd">Page updated <span id="upd">2026-11-29 01:55 PST</span></p>
+<p class="upd">Page updated <span id="upd">2026-11-29 02:04 PST</span></p>
 
 <div class="row">
 <section id="s-idea">
@@ -195,15 +195,34 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 
 <section id="s-parts">
 <h2 id="parts">The parts</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 01:55 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 02:02 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-queued"></i>queued, not started</span><span><i class="sw sw-held"></i>held by the pause</span></div>
 <div class="parts">
 <div class="card"><h3><span class="o-held">Growable network: KB-4466 (held).</span></h3><p>One network for all later skills. It learns from misses, starts with 128 cells and grows.</p><p>Pass: better picks on unheard pairs.</p></div>
 <div class="card"><h3><span class="o-held">Sleep story store: KB-4482 (held).</span></h3><p>Stories that sleep replays. Today live sleep replays nothing: 9,011 sleep lines on 2026-11-29, all empty.</p><p>Pass: store fills, stays under its cap, survives a restart.</p></div>
-<div class="card"><h3><span class="o-held">Good or bad: KB-4478 (held).</span></h3><p>brainiac learns from what follows its reply. The teacher's checks judge it offline; the chat grader judges it live. No coded rule.</p></div>
+<div class="card"><h3><span class="o-held">Good or bad: KB-4478 (held).</span></h3><p>brainiac learns from what follows its reply. The teacher's checks judge it offline; the chat grader judges it live. No coded rule.</p><p>First step: a reward must reach the graded turn.</p></div>
 <div class="card"><h3><span class="o-held">Learn live in sleep: KB-4480 (held).</span></h3><p>Turn both on live, feed short stories. Guesses on unheard sentences should rise. Waits for KB-4466 and KB-4482.</p></div>
-<div class="card"><h3><span class="o-held">4 tests: KB-4474, KB-4468, KB-4470, KB-4472 (held).</span></h3><ul><li>KB-4474: new word in the right slot (36 of 60).</li><li>KB-4468: who did what to whom.</li><li>KB-4470: word meaning from facts.</li><li>KB-4472: cause, concepts, logic.</li></ul></div>
+<div class="card"><h3><span class="o-held">4 tests: KB-4474, KB-4468, KB-4470, KB-4472 (held).</span></h3><ul><li>KB-4474: new word in the right slot (36 of 60).</li><li>KB-4468: who did what to whom.</li><li>KB-4470: word meaning from facts.</li><li>KB-4472: cause, concepts, logic.</li></ul><p>Tests read behavior only. A fail asks for better brain parts, never a coded skill.</p></div>
 <div class="card"><h3><span class="o-held">Own sentences: KB-4476, then live KB-4484 (held).</span></h3><p>Baseline: 0 of 10 held-out cues. KB-4484 turns it on live and counts own replies.</p></div>
+</div>
+</section>
+
+<section id="s-future">
+<h2 id="future">Future parts</h2>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 02:04 PST</span></p>
+<div class="legend" aria-label="Color legend for future parts"><span><i class="sw sw-held"></i>card in this plan, held by the pause</span><span><i class="sw sw-none"></i>no card yet;</span><span>plain id: older card, no status color.</span></div>
+<p>All of these are learned, not coded. Code gives only brain parts; brainiac learns the skill.</p>
+<div class="parts">
+<div class="card"><h3>Asks its own questions</h3><p>brainiac learns to notice what it does not know and to ask itself.</p><p>Cards: KB-3738, KB-3924.</p></div>
+<div class="card"><h3>Keeps its own to-do list</h3><p>brainiac learns to keep its own list of things to do.</p><p>Card: <span class="o-held fcard" data-part="own-todo">KB-4496</span>.</p></div>
+<div class="card"><h3>Learns from its own questions</h3><p>brainiac learns to think over its questions, fix wrong answers later, and ask the user when stuck.</p><p>Cards: KB-3980, KB-3740.</p></div>
+<div class="card"><h3>Abstract thinking</h3><p>brainiac learns kinds and rules, such as "a cat is an animal, animals eat".</p><p>Cards: KB-3744, <span class="o-held">KB-4472</span>.</p></div>
+<div class="card"><h3>World, meaning and reasoning</h3><p>brainiac learns what words mean, who did what to whom, and why things happen.</p><p>Cards: <span class="o-held">KB-4468</span>, <span class="o-held">KB-4470</span>, <span class="o-held">KB-4472</span>.</p></div>
+<div class="card"><h3>Takes in and gives out skills</h3><p>brainiac learns to take a skill in from another brainiac and to hand one out.</p><p>Card: KB-270.</p></div>
+<div class="card"><h3>Own morals</h3><p>brainiac forms its own sense of right and wrong from experience.</p><p>Card: KB-271.</p></div>
+<div class="card"><h3>Complex concepts by grade</h3><p>brainiac grows into math, philosophy, theories and law, one level at a time.</p><p>Card: KB-272.</p></div>
+<div class="card"><h3>Dreams and own ambitions</h3><p>brainiac learns to dream in sleep and to set goals of its own.</p><p>Cards: KB-273, KB-3730.</p></div>
+<div class="card"><h3>New senses and bodies</h3><p>brainiac learns to switch senses on and off, and to adapt when its inputs change.</p><p>Card: KB-263.</p></div>
 </div>
 </section>
 
@@ -254,7 +273,7 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 
 <section id="s-next">
 <h2 id="next">What's next</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 01:41 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 02:02 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-queued"></i>queued, not started</span><span><i class="sw sw-held"></i>held by the pause</span></div>
 <p><span class="o-held">Held until "resume".</span> The user pause of 2026-11-28 holds every card of this plan. None of them runs now.</p>
 <ol class="next">
@@ -263,6 +282,7 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 <li><span class="o-held">Then the tests:</span> KB-4474, KB-4468, KB-4470, KB-4472, side by side.</li>
 <li><span class="o-held">Then:</span> KB-4476 (after KB-4474 passes), the rest of KB-4478, then KB-4484.</li>
 </ol>
+<p>Further out: <a href="#future">future parts</a>, such as its own questions and own to-do list.</p>
 </section>
 </div>
 
