@@ -61,11 +61,11 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
   <h1>brainiac client capabilities</h1>
   <p>brainiac has a window you type in, and a brain program behind it. We want to change both without losing the window or the memory. First: the window screen. Then two ways to change the brain program, A and B.</p>
   <p>Point at a box, tap it, or move to it with the Tab key to see the latest facts.</p>
-  <div class="stamp">updated <span id="upd">2026-11-29 06:00 PST</span></div>
+  <div class="stamp">updated <span id="upd">2026-11-29 06:06 PST</span></div>
   <div class="legend">
     <span class="chip s-done">done</span><span class="chip s-build">being built</span><span class="chip s-queue">queued</span><span class="chip s-none">no card yet</span><span class="chip s-limit">known limit</span>
   </div>
-  <p class="basis">All times are PST. One window card (KB-4404) and one brain program card (KB-4486) are in check (11-29), other open work waits. Times are rough guesses.</p>
+  <p class="basis">All times are PST. One brain program card (KB-4486) is in check (11-29), other open work waits. Times are rough guesses.</p>
 </header>
 
 <section id="gw">
@@ -146,8 +146,8 @@ var BOXES=[
   tip:["Card KB-4154: PASS 11-28 14:25 PST, merged 0f7e343f9.","Separate checker: all 10 break-the-fix checks and 2 controls turned red, as they should.","Merged code: 0 build warnings; 511 tests pass, 0 fail, 6 skipped; 0 start warnings.","The first try failed at step S5 (12:11 PST); that read stays on record.","A restart check that failed once did not fail again in 6 full test runs; watch card KB-4364 stays open."]},
  {g:"w",s:"done",t:"A broken settings file keeps your last good screen",p:"A broken file at start loads the last good screen with a one-line error. An unknown field or kind is named.",id:"KB-4402",
   tip:["Card KB-4402: PASS 11-28 16:17 PST, merged 485270de0.","524 tests pass, 0 fail, 6 skipped, 0 warnings.","Separate checker: S1 to S7 turned red as they should; C1 to C7 passed.","Hidden panel texts: 0 of 32, 44, 60 and 88 at 900x620, 760x700, 1280x800 and 900x1000.","Real run with no window shown, quit and start on a broken file: added and moved parts shown, file unchanged.","Wrong-value wording and its missing test: done in KB-4420.","Limit: a window narrower than about 733 px cuts the error reason.","Your real layout has had a last-good copy since 11-28 18:24."]},
- {g:"w",s:"build",t:"The normal tests swap two different screen builds",p:"Today the normal tests swap the same build only. The new test is written and being checked.",id:"KB-4404",
-  eta:"ETA: about 11-29 06:40 PST (rough guess)",basis:"Why: started 11-29 05:01 PST; rule, test and break-the-fix runs committed by 05:25; separate check running.",tip:["Card KB-4404, In Progress since 11-29 05:01 PST, in check, no verdict.","The older different-build tests are off by default; they pass when run by hand.","Manual run 11-28 at 3ba3ba1e3: 5 of 6 skipped tests ran ok; the 6th is a helper with no product check."]},
+ {g:"w",s:"done",t:"The normal tests swap two different screen builds",p:"The normal client tests now swap in a different screen build.",id:"KB-4404",
+  tip:["Card KB-4404: PASS 11-29 06:05 PST, merged 0b5b7255b.","Separate checker: 167 tests pass, 0 fail with the change; 166 pass, 0 fail without it; break-the-fix checks F1 to F4 red.","Cold run about 276 s, peak memory about 1.3 GB, disk 3.5 GB.","Follow-up: KB-4528."]},
  {g:"w",s:"done",t:"A wrong kind of value is named correctly",p:"The error line now names the wrong value. It takes effect at the next window start.",id:"KB-4420",
   tip:["Card KB-4420: PASS 11-29 02:29 PST, merged c559e3527.","225 tests pass, 0 fail; 7 of 7 break-the-fix checks red.","The first try failed; that read stays on record."]},
  {g:"w",s:"done",t:"A new window kind shows with an old settings file",p:"A window kind added by a later build now shows with your existing settings file. Nothing visible changes today.",id:"KB-4406",
@@ -166,6 +166,8 @@ var BOXES=[
   tip:["Card KB-4490: PASS 11-29 04:09 PST, merged 11c1085d8.","3 of 3 test runs passed; 78 result rows, 0 false.","7 of 7 break-the-fix checks red.","Client tests: 559 passed.","Also fixes the two red code-scan tests from KB-4494.","Follow-up: KB-4514."]},
  {g:"wl",s:"limit",l:["known limit","queued"],t:"The window check tools have small faults",p:"A failed step can be reported as undecided, or the other way round.",id:"KB-4514",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4514, in Backlog, no verdict.","Found by the KB-4490 checker.","The break-test script also ignores the chosen result-file and scratch names.",NOM]},
+ {g:"wl",s:"limit",l:["known limit","queued"],t:"A failed two-build test does not say why",p:"If building the second program fails, the test message does not show the cause.",id:"KB-4528",
+  eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4528, in Backlog, no verdict.","Follow-up of KB-4404.","A compiler crash and a broken package give the same message.",NOM]},
  {g:"wl",s:"limit",l:["known limit","queued"],t:"Resizing the status part trims a label",p:"About 1 px comes off the top outline of the claude call label.",id:"KB-4506",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4506, in Backlog, no verdict.","Found by the KB-4306 checker.","Label box 33.5 high, status slot 31.25."]},
  {g:"wl",s:"limit",l:["known limit","no card yet"],t:"Only fixed kinds of parts",p:"14 fixed kinds. No settings for style or actions.",id:"goal check",
@@ -219,7 +221,7 @@ var BOXES=[
  {g:"b",s:"done",t:"A broken new program goes back to the old one",p:"If the new program fails while starting, the old one comes back. After a crash or a later failed check it has a new process number.",id:"KB-4354",
   tip:[B_CARD,"Early start error: old program back in the same process.","Crash before ready, or a failed health check: old program back under a new process number.","Step S2 (early error and crash): 12 checks passed. Step S3 (failed check): 6 checks passed."]},
  {g:"b",s:"build",t:"Turn it on by default",p:"Today you must switch it on yourself. The change to make it the normal way is being checked.",id:"KB-4486",
-  eta:"ETA: about 11-29 06:50 PST (rough guess)",basis:"Why: started 11-29 02:50 PST; build done, separate check running since about 05:51.",tip:["Card KB-4486, In Progress since 11-29 02:50 PST, in check, no verdict.","Needs: on when nothing is set, tests with it on, backup time at real size against the 120 s wait, then a separate check.","Measured: no verdict number yet."]},
+  eta:"ETA: about 11-29 07:15 PST (rough guess)",basis:"Why: started 11-29 02:50 PST; build done, separate check running since about 05:51.",tip:["Card KB-4486, In Progress since 11-29 02:50 PST, in check, no verdict.","Needs: on when nothing is set, tests with it on, backup time at real size against the 120 s wait, then a separate check.","Measured: no verdict number yet."]},
  {g:"b",s:"none",l:["will not be built"],drop:true,t:"Change code inside the running program",p:"Dropped. None of the four known things lost at a restart needs it.",id:"KB-4354 · design",
   eta:"ETA: none, it will not be built",basis:"Why: the plan accepted 11-28 13:42 PST chose another way.",tip:[B_CARD,"0 of 4 known restart losses need memory that stays inside the running program.","At most 45% of core code changes since 10-29 changed the shape of what is kept.","It would also need risky ways of sharing the only copy of the brain.",NOM]}
 ];
