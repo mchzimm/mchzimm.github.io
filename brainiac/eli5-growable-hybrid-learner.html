@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Picture explainer: brainiac's growable hybrid learner plan (KB-4464 to KB-4484), and where it stands.">
+<title>ELI5: Growable hybrid learner</title>
+<style>
+:root{color-scheme:dark;--bg:#14141c;--ink:#ecebe4;--dim:#b4b3c4;--card:#20202e;--line:#3a3a52;--tipbg:#2c2c42;--tipink:#f4f2ea;--link:#9cc3ff;--trk:#7a7a96;--syn:#5aa9ff;--neu:#f5d442;--nwl:#ff9ad5;--pass:#5fd68f;--fail:#ff8a80;--undec:#f5d442;--queued:#5ecfd0;--held:#d9a6ff;--have:#e8c9a0}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 system-ui,sans-serif}
+main{max-width:1500px;margin:0 auto;padding:20px 16px 56px}
+section{min-width:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px;align-items:start}
+@media(min-width:1100px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+h1{font-size:1.8rem;line-height:1.2;margin:.2em 0 .3em}
+h1 a{color:inherit;text-decoration:none}
+h2{font-size:1.3rem;margin:1.5em 0 .2em}
+h3{font-size:1.05rem;margin:.6em 0 .2em}
+p{margin:.45em 0;max-width:110ch}
+ul,ol{margin:.3em 0;padding-left:1.3em}
+li{margin:.3em 0}
+a{color:var(--link)}
+code{font-size:.88em;overflow-wrap:anywhere}
+.sub{color:var(--dim)}
+.upd{color:var(--dim);font-size:.85rem;margin:.1em 0 .4em}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0 12px}
+svg{display:block;width:100%;height:auto;margin:4px 0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 8px;font-size:.85rem;color:var(--dim)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px}
+.sw-pass{background:var(--pass)}.sw-fail{background:var(--fail)}.sw-undec{background:var(--undec)}.sw-queued{background:var(--queued)}.sw-held{background:var(--held)}
+.sw-have{background:transparent;border:2px solid var(--have)}.sw-heldb{background:transparent;border:2px dashed var(--held)}
+.o-pass{color:var(--pass);font-weight:700}.o-fail{color:var(--fail);font-weight:700}.o-undec{color:var(--undec);font-weight:700}.o-queued{color:var(--queued);font-weight:700}.o-held{color:var(--held);font-weight:700}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 14px}
+.parts .card{margin:6px 0}
+ol.next li{margin:.45em 0}
+footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:var(--dim);font-size:.85rem;overflow-wrap:anywhere}
+#s-map svg{max-width:460px;margin:4px auto}
+.d-box{fill:var(--tipbg);stroke-width:2.5}
+.d-have{stroke:var(--have)}.d-held{stroke:var(--held);stroke-dasharray:7 4}
+.d-t{font-size:14px;font-weight:700;fill:var(--ink)}
+.d-s{font-size:12.5px;fill:var(--dim)}
+.d-lbl{paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.d-a{fill:none;stroke:var(--trk);stroke-width:2}
+.d-ah{fill:var(--trk)}
+.gh-wrap{position:relative}
+.gh-sw{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle}
+.gh-syn{background:var(--syn)}.gh-neu{background:var(--neu)}.gh-nwl{background:transparent;border-top:3px dashed var(--nwl);height:0}
+.gh-ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
+.gh-syn-l{stroke:var(--syn)}.gh-neu-l{stroke:var(--neu)}
+.gh-grid{stroke:var(--line);stroke-width:1}.gh-base{stroke:var(--trk);stroke-width:1}
+.gh-ax{font-size:12px;fill:var(--dim)}.gh-axs{fill:var(--syn)}.gh-axn{fill:var(--neu)}
+.gh-mk{stroke:var(--nwl);stroke-width:2;stroke-dasharray:5 4}.gh-mkt{font-size:12px;fill:var(--nwl)}
+.gh-vl{stroke:var(--dim);stroke-dasharray:3 3}
+.gh-ds{fill:var(--syn);stroke:var(--bg);stroke-width:2}.gh-dn{fill:var(--neu);stroke:var(--bg);stroke-width:2}
+#gh-svg{touch-action:pan-y}#gh-svg:focus{outline:2px solid var(--link);outline-offset:2px}
+.gh-tip{display:none;position:absolute;top:8px;max-width:300px;background:var(--tipbg);color:var(--tipink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.82rem;line-height:1.35;pointer-events:none;z-index:2}
+.gh-tip div{margin:2px 0}.gh-dim{color:var(--dim)}
+.gh-sum{font-size:.95rem}.gh-note{color:var(--dim);font-size:.85rem}
+@media(max-width:600px){body{font-size:16px}.card{padding:10px}.gh-tip{position:static;max-width:none;margin-top:6px;font-size:.85rem}}
+</style>
+</head>
+<body>
+<main>
+<h1><a href="https://mchzimm.github.io/brainiac/eli5-growable-hybrid-learner.html">brainiac's growable hybrid learner</a></h1>
+<p class="sub">A new way for brainiac to learn sentences: one network that guesses the next word, learns from its misses, and grows its own cells. It works beside the word memory brainiac already has.</p>
+<p class="upd">Page updated <span id="upd">2026-11-29 01:41 PST</span></p>
+
+<div class="row">
+<section id="s-idea">
+<h2 id="idea">The big idea</h2>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 01:41 PST</span></p>
+<p><b>Guess, check, learn, grow.</b> brainiac hears a sentence and guesses the next word. When the guess is wrong, the size of the miss teaches it. When misses stay high, it adds a cell. A cell nobody uses is pruned.</p>
+<p><b>Why "hybrid".</b> brainiac already keeps a memory of word pairs it has heard. That memory stays. The new network adds a weak push beside it (board text of KB-4466: "The pair memory stays; the network adds weak drive beside it").</p>
+<div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-queued"></i>queued, not started</span><span><i class="sw sw-held"></i>held by the pause</span></div>
+<p>In an offline test (<span class="o-pass">KB-4462, passed</span>) the pair memory won on heard pairs (615 against the network's best 452 of 2975). The network did better on pairs it never heard (0.71 against 0.55 for shuffled text). So each part does what it is good at.</p>
+<p><b>Sleep helps.</b> brainiac stores story sentences and replays them in its sleep, new mixed with old. Later, a good or bad outcome after its own reply also teaches it.</p>
+</section>
+
+<section id="s-now">
+<h2 id="now">Where it stands</h2>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 01:37 PST</span></p>
+<div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-queued"></i>queued, not started</span><span><i class="sw sw-held"></i>held by the pause</span></div>
+<div class="card">
+<ul>
+<li><span class="o-undec">KB-4464 done: other.</span> The plan was written down. Nothing was built and nothing changed live.</li>
+<li><span class="o-held">10 cards held (KB-4466 to KB-4484).</span> None has started. The user paused on 2026-11-28; they wait for "resume".</li>
+<li>No card here has a result yet. A pass line written on a card is a goal, not a result.</li>
+<li>The live brain is unchanged by this plan so far.</li>
+</ul>
+</div>
+</section>
+</div>
+
+<div class="row">
+<section id="s-growth">
+<h2 id="growth">How it has grown so far</h2>
+<p class="upd sec-upd">Updated <span class="supd" id="gh-upd">n/a</span> <span class="gh-dim">(time of the newest growth point)</span></p>
+<div class="legend gh-lg" aria-label="Chart legend"><span><i class="gh-sw gh-syn"></i>Synapses (links between cells), left scale</span><span><i class="gh-sw gh-neu"></i>Neurons (cells), right scale</span><span><i class="gh-sw gh-nwl"></i>New learner's grown cells: none yet, starts at KB-4480</span></div>
+<div class="card" id="gh">
+<p>This is the same live brain as before. Its brain file is never wiped, and the new learner builds on it, so the chart goes on. Move over the chart (or tap it, or use the arrow keys) to see the numbers.</p>
+<div class="gh-wrap"><svg id="gh-svg" viewBox="0 0 720 300" role="img" tabindex="0" aria-label="Line chart of brainiac's synapses (blue) and neurons (yellow) over time, with a pink marker where the new learner's own series will start. Use the left and right arrow keys to step through the points."></svg><div id="gh-tip" class="gh-tip" role="status" aria-live="polite"></div></div>
+<p class="gh-sum" id="gh-sum"></p>
+<p class="gh-note">The blue and yellow lines are the whole brain, not the new learner. The new learner's own cells get a line once it runs live (KB-4480). Times are approximate: the log has no clock. Scales do not start at zero.</p>
+</div>
+<script id="gh-js">(function(){
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('gh-svg'),tip=document.getElementById('gh-tip'),
+sum=document.getElementById('gh-sum'),upd=document.getElementById('gh-upd'),W=720,H=300,L=64,R=64,T=14,B=34,D=null,X=[],cur=-1,rt=0;
+function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;svg.appendChild(e);return e}
+function fmt(n){return n==null?'n/a':Number(n).toLocaleString('en-US')}
+function sg(n){return n==null?'':(n>=0?'+':'')+Number(n).toLocaleString('en-US')}
+function p2(n){return(n<10?'0':'')+n}
+function pst(s){var ms=Date.parse(s);if(isNaN(ms))return 'n/a';var d=new Date(ms-8*3600e3);return d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate())+' '+p2(d.getUTCHours())+':'+p2(d.getUTCMinutes())+' PST'}
+function rng(a){var lo=Math.min.apply(null,a),hi=Math.max.apply(null,a),p=(hi-lo)*0.08||1;return[lo-p,hi+p]}
+function nice(lo,hi,n){var s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f<1.5?1:f<3?2:f<7?5:10)*m,o=[];for(var v=Math.ceil(lo/st)*st;v<=hi;v+=st)o.push(v);return o}
+function short(v){return v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?(v/1e3).toFixed(v>=1e5?0:1)+'k':String(v)}
+function draw(d){
+D=d;W=Math.max(300,Math.round(svg.parentNode.clientWidth||720));H=W<560?Math.round(Math.max(230,W*0.66)):300;L=R=W<560?46:64;svg.setAttribute('viewBox','0 0 '+W+' '+H);var r=d.rows;
+var nt=r.concat(d.events||[]).reduce(function(m,x){var v=Date.parse(x.t);return v>m?v:m},0);upd.textContent=nt?pst(new Date(nt).toISOString()):'n/a';
+var t=r.map(function(x){return Date.parse(x.t)}),t0=t[0],t1=t[t.length-1]||t0+1,
+sy=rng(r.map(function(x){return x.synapses})),ny=rng(r.map(function(x){return x.neurons})),
+px=function(v){return L+(v-t0)/((t1-t0)||1)*(W-L-R)},
+ps=function(v){return T+(1-(v-sy[0])/(sy[1]-sy[0]))*(H-T-B)},
+pn=function(v){return T+(1-(v-ny[0])/(ny[1]-ny[0]))*(H-T-B)};
+svg.textContent='';X=t.map(px);
+nice(sy[0],sy[1],4).forEach(function(v){var y=ps(v);el('line',{x1:L,x2:W-R,y1:y,y2:y,'class':'gh-grid'});el('text',{x:L-6,y:y+4,'text-anchor':'end','class':'gh-ax gh-axs'},short(v))});
+nice(ny[0],ny[1],4).forEach(function(v){el('text',{x:W-R+6,y:pn(v)+4,'class':'gh-ax gh-axn'},short(v))});
+var days=Math.max(1,Math.round((t1-t0)/864e5)),stp=Math.max(1,Math.ceil(days/6));
+for(var k=0;k<=days;k+=stp){var tv=t0+k*864e5,x=px(tv);if(x>W-R)break;el('text',{x:x,y:H-12,'text-anchor':'middle','class':'gh-ax'},pst(new Date(tv).toISOString()).slice(5,10))}
+el('line',{x1:L,x2:W-R,y1:H-B,y2:H-B,'class':'gh-base'});
+function path(f,k){return r.map(function(x,i){return(i?'L':'M')+X[i].toFixed(1)+' '+f(x[k]).toFixed(1)}).join('')}
+el('path',{d:path(ps,'synapses'),'class':'gh-ln gh-syn-l'});
+el('path',{d:path(pn,'neurons'),'class':'gh-ln gh-neu-l'});
+var mx=W-R;el('line',{x1:mx,x2:mx,y1:T,y2:H-B,'class':'gh-mk'});el('text',{x:mx-6,y:T+12,'text-anchor':'end','class':'gh-mkt'},'new learner: starts at KB-4480');
+var g=el('g',{'class':'gh-hov'});
+var vl=document.createElementNS(NS,'line');vl.setAttribute('class','gh-vl');vl.setAttribute('y1',T);vl.setAttribute('y2',H-B);g.appendChild(vl);
+var ds=document.createElementNS(NS,'circle'),dn=document.createElementNS(NS,'circle');ds.setAttribute('r',5);dn.setAttribute('r',5);ds.setAttribute('class','gh-ds');dn.setAttribute('class','gh-dn');g.appendChild(ds);g.appendChild(dn);
+svg._show=function(i){cur=i;var x=r[i],p=i?r[i-1]:null;g.style.display='';vl.setAttribute('x1',X[i]);vl.setAttribute('x2',X[i]);
+ds.setAttribute('cx',X[i]);ds.setAttribute('cy',ps(x.synapses));dn.setAttribute('cx',X[i]);dn.setAttribute('cy',pn(x.neurons));
+tip.innerHTML='<b>'+pst(x.t)+'</b> <span class="gh-dim">(about)</span>'+
+'<div><i class="gh-sw gh-syn"></i> Synapses <b>'+fmt(x.synapses)+'</b> <span class="gh-dim">'+(p?sg(x.synapses-p.synapses)+' since last point':'first point')+'</span></div>'+
+'<div><i class="gh-sw gh-neu"></i> Neurons <b>'+fmt(x.neurons)+'</b> <span class="gh-dim">'+(p?sg(x.neurons-p.neurons)+' since last point':'first point')+'</span></div>'+
+'<div><i class="gh-sw gh-nwl"></i> New learner cells: <span class="gh-dim">none yet (starts at KB-4480)</span></div>'+
+'<div>Stories learned from: <b>'+x.stories+'</b> of '+d.stories_total+'</div>'+
+'<div>Word pieces kept: '+fmt(x.cells)+' · words known: '+fmt(x.words)+'</div>'+
+'<div class="gh-dim">Practice rounds: '+fmt(x.trial)+' · restarts so far: '+fmt(x.restarts)+'</div>';
+tip.style.display='block';var wr=svg.getBoundingClientRect(),sx=wr.width/W,left=X[i]*sx+12,tw=tip.offsetWidth;
+if(left+tw>wr.width)left=Math.max(0,X[i]*sx-tw-12);tip.style.left=left+'px'};
+g.style.display='none';
+var a=r[0],z=r[r.length-1],pc=function(b,e){return b?((e-b)/b*100).toFixed(1):'0'};
+sum.innerHTML='Since '+pst(a.t)+': synapses <b>'+sg(z.synapses-a.synapses)+'</b> ('+pc(a.synapses,z.synapses)+' %), neurons <b>'+sg(z.neurons-a.neurons)+'</b> ('+pc(a.neurons,z.neurons)+' %). Stories learned from: <b>'+z.stories+'</b> of '+d.stories_total+'.'}
+function near(e){var b=svg.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W,bi=0;for(var i=1;i<X.length;i++)if(Math.abs(X[i]-x)<Math.abs(X[bi]-x))bi=i;return bi}
+svg.addEventListener('pointermove',function(e){if(X.length)svg._show(near(e))});
+svg.addEventListener('pointerdown',function(e){if(X.length)svg._show(near(e))});
+svg.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse'){tip.style.display='none';var g=svg.querySelector('.gh-hov');if(g)g.style.display='none'}});
+svg.addEventListener('keydown',function(e){if(!X.length)return;var n=X.length,i=cur<0?n-1:cur;
+if(e.key==='ArrowLeft')i=Math.max(0,i-1);else if(e.key==='ArrowRight')i=Math.min(n-1,i+1);else if(e.key==='Home')i=0;else if(e.key==='End')i=n-1;else return;e.preventDefault();svg._show(i)});
+svg.addEventListener('focus',function(){if(X.length&&cur<0)svg._show(X.length-1)});
+window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(D){var c=cur;draw(D);if(c>=0&&c<X.length)svg._show(c);else tip.style.display='none'}},150)});
+function fb(){upd.textContent='n/a';sum.textContent='Growth data shows on the published page (it reads eli5-growing-logic-growth.json next to it).'}
+if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.json',{cache:'no-store'}).then(function(x){if(!x.ok)throw 0;return x.json()}).then(function(d){if(!d||!d.rows||!d.rows.length)throw 0;draw(d)}).catch(fb);else fb();
+})();</script>
+</section>
+
+<section id="s-map">
+<h2 id="map">How the parts connect</h2>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 01:37 PST</span></p>
+<div class="legend" aria-label="Diagram legend"><span><i class="sw sw-have"></i>in brainiac today</span><span><i class="sw sw-heldb"></i>planned, held by the pause</span><span><i class="sw sw-queued"></i>queued</span><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span></div>
+<div class="card">
+<svg viewBox="0 0 400 620" role="img" aria-labelledby="map-t">
+<title id="map-t">Stories and chat feed the pair memory and a story store. Sleep replays the store into the growable network, which adds weak drive beside the pair memory. The chat grader gives a reward that teaches the network. The network feeds four tests, own sentences, and then the live brain.</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-ah"/></marker></defs>
+<path class="d-a" d="M105 50V78" marker-end="url(#ah)"/><path class="d-a" d="M295 50V78" marker-end="url(#ah)"/>
+<path class="d-a" d="M295 140V168" marker-end="url(#ah)"/><path class="d-a" d="M295 230V348" marker-end="url(#ah)"/>
+<path class="d-a" d="M105 230V258" marker-end="url(#ah)"/><path class="d-a" d="M105 320V348" marker-end="url(#ah)"/>
+<path class="d-a" d="M20 110H8V385H18" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<path class="d-a" d="M105 420V458" marker-end="url(#ah)"/><path class="d-a" d="M295 420V458" marker-end="url(#ah)"/>
+<path class="d-a" d="M295 520V558" marker-end="url(#ah)"/>
+<rect class="d-box d-have" x="20" y="10" width="360" height="40" rx="10"/><text class="d-t" x="200" y="35" text-anchor="middle">Stories and chat come in</text>
+<rect class="d-box d-have" x="20" y="80" width="170" height="60" rx="10"/><text class="d-t" x="105" y="105" text-anchor="middle">Pair memory</text><text class="d-s" x="105" y="125" text-anchor="middle">word pairs it heard</text>
+<rect class="d-box d-held" x="210" y="80" width="170" height="60" rx="10"/><text class="d-t" x="295" y="105" text-anchor="middle">Story store</text><text class="d-s" x="295" y="125" text-anchor="middle">KB-4482</text>
+<rect class="d-box d-have" x="20" y="170" width="170" height="60" rx="10"/><text class="d-t" x="105" y="195" text-anchor="middle">Chat grader</text><text class="d-s" x="105" y="215" text-anchor="middle">today: logs only</text>
+<rect class="d-box d-held" x="210" y="170" width="170" height="60" rx="10"/><text class="d-t" x="295" y="195" text-anchor="middle">Sleep replay</text><text class="d-s" x="295" y="215" text-anchor="middle">new + old, KB-4482</text>
+<rect class="d-box d-held" x="20" y="260" width="170" height="60" rx="10"/><text class="d-t" x="105" y="285" text-anchor="middle">Good or bad</text><text class="d-s" x="105" y="305" text-anchor="middle">reward, KB-4478</text>
+<rect class="d-box d-held" x="20" y="350" width="360" height="70" rx="10"/><text class="d-t" x="200" y="372" text-anchor="middle">Growable network (KB-4466)</text><text class="d-s" x="200" y="391" text-anchor="middle">guesses the next word, learns from the miss,</text><text class="d-s" x="200" y="408" text-anchor="middle">adds or prunes its own cells</text>
+<text class="d-s d-lbl" x="12" y="250" transform="rotate(-90 12 250)" text-anchor="middle">weak drive beside</text>
+<rect class="d-box d-held" x="20" y="460" width="170" height="60" rx="10"/><text class="d-t" x="105" y="485" text-anchor="middle">4 tests</text><text class="d-s" x="105" y="505" text-anchor="middle">KB-4474 4468 4470 4472</text>
+<rect class="d-box d-held" x="210" y="460" width="170" height="60" rx="10"/><text class="d-t" x="295" y="485" text-anchor="middle">Own sentences</text><text class="d-s" x="295" y="505" text-anchor="middle">KB-4476</text>
+<rect class="d-box d-held" x="20" y="560" width="360" height="50" rx="10"/><text class="d-t" x="200" y="582" text-anchor="middle">Live brain</text><text class="d-s" x="200" y="600" text-anchor="middle">learn in sleep KB-4480 · own sentences KB-4484</text>
+</svg>
+<p class="gh-note">Solid tan boxes exist today. Dashed boxes are planned and held. The live learning step (KB-4480) needs only the network and the story store.</p>
+</div>
+</section>
+</div>
+
+<section id="s-parts">
+<h2 id="parts">The parts</h2>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 01:37 PST</span></p>
+<div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-queued"></i>queued, not started</span><span><i class="sw sw-held"></i>held by the pause</span></div>
+<div class="parts">
+<div class="card"><h3><span class="o-held">Growable network: KB-4466 (held)</span></h3><p>One network every later skill uses. It guesses the next word and learns from the miss. It starts with 128 cells of several kinds (fast and slow, exciting and calming) and grows more when misses stay high.</p><p>Pass goal: better picks on word pairs it never heard, with no change to replies.</p></div>
+<div class="card"><h3><span class="o-held">Sleep story store: KB-4482 (held)</span></h3><p>A store of story sentences that sleep replays. Today live sleep replays nothing: 9,011 sleep lines on 2026-11-29, all empty.</p><p>Pass goal: the store fills, stays inside its cap, survives a restart, and replies stay the same.</p></div>
+<div class="card"><h3><span class="o-held">Good or bad: KB-4478 (held)</span></h3><p>brainiac learns from what happens after its own reply. Offline the teacher's checks judge it; live the chat grader does. There is no list of good words and no coded rule.</p><p>First step: check that a reward reaches the turn it graded.</p></div>
+<div class="card"><h3><span class="o-held">Learn live in sleep: KB-4480 (held)</span></h3><p>Turn on the network and the story store in the live brain. Feed it short stories. Its next-word guess on unheard story sentences should rise across sleeps.</p><p>Waits for KB-4466 and KB-4482 to pass.</p></div>
+<div class="card"><h3><span class="o-held">4 tests: KB-4474, KB-4468, KB-4470, KB-4472 (held)</span></h3><ul><li>KB-4474: use a new word in the right slot (36 of 60 needed).</li><li>KB-4468: who did what to whom.</li><li>KB-4470: word meaning from facts.</li><li>KB-4472: cause, concepts and logic.</li></ul><p>Tests only read behavior. A fail asks for better brain parts, never a coded skill.</p></div>
+<div class="card"><h3><span class="o-held">Own sentences: KB-4476, then live KB-4484 (held)</span></h3><p>The network helps brainiac build its own replies, so a word can follow a word it never heard it after. Baseline today: 0 of 10 held-out cues.</p><p>KB-4484 then turns this on live and counts how many shown replies are brainiac's own.</p></div>
+</div>
+</section>
+
+<div class="row">
+<section id="s-behind">
+<h2 id="behind">Behind the scenes</h2>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 01:37 PST</span></p>
+<ul>
+<li>brainiac learns its skills itself. Code adds only brain parts: cells, error, reward, replay, sleep.</li>
+<li>Every new part has its own switch, off by default. A pass turns it on.</li>
+<li>Tests run on copies of the brain, with no Claude calls and no local model.</li>
+<li>Each card checks against fake versions: shuffled text, replay skipped, growth off.</li>
+<li>A separate checker tries to break each pass before it counts.</li>
+</ul>
+</section>
+
+<section id="s-where">
+<h2 id="where">Where it lives</h2>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 01:37 PST</span></p>
+<ul>
+<li>Plan: <code>docs/superpowers/specs/2026-11-29-brainiac-next-word-learner-design.md</code> and rule <code>brainiac/docs/rules/kb4464_rule.md</code>.</li>
+<li>Network: <code>brainiac/server/src/nwl.rs</code>, switch <code>BRAINIAC_NWL</code> (not built yet).</li>
+<li>Story store: one new module, switch <code>BRAINIAC_SLEEP_STORY</code> (not built yet).</li>
+<li>Own sentences: switch <code>BRAINIAC_NWL_SAY</code> (not built yet).</li>
+<li>Growth chart data: KB-3808 tool, refreshed with each page publish.</li>
+</ul>
+</section>
+</div>
+
+<div class="row">
+<section id="s-steps">
+<h2 id="steps">All the steps</h2>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 01:37 PST</span></p>
+<div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-queued"></i>queued, not started</span><span><i class="sw sw-held"></i>held by the pause</span></div>
+<ol>
+<li><span class="o-undec">Write the plan (KB-4464): done, other.</span></li>
+<li><span class="o-held">KB-4466 step 0: paper check offline, fixed and growing network (held).</span></li>
+<li><span class="o-held">KB-4482: size the store, build it, test it (held).</span></li>
+<li><span class="o-held">KB-4478 step 0: does a reward reach its turn? (held)</span></li>
+<li><span class="o-held">KB-4466 steps 1-3: build, 6 test arms side by side, save and reload (held).</span></li>
+<li><span class="o-held">KB-4480: learn from stories in live sleep (held).</span></li>
+<li><span class="o-held">KB-4474, KB-4468, KB-4470, KB-4472: the 4 tests (held).</span></li>
+<li><span class="o-held">KB-4476: own sentences on brain copies (held).</span></li>
+<li><span class="o-held">KB-4478 rest: design, build, read the good-or-bad loop (held).</span></li>
+<li><span class="o-held">KB-4484: own sentences live (held).</span></li>
+</ol>
+</section>
+
+<section id="s-next">
+<h2 id="next">What's next</h2>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 01:41 PST</span></p>
+<div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-queued"></i>queued, not started</span><span><i class="sw sw-held"></i>held by the pause</span></div>
+<p><span class="o-held">Held until "resume".</span> The user pause of 2026-11-28 holds every card of this plan. None of them runs now.</p>
+<ol class="next">
+<li><span class="o-held">At resume, side by side:</span> KB-4466 and KB-4482, plus KB-4478 step 0.</li>
+<li><span class="o-held">Then:</span> KB-4480, once KB-4466 and KB-4482 pass.</li>
+<li><span class="o-held">Then the tests:</span> KB-4474, KB-4468, KB-4470, KB-4472, side by side.</li>
+<li><span class="o-held">Then:</span> KB-4476 (after KB-4474 passes), the rest of KB-4478, then KB-4484.</li>
+</ol>
+</section>
+</div>
+
+<section id="s-live">
+<h2 id="live">Using the live brain</h2>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 01:37 PST</span></p>
+<p>Nothing of this plan is live yet. How to open, use and close the live brain is on the <a href="https://mchzimm.github.io/brainiac/eli5-growing-logic.html#try">growing-logic page</a>.</p>
+</section>
+
+<footer>More pictures: <a href="https://mchzimm.github.io/brainiac/">all brainiac pages</a> · <a href="https://mchzimm.github.io/brainiac/eli5-growing-logic.html">growing logic</a> · <a href="https://mchzimm.github.io/brainiac/eli5-client-capabilities.html">client capabilities</a>. Cards behind this page: KB-4464 KB-4466 KB-4468 KB-4470 KB-4472 KB-4474 KB-4476 KB-4478 KB-4480 KB-4482 KB-4484. Also named: KB-4462 (offline test), KB-3808 (growth data).</footer>
+</main>
+</body></html>
