@@ -108,11 +108,71 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <main>
 <h1><a href="https://mchzimm.github.io/brainiac/eli5-growing-logic.html">How does brainiac learn to think for itself?</a></h1>
 <p class="sub">brainiac is a small computer brain that learns from text, the way a child learns from stories. Here is the plan to help it grow its own logic, and where it stands today.</p>
-<p class="upd">Updated <span id="upd">2026-11-28 22:29 PST</span></p>
+<p class="upd">Updated <span id="upd">2026-11-28 22:35 PST</span></p>
 
 <section id="s-idea">
 <h2 id="idea">The big idea</h2>
 <p><b>brainiac grows its own sentence and logic structures.</b> Nobody types the skills in. The code gives it only brain parts: cells, links that get stronger with use, a surprise signal, a reward, replay, sleep, and a place to save. Then it reads stories. Reading makes new cells and new links. One brain file is never wiped; it keeps growing.</p>
+</section>
+
+<section id="try-live">
+<h2 id="try">Try the live brain</h2>
+<p class="sub">As of the restart on 2026-11-28 17:30 PST.</p>
+<div class="card" style="overflow-wrap:anywhere">
+<h3>Start and close</h3>
+<ul>
+<li>You asked on 2026-11-27. Ready as of the restart on 2026-11-28 17:30 PST (pid 1936853, build <code>2760d4b7b</code>).</li>
+<li>To open a window on the running, updated brain: <code>cd ~/Work/growing-brain &amp;&amp; ./brainiac-live.sh</code>. It rebuilds the window program first.</li>
+<li>Closing the window leaves the brain running. Do not use <code>--stop</code>.</li>
+<li>The brain is owned by the Claude session that restarted it: if that session ends, the brain stops. <code>./brainiac-live.sh</code> then starts its own, which stops when you close that window.</li>
+<li>A <code>chat.sh</code> window opened before the 17:30 restart will not reconnect (KB-4262): close it and start it again.</li>
+<li>Your two <code>tail -F</code> log windows can stay open.</li>
+<li>KB-4230 test: counting began again at this restart (0 of 30 replies at the 17:30 PST restart). Your real chat lines from then on count toward the 30 needed by 2026-11-29 22:38 PST. No test lines were sent.</li>
+</ul>
+<h3>Privacy</h3>
+<ul>
+<li><code>chat.sh</code> saves the lines you type under <code>~/.local/state/brainiac/</code>.</li>
+<li>Before typing a password or code, use <code>/privacy on</code> or start with <code>BRAINIAC_CHAT_HISTORY=off</code>.</li>
+<li>The privacy switch stops the brain's own Claude calls.</li>
+</ul>
+<h3>Screen settings</h3>
+<ul>
+<li>The screen is driven by <code>~/.config/brainiac-ui/layout.json</code>. Edits apply while the window is open and are restored on the next start.</li>
+<li>Later rebuilds swap into an open window without closing it. A window from an older build needs one restart.</li>
+<li>Your file (as of that restart) has no <code>"version"</code> field. Deleting chat, lookup, banner, popup, stage or sleep only removes them after you add <code>"version": 2</code> and list every one of those parts you want to keep.</li>
+<li>Your file listed no stage or sleep that day. See <code>brainiac/docs/ui_layout.md</code>.</li>
+</ul>
+<h3>New with the 17:30 PST restart</h3>
+<ul>
+<li>brainiac can answer <code>hi</code> itself instead of showing the helper (on brain copies this took up to 6 asks); <code>hello</code> only part of the time (KB-4384).</li>
+<li>A reply of its own that passed the teacher check keeps that grade across restarts (KB-4316).</li>
+<li>The screen is split into a window program and a worker: a rebuilt window takes over while open, and a broken screen build no longer loses typed keys (KB-4150, KB-4308, KB-4154).</li>
+<li>Screen settings changes show within 2 seconds and cover more panels (KB-4274, KB-4276, KB-4288, KB-4290).</li>
+<li>Up/down arrows in <code>chat.sh</code> now bring back lines after a restart (KB-4346).</li>
+</ul>
+<h3>Already there before</h3>
+<ul>
+<li>Questions with I, me or my are meant to be answered about you, not about brainiac (KB-4268, on by default). Check with "what is my name?".</li>
+<li>From earlier restarts: list-style helper answers (KB-4226) and a guard against helper answers that are only a name (KB-4238).</li>
+<li>Lines typed while the brain sleeps are held and answered after it wakes (KB-4232; held in memory only, up to 32 lines).</li>
+<li>No repeat of your question words at the start of replies (KB-4178).</li>
+<li>The window finds a restarted brain by itself and shows an update notice (KB-4134).</li>
+<li>Typed text and unsent lines survive a close or crash (KB-4146), and typed lines are kept while disconnected.</li>
+<li>Up/down arrows work in <code>chat.sh</code>.</li>
+</ul>
+<h3>Not in yet</h3>
+<ul>
+<li>Learning view (KB-4136).</li>
+<li>Thumbs up/down (KB-4138).</li>
+<li>brainiac asking its own questions is not on live.</li>
+</ul>
+<h3>Known odd points</h3>
+<ul>
+<li>No window test was run for this restart; the new brain was checked without a window.</li>
+<li>Some replies are still odd: KB-4198, KB-4200, KB-4202.</li>
+<li>The start-log line <code>live Claude refused</code> is outdated: it names a counter file retired on purpose, and helper calls are not blocked by it (KB-4160 will fix the message).</li>
+</ul>
+</div>
 </section>
 
 <div class="row">
