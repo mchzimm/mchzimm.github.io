@@ -61,7 +61,7 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
   <h1>brainiac client capabilities</h1>
   <p>brainiac has a window you type in, and a brain program behind it. We want to change both without losing the window or the memory. First: the window screen. Then two ways to change the brain program, A and B.</p>
   <p>Point at a box, tap it, or move to it with the Tab key to see the latest facts.</p>
-  <div class="stamp">updated <span id="upd">2026-11-29 01:28 PST</span></div>
+  <div class="stamp">updated <span id="upd">2026-11-29 01:30 PST</span></div>
   <div class="legend">
     <span class="chip s-done">done</span><span class="chip s-queue">queued</span><span class="chip s-none">no card yet</span><span class="chip s-limit">known limit</span>
   </div>
@@ -128,12 +128,12 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
 <div id="tip" role="tooltip" hidden></div>
 <script>
 "use strict";
-var LABEL={done:["done"],build:["being built"],queue:["queued"],none:["not scheduled"],limit:["known limit","not scheduled"]};
+var LABEL={done:["done"],build:["being built"],queue:["queued"],none:["no card yet"],limit:["known limit","no card yet"]};
 var NOM="Measured: no measurement yet.";
 var A_CARD="Card KB-4352, PASS 11-28 13:32 PST, merged 1ee53afa4. Separate checker, fresh run: steps S0 to S5 passed, 71 checks, 0 failed, 0 Claude calls.";
 var B_CARD="Card KB-4354, PASS 11-29 01:23 PST, merged 4862bf968. Separate checker: steps S0 to S6 passed, 19 of 19 break-the-fix checks red, 0 Claude calls.";
 var NEXT="ETA after current card starts";
-var PACE="About 4 h per card once started (rough: 8 past window cards took 1.2 to 7.3 h, middle 3.8 h).";
+var PACE="About 4 h per card once started (rough: 8 past window and restart cards took 1.2 to 6.6 h, middle about 3.7 h).";
 var TODAY="Re-run today 11-28 11:54 PST at dec7bc20f, machine load 80 to 140 on 16 cores.";
 var BOXES=[
  {g:"w",s:"done",t:"Move, hide or add screen parts without a restart",p:"Change the settings file and save. The open window follows it.",id:"KB-4272 · KB-4274",
