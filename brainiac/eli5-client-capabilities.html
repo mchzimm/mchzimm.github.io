@@ -61,7 +61,7 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
   <h1>brainiac client capabilities</h1>
   <p>brainiac has a window you type in, and a brain program behind it. We want to change both without losing the window or the memory. First: the window screen. Then two ways to change the brain program, A and B.</p>
   <p>Point at a box, tap it, or move to it with the Tab key to see the latest facts.</p>
-  <div class="stamp">updated <span id="upd">2026-11-29 10:34 PST</span></div>
+  <div class="stamp">updated <span id="upd">2026-11-29 10:38 PST</span></div>
   <div class="legend">
     <span class="chip s-done">done</span><span class="chip s-build">being built</span><span class="chip s-queue">queued</span><span class="chip s-none">no card yet</span><span class="chip s-limit">known limit</span>
   </div>
@@ -166,11 +166,11 @@ var BOXES=[
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4500, in Backlog, no verdict.","Follow-up of KB-4494.","On a floating workspace a window that was not maximized can sit partly off screen: measured at [-24,-11] with the maximize step removed.",NOM]},
  {g:"wl",s:"done",t:"Checked in a real window",p:"Agents ran it in a real window on a hidden workspace. It passed.",id:"KB-4490",
   tip:["Card KB-4490: PASS 11-29 04:09 PST, merged 11c1085d8.","3 of 3 test runs passed; 78 result rows, 0 false.","7 of 7 break-the-fix checks red.","Client tests: 559 passed.","Also fixes the two red code-scan tests from KB-4494.","Follow-up: KB-4514."]},
- {g:"w",s:"done",t:"The window check tools report failures correctly",p:"A failed removal step now reads failed. The real-window steps were not run after this fix.",id:"KB-4514",
+ {g:"wl",s:"done",t:"The window check tools report failures correctly",p:"A failed removal step now reads failed. The real-window steps were not run after this fix.",id:"KB-4514",
   tip:["Card KB-4514: PASS 11-29 10:24 PST, merged 527a3e852.","Script test: 28 of 28 pass; break-the-fix checks red.","One rework and one added check, by separate checkers.","Not run: the three real-window steps."]},
  {g:"wl",s:"done",t:"A failed two-build test says why",p:"If building the second program fails, the test message now shows the cause.",id:"KB-4528",
   tip:["Card KB-4528: PASS 11-29 10:11 PST, merged 6a5fdb322.","Separate checker: 4 of 4 tests pass; break-the-fix checks F1 and F2 red.","Limit: no standing test checks that the swap test uses the new message helper (checked by hand only)."]},
- {g:"w",s:"done",t:"The command menu covers settings-file notes",p:"On the test and sleep screens the open menu now hides the note under it. The live screen is a separate card.",id:"KB-4530",
+ {g:"wl",s:"done",t:"The command menu covers settings-file notes",p:"On the test and sleep screens the open menu now hides the note under it. The live screen is a separate card.",id:"KB-4530",
   tip:["Card KB-4530: PASS 11-29 10:28 PST, merged 80bc13b6e.","Note pixels inside the open menu: 1948 to 2068 before, 0 after.","30 pictures with the menu closed or no note: unchanged. 376 unit tests pass.","Follow-up: KB-4534."]},
  {g:"wl",s:"limit",l:["known limit","queued"],t:"Live screen: a note shows through the menu",p:"On the live screen a settings-file note still shows through the open command menu.",id:"KB-4534",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4534, in Backlog, no verdict.","Measured 1922 to 2068 note pixels in the menu at three window sizes.","Found by the KB-4530 checker; older behavior."]},
