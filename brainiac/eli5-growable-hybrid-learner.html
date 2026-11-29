@@ -65,7 +65,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <main>
 <h1><a href="https://mchzimm.github.io/brainiac/eli5-growable-hybrid-learner.html">brainiac's growable hybrid learner</a></h1>
 <p class="sub">A new way for brainiac to learn sentences: one network that guesses the next word, learns from its misses, and grows its own cells. It works beside the word memory brainiac already has.</p>
-<p class="upd">Page updated <span id="upd">2026-11-29 12:02 PST</span></p>
+<p class="upd">Page updated <span id="upd">2026-11-29 12:32 PST</span></p>
 
 <div class="row">
 <section id="s-idea">
@@ -80,7 +80,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 
 <section id="s-now">
 <h2 id="now">Where it stands</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 12:02 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 12:32 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="card">
 <p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? About Sun Nov 29, 2:30 PM PST.</b> A rough guess, and only if every step passes. 8 of 9 steps are finished. It adds up the longest chain of steps left: past card times (typical 2.35 hours, 23 cards) and plain guesses, including the live restart and several live sleeps.</p>
@@ -93,8 +93,10 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <li><span class="o-pass">KB-4482 passed.</span> The story store for sleep is merged. On in the live brain since 11:45 PST.</li>
 <li><span class="o-pass">KB-4508 passed.</span> Backup and restore now carry the story store files.</li>
 <li><span class="o-run">Now: KB-4480, learner on in the live brain since 11:45 PST; 19,478 story sentences loaded. Not a pass yet.</span></li>
-<li><span class="o-run">Early read, 69 sleeps: 2,001 of 18,801 next words right (10.6%).</span></li>
-<li><span class="o-run">Timed reads running: about 12:05 and 12:50 PST.</span></li>
+<li><span class="o-run">Early read, 69 sleeps: 2,001 of 18,801 next words right on held-out story sentences (10.6%).</span></li>
+<li><span class="o-run">Read 1, 636 sleeps (first full pass): 2,816 of 20,675 (13.6%).</span></li>
+<li><span class="o-run">Read 2, 1,119 sleeps: 3,135 of 20,675 (15.2%).</span></li>
+<li><span class="o-run">Read 3 about 12:51 PST. Passing needs it above read 1, plus the other checks. Still running.</span></li>
 <li><span class="o-run">KB-4526 test fix: checked, not merged.</span></li>
 <li><span class="o-queued">KB-4542 filed: two small test fixes.</span></li>
 <li><span class="o-queued">KB-4478 first step finished; the rest is queued.</span> In a planted test a reward reached the reply it judged. Live it reached 0 of 17.</li>
@@ -301,11 +303,11 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 
 <section id="s-next">
 <h2 id="next">What's next</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 12:02 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 12:32 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <p><span class="o-run">Now:</span> KB-4480 timed reads on live-brain copies.</p>
 <ol class="next">
-<li><span class="o-run">Next:</span> reads about 12:05 and 12:50 PST, then the KB-4480 verdict.</li>
+<li><span class="o-run">Next:</span> read 3 about 12:51 PST, then the KB-4480 verdict.</li>
 <li><span class="o-queued">Then the tests:</span> KB-4474, KB-4468, KB-4470, KB-4472, side by side. Also KB-4522: learner helps pick words.</li>
 <li><span class="o-queued">Then:</span> KB-4476 (after KB-4474 passes), the rest of KB-4478, then KB-4484 (needs KB-4522 too).</li>
 </ol>
