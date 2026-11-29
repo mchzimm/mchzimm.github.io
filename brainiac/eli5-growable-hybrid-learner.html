@@ -64,7 +64,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <main>
 <h1><a href="https://mchzimm.github.io/brainiac/eli5-growable-hybrid-learner.html">brainiac's growable hybrid learner</a></h1>
 <p class="sub">A new way for brainiac to learn sentences: one network that guesses the next word, learns from its misses, and grows its own cells. It works beside the word memory brainiac already has.</p>
-<p class="upd">Page updated <span id="upd">2026-11-29 08:18 PST</span></p>
+<p class="upd">Page updated <span id="upd">2026-11-29 08:32 PST</span></p>
 
 <div class="row">
 <section id="s-idea">
@@ -79,16 +79,16 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 
 <section id="s-now">
 <h2 id="now">Where it stands</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 08:18 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 08:32 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="card">
-<p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? About Sun Nov 29, 12:30 PM PST.</b> A rough guess, and only if every step passes. 5 of 9 steps are finished. It adds up the longest chain of steps left: past card times (typical 2.15 hours, 20 cards) and plain guesses, including the live restart and several live sleeps.</p>
+<p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? On hold since 08:18 PST on Sun Nov 29: test runs wait for the live brain to come back after the computer froze. If runs restart by 09:00 PST, about 1:30 PM PST, only if every step passes (rough guess).</b></p>
 <ul>
 <li><span class="o-fail">KB-4466 failed its first check.</span> Combined with the core it got 60 of 100 unheard pairs right; the line is 70. The learner alone got 72, the core alone 51.</li>
 <li><span class="o-fail">KB-4510 failed: one of two runs passed.</span> The other got 748 ordinary picks against 762 for the core alone.</li>
 <li><span class="o-fail">KB-4512 failed: the stronger-learner path did not work.</span> Best other way got 342 right, the line was 398.</li>
 <li><span class="o-undec">KB-4516 closed with no read.</span> The pick was the plain learner, so nothing new to test.</li>
-<li><span class="o-run">Now: KB-4520.</span> Learning from stories goes first: the new part learns in sleep and does not change replies yet. Built in a side branch, not merged. Its planted toy test passed: 48 of 48 next words after sleep replay, far better than learning once or from shuffled text. The computer froze at 07:18 PST and restarted, so the learning test runs are being redone. Live brainiac is down for now. The card is not decided; learning is not shown yet.</li>
+<li><span class="o-run">Now: KB-4520.</span> Learning from stories goes first: the new part learns in sleep and does not change replies yet. Built in a side branch, not merged. Its planted toy test passed: 48 of 48 next words after sleep replay, far better than learning once or from shuffled text. The computer froze at 07:18 PST and restarted, so the learning test runs are paused until the live brain is back. Live brainiac is down for now. The card is not decided; learning is not shown yet.</li>
 <li><span class="o-pass">KB-4482 passed.</span> The story store for sleep is merged. It is not on in the live brain yet.</li>
 <li><span class="o-pass">KB-4508 passed.</span> Backup and restore now carry the story store files.</li>
 <li><span class="o-queued">KB-4480 queued.</span> Its switch-on rule is written: no new stories are fed until its learning reading is done.</li>
