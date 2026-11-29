@@ -61,7 +61,7 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
   <h1>brainiac client capabilities</h1>
   <p>brainiac has a window you type in, and a brain program behind it. We want to change both without losing the window or the memory. First: the window screen. Then two ways to change the brain program, A and B.</p>
   <p>Point at a box, tap it, or move to it with the Tab key to see the latest facts.</p>
-  <div class="stamp">updated <span id="upd">2026-11-29 10:38 PST</span></div>
+  <div class="stamp">updated <span id="upd">2026-11-29 11:02 PST</span></div>
   <div class="legend">
     <span class="chip s-done">done</span><span class="chip s-build">being built</span><span class="chip s-queue">queued</span><span class="chip s-none">no card yet</span><span class="chip s-limit">known limit</span>
   </div>
@@ -135,8 +135,8 @@ var B_CARD="Card KB-4354, PASS 11-29 01:23 PST, merged 4862bf968. Separate check
 var NEXT="ETA after current card starts";
 var PACE="About 4 h per card once started (rough: 10 past window and restart cards took 0.3 to 7.3 h, middle about 3.7 h).";
 var TODAY="Re-run today 11-28 11:54 PST at dec7bc20f, machine load 80 to 140 on 16 cores.";
-var ETA3="ETA: about 11-29 12:00 PST (rough guess)";
-var BASIS3="Why: started 11-29 10:30 PST. From start to pass today: KB-4514 33 min, KB-4530 37 min. 10 older window and restart cards took 0.3 to 7.3 h.";
+var ETA3="ETA: about 11-29 11:40 PST (rough guess)";
+var BASIS3="Why: started 11-29 10:30 PST; the fix is committed, checks not finished. From start to pass today: KB-4514 33 min, KB-4530 37 min.";
 var BOXES=[
  {g:"w",s:"done",t:"Move, hide or add screen parts without a restart",p:"Change the settings file and save. The open window follows it.",id:"KB-4272 · KB-4274",
   tip:["KB-4272: PASS 11-28 03:08 PST; 383 tests pass, 0 fail, 3 skipped; 21 of 21 break-the-fix checks red.","KB-4274: PASS 11-28 09:14 PST, merged 1592edd7a; 494 pass, 0 fail, 3 skipped, 0 warnings.",TODAY,"File edits shown on screen: 4 of 4 and 12 of 12; slowest 557 ms.","Goal run 11-28 at 3ba3ba1e3, same processes: add 424 ms, remove 343 ms, move 323 ms.","Keys lost: 0. Typed text and selection kept.","Limit: today's run used a test host inside one process, not the separate screen program. That path is covered by restart tests and the default swap run.","Noted at the first pass: with a silent or missing brain, a change shows only at the next redraw."]},
@@ -173,9 +173,9 @@ var BOXES=[
  {g:"wl",s:"done",t:"The command menu covers settings-file notes",p:"On the test and sleep screens the open menu now hides the note under it. The live screen is a separate card.",id:"KB-4530",
   tip:["Card KB-4530: PASS 11-29 10:28 PST, merged 80bc13b6e.","Note pixels inside the open menu: 1948 to 2068 before, 0 after.","30 pictures with the menu closed or no note: unchanged. 376 unit tests pass.","Follow-up: KB-4534."]},
  {g:"wl",s:"limit",l:["known limit","queued"],t:"Live screen: a note shows through the menu",p:"On the live screen a settings-file note still shows through the open command menu.",id:"KB-4534",
-  eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4534, in Backlog, no verdict.","Measured 1922 to 2068 note pixels in the menu at three window sizes.","Found by the KB-4530 checker; older behavior."]},
+  eta:NEXT,basis:"Waits for KB-4532. "+PACE,tip:["Card KB-4534, in Backlog, no verdict.","Measured 1922 to 2068 note pixels in the menu at three window sizes.","Found by the KB-4530 checker; older behavior."]},
  {g:"wl",s:"limit",l:["known limit","queued"],t:"Copying a covered note line may repeat it",p:"While a moved command menu covers part of a file note, a mouse copy of that line may repeat it.",id:"KB-4532",
-  eta:NEXT,basis:"Queued; the wait for KB-4530 is over. "+PACE,tip:["Card KB-4532, in Backlog, no verdict.","Found by the KB-4530 builder by reading code.",NOM]},
+  eta:NEXT,basis:"Waits for KB-4310. "+PACE,tip:["Card KB-4532, in Backlog, no verdict.","Found by the KB-4530 builder by reading code.",NOM]},
  {g:"wl",s:"limit",l:["known limit","queued"],t:"Resizing the status part trims a label",p:"About 1 px comes off the top outline of the claude call label.",id:"KB-4506",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4506, in Backlog, no verdict.","Found by the KB-4306 checker.","Label box 33.5 high, status slot 31.25."]},
  {g:"wl",s:"limit",l:["known limit","no card yet"],t:"Only fixed kinds of parts",p:"14 fixed kinds. No settings for style or actions.",id:"goal check",
