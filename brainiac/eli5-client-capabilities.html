@@ -61,7 +61,7 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
   <h1>brainiac client capabilities</h1>
   <p>brainiac has a window you type in, and a brain program behind it. We want to change both without losing the window or the memory. First: the window screen. Then two ways to change the brain program, A and B.</p>
   <p>Point at a box, tap it, or move to it with the Tab key to see the latest facts.</p>
-  <div class="stamp">updated <span id="upd">2026-11-29 03:22 PST</span></div>
+  <div class="stamp">updated <span id="upd">2026-11-29 03:25 PST</span></div>
   <div class="legend">
     <span class="chip s-done">done</span><span class="chip s-build">being built</span><span class="chip s-queue">queued</span><span class="chip s-none">no card yet</span><span class="chip s-limit">known limit</span>
   </div>
@@ -71,7 +71,7 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
 <section id="gw">
   <div class="eyebrow">window · screen</div>
   <h2>Window screen: change while open</h2>
-  <p>Like moving furniture while you stay in the room. Goal claimed 11-28 17:00 PST: a settings file sets the layout; add, remove and move apply while it runs; it comes back on the next start; a broken file keeps your last good screen with a one-line error; a rebuilt window program takes over the running window. The limits are listed below. Brain restarted 17:30 PST 11-28 (build 2760d4b7b); a window next opened with ./brainiac-live.sh rebuilds first and gets these changes. Checked 11-29: your live window program equals the current build, so the window needs no switch. A real-window check by agents is being built.</p>
+  <p>Like moving furniture while you stay in the room. Goal claimed 11-28 17:00 PST: a settings file sets the layout; add, remove and move apply while it runs; it comes back on the next start; a broken file keeps your last good screen with a one-line error; a rebuilt window program takes over the running window. The limits are listed below. Brain restarted 17:30 PST 11-28 (build 2760d4b7b); a window next opened with ./brainiac-live.sh rebuilds first and gets these changes. Checked 11-29 03:25 PST: no window was seen running, and the built window program is older than today’s window changes. They take effect at the next window start. A real-window check by agents is being built.</p>
   <div class="count" id="count-w"></div>
   <div class="bar" aria-hidden="true"><i id="bar-w"></i></div>
   <div class="grid" id="grid-w"></div>
@@ -152,7 +152,7 @@ var BOXES=[
   tip:["Card KB-4420: PASS 11-29 02:29 PST, merged c559e3527.","225 tests pass, 0 fail; 7 of 7 break-the-fix checks red.","The first try failed; that read stays on record."]},
  {g:"w",s:"queue",t:"A new window kind shows with an old settings file",p:"A later build's new window may stay hidden if you already have a settings file. To be proven by a run first.",id:"KB-4406",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4406, in Backlog, no verdict.","Read from code, not run.",NOM]},
- {g:"w",s:"done",t:"Move the parts inside the test and sleep screens",p:"You can move, hide and resize the small parts while the window is open. They come back that way on the next start.",id:"KB-4306",
+ {g:"w",s:"done",t:"Move the parts inside the test and sleep screens",p:"You can move, hide and resize the small parts while the window is open. They come back that way on the next start. It takes effect at the next window start.",id:"KB-4306",
   tip:["Card KB-4306: PASS 11-29 03:15 PST, merged a11da07bf.","Separate checker: 452 tests pass, 0 fail; merged code 466 pass with only the 2 known main failures (KB-4494); 9 of 9 break-the-fix checks red; 0 warnings.","Follow-up: KB-4506."]},
  {g:"w",s:"queue",t:"Text notes on the test and sleep screens",p:"A note added in the settings file should show on those screens too, not only the live screen.",id:"KB-4312",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4312, in Backlog, no verdict.","Board note: queued after KB-4274, which is done.",NOM]},
@@ -195,7 +195,7 @@ var BOXES=[
  {g:"a",s:"done",t:"A new program that fails a health check is rolled back",p:"If the new program starts but then fails a check, the old one comes back.",id:"KB-4382",
   tip:["Card KB-4382, PASS 11-28 20:29 PST, merged 7b0256cd0.","Separate checker: steps S0 to S7 passed, 8 of 8.","15 of 15 break-tests turned red on their own check.","0 Claude calls.","No switch of the live brain was done in this card.","Limit: the try on a copy checks only the main memory file."]},
  {g:"a",s:"queue",t:"Switch the running live brain over",p:"One managed restart to a build that can swap programs in place. It waits for turn-on-by-default.",id:"KB-4492",
-  eta:NEXT,basis:"Waits for KB-4486. "+PACE,tip:["Card KB-4492, in Backlog, no verdict.","Not needed today: the live brain differs from the current code only by the off-by-default KB-4354 part.","The window needs no switch: your live window program equals the current build."]},
+  eta:NEXT,basis:"Waits for KB-4486. "+PACE,tip:["Card KB-4492, in Backlog, no verdict.","Not needed today: the live brain differs from the current code only by the off-by-default KB-4354 part.","The window changes of 11-29 take effect at the next window start."]},
  {g:"l",s:"limit",l:["known limit","queued"],t:"A line can be lost or sent twice",p:"If the connection drops at just the wrong moment.",id:"KB-4158",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4158, in Backlog, no verdict.","Found by KB-4144.","Needs a message number from the window and a receipt from the brain.","Board note: waits for KB-4134 and KB-4146 part 2; both are now in Done.",NOM]},
  {g:"l",s:"limit",l:["known limit","queued"],t:"One kind of reply can go missing",p:"After a restart, a reply for a turn the window does not know yet is not shown.",id:"KB-4196",
