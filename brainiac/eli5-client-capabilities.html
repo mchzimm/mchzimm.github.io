@@ -61,11 +61,11 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
   <h1>brainiac client capabilities</h1>
   <p>brainiac has a window you type in, and a brain program behind it. We want to change both without losing the window or the memory. First: the window screen. Then two ways to change the brain program, A and B.</p>
   <p>Point at a box, tap it, or move to it with the Tab key to see the latest facts.</p>
-  <div class="stamp">updated <span id="upd">2026-11-29 11:47 PST</span></div>
+  <div class="stamp">updated <span id="upd">2026-11-29 12:02 PST</span></div>
   <div class="legend">
     <span class="chip s-done">done</span><span class="chip s-build">being built</span><span class="chip s-queue">queued</span><span class="chip s-none">no card yet</span><span class="chip s-limit">known limit</span>
   </div>
-  <p class="basis">All times are PST. Passed 11-29: turn-on-by-default (KB-4486) and the test message fix (KB-4528). Also passed: the window check tool fixes (KB-4514) and the command menu fix (KB-4530). Also passed: the highlight fix (KB-4310). The copy fix (KB-4532) is being built. The real brain has the in-place swap on since the 11:45 restart. Times are rough guesses.</p>
+  <p class="basis">All times are PST. Passed 11-29: turn-on-by-default (KB-4486) and the test message fix (KB-4528). Also passed: the window check tool fixes (KB-4514) and the command menu fix (KB-4530). Also passed: the highlight fix (KB-4310). The copy fix (KB-4532) is being built. The real brain moved to the swap-capable build at the 11:45 restart (KB-4492, passed); no in-place swap has run on it yet. Times are rough guesses.</p>
 </header>
 
 <section id="gw">
@@ -214,8 +214,8 @@ var BOXES=[
   tip:[A_CARD,"Separate checker, step S2 (checks C1, C2, C3): 26 checks passed.","C3: the new brain has a live owner, and losing the owner still stops it."]},
  {g:"a",s:"done",t:"A new program that fails a health check is rolled back",p:"If the new program starts but then fails a check, the old one comes back.",id:"KB-4382",
   tip:["Card KB-4382, PASS 11-28 20:29 PST, merged 7b0256cd0.","Separate checker: steps S0 to S7 passed, 8 of 8.","15 of 15 break-tests turned red on their own check.","0 Claude calls.","No switch of the live brain was done in this card.","Limit: the try on a copy checks only the main memory file."]},
- {g:"a",s:"queue",t:"Switch the running live brain over",p:"The 11:45 restart put the running brain on a build that can swap programs in place. This card is not closed.",id:"KB-4492",
-  eta:"ETA: no time yet",basis:"Why: it rode the 11-29 11:45 PST restart; its own checks have no verdict.",tip:["Card KB-4492, in Backlog, no verdict.","Core log: in-place swap on by default, 11-29 11:45 PST.","The same restart turned on story learning (KB-4480): read window open, no verdict."]},
+ {g:"a",s:"done",t:"Switch the running live brain over",p:"The live brain moved to a build that can swap programs in place. No in-place swap has run on it yet.",id:"KB-4492",
+  tip:["Card KB-4492: PASS 11-29 11:53 PST; live restart 11:45 PST, build d0a590ee5.","In-place swap switched on; 0 panics, 0 lock refusals.","Stop and start with a backup; the KB-4352 restart tool was not used.","Rule file and part of the checks came after the restart.","9 core tests are red (KB-4422); 5 are on a live path not shown clean."]},
  {g:"l",s:"limit",l:["known limit","queued"],t:"A line can be lost or sent twice",p:"If the connection drops at just the wrong moment.",id:"KB-4158",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4158, in Backlog, no verdict.","Found by KB-4144.","Needs a message number from the window and a receipt from the brain.","Board note: waits for KB-4134 and KB-4146 part 2; both are now in Done.",NOM]},
  {g:"l",s:"limit",l:["known limit","queued"],t:"One kind of reply can go missing",p:"After a restart, a reply for a turn the window does not know yet is not shown.",id:"KB-4196",
