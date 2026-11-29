@@ -61,11 +61,11 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
   <h1>brainiac client capabilities</h1>
   <p>brainiac has a window you type in, and a brain program behind it. We want to change both without losing the window or the memory. First: the window screen. Then two ways to change the brain program, A and B.</p>
   <p>Point at a box, tap it, or move to it with the Tab key to see the latest facts.</p>
-  <div class="stamp">updated <span id="upd">2026-11-29 01:35 PST</span></div>
+  <div class="stamp">updated <span id="upd">2026-11-29 02:32 PST</span></div>
   <div class="legend">
     <span class="chip s-done">done</span><span class="chip s-build">being built</span><span class="chip s-queue">queued</span><span class="chip s-none">no card yet</span><span class="chip s-limit">known limit</span>
   </div>
-  <p class="basis">All times are PST. Three window cards are being built (11-29), other open work waits. Times are rough guesses.</p>
+  <p class="basis">All times are PST. Three window cards are in progress (11-29), other open work waits. Times are rough guesses.</p>
 </header>
 
 <section id="gw">
@@ -135,8 +135,6 @@ var B_CARD="Card KB-4354, PASS 11-29 01:23 PST, merged 4862bf968. Separate check
 var NEXT="ETA after current card starts";
 var PACE="About 4 h per card once started (rough: 8 past window and restart cards took 1.2 to 6.6 h, middle about 3.7 h).";
 var TODAY="Re-run today 11-28 11:54 PST at dec7bc20f, machine load 80 to 140 on 16 cores.";
-var RUN="ETA: about 11-29 05:34 PST (rough guess)";
-var RUNB="Why: started 11-29 01:34 PST; about 4 h per card (rough).";
 var BOXES=[
  {g:"w",s:"done",t:"Move, hide or add screen parts without a restart",p:"Change the settings file and save. The open window follows it.",id:"KB-4272 · KB-4274",
   tip:["KB-4272: PASS 11-28 03:08 PST; 383 tests pass, 0 fail, 3 skipped; 21 of 21 break-the-fix checks red.","KB-4274: PASS 11-28 09:14 PST, merged 1592edd7a; 494 pass, 0 fail, 3 skipped, 0 warnings.",TODAY,"File edits shown on screen: 4 of 4 and 12 of 12; slowest 557 ms.","Goal run 11-28 at 3ba3ba1e3, same processes: add 424 ms, remove 343 ms, move 323 ms.","Keys lost: 0. Typed text and selection kept.","Limit: today's run used a test host inside one process, not the separate screen program. That path is covered by restart tests and the default swap run.","Noted at the first pass: with a silent or missing brain, a change shows only at the next redraw."]},
@@ -147,21 +145,23 @@ var BOXES=[
  {g:"w",s:"done",t:"A broken new screen program cannot hurt",p:"If the new screen part breaks, crashes or hangs, your typing is kept and the window stays open. An error line tells you.",id:"KB-4154",
   tip:["Card KB-4154: PASS 11-28 14:25 PST, merged 0f7e343f9.","Separate checker: all 10 break-the-fix checks and 2 controls turned red, as they should.","Merged code: 0 build warnings; 511 tests pass, 0 fail, 6 skipped; 0 start warnings.","The first try failed at step S5 (12:11 PST); that read stays on record.","A restart check that failed once did not fail again in 6 full test runs; watch card KB-4364 stays open."]},
  {g:"w",s:"done",t:"A broken settings file keeps your last good screen",p:"A broken file at start loads the last good screen with a one-line error. An unknown field or kind is named.",id:"KB-4402",
-  tip:["Card KB-4402: PASS 11-28 16:17 PST, merged 485270de0.","524 tests pass, 0 fail, 6 skipped, 0 warnings.","Separate checker: S1 to S7 turned red as they should; C1 to C7 passed.","Hidden panel texts: 0 of 32, 44, 60 and 88 at 900x620, 760x700, 1280x800 and 900x1000.","Real run with no window shown, quit and start on a broken file: added and moved parts shown, file unchanged.","Limit: a value of the wrong type still says bad JSON (KB-4420).","Limit: the reset of the last-good-copy wording has no test (KB-4420).","Limit: a window narrower than about 733 px cuts the error reason.","Your real layout has had a last-good copy since 11-28 18:24."]},
+  tip:["Card KB-4402: PASS 11-28 16:17 PST, merged 485270de0.","524 tests pass, 0 fail, 6 skipped, 0 warnings.","Separate checker: S1 to S7 turned red as they should; C1 to C7 passed.","Hidden panel texts: 0 of 32, 44, 60 and 88 at 900x620, 760x700, 1280x800 and 900x1000.","Real run with no window shown, quit and start on a broken file: added and moved parts shown, file unchanged.","Wrong-value wording and its missing test: done in KB-4420.","Limit: a window narrower than about 733 px cuts the error reason.","Your real layout has had a last-good copy since 11-28 18:24."]},
  {g:"w",s:"queue",t:"The normal tests swap two different screen builds",p:"Today the normal tests swap the same build only.",id:"KB-4404",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4404, in Backlog, no verdict.","The different-build tests are off by default; they pass when run by hand.","Manual run 11-28 at 3ba3ba1e3: 5 of 6 skipped tests ran ok; the 6th is a helper with no product check."]},
- {g:"w",s:"build",t:"A wrong kind of value is named correctly",p:"Today it says the file is broken, though the file reads fine. One wording reset also needs a test.",id:"KB-4420",
-  eta:RUN,basis:RUNB,tip:["Card KB-4420, In Progress since 11-29 01:34 PST, no verdict.","Found by the KB-4402 break-test.","Rule first, builder in its own work copy.",NOM]},
+ {g:"w",s:"done",t:"A wrong kind of value is named correctly",p:"The error line now names the wrong value. It takes effect at the next window start.",id:"KB-4420",
+  tip:["Card KB-4420: PASS 11-29 02:29 PST, merged c559e3527.","225 tests pass, 0 fail; 7 of 7 break-the-fix checks red.","The first try failed; that read stays on record."]},
  {g:"w",s:"queue",t:"A new window kind shows with an old settings file",p:"A later build's new window may stay hidden if you already have a settings file. To be proven by a run first.",id:"KB-4406",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4406, in Backlog, no verdict.","Read from code, not run.",NOM]},
  {g:"w",s:"build",t:"Move the parts inside the test and sleep screens",p:"Today each of those screens moves as one block. Each small part inside will move or hide.",id:"KB-4306",
-  eta:RUN,basis:RUNB,tip:["Card KB-4306, In Progress since 11-29 01:34 PST, no verdict.","Rule first, then build.",NOM]},
+  eta:"ETA: about 11-29 02:55 PST (rough guess)",basis:"Why: build finished, separate check running.",tip:["Card KB-4306, In Progress since 11-29 01:34 PST, no verdict.","Builder done; being verified.",NOM]},
  {g:"w",s:"queue",t:"Text notes on the test and sleep screens",p:"A note added in the settings file should show on those screens too, not only the live screen.",id:"KB-4312",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4312, in Backlog, no verdict.","Board note: queued after KB-4274, which is done.",NOM]},
  {g:"w",s:"queue",t:"Keep the highlight on all selected words",p:"If you select words outside the chat, a swap or restart keeps the copied text but the highlight disappears.",id:"KB-4310",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4310, in Backlog, no verdict.","Seen again across a window restart (11-28 08:59 PST): saved data equal, highlight picture differs.","Board note: queued after KB-4308, which is done.",NOM]},
- {g:"wl",s:"build",t:"Checked in a real window",p:"Agents have only run it with no window shown. The real-window check is being built.",id:"KB-4490",
-  eta:RUN,basis:RUNB,tip:["Card KB-4490, In Progress since 11-29 01:34 PST, no verdict.","To check: add, remove, move, restore on restart and screen-part swap, on a copy of the data.",NOM]},
+ {g:"w",s:"build",t:"The window fills the screen below the top bar",p:"On Linux it should fill that space, also when an older window size was saved.",id:"KB-4494",
+  eta:"ETA: about 11-29 02:50 PST (rough guess)",basis:"Why: second round is being checked.",tip:["Card KB-4494, In Progress since 11-29 01:40 PST, no verdict.","The first round missed its target line; round 2 is being verified.",NOM]},
+ {g:"wl",s:"build",t:"Checked in a real window",p:"Agents have only run it with no window shown. The real-window check is built, not yet verified.",id:"KB-4490",
+  eta:"ETA: about 11-29 03:40 PST (rough guess)",basis:"Why: waits for KB-4494 to merge, then is verified.",tip:["Card KB-4490, In Progress since 11-29 01:34 PST, no verdict.","To check: add, remove, move, restore on restart and screen-part swap, on a copy of the data.",NOM]},
  {g:"wl",s:"limit",l:["known limit","no card yet"],t:"Only fixed kinds of parts",p:"14 fixed kinds. No settings for style or actions.",id:"goal check",
   eta:NEXT,basis:"No card yet.",tip:["The settings file places and hides parts; it cannot set style or actions.",NOM]},
  {g:"wl",s:"limit",l:["known limit","no card yet"],t:"A new kind needs a rebuild",p:"The window program must be rebuilt to add a new kind of part.",id:"goal check",
