@@ -61,11 +61,11 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
   <h1>brainiac client capabilities</h1>
   <p>brainiac has a window you type in, and a brain program behind it. We want to change both without losing the window or the memory. First: the window screen. Then two ways to change the brain program, A and B.</p>
   <p>Point at a box, tap it, or move to it with the Tab key to see the latest facts.</p>
-  <div class="stamp">updated <span id="upd">2026-11-29 02:45 PST</span></div>
+  <div class="stamp">updated <span id="upd">2026-11-29 03:22 PST</span></div>
   <div class="legend">
     <span class="chip s-done">done</span><span class="chip s-build">being built</span><span class="chip s-queue">queued</span><span class="chip s-none">no card yet</span><span class="chip s-limit">known limit</span>
   </div>
-  <p class="basis">All times are PST. Two window cards are in progress (11-29), other open work waits. Times are rough guesses.</p>
+  <p class="basis">All times are PST. One window card (KB-4490) and one brain program card (KB-4486) are in progress (11-29), other open work waits. Times are rough guesses.</p>
 </header>
 
 <section id="gw">
@@ -152,18 +152,20 @@ var BOXES=[
   tip:["Card KB-4420: PASS 11-29 02:29 PST, merged c559e3527.","225 tests pass, 0 fail; 7 of 7 break-the-fix checks red.","The first try failed; that read stays on record."]},
  {g:"w",s:"queue",t:"A new window kind shows with an old settings file",p:"A later build's new window may stay hidden if you already have a settings file. To be proven by a run first.",id:"KB-4406",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4406, in Backlog, no verdict.","Read from code, not run.",NOM]},
- {g:"w",s:"build",t:"Move the parts inside the test and sleep screens",p:"Today each of those screens moves as one block. Each small part inside will move or hide.",id:"KB-4306",
-  eta:"ETA: about 11-29 02:55 PST (rough guess)",basis:"Why: build finished, separate check running.",tip:["Card KB-4306, In Progress since 11-29 01:34 PST, no verdict.","Builder done; being verified.",NOM]},
+ {g:"w",s:"done",t:"Move the parts inside the test and sleep screens",p:"You can move, hide and resize the small parts while the window is open. They come back that way on the next start.",id:"KB-4306",
+  tip:["Card KB-4306: PASS 11-29 03:15 PST, merged a11da07bf.","Separate checker: 452 tests pass, 0 fail; merged code 466 pass with only the 2 known main failures (KB-4494); 9 of 9 break-the-fix checks red; 0 warnings.","Follow-up: KB-4506."]},
  {g:"w",s:"queue",t:"Text notes on the test and sleep screens",p:"A note added in the settings file should show on those screens too, not only the live screen.",id:"KB-4312",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4312, in Backlog, no verdict.","Board note: queued after KB-4274, which is done.",NOM]},
  {g:"w",s:"queue",t:"Keep the highlight on all selected words",p:"If you select words outside the chat, a swap or restart keeps the copied text but the highlight disappears.",id:"KB-4310",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4310, in Backlog, no verdict.","Seen again across a window restart (11-28 08:59 PST): saved data equal, highlight picture differs.","Board note: queued after KB-4308, which is done.",NOM]},
  {g:"w",s:"done",t:"The window fills the screen below the top bar",p:"On Linux it now fills that space. It takes effect at the next window start.",id:"KB-4494",
-  tip:["Card KB-4494: PASS 11-29 02:44 PST, merged 4e387ee84.","Separate checker: 252 tests pass, 0 fail, 3 skipped, 0 warnings; 7 unit and 2 window break-the-fix checks red.","Tiled: content at [2,28], 1276x690.","Floating mode keeps the system title bar (content [2,58], 1276x660).","The first round missed its target line; that read stays on record."]},
+  tip:["Card KB-4494: PASS 11-29 02:44 PST, merged 4e387ee84.","Separate checker: 252 tests pass, 0 fail, 3 skipped, 0 warnings; 7 unit and 2 window break-the-fix checks red.","Tiled: content at [2,28], 1276x690.","Floating mode keeps the system title bar (content [2,58], 1276x660).","The first round missed its target line; that read stays on record.","Two client code-scan tests are red on main from this card; the fix rides KB-4490."]},
  {g:"w",s:"queue",t:"Fill the screen again after un-maximize",p:"After you un-maximize the window, it does not fill the screen again.",id:"KB-4500",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4500, in Backlog, no verdict.","Follow-up of KB-4494.","On a floating workspace a window that was not maximized can sit partly off screen: measured at [-24,-11] with the maximize step removed.",NOM]},
  {g:"wl",s:"build",t:"Checked in a real window",p:"Agents have only run it with no window shown. The real-window check is built and being rerun.",id:"KB-4490",
-  eta:"ETA: about 11-29 03:30 PST (rough guess)",basis:"Why: moved onto the KB-4494 change, rerunning now.",tip:["Card KB-4490, In Progress since 11-29 01:34 PST, no verdict.","To check: add, remove, move, restore on restart and screen-part swap, on a copy of the data.",NOM]},
+  eta:"ETA: about 11-29 04:00 PST (rough guess)",basis:"Why: moved onto the KB-4494 change, rerunning now.",tip:["Card KB-4490, In Progress since 11-29 01:34 PST, no verdict.","Also carries the fix for two red client code-scan tests.","To check: add, remove, move, restore on restart and screen-part swap, on a copy of the data.",NOM]},
+ {g:"wl",s:"limit",l:["known limit","queued"],t:"Resizing the status part trims a label",p:"About 1 px comes off the top outline of the claude call label.",id:"KB-4506",
+  eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4506, in Backlog, no verdict.","Found by the KB-4306 checker.","Label box 33.5 high, status slot 31.25."]},
  {g:"wl",s:"limit",l:["known limit","no card yet"],t:"Only fixed kinds of parts",p:"14 fixed kinds. No settings for style or actions.",id:"goal check",
   eta:NEXT,basis:"No card yet.",tip:["The settings file places and hides parts; it cannot set style or actions.",NOM]},
  {g:"wl",s:"limit",l:["known limit","no card yet"],t:"A new kind needs a rebuild",p:"The window program must be rebuilt to add a new kind of part.",id:"goal check",
@@ -210,8 +212,8 @@ var BOXES=[
   tip:[B_CARD,"Steps S1 to S5: 99 checks passed (31, 12, 6, 32, 18). Step S6: 11 checks passed.","Older restart tests run again: 11 of 11 steps, 164 checks passed.","Same process number before and after; the new program loaded what the old one saved.","A line typed during the swap arrived once; keys lost 0.","Pause length: not part of the pass lines. Backup time at real brain size is not measured."]},
  {g:"b",s:"done",t:"A broken new program goes back to the old one",p:"If the new program fails while starting, the old one comes back. After a crash or a later failed check it has a new process number.",id:"KB-4354",
   tip:[B_CARD,"Early start error: old program back in the same process.","Crash before ready, or a failed health check: old program back under a new process number.","Step S2 (early error and crash): 12 checks passed. Step S3 (failed check): 6 checks passed."]},
- {g:"b",s:"queue",t:"Turn it on by default",p:"Today you must switch it on yourself. The normal restart is unchanged.",id:"KB-4486",
-  eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4486, queued in Backlog, no verdict.","Needs: on when nothing is set, all tests with it on, backup time at real size against the 120 s wait, then a separate check.",NOM]},
+ {g:"b",s:"build",t:"Turn it on by default",p:"Today you must switch it on yourself. Making it the normal way is being built.",id:"KB-4486",
+  eta:"ETA: about 11-29 05:50 PST (rough guess)",basis:"Why: started 11-29 02:50 PST; all tests, a backup timing and a separate check remain.",tip:["Card KB-4486, In Progress since 11-29 02:50 PST, no verdict.","Needs: on when nothing is set, all tests with it on, backup time at real size against the 120 s wait, then a separate check.",NOM]},
  {g:"b",s:"none",l:["will not be built"],drop:true,t:"Change code inside the running program",p:"Dropped. None of the four known things lost at a restart needs it.",id:"KB-4354 · design",
   eta:"ETA: none, it will not be built",basis:"Why: the plan accepted 11-28 13:42 PST chose another way.",tip:[B_CARD,"0 of 4 known restart losses need memory that stays inside the running program.","At most 45% of core code changes since 10-29 changed the shape of what is kept.","It would also need risky ways of sharing the only copy of the brain.",NOM]}
 ];
