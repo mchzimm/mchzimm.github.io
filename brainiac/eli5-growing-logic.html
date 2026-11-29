@@ -108,7 +108,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <main>
 <h1><a href="https://mchzimm.github.io/brainiac/eli5-growing-logic.html">How does brainiac learn to think for itself?</a></h1>
 <p class="sub">brainiac is a small computer brain that learns from text, the way a child learns from stories. Here is the plan to help it grow its own logic, and where it stands today.</p>
-<p class="upd">Updated <span id="upd">2026-11-29 09:00 PST</span></p>
+<p class="upd">Updated <span id="upd">2026-11-29 09:05 PST</span></p>
 
 <section id="s-idea">
 <h2 id="idea">The big idea</h2>
@@ -121,13 +121,13 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <div class="card" style="overflow-wrap:anywhere">
 <h3>Start and close</h3>
 <ul>
-<li>You asked on 2026-11-27. It was ready after the restart on 2026-11-28 17:30 PST (pid 1936853, build <code>2760d4b7b</code>).</li>
+<li>You asked on 2026-11-27. It was first ready after the restart on 2026-11-28 17:30 PST. Running now: started 2026-11-29 08:35 PST (pid 145243, build <code>8f6394a4b</code>). It was down from 07:18 to 08:35 PST (computer freeze and reboot).</li>
 <li>To open a window: <code>cd ~/Work/growing-brain &amp;&amp; ./brainiac-live.sh</code>. It rebuilds the window program first.</li>
 <li>Closing the window leaves the brain running. Do not use <code>--stop</code>.</li>
 <li>The brain is owned by the Claude session that restarted it: if that session ends, the brain stops. <code>./brainiac-live.sh</code> then starts its own, which stops when you close that window.</li>
-<li>A <code>chat.sh</code> window opened before the 17:30 restart will not reconnect (KB-4262): close it and start it again.</li>
+<li>A <code>chat.sh</code> window opened before the 08:35 PST restart on 2026-11-29 will not reconnect (KB-4262): close it and start it again.</li>
 <li>Your two <code>tail -F</code> log windows can stay open.</li>
-<li>KB-4230 test: counting began again at this restart (0 of 30 replies at the 17:30 PST restart). Your real chat lines from then on count toward the 30 needed by 2026-11-29 22:38 PST. No test lines were sent.</li>
+<li>KB-4230 test: a new counting segment opened at the 08:35 PST restart on 2026-11-29; 0 of 30 replies counted so far. Replies since then count only after a clean stop, planned at 30 replies or 2026-11-29 22:38 PST (hard limit 2026-11-30 00:38 PST). No test lines were sent.</li>
 </ul>
 <h3>Privacy</h3>
 <ul>
@@ -139,7 +139,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <ul>
 <li>The screen is driven by <code>~/.config/brainiac-ui/layout.json</code>. Edits apply while the window is open and are restored on the next start.</li>
 <li>Later rebuilds swap into an open window without closing it. A window from an older build needs one restart.</li>
-<li>Your file (as of that restart) has no <code>"version"</code> field. Deleting chat, lookup, banner, popup, stage or sleep only removes them after you add <code>"version": 2</code> and list every one of those parts you want to keep.</li>
+<li>Your file (as of the 2026-11-28 17:30 PST restart) has no <code>"version"</code> field. Deleting chat, lookup, banner, popup, stage or sleep only removes them after you add <code>"version": 2</code> and list every one of those parts you want to keep.</li>
 <li>Your file listed no stage or sleep that day. See <code>brainiac/docs/ui_layout.md</code>.</li>
 </ul>
 <h3>New with the 17:30 PST restart</h3>
@@ -672,7 +672,7 @@ svg._nodes=nodes;window.__pm={nodes:nodes,links:links,cats:cats,pins:pins,apply:
 
 <p><span class="chip c-ok">KB-4462 passed</span> Offline report: nothing built, no live change, brainiac has no new sentence-structure ability. The small next-word net got 452 and 444 of 2975 heard word pairs right (two runs), vs 412 for always guessing the most common word. On 2214 never-heard pairs it picked the really heard next word 70.7 % and 70.9 % of the time (line 70 %, cleared by under 1 point), vs 55.1 % and 51.1 % when trained on shuffled word order. That is lower than the earlier, less fitted net (73.4 % / 72.5 %). The pass only allows a design card.</p>
 
- <p><span class="chip c-fix">KB-4230 measuring</span> Checking whether links heard once are dropped too soon. Counting started again at 0 of 30 replies at the 17:30 PST restart on 2026-11-28, waiting for real chat replies; closes at 30 replies or 2026-11-29 22:38 PST.</p>
+ <p><span class="chip c-fix">KB-4230 measuring</span> Checking whether links heard once are dropped too soon. A new counting segment opened at the 08:35 PST restart on 2026-11-29 (0 of 30 replies counted so far), waiting for real chat replies; closing stop at 30 replies or 2026-11-29 22:38 PST (hard limit 2026-11-30 00:38 PST).</p>
 
 <p><span class="chip c-ok">KB-4232 passed, live</span> Lines typed during sleep are held and replayed after waking. Passed on test copies and merged; live since the 2026-11-28 00:39 PST restart (restart check passed on run 4, after earlier misses).</p> <p><span class="chip c-wait">restart finding</span> Right after the restart brainiac drafted &quot;brainiac hi&quot; and &quot;red&quot; for the two test lines; the Claude helper (haiku) replaced both.</p>
 
@@ -691,7 +691,7 @@ svg._nodes=nodes;window.__pm={nodes:nodes,links:links,cats:cats,pins:pins,apply:
 <p><span class="chip c-wait">KB-4240 waiting</span> Before that change can be switched on, something else must still recall a fact heard once.</p>
 <p><span class="chip c-wait">KB-4198 undecided</span> Three older tests failed with the first-word change on, and the order check showed no difference. Later added to the code, switched off; live unchanged.</p>
 <p><span class="chip c-ok">asking read</span> asking on the exact lesson sentences needs no question mark; the live brain does not ask yet.</p>
-<p><span class="chip c-ok">running now</span> since the 17:30 PST restart on 2026-11-28 (build 2760d4b7b) the live brain has the latest passed fixes (including KB-4384, where it can answer hi itself, not yet checked by real chat, KB-4316, KB-4226, KB-4238, KB-4232 and KB-4268) and ./brainiac-live.sh opens a window on it; it does not ask its own questions yet.</p>
+<p><span class="chip c-ok">running now</span> since the 08:35 PST restart on 2026-11-29 (build 8f6394a4b) the live brain has the latest passed fixes (including KB-4384, where it can answer hi itself, not yet checked by real chat, KB-4316, KB-4226, KB-4238, KB-4232 and KB-4268) and ./brainiac-live.sh opens a window on it; it does not ask its own questions yet.</p>
 <p><span class="chip c-ok">KB-4082 done, pass (scoped)</span> new questions end cleanly on first hearing, 32/32 vs 0/32 off, two word sets; switched on it also cuts later replies that should keep words (188/188 changed), so it stays off, not live.</p>
 <p><span class="chip c-ok">KB-4090 done, pass (scoped)</span> question ends at the slot only if the heard statement did: 32/32 both sets, continuing-statement control 0/32, on vs off byte-equal 204/204 turns, A1-24 24/24; guard stubs turned tests red.</p>
 <p><span class="chip c-ok">KB-4092 done, pass (scoped)</span> a question copies a statement's extra words only in copy-taught frames: reach 32/32, own habit 8/8, flip 8/8, on vs off byte-equal 204/204, sham 0/32; stop habit load-bearing; untaught frames not claimed (KB-4080); earlier literal-cap fail stays on record.</p>
