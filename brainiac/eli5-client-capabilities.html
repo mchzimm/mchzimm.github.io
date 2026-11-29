@@ -61,11 +61,11 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
   <h1>brainiac client capabilities</h1>
   <p>brainiac has a window you type in, and a brain program behind it. We want to change both without losing the window or the memory. First: the window screen. Then two ways to change the brain program, A and B.</p>
   <p>Point at a box, tap it, or move to it with the Tab key to see the latest facts.</p>
-  <div class="stamp">updated <span id="upd">2026-11-29 09:43 PST</span></div>
+  <div class="stamp">updated <span id="upd">2026-11-29 10:04 PST</span></div>
   <div class="legend">
     <span class="chip s-done">done</span><span class="chip s-build">being built</span><span class="chip s-queue">queued</span><span class="chip s-none">no card yet</span><span class="chip s-limit">known limit</span>
   </div>
-  <p class="basis">All times are PST. One brain program card (KB-4486) is in check (11-29), other open work waits. Times are rough guesses.</p>
+  <p class="basis">All times are PST. One brain program card (KB-4486) is in check and three window follow-ups (KB-4514, KB-4528, KB-4530) are being built (11-29). Times are rough guesses.</p>
 </header>
 
 <section id="gw">
@@ -135,6 +135,8 @@ var B_CARD="Card KB-4354, PASS 11-29 01:23 PST, merged 4862bf968. Separate check
 var NEXT="ETA after current card starts";
 var PACE="About 4 h per card once started (rough: 8 past window and restart cards took 1.2 to 6.6 h, middle about 3.7 h).";
 var TODAY="Re-run today 11-28 11:54 PST at dec7bc20f, machine load 80 to 140 on 16 cores.";
+var ETA3="ETA: about 11-29 13:50 PST (rough guess)";
+var BASIS3="Why: started 11-29 09:51 PST. "+PACE;
 var BOXES=[
  {g:"w",s:"done",t:"Move, hide or add screen parts without a restart",p:"Change the settings file and save. The open window follows it.",id:"KB-4272 · KB-4274",
   tip:["KB-4272: PASS 11-28 03:08 PST; 383 tests pass, 0 fail, 3 skipped; 21 of 21 break-the-fix checks red.","KB-4274: PASS 11-28 09:14 PST, merged 1592edd7a; 494 pass, 0 fail, 3 skipped, 0 warnings.",TODAY,"File edits shown on screen: 4 of 4 and 12 of 12; slowest 557 ms.","Goal run 11-28 at 3ba3ba1e3, same processes: add 424 ms, remove 343 ms, move 323 ms.","Keys lost: 0. Typed text and selection kept.","Limit: today's run used a test host inside one process, not the separate screen program. That path is covered by restart tests and the default swap run.","Noted at the first pass: with a silent or missing brain, a change shows only at the next redraw."]},
@@ -154,8 +156,8 @@ var BOXES=[
   tip:["Card KB-4406: PASS 11-29 05:51 PST, merged 15160ca06.","Separate checker: 524 tests pass, 0 fail; break-the-fix checks S1 to S7 red."]},
  {g:"w",s:"done",t:"Move the parts inside the test and sleep screens",p:"You can move, hide and resize the small parts while the window is open. They come back that way on the next start. It takes effect at the next window start.",id:"KB-4306",
   tip:["Card KB-4306: PASS 11-29 03:15 PST, merged a11da07bf.","Separate checker: 452 tests pass, 0 fail; merged code 466 pass with only the 2 known main failures (KB-4494); 9 of 9 break-the-fix checks red; 0 warnings.","Follow-up: KB-4506."]},
- {g:"w",s:"queue",t:"Text notes on the test and sleep screens",p:"A note added in the settings file should show on those screens too, not only the live screen.",id:"KB-4312",
-  eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4312, in Backlog, no verdict.","Board note: queued after KB-4274, which is done.",NOM]},
+ {g:"w",s:"done",t:"Text notes on the test and sleep screens",p:"A note added in the settings file shows on those screens too, not only the live screen.",id:"KB-4312",
+  tip:["Card KB-4312: PASS 11-29 10:00 PST, merged 1c1afc8c2.","Note tests: 14 of 14 pass; on the old code 2 of 14.","Whole screen unit set: 369 pass, 0 fail, 5 skipped.","Break-the-fix checks red: 6, 6 and 2 tests.","117 other pictures compared: 0 differ. 0 warnings.","Follow-up: KB-4530."]},
  {g:"w",s:"queue",t:"Keep the highlight on all selected words",p:"If you select words outside the chat, a swap or restart keeps the copied text but the highlight disappears.",id:"KB-4310",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4310, in Backlog, no verdict.","Seen again across a window restart (11-28 08:59 PST): saved data equal, highlight picture differs.","Board note: queued after KB-4308, which is done.",NOM]},
  {g:"w",s:"done",t:"The window fills the screen below the top bar",p:"On Linux it now fills that space. It takes effect at the next window start.",id:"KB-4494",
@@ -164,10 +166,12 @@ var BOXES=[
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4500, in Backlog, no verdict.","Follow-up of KB-4494.","On a floating workspace a window that was not maximized can sit partly off screen: measured at [-24,-11] with the maximize step removed.",NOM]},
  {g:"wl",s:"done",t:"Checked in a real window",p:"Agents ran it in a real window on a hidden workspace. It passed.",id:"KB-4490",
   tip:["Card KB-4490: PASS 11-29 04:09 PST, merged 11c1085d8.","3 of 3 test runs passed; 78 result rows, 0 false.","7 of 7 break-the-fix checks red.","Client tests: 559 passed.","Also fixes the two red code-scan tests from KB-4494.","Follow-up: KB-4514."]},
- {g:"wl",s:"limit",l:["known limit","queued"],t:"The window check tools have small faults",p:"A failed step can be reported as undecided, or the other way round.",id:"KB-4514",
-  eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4514, in Backlog, no verdict.","Found by the KB-4490 checker.","The break-test script also ignores the chosen result-file and scratch names.",NOM]},
- {g:"wl",s:"limit",l:["known limit","queued"],t:"A failed two-build test does not say why",p:"If building the second program fails, the test message does not show the cause.",id:"KB-4528",
-  eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4528, in Backlog, no verdict.","Follow-up of KB-4404.","A compiler crash and a broken package give the same message.",NOM]},
+ {g:"wl",s:"limit",l:["known limit","being built"],t:"The window check tools have small faults",p:"A failed step can be reported as undecided, or the other way round.",id:"KB-4514",
+  eta:ETA3,basis:BASIS3,tip:["Card KB-4514, In Progress since 11-29 09:51 PST, no verdict.","Found by the KB-4490 checker.","The break-test script also ignores the chosen result-file and scratch names.",NOM]},
+ {g:"wl",s:"limit",l:["known limit","being built"],t:"A failed two-build test does not say why",p:"If building the second program fails, the test message does not show the cause.",id:"KB-4528",
+  eta:ETA3,basis:BASIS3,tip:["Card KB-4528, In Progress since 11-29 09:51 PST, no verdict.","Follow-up of KB-4404.","A compiler crash and a broken package give the same message.",NOM]},
+ {g:"wl",s:"limit",l:["known limit","being built"],t:"The command menu can show a note through it",p:"On the test and sleep screens a settings-file note shows through the slash command menu.",id:"KB-4530",
+  eta:ETA3,basis:BASIS3,tip:["Card KB-4530, In Progress since 11-29 09:51 PST, no verdict.","Found by the KB-4312 checker by reading code.",NOM]},
  {g:"wl",s:"limit",l:["known limit","queued"],t:"Resizing the status part trims a label",p:"About 1 px comes off the top outline of the claude call label.",id:"KB-4506",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4506, in Backlog, no verdict.","Found by the KB-4306 checker.","Label box 33.5 high, status slot 31.25."]},
  {g:"wl",s:"limit",l:["known limit","no card yet"],t:"Only fixed kinds of parts",p:"14 fixed kinds. No settings for style or actions.",id:"goal check",
@@ -255,7 +259,7 @@ function show(box){
 function hide(){if(cur)cur.removeAttribute("aria-describedby");cur=null;tip.hidden=true;}
 BOXES.forEach(function(d,i){
   var b=el("article","box s-"+d.s);b.tabIndex=0;b.dataset.i=i;
-  (d.l||LABEL[d.s]).forEach(function(l,k){b.appendChild(el("span","chip s-"+(k?(l==="queued"?"queue":"none"):d.s),l));});
+  (d.l||LABEL[d.s]).forEach(function(l,k){b.appendChild(el("span","chip s-"+(k?(l==="queued"?"queue":l==="being built"?"build":"none"):d.s),l));});
   b.appendChild(el("h3",null,d.t));b.appendChild(el("p",null,d.p));
   if(d.eta){b.appendChild(el("div","eta",d.eta));b.appendChild(el("div","basis",d.basis));}
   b.appendChild(el("div","id",d.id));
