@@ -61,7 +61,7 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
   <h1>brainiac client capabilities</h1>
   <p>brainiac has a window you type in, and a brain program behind it. We want to change both without losing the window or the memory. First: the window screen. Then two ways to change the brain program, A and B.</p>
   <p>Point at a box, tap it, or move to it with the Tab key to see the latest facts.</p>
-  <div class="stamp">updated <span id="upd">2026-11-28 20:05 PST</span></div>
+  <div class="stamp">updated <span id="upd">2026-11-28 20:35 PST</span></div>
   <div class="legend">
     <span class="chip s-done">done</span><span class="chip s-build">being built</span><span class="chip s-queue">queued</span><span class="chip s-none">not scheduled</span><span class="chip s-limit">known limit</span>
   </div>
@@ -124,9 +124,9 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
 var LABEL={done:["done"],build:["being built"],queue:["queued"],none:["not scheduled"],limit:["known limit","not scheduled"]};
 var NOM="Measured: no measurement yet.";
 var A_CARD="Card KB-4352, PASS 11-28 13:32 PST, merged 1ee53afa4. Separate checker, fresh run: steps S0 to S5 passed, 71 checks, 0 failed, 0 Claude calls.";
-var B_CARD="Card KB-4354, Ready: design accepted 11-28 13:42 PST, merged 02184463c. Build waits for KB-4382. No verdict.";
-var B_BASIS="Why: the plan is accepted; the build waits for the roll-back fix (about 18:30 PST).";
-var B_ETA="ETA: done about 11-28 21:00 PST (rough guess)";
+var B_CARD="Card KB-4354, In Progress since 11-28 20:31 PST: build rule being written. Design accepted 11-28 13:42 PST, merged 02184463c. No verdict.";
+var B_BASIS="Why: rule writing started 11-28 20:31 PST; the last card took about 7 h from rule start to pass.";
+var B_ETA="ETA: done about 11-29 04:00 PST (rough guess)";
 var LIM="ETA: not scheduled; about 2 to 4 h of work once started (rough guess)";
 var TODAY="Re-run today 11-28 11:54 PST at dec7bc20f, machine load 80 to 140 on 16 cores.";
 var LATER="ETA: not scheduled (rough guess: no start planned)";
@@ -176,15 +176,15 @@ var BOXES=[
  {g:"a",s:"done",t:"The brain keeps its memory",p:"What brainiac learned before the restart is still there after it.",id:"KB-4352 · check C2",
   tip:[A_CARD,"Separate checker, step S2 (checks C1, C2, C3): 26 checks passed.","C2: what the old brain learned after its start was loaded by the new one."]},
  {g:"a",s:"done",t:"The old program comes back if the new one dies",p:"If the new program falls over while starting, the previous one is started again.",id:"KB-4352 · check C6",
-  tip:[A_CARD,"Separate checker, step S4 (check C6): 6 checks passed; the previous program came back.","Covers a new program that exits before listening.","Gap: one that starts and then fails a health check stays running, with no roll back (KB-4382)."]},
+  tip:[A_CARD,"Separate checker, step S4 (check C6): 6 checks passed; the previous program came back.","Covers a new program that exits before listening.","One that starts and then fails a check is covered by KB-4382."]},
  {g:"a",s:"done",t:"Optional: watch and restart by itself",p:"Only if you ask for it: when a new program file is ready, it restarts once.",id:"KB-4352 · check C7",
   tip:[A_CARD,"Separate checker, step S5 (check C7): 21 checks passed; window back in 1.8 s.","Off unless you ask for it."]},
  {g:"a",s:"done",t:"The restarted brain is still looked after",p:"Someone is still in charge of it, and it stops if that owner goes away.",id:"KB-4352 · check C3",
   tip:[A_CARD,"Separate checker, step S2 (checks C1, C2, C3): 26 checks passed.","C3: the new brain has a live owner, and losing the owner still stops it."]},
- {g:"a",s:"build",t:"A new program that fails a health check is rolled back",p:"If the new program starts but then fails a check, the old one should come back. Today the new one stays running.",id:"KB-4382",
-  eta:"ETA: done about 11-28 18:30 PST (rough guess)",basis:"Why: one check is not proven yet; needs a fresh full run.",tip:["Card KB-4382, started 11-28 13:43 PST, no verdict.","Break-tests run; check D6 is not proven yet. Needs a fresh full run after main is merged in. Not done.","Today: a new program that reaches listening and fails a later check is left running; nothing rolls back.","Nothing merged.",NOM]},
- {g:"a",s:"none",t:"Switch the running live brain over",p:"Use the new tool on the real brain. First, a new program that fails after starting must be rolled back.",id:"KB-4382 comes first",
-  eta:"ETA: not scheduled (rough guess: no start planned)",basis:"Why: waits for KB-4382, not done (about 18:30 PST).",tip:["No switch of the live brain is planned yet.","Card KB-4382 (roll-back fix): check D6 not proven, fresh full run needed, no verdict.","KB-4352 passed, but the tool has not been used on the live brain.",NOM]},
+ {g:"a",s:"done",t:"A new program that fails a health check is rolled back",p:"If the new program starts but then fails a check, the old one comes back.",id:"KB-4382",
+  tip:["Card KB-4382, PASS 11-28 20:29 PST, merged 7b0256cd0.","Separate checker: steps S0 to S7 passed, 8 of 8.","15 of 15 break-tests turned red on their own check.","0 Claude calls.","No switch of the live brain was done in this card.","Limit: the try on a copy checks only the main memory file."]},
+ {g:"a",s:"none",t:"Switch the running live brain over",p:"Use the new tool on the real brain. The roll-back fix it waited for has passed.",id:"no card yet",
+  eta:"ETA: not scheduled (rough guess: no start planned)",basis:"Why: no start planned.",tip:["No switch of the live brain is planned yet.","KB-4352 and KB-4382 passed, but the tool has not been used on the live brain.",NOM]},
  {g:"l",s:"limit",t:"A line can be lost or sent twice",p:"If the connection drops at just the wrong moment.",id:"KB-4158",
   eta:LIM,basis:"Why: sits in Backlog; the cards it waited for are done.",tip:["Card KB-4158, in Backlog, no verdict.","Found by KB-4144.","Needs a message number from the window and a receipt from the brain.","Board note: waits for KB-4134 and KB-4146 part 2; both are now in Done.",NOM]},
  {g:"l",s:"limit",t:"One kind of reply can go missing",p:"After a restart, a reply for a turn the window does not know yet is not shown.",id:"KB-4196",
@@ -195,9 +195,9 @@ var BOXES=[
   eta:LATER,basis:"Why: sits in Backlog.",tip:["Card KB-4390, in Backlog, no verdict.","Found by the KB-4354 design (code read).","The main loop holds 83 working values that are not saved. Which of them change behavior is not read yet.",NOM]},
  {g:"b",s:"done",t:"Draw the plan",p:"The plan is decided and accepted.",id:"KB-4354 · design",
   tip:[B_CARD,"Chosen: same process, new program, the normal save and load.","Opt-in: a new mode of the restart tool. The one-brain lock is handed over to the new program.",NOM]},
- {g:"b",s:"queue",t:"Restart in the same process",p:"You ask for it: brainiac saves, the same process starts the new program, and it loads the saved brain. A short pause remains.",id:"KB-4354",
+ {g:"b",s:"build",l:["rule being written"],t:"Restart in the same process",p:"You ask for it: brainiac saves, the same process starts the new program, and it loads the saved brain. A short pause remains.",id:"KB-4354",
   eta:B_ETA,basis:B_BASIS,tip:[B_CARD,"Nothing built.","The pause is expected to be a few seconds (design estimate, not measured).","How you ask for it, helper programs and open window connections are decided in the build rules.",NOM]},
- {g:"b",s:"queue",t:"A broken new program goes back to the old one",p:"If the new program fails while starting, the old one should take over again in the same process.",id:"KB-4354",
+ {g:"b",s:"build",l:["rule being written"],t:"A broken new program goes back to the old one",p:"If the new program fails while starting, the old one should take over again in the same process.",id:"KB-4354",
   eta:B_ETA,basis:B_BASIS,tip:[B_CARD,"Planned checks: a new program that stops before it listens, and one that fails after loading.","A hard crash ends the process; then the normal restart path has to start the old one.","Nothing built.",NOM]},
  {g:"b",s:"none",l:["will not be built"],drop:true,t:"Change code inside the running program",p:"Dropped. None of the four known things lost at a restart needs it.",id:"KB-4354 · design",
   eta:"ETA: none, it will not be built",basis:"Why: the plan accepted 11-28 13:42 PST chose another way.",tip:[B_CARD,"0 of 4 known restart losses need memory that stays inside the running program.","At most 45% of core code changes since 10-29 changed the shape of what is kept.","It would also need risky ways of sharing the only copy of the brain.",NOM]}
