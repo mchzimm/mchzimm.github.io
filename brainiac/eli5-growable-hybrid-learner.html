@@ -64,7 +64,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <main>
 <h1><a href="https://mchzimm.github.io/brainiac/eli5-growable-hybrid-learner.html">brainiac's growable hybrid learner</a></h1>
 <p class="sub">A new way for brainiac to learn sentences: one network that guesses the next word, learns from its misses, and grows its own cells. It works beside the word memory brainiac already has.</p>
-<p class="upd">Page updated <span id="upd">2026-11-29 06:02 PST</span></p>
+<p class="upd">Page updated <span id="upd">2026-11-29 06:31 PST</span></p>
 
 <div class="row">
 <section id="s-idea">
@@ -79,18 +79,19 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 
 <section id="s-now">
 <h2 id="now">Where it stands</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 06:02 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 06:31 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="card">
-<p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? About Sun Nov 29, 12:00 PM PST.</b> A rough guess, and only if every step passes. 4 of 9 steps are finished. It adds up the longest chain of steps left: past card times (typical 2.15 hours, 20 cards) and plain guesses, including the live restart and several live sleeps.</p>
+<p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? About Sun Nov 29, 10:30 AM PST.</b> A rough guess, and only if every step passes. 5 of 9 steps are finished. It adds up the longest chain of steps left: past card times (typical 2.15 hours, 20 cards) and plain guesses, including the live restart and several live sleeps.</p>
 <ul>
 <li><span class="o-fail">KB-4466 failed its first check.</span> Combined with the core it got 60 of 100 unheard pairs right; the line is 70. The learner alone got 72, the core alone 51.</li>
 <li><span class="o-fail">KB-4510 failed: one of two runs passed.</span> The other got 748 ordinary picks against 762 for the core alone.</li>
 <li><span class="o-fail">KB-4512 failed: the stronger-learner path did not work.</span> Best other way got 342 right, the line was 398.</li>
 <li><span class="o-undec">KB-4516 closed with no read.</span> The pick was the plain learner, so nothing new to test.</li>
-<li><span class="o-run">Now: KB-4520.</span> Learning from stories goes first: the new part learns in sleep and does not change replies yet. It is being built into brainiac. First offline check, not the card result: on story sentences it never trained on, it picked the right next word 5685 and 6265 times of 67616 (two runs); always guessing common words got 3679, learning each sentence once about 3000.</li>
+<li><span class="o-run">Now: KB-4520.</span> Learning from stories goes first: the new part learns in sleep and does not change replies yet. Built in a side branch, not merged. Its planted toy test passed: 48 of 48 next words after sleep replay, far better than learning once or from shuffled text. The card is not decided; learning is not shown yet.</li>
 <li><span class="o-pass">KB-4482 passed.</span> The story store for sleep is merged. It is not on in the live brain yet.</li>
 <li><span class="o-pass">KB-4508 passed.</span> Backup and restore now carry the story store files.</li>
+<li><span class="o-queued">KB-4480 queued.</span> Its switch-on rule is written: no new stories are fed until its learning reading is done.</li>
 <li><span class="o-queued">KB-4478 first step finished; the rest waits for KB-4520.</span> In a planted test a reward reached the reply it judged. Live it reached 0 of 17.</li>
 <li><span class="o-queued">The other plan cards are queued.</span> The user lifted the pause on 2026-11-29.</li>
 <li><span class="o-undec">KB-4464 done: other.</span> The plan was written down. No card has passed yet; a pass line is a goal, not a result.</li>
@@ -255,11 +256,11 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 
 <section id="s-where">
 <h2 id="where">Where it lives</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 01:37 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 06:31 PST</span></p>
 <ul>
 <li>Plan: <code>docs/superpowers/specs/2026-11-29-brainiac-next-word-learner-design.md</code> and rule <code>brainiac/docs/rules/kb4464_rule.md</code>.</li>
-<li>Network: <code>brainiac/server/src/nwl.rs</code>, switch <code>BRAINIAC_NWL</code> (not built yet).</li>
-<li>Story store: one new module, switch <code>BRAINIAC_SLEEP_STORY</code> (not built yet).</li>
+<li>Network: <code>brainiac/server/src/nwl.rs</code>, switch <code>BRAINIAC_NWL</code> (being built in KB-4520, not merged).</li>
+<li>Story store: one new module, switch <code>BRAINIAC_SLEEP_STORY</code> (merged, KB-4482; off in the live brain).</li>
 <li>Own sentences: switch <code>BRAINIAC_NWL_SAY</code> (not built yet).</li>
 <li>Growth chart data: KB-3808 tool, refreshed with each page publish.</li>
 </ul>
@@ -269,7 +270,7 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 <div class="row">
 <section id="s-steps">
 <h2 id="steps">All the steps</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 06:00 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 06:31 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <ol>
 <li><span class="o-undec">Write the plan (KB-4464): done, other.</span></li>
@@ -282,7 +283,7 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 <li><span class="o-pass">KB-4508: backup carries the story store files (passed).</span></li>
 <li>KB-4478 step 0 done: a reward reaches its turn in a planted test; live 0 of 17.</li>
 <li><span class="o-none">KB-4466 steps 1-3: not run, step 0 failed.</span></li>
-<li><span class="o-queued">KB-4480: learn from stories in live sleep (queued).</span></li>
+<li><span class="o-queued">KB-4480: learn from stories in live sleep (queued). Switch-on rule written; no new stories fed before its last reading.</span></li>
 <li><span class="o-queued">KB-4474, KB-4468, KB-4470, KB-4472: the 4 tests (queued).</span></li>
 <li><span class="o-queued">KB-4476: own sentences on brain copies (queued).</span></li>
 <li><span class="o-queued">KB-4478 rest: design, build, read the good-or-bad loop (queued).</span></li>
