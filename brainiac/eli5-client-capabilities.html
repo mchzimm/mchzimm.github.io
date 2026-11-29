@@ -61,17 +61,17 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
   <h1>brainiac client capabilities</h1>
   <p>brainiac has a window you type in, and a brain program behind it. We want to change both without losing the window or the memory. First: the window screen. Then two ways to change the brain program, A and B.</p>
   <p>Point at a box, tap it, or move to it with the Tab key to see the latest facts.</p>
-  <div class="stamp">updated <span id="upd">2026-11-29 03:25 PST</span></div>
+  <div class="stamp">updated <span id="upd">2026-11-29 04:14 PST</span></div>
   <div class="legend">
     <span class="chip s-done">done</span><span class="chip s-build">being built</span><span class="chip s-queue">queued</span><span class="chip s-none">no card yet</span><span class="chip s-limit">known limit</span>
   </div>
-  <p class="basis">All times are PST. One window card (KB-4490) and one brain program card (KB-4486) are in progress (11-29), other open work waits. Times are rough guesses.</p>
+  <p class="basis">All times are PST. One window card (KB-4406) and one brain program card (KB-4486) are in progress (11-29), other open work waits. Times are rough guesses.</p>
 </header>
 
 <section id="gw">
   <div class="eyebrow">window · screen</div>
   <h2>Window screen: change while open</h2>
-  <p>Like moving furniture while you stay in the room. Goal claimed 11-28 17:00 PST: a settings file sets the layout; add, remove and move apply while it runs; it comes back on the next start; a broken file keeps your last good screen with a one-line error; a rebuilt window program takes over the running window. The limits are listed below. Brain restarted 17:30 PST 11-28 (build 2760d4b7b); a window next opened with ./brainiac-live.sh rebuilds first and gets these changes. Checked 11-29 03:25 PST: no window was seen running, and the built window program is older than today’s window changes. They take effect at the next window start. A real-window check by agents is being built.</p>
+  <p>Like moving furniture while you stay in the room. Goal claimed 11-28 17:00 PST: a settings file sets the layout; add, remove and move apply while it runs; it comes back on the next start; a broken file keeps your last good screen with a one-line error; a rebuilt window program takes over the running window. The limits are listed below. Brain restarted 17:30 PST 11-28 (build 2760d4b7b); a window next opened with ./brainiac-live.sh rebuilds first and gets these changes. Checked 11-29 03:25 PST: no window was seen running, and the built window program is older than today’s window changes. They take effect at the next window start. A real-window check by agents passed 11-29 04:09 PST.</p>
   <div class="count" id="count-w"></div>
   <div class="bar" aria-hidden="true"><i id="bar-w"></i></div>
   <div class="grid" id="grid-w"></div>
@@ -150,8 +150,8 @@ var BOXES=[
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4404, in Backlog, no verdict.","The different-build tests are off by default; they pass when run by hand.","Manual run 11-28 at 3ba3ba1e3: 5 of 6 skipped tests ran ok; the 6th is a helper with no product check."]},
  {g:"w",s:"done",t:"A wrong kind of value is named correctly",p:"The error line now names the wrong value. It takes effect at the next window start.",id:"KB-4420",
   tip:["Card KB-4420: PASS 11-29 02:29 PST, merged c559e3527.","225 tests pass, 0 fail; 7 of 7 break-the-fix checks red.","The first try failed; that read stays on record."]},
- {g:"w",s:"queue",t:"A new window kind shows with an old settings file",p:"A later build's new window may stay hidden if you already have a settings file. To be proven by a run first.",id:"KB-4406",
-  eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4406, in Backlog, no verdict.","Read from code, not run.",NOM]},
+ {g:"w",s:"build",t:"A new window kind shows with an old settings file",p:"A later build's new window may stay hidden if you already have a settings file. First a run must prove it, then a fix.",id:"KB-4406",
+  eta:"ETA: about 11-29 06:10 PST (rough guess)",basis:"Why: started 11-29 04:09 PST; rule, proof run, fix and check remain.",tip:["Card KB-4406, In Progress since 11-29 04:09 PST, no verdict.","Read from code, not run yet.",NOM]},
  {g:"w",s:"done",t:"Move the parts inside the test and sleep screens",p:"You can move, hide and resize the small parts while the window is open. They come back that way on the next start. It takes effect at the next window start.",id:"KB-4306",
   tip:["Card KB-4306: PASS 11-29 03:15 PST, merged a11da07bf.","Separate checker: 452 tests pass, 0 fail; merged code 466 pass with only the 2 known main failures (KB-4494); 9 of 9 break-the-fix checks red; 0 warnings.","Follow-up: KB-4506."]},
  {g:"w",s:"queue",t:"Text notes on the test and sleep screens",p:"A note added in the settings file should show on those screens too, not only the live screen.",id:"KB-4312",
@@ -159,11 +159,13 @@ var BOXES=[
  {g:"w",s:"queue",t:"Keep the highlight on all selected words",p:"If you select words outside the chat, a swap or restart keeps the copied text but the highlight disappears.",id:"KB-4310",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4310, in Backlog, no verdict.","Seen again across a window restart (11-28 08:59 PST): saved data equal, highlight picture differs.","Board note: queued after KB-4308, which is done.",NOM]},
  {g:"w",s:"done",t:"The window fills the screen below the top bar",p:"On Linux it now fills that space. It takes effect at the next window start.",id:"KB-4494",
-  tip:["Card KB-4494: PASS 11-29 02:44 PST, merged 4e387ee84.","Separate checker: 252 tests pass, 0 fail, 3 skipped, 0 warnings; 7 unit and 2 window break-the-fix checks red.","Tiled: content at [2,28], 1276x690.","Floating mode keeps the system title bar (content [2,58], 1276x660).","The first round missed its target line; that read stays on record.","Two client code-scan tests are red on main from this card; the fix rides KB-4490."]},
+  tip:["Card KB-4494: PASS 11-29 02:44 PST, merged 4e387ee84.","Separate checker: 252 tests pass, 0 fail, 3 skipped, 0 warnings; 7 unit and 2 window break-the-fix checks red.","Tiled: content at [2,28], 1276x690.","Floating mode keeps the system title bar (content [2,58], 1276x660).","The first round missed its target line; that read stays on record.","Two client code-scan tests are red on main from this card; fixed by KB-4490."]},
  {g:"w",s:"queue",t:"Fill the screen again after un-maximize",p:"After you un-maximize the window, it does not fill the screen again.",id:"KB-4500",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4500, in Backlog, no verdict.","Follow-up of KB-4494.","On a floating workspace a window that was not maximized can sit partly off screen: measured at [-24,-11] with the maximize step removed.",NOM]},
- {g:"wl",s:"build",t:"Checked in a real window",p:"Agents have only run it with no window shown. The real-window check is built and being rerun.",id:"KB-4490",
-  eta:"ETA: about 11-29 04:00 PST (rough guess)",basis:"Why: moved onto the KB-4494 change, rerunning now.",tip:["Card KB-4490, In Progress since 11-29 01:34 PST, no verdict.","Also carries the fix for two red client code-scan tests.","To check: add, remove, move, restore on restart and screen-part swap, on a copy of the data.",NOM]},
+ {g:"wl",s:"done",t:"Checked in a real window",p:"Agents ran it in a real window on a hidden workspace. It passed.",id:"KB-4490",
+  tip:["Card KB-4490: PASS 11-29 04:09 PST, merged 11c1085d8.","3 of 3 test runs passed; 78 result rows, 0 false.","7 of 7 break-the-fix checks red.","Client tests: 559 passed.","Also fixes the two red code-scan tests from KB-4494.","Follow-up: KB-4514."]},
+ {g:"wl",s:"limit",l:["known limit","queued"],t:"The window check tools have small faults",p:"A failed step can be reported as undecided, or the other way round.",id:"KB-4514",
+  eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4514, in Backlog, no verdict.","Found by the KB-4490 checker.","The break-test script also ignores the chosen result-file and scratch names.",NOM]},
  {g:"wl",s:"limit",l:["known limit","queued"],t:"Resizing the status part trims a label",p:"About 1 px comes off the top outline of the claude call label.",id:"KB-4506",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4506, in Backlog, no verdict.","Found by the KB-4306 checker.","Label box 33.5 high, status slot 31.25."]},
  {g:"wl",s:"limit",l:["known limit","no card yet"],t:"Only fixed kinds of parts",p:"14 fixed kinds. No settings for style or actions.",id:"goal check",
