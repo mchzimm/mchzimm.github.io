@@ -61,11 +61,11 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
   <h1>brainiac client capabilities</h1>
   <p>brainiac has a window you type in, and a brain program behind it. We want to change both without losing the window or the memory. First: the window screen. Then two ways to change the brain program, A and B.</p>
   <p>Point at a box, tap it, or move to it with the Tab key to see the latest facts.</p>
-  <div class="stamp">updated <span id="upd">2026-11-29 10:04 PST</span></div>
+  <div class="stamp">updated <span id="upd">2026-11-29 10:17 PST</span></div>
   <div class="legend">
     <span class="chip s-done">done</span><span class="chip s-build">being built</span><span class="chip s-queue">queued</span><span class="chip s-none">no card yet</span><span class="chip s-limit">known limit</span>
   </div>
-  <p class="basis">All times are PST. One brain program card (KB-4486) is in check and three window follow-ups (KB-4514, KB-4528, KB-4530) are being built (11-29). Times are rough guesses.</p>
+  <p class="basis">All times are PST. Passed 11-29: turn-on-by-default (KB-4486) and the test message fix (KB-4528). Two window follow-ups (KB-4514, KB-4530) are being built. Times are rough guesses.</p>
 </header>
 
 <section id="gw">
@@ -110,7 +110,7 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
 <section id="gb">
   <div class="eyebrow">B · new plan: same process</div>
   <h2>A restart that keeps the same process</h2>
-  <p>The plan changed on 11-28: we will not change code inside the running program. Instead, a restart you turn on yourself keeps the same process: it saves, switches to the new program, and loads the saved brain. There is still a short pause. Passed 11-29: you turn it on yourself, it is off by default, and the real brain does not use it yet.</p>
+  <p>The plan changed on 11-28: we will not change code inside the running program. Instead, a restart you turn on yourself keeps the same process: it saves, switches to the new program, and loads the saved brain. There is still a short pause. Passed 11-29, and now on by default. The real brain gets it at its next restart (rough 11-29 11:15 to 11:45 PST, a normal stop and start); not live yet.</p>
   <div class="count" id="count-b"></div>
   <div class="bar" aria-hidden="true"><i id="bar-b"></i></div>
   <div class="grid" id="grid-b"></div>
@@ -133,10 +133,10 @@ var NOM="Measured: no measurement yet.";
 var A_CARD="Card KB-4352, PASS 11-28 13:32 PST, merged 1ee53afa4. Separate checker, fresh run: steps S0 to S5 passed, 71 checks, 0 failed, 0 Claude calls.";
 var B_CARD="Card KB-4354, PASS 11-29 01:23 PST, merged 4862bf968. Separate checker: steps S0 to S6 passed, 19 of 19 break-the-fix checks red, 0 Claude calls.";
 var NEXT="ETA after current card starts";
-var PACE="About 4 h per card once started (rough: 8 past window and restart cards took 1.2 to 6.6 h, middle about 3.7 h).";
+var PACE="About 4 h per card once started (rough: 10 past window and restart cards took 0.3 to 7.3 h, middle about 3.7 h).";
 var TODAY="Re-run today 11-28 11:54 PST at dec7bc20f, machine load 80 to 140 on 16 cores.";
-var ETA3="ETA: about 11-29 13:50 PST (rough guess)";
-var BASIS3="Why: started 11-29 09:51 PST. "+PACE;
+var ETA3="ETA: about 11-29 10:45 PST (rough guess)";
+var BASIS3="Why: started 11-29 09:51 PST; build done, checks still adding results at 10:07 to 10:13. A card started the same minute (KB-4528) took 20 min.";
 var BOXES=[
  {g:"w",s:"done",t:"Move, hide or add screen parts without a restart",p:"Change the settings file and save. The open window follows it.",id:"KB-4272 · KB-4274",
   tip:["KB-4272: PASS 11-28 03:08 PST; 383 tests pass, 0 fail, 3 skipped; 21 of 21 break-the-fix checks red.","KB-4274: PASS 11-28 09:14 PST, merged 1592edd7a; 494 pass, 0 fail, 3 skipped, 0 warnings.",TODAY,"File edits shown on screen: 4 of 4 and 12 of 12; slowest 557 ms.","Goal run 11-28 at 3ba3ba1e3, same processes: add 424 ms, remove 343 ms, move 323 ms.","Keys lost: 0. Typed text and selection kept.","Limit: today's run used a test host inside one process, not the separate screen program. That path is covered by restart tests and the default swap run.","Noted at the first pass: with a silent or missing brain, a change shows only at the next redraw."]},
@@ -168,10 +168,12 @@ var BOXES=[
   tip:["Card KB-4490: PASS 11-29 04:09 PST, merged 11c1085d8.","3 of 3 test runs passed; 78 result rows, 0 false.","7 of 7 break-the-fix checks red.","Client tests: 559 passed.","Also fixes the two red code-scan tests from KB-4494.","Follow-up: KB-4514."]},
  {g:"wl",s:"limit",l:["known limit","being built"],t:"The window check tools have small faults",p:"A failed step can be reported as undecided, or the other way round.",id:"KB-4514",
   eta:ETA3,basis:BASIS3,tip:["Card KB-4514, In Progress since 11-29 09:51 PST, no verdict.","Found by the KB-4490 checker.","The break-test script also ignores the chosen result-file and scratch names.",NOM]},
- {g:"wl",s:"limit",l:["known limit","being built"],t:"A failed two-build test does not say why",p:"If building the second program fails, the test message does not show the cause.",id:"KB-4528",
-  eta:ETA3,basis:BASIS3,tip:["Card KB-4528, In Progress since 11-29 09:51 PST, no verdict.","Follow-up of KB-4404.","A compiler crash and a broken package give the same message.",NOM]},
+ {g:"wl",s:"done",t:"A failed two-build test says why",p:"If building the second program fails, the test message now shows the cause.",id:"KB-4528",
+  tip:["Card KB-4528: PASS 11-29 10:11 PST, merged 6a5fdb322.","Separate checker: 4 of 4 tests pass; break-the-fix checks F1 and F2 red.","Limit: no standing test checks that the swap test uses the new message helper (checked by hand only)."]},
  {g:"wl",s:"limit",l:["known limit","being built"],t:"The command menu can show a note through it",p:"On the test and sleep screens a settings-file note shows through the slash command menu.",id:"KB-4530",
   eta:ETA3,basis:BASIS3,tip:["Card KB-4530, In Progress since 11-29 09:51 PST, no verdict.","Found by the KB-4312 checker by reading code.",NOM]},
+ {g:"wl",s:"limit",l:["known limit","queued"],t:"Copying a covered note line may repeat it",p:"While a moved command menu covers part of a file note, a mouse copy of that line may repeat it.",id:"KB-4532",
+  eta:NEXT,basis:"Waits for KB-4530. "+PACE,tip:["Card KB-4532, in Backlog, no verdict.","Found by the KB-4530 builder by reading code.",NOM]},
  {g:"wl",s:"limit",l:["known limit","queued"],t:"Resizing the status part trims a label",p:"About 1 px comes off the top outline of the claude call label.",id:"KB-4506",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4506, in Backlog, no verdict.","Found by the KB-4306 checker.","Label box 33.5 high, status slot 31.25."]},
  {g:"wl",s:"limit",l:["known limit","no card yet"],t:"Only fixed kinds of parts",p:"14 fixed kinds. No settings for style or actions.",id:"goal check",
@@ -206,8 +208,8 @@ var BOXES=[
   tip:[A_CARD,"Separate checker, step S2 (checks C1, C2, C3): 26 checks passed.","C3: the new brain has a live owner, and losing the owner still stops it."]},
  {g:"a",s:"done",t:"A new program that fails a health check is rolled back",p:"If the new program starts but then fails a check, the old one comes back.",id:"KB-4382",
   tip:["Card KB-4382, PASS 11-28 20:29 PST, merged 7b0256cd0.","Separate checker: steps S0 to S7 passed, 8 of 8.","15 of 15 break-tests turned red on their own check.","0 Claude calls.","No switch of the live brain was done in this card.","Limit: the try on a copy checks only the main memory file."]},
- {g:"a",s:"queue",t:"Switch the running live brain over",p:"One managed restart to a build that can swap programs in place. It waits for turn-on-by-default.",id:"KB-4492",
-  eta:NEXT,basis:"Waits for KB-4486. "+PACE,tip:["Card KB-4492, in Backlog, no verdict.","Not needed today: the live brain differs from the current code only by the off-by-default KB-4354 part.","The window changes of 11-29 take effect at the next window start."]},
+ {g:"a",s:"queue",t:"Switch the running live brain over",p:"One managed restart to a build that can swap programs in place. Turn-on-by-default has passed, so that wait is over.",id:"KB-4492",
+  eta:NEXT,basis:"Queued, not started; the wait for KB-4486 is over. "+PACE,tip:["Card KB-4492, in Backlog, no verdict.","Board note: not needed today.","The window changes of 11-29 take effect at the next window start."]},
  {g:"l",s:"limit",l:["known limit","queued"],t:"A line can be lost or sent twice",p:"If the connection drops at just the wrong moment.",id:"KB-4158",
   eta:NEXT,basis:"Queued, not started. "+PACE,tip:["Card KB-4158, in Backlog, no verdict.","Found by KB-4144.","Needs a message number from the window and a receipt from the brain.","Board note: waits for KB-4134 and KB-4146 part 2; both are now in Done.",NOM]},
  {g:"l",s:"limit",l:["known limit","queued"],t:"One kind of reply can go missing",p:"After a restart, a reply for a turn the window does not know yet is not shown.",id:"KB-4196",
@@ -224,8 +226,8 @@ var BOXES=[
   tip:[B_CARD,"Steps S1 to S5: 99 checks passed (31, 12, 6, 32, 18). Step S6: 11 checks passed.","Older restart tests run again: 11 of 11 steps, 164 checks passed.","Same process number before and after; the new program loaded what the old one saved.","A line typed during the swap arrived once; keys lost 0.","Pause length: not part of the pass lines. Backup time at real brain size is not measured."]},
  {g:"b",s:"done",t:"A broken new program goes back to the old one",p:"If the new program fails while starting, the old one comes back. After a crash or a later failed check it has a new process number.",id:"KB-4354",
   tip:[B_CARD,"Early start error: old program back in the same process.","Crash before ready, or a failed health check: old program back under a new process number.","Step S2 (early error and crash): 12 checks passed. Step S3 (failed check): 6 checks passed."]},
- {g:"b",s:"build",t:"Turn it on by default",p:"Today you must switch it on yourself. The change to make it the normal way is being checked.",id:"KB-4486",
-  eta:"ETA: about 11-29 11:00 PST (rough guess)",basis:"Why: started 11-29 02:50 PST; build done, separate check had no verdict at 09:43; the earlier guess passed. No measured pace.",tip:["Card KB-4486, In Progress since 11-29 02:50 PST, in check, no verdict.","Needs: on when nothing is set, tests with it on, backup time at real size against the 120 s wait, then a separate check.","Measured: no verdict number yet."]},
+ {g:"b",s:"done",t:"Turn it on by default",p:"It is now the normal way. The real brain gets it at its next restart.",id:"KB-4486",
+  tip:["Card KB-4486: PASS 11-29 10:10 PST, merged 887698e99.","Separate checker, tip 3f8caf9b8: integration 17 pass, 0 fail; restart-tool 31 pass, 0 fail; 0 warnings; 0 Claude calls.","Unit tests: only 2 failures, both already on main.","Not live yet: the first restart onto this build is a normal stop and start."]},
  {g:"b",s:"none",l:["will not be built"],drop:true,t:"Change code inside the running program",p:"Dropped. None of the four known things lost at a restart needs it.",id:"KB-4354 · design",
   eta:"ETA: none, it will not be built",basis:"Why: the plan accepted 11-28 13:42 PST chose another way.",tip:[B_CARD,"0 of 4 known restart losses need memory that stays inside the running program.","At most 45% of core code changes since 10-29 changed the shape of what is kept.","It would also need risky ways of sharing the only copy of the brain.",NOM]}
 ];
