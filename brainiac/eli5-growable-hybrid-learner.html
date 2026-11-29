@@ -64,7 +64,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <main>
 <h1><a href="https://mchzimm.github.io/brainiac/eli5-growable-hybrid-learner.html">brainiac's growable hybrid learner</a></h1>
 <p class="sub">A new way for brainiac to learn sentences: one network that guesses the next word, learns from its misses, and grows its own cells. It works beside the word memory brainiac already has.</p>
-<p class="upd">Page updated <span id="upd">2026-11-29 03:50 PST</span></p>
+<p class="upd">Page updated <span id="upd">2026-11-29 03:53 PST</span></p>
 
 <div class="row">
 <section id="s-idea">
@@ -79,12 +79,13 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 
 <section id="s-now">
 <h2 id="now">Where it stands</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 03:50 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 03:53 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="card">
-<p id="ghl-eta"><b>ETA on hold: a bug was found in the first check's tool; the check is being run again; new ETA after it.</b></p>
+<p id="ghl-eta"><b>ETA withdrawn: the first check failed. The learner works alone, but combining it with the core does not. A new approach is being filed; new ETA at the 4:30 AM PST update.</b></p>
 <ul>
-<li><span class="o-run">Now: KB-4482 and KB-4466.</span> The story store for sleep passed all its tests; a separate check is running, not merged yet. KB-4466's first check is being run again after a bug in its tool.</li>
+<li><span class="o-fail">KB-4466 failed its first check.</span> Combined with the core it got 60 of 100 unheard pairs right; the line is 70. The learner alone got 72, the core alone 51.</li>
+<li><span class="o-run">Now: KB-4482.</span> The story store for sleep passed all its tests; a separate check is running, not merged yet.</li>
 <li><span class="o-queued">KB-4478 first step finished; the rest waits for KB-4466.</span> In a planted test a reward reached the reply it judged. Live it reached 0 of 17.</li>
 <li><span class="o-queued">The other plan cards are queued.</span> The user lifted the pause on 2026-11-29.</li>
 <li><span class="o-undec">KB-4464 done: other.</span> The plan was written down. No card has passed yet; a pass line is a goal, not a result.</li>
@@ -197,10 +198,10 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 
 <section id="s-parts">
 <h2 id="parts">The parts</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 03:50 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 03:53 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="parts">
-<div class="card"><h3><span class="o-run">Growable network: KB-4466 (being rechecked).</span></h3><p>One network for all later skills. It learns from misses, starts with 128 cells and grows.</p><p>Pass: better picks on unheard pairs.</p></div>
+<div class="card"><h3><span class="o-fail">Growable network: KB-4466 (failed).</span></h3><p>One network for all later skills. It learns from misses, starts with 128 cells and grows.</p><p>Pass: better picks on unheard pairs.</p></div>
 <div class="card"><h3><span class="o-run">Sleep story store: KB-4482 (running).</span></h3><p>Stories that sleep replays. Today live sleep replays nothing: 9,011 sleep lines on 2026-11-29, all empty. The store is built (off unless switched on) and passed all its tests; a separate check is running, not merged yet.</p><p>Pass: store fills, stays under its cap, survives a restart.</p></div>
 <div class="card"><h3><span class="o-queued">Good or bad: KB-4478 (waits for KB-4466).</span></h3><p>brainiac learns from what follows its reply. The teacher's checks judge it offline; the chat grader judges it live. No coded rule.</p><p>First step done: a reward reaches the reply in a planted test, but 0 of 17 live.</p></div>
 <div class="card"><h3><span class="o-queued">Learn live in sleep: KB-4480 (queued).</span></h3><p>Turn both on live, feed short stories. Guesses on unheard sentences should rise. Waits for KB-4466 and KB-4482.</p></div>
@@ -258,14 +259,14 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 <div class="row">
 <section id="s-steps">
 <h2 id="steps">All the steps</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 03:50 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 03:53 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <ol>
 <li><span class="o-undec">Write the plan (KB-4464): done, other.</span></li>
-<li><span class="o-run">KB-4466 step 0: paper check offline, fixed and growing network (being rechecked after a tool bug). The runs that pick how it grows follow, only if the check passes.</span></li>
+<li><span class="o-fail">KB-4466 step 0: paper check offline (failed). Combined 60 of 100, line 70.</span></li>
 <li><span class="o-run">KB-4482: store built, all its tests pass; separate check running, not merged (running).</span></li>
 <li>KB-4478 step 0 done: a reward reaches its turn in a planted test; live 0 of 17.</li>
-<li><span class="o-queued">KB-4466 steps 1-3: build, 6 test arms side by side, save and reload (queued).</span></li>
+<li><span class="o-none">KB-4466 steps 1-3: not run, step 0 failed.</span></li>
 <li><span class="o-queued">KB-4480: learn from stories in live sleep (queued).</span></li>
 <li><span class="o-queued">KB-4474, KB-4468, KB-4470, KB-4472: the 4 tests (queued).</span></li>
 <li><span class="o-queued">KB-4476: own sentences on brain copies (queued).</span></li>
@@ -276,12 +277,12 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 
 <section id="s-next">
 <h2 id="next">What's next</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 03:50 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 03:53 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
-<p><span class="o-run">Now, side by side:</span> KB-4466 step 0 (being rechecked) and KB-4482.</p>
+<p><span class="o-run">Now:</span> KB-4482.</p>
 <ol class="next">
-<li><span class="o-queued">Next:</span> KB-4466 builds the network, once its paper check is good. The story store tests it needs already pass.</li>
-<li><span class="o-queued">Then:</span> KB-4480, once KB-4466 and KB-4482 pass. This is where live learning from stories starts.</li>
+<li><span class="o-queued">Next:</span> a new approach is being filed. The story store tests it needs already pass.</li>
+<li><span class="o-queued">Then:</span> KB-4480, once the new approach and KB-4482 pass. This is where live learning from stories starts.</li>
 <li><span class="o-queued">Then the tests:</span> KB-4474, KB-4468, KB-4470, KB-4472, side by side.</li>
 <li><span class="o-queued">Then:</span> KB-4476 (after KB-4474 passes), the rest of KB-4478, then KB-4484.</li>
 </ol>
