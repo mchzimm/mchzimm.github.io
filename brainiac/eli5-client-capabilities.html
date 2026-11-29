@@ -61,7 +61,7 @@ header,section{display:flex;flex-direction:column;gap:12px;min-width:0}
   <h1>brainiac client capabilities</h1>
   <p>brainiac has a window you type in, and a brain program behind it. We want to change both without losing the window or the memory. First: the window screen. Then two ways to change the brain program, A and B.</p>
   <p>Point at a box, tap it, or move to it with the Tab key to see the latest facts.</p>
-  <div class="stamp">updated <span id="upd">2026-11-29 06:06 PST</span></div>
+  <div class="stamp">updated <span id="upd">2026-11-29 09:43 PST</span></div>
   <div class="legend">
     <span class="chip s-done">done</span><span class="chip s-build">being built</span><span class="chip s-queue">queued</span><span class="chip s-none">no card yet</span><span class="chip s-limit">known limit</span>
   </div>
@@ -221,7 +221,7 @@ var BOXES=[
  {g:"b",s:"done",t:"A broken new program goes back to the old one",p:"If the new program fails while starting, the old one comes back. After a crash or a later failed check it has a new process number.",id:"KB-4354",
   tip:[B_CARD,"Early start error: old program back in the same process.","Crash before ready, or a failed health check: old program back under a new process number.","Step S2 (early error and crash): 12 checks passed. Step S3 (failed check): 6 checks passed."]},
  {g:"b",s:"build",t:"Turn it on by default",p:"Today you must switch it on yourself. The change to make it the normal way is being checked.",id:"KB-4486",
-  eta:"ETA: about 11-29 07:15 PST (rough guess)",basis:"Why: started 11-29 02:50 PST; build done, separate check running since about 05:51.",tip:["Card KB-4486, In Progress since 11-29 02:50 PST, in check, no verdict.","Needs: on when nothing is set, tests with it on, backup time at real size against the 120 s wait, then a separate check.","Measured: no verdict number yet."]},
+  eta:"ETA: about 11-29 11:00 PST (rough guess)",basis:"Why: started 11-29 02:50 PST; build done, separate check had no verdict at 09:43; the earlier guess passed. No measured pace.",tip:["Card KB-4486, In Progress since 11-29 02:50 PST, in check, no verdict.","Needs: on when nothing is set, tests with it on, backup time at real size against the 120 s wait, then a separate check.","Measured: no verdict number yet."]},
  {g:"b",s:"none",l:["will not be built"],drop:true,t:"Change code inside the running program",p:"Dropped. None of the four known things lost at a restart needs it.",id:"KB-4354 · design",
   eta:"ETA: none, it will not be built",basis:"Why: the plan accepted 11-28 13:42 PST chose another way.",tip:[B_CARD,"0 of 4 known restart losses need memory that stays inside the running program.","At most 45% of core code changes since 10-29 changed the shape of what is kept.","It would also need risky ways of sharing the only copy of the brain.",NOM]}
 ];
