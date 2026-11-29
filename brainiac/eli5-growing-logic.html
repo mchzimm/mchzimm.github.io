@@ -108,7 +108,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <main>
 <h1><a href="https://mchzimm.github.io/brainiac/eli5-growing-logic.html">How does brainiac learn to think for itself?</a></h1>
 <p class="sub">brainiac is a small computer brain that learns from text, the way a child learns from stories. Here is the plan to help it grow its own logic, and where it stands today.</p>
-<p class="upd">Updated <span id="upd">2026-11-28 19:09 PST</span></p>
+<p class="upd">Updated <span id="upd">2026-11-28 19:35 PST</span></p>
 
 <section id="s-idea">
 <h2 id="idea">The big idea</h2>
@@ -598,7 +598,9 @@ svg._nodes=nodes;window.__pm={nodes:nodes,links:links,cats:cats,pins:pins,apply:
 
 <p><span class="chip c-wait">KB-4430 done, no build</span> Stopped after the design read, with no build: word links are too sparse (77 % of word pairs were heard only once). No verdict on any capability.</p>
 
-<p><span class="chip c-fix">KB-4434 running</span> Study of how people learn sentences, no build. Offline count only, no learning claim: two-sided frames (word before _ word after) carry word-order information on unseen text, beating random groups, word frequency and shuffled order. They never rank the right word first, but have it in the top 10 for 15.7 % of gaps (word frequency 8.9 %). brainiac today tracks one side at a time and cannot yet combine both. ETA about 21:00 PST.</p>
+<p><span class="chip c-wait">KB-4434 done, design</span> Design approved; nothing built in brainiac yet and no reply changes. Offline reads on heard stories only: word groups from one side failed; two-sided frames (word before and after an open slot) beat random fillers, word frequency and shuffled order on unseen slots, but frames alone do not pick the exact word (first pick right 0.000 vs 0.023 for word frequency).</p>
+
+<p><span class="chip c-fix">KB-4436 running</span> First build step, started 19:31 PST: an offline check that can stop the card comes before any new code. A pass would mean only that brainiac picks a new word into a matching two-sided frame; it changes no reply and is not own sentences yet. ETA about 23:30 PST.</p>
 
  <p><span class="chip c-fix">KB-4230 measuring</span> Checking whether links heard once are dropped too soon. Counting started again at 0 of 30 replies at the 17:30 PST restart on 2026-11-28, waiting for real chat replies; closes at 30 replies or 2026-11-29 22:38 PST.</p>
 
