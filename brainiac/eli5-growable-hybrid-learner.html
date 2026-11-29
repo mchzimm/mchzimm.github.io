@@ -64,17 +64,17 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <main>
 <h1><a href="https://mchzimm.github.io/brainiac/eli5-growable-hybrid-learner.html">brainiac's growable hybrid learner</a></h1>
 <p class="sub">A new way for brainiac to learn sentences: one network that guesses the next word, learns from its misses, and grows its own cells. It works beside the word memory brainiac already has.</p>
-<p class="upd">Page updated <span id="upd">2026-11-29 01:41 PST</span></p>
+<p class="upd">Page updated <span id="upd">2026-11-29 01:55 PST</span></p>
 
 <div class="row">
 <section id="s-idea">
 <h2 id="idea">The big idea</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 01:41 PST</span></p>
-<p><b>Guess, check, learn, grow.</b> brainiac hears a sentence and guesses the next word. When the guess is wrong, the size of the miss teaches it. When misses stay high, it adds a cell. A cell nobody uses is pruned.</p>
-<p><b>Why "hybrid".</b> brainiac already keeps a memory of word pairs it has heard. That memory stays. The new network adds a weak push beside it (board text of KB-4466: "The pair memory stays; the network adds weak drive beside it").</p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 01:55 PST</span></p>
+<p><b>Guess, check, learn, grow.</b> A wrong guess teaches brainiac. High misses add a cell. An unused cell is pruned.</p>
+<p><b>Why "hybrid".</b> brainiac keeps a memory of word pairs it has heard. That stays. The new network adds a weak push beside it (KB-4466).</p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-queued"></i>queued, not started</span><span><i class="sw sw-held"></i>held by the pause</span></div>
-<p>In an offline test (<span class="o-pass">KB-4462, passed</span>) the pair memory won on heard pairs (615 against the network's best 452 of 2975). The network did better on pairs it never heard (0.71 against 0.55 for shuffled text). So each part does what it is good at.</p>
-<p><b>Sleep helps.</b> brainiac stores story sentences and replays them in its sleep, new mixed with old. Later, a good or bad outcome after its own reply also teaches it.</p>
+<p><span class="o-pass">KB-4462 passed</span>: pair memory won heard pairs, 615 against 452 of 2975. The network won unheard pairs, 0.71 against 0.55 for shuffled text.</p>
+<p><b>Sleep helps.</b> brainiac replays stored stories in sleep. Good or bad outcomes after its own reply teach it too.</p>
 </section>
 
 <section id="s-now">
@@ -95,10 +95,10 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <div class="row">
 <section id="s-growth">
 <h2 id="growth">How it has grown so far</h2>
-<p class="upd sec-upd">Updated <span class="supd" id="gh-upd">n/a</span> <span class="gh-dim">(time of the newest growth point)</span></p>
-<div class="legend gh-lg" aria-label="Chart legend"><span><i class="gh-sw gh-syn"></i>Synapses (links between cells), left scale</span><span><i class="gh-sw gh-neu"></i>Neurons (cells), right scale</span><span><i class="gh-sw gh-nwl"></i>New learner's grown cells: none yet, starts at KB-4480</span></div>
+<p class="upd sec-upd">Updated <span class="supd" id="gh-upd">n/a</span> <span class="gh-dim">(time of the newest growth point).</span></p>
+<div class="legend gh-lg" aria-label="Chart legend"><span><i class="gh-sw gh-syn"></i>Synapses (links), left scale</span><span><i class="gh-sw gh-neu"></i>Neurons (cells), right scale</span><span><i class="gh-sw gh-nwl"></i>New learner's cells: none yet (KB-4480)</span></div>
 <div class="card" id="gh">
-<p>This is the same live brain as before. Its brain file is never wiped, and the new learner builds on it, so the chart goes on. Move over the chart (or tap it, or use the arrow keys) to see the numbers.</p>
+<p>This is the same live brain. Its file is never wiped, so the chart goes on. Hover, tap or use the arrow keys to see numbers.</p>
 <div class="gh-wrap"><svg id="gh-svg" viewBox="0 0 720 300" role="img" tabindex="0" aria-label="Line chart of brainiac's synapses (blue) and neurons (yellow) over time, with a pink marker where the new learner's own series will start. Use the left and right arrow keys to step through the points."></svg><div id="gh-tip" class="gh-tip" role="status" aria-live="polite"></div></div>
 <p class="gh-sum" id="gh-sum"></p>
 <p class="gh-note">The blue and yellow lines are the whole brain, not the new learner. The new learner's own cells get a line once it runs live (KB-4480). Times are approximate: the log has no clock. Scales do not start at zero.</p>
@@ -195,15 +195,15 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 
 <section id="s-parts">
 <h2 id="parts">The parts</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 01:37 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 01:55 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-queued"></i>queued, not started</span><span><i class="sw sw-held"></i>held by the pause</span></div>
 <div class="parts">
-<div class="card"><h3><span class="o-held">Growable network: KB-4466 (held)</span></h3><p>One network every later skill uses. It guesses the next word and learns from the miss. It starts with 128 cells of several kinds (fast and slow, exciting and calming) and grows more when misses stay high.</p><p>Pass goal: better picks on word pairs it never heard, with no change to replies.</p></div>
-<div class="card"><h3><span class="o-held">Sleep story store: KB-4482 (held)</span></h3><p>A store of story sentences that sleep replays. Today live sleep replays nothing: 9,011 sleep lines on 2026-11-29, all empty.</p><p>Pass goal: the store fills, stays inside its cap, survives a restart, and replies stay the same.</p></div>
-<div class="card"><h3><span class="o-held">Good or bad: KB-4478 (held)</span></h3><p>brainiac learns from what happens after its own reply. Offline the teacher's checks judge it; live the chat grader does. There is no list of good words and no coded rule.</p><p>First step: check that a reward reaches the turn it graded.</p></div>
-<div class="card"><h3><span class="o-held">Learn live in sleep: KB-4480 (held)</span></h3><p>Turn on the network and the story store in the live brain. Feed it short stories. Its next-word guess on unheard story sentences should rise across sleeps.</p><p>Waits for KB-4466 and KB-4482 to pass.</p></div>
-<div class="card"><h3><span class="o-held">4 tests: KB-4474, KB-4468, KB-4470, KB-4472 (held)</span></h3><ul><li>KB-4474: use a new word in the right slot (36 of 60 needed).</li><li>KB-4468: who did what to whom.</li><li>KB-4470: word meaning from facts.</li><li>KB-4472: cause, concepts and logic.</li></ul><p>Tests only read behavior. A fail asks for better brain parts, never a coded skill.</p></div>
-<div class="card"><h3><span class="o-held">Own sentences: KB-4476, then live KB-4484 (held)</span></h3><p>The network helps brainiac build its own replies, so a word can follow a word it never heard it after. Baseline today: 0 of 10 held-out cues.</p><p>KB-4484 then turns this on live and counts how many shown replies are brainiac's own.</p></div>
+<div class="card"><h3><span class="o-held">Growable network: KB-4466 (held).</span></h3><p>One network for all later skills. It learns from misses, starts with 128 cells and grows.</p><p>Pass: better picks on unheard pairs.</p></div>
+<div class="card"><h3><span class="o-held">Sleep story store: KB-4482 (held).</span></h3><p>Stories that sleep replays. Today live sleep replays nothing: 9,011 sleep lines on 2026-11-29, all empty.</p><p>Pass: store fills, stays under its cap, survives a restart.</p></div>
+<div class="card"><h3><span class="o-held">Good or bad: KB-4478 (held).</span></h3><p>brainiac learns from what follows its reply. The teacher's checks judge it offline; the chat grader judges it live. No coded rule.</p></div>
+<div class="card"><h3><span class="o-held">Learn live in sleep: KB-4480 (held).</span></h3><p>Turn both on live, feed short stories. Guesses on unheard sentences should rise. Waits for KB-4466 and KB-4482.</p></div>
+<div class="card"><h3><span class="o-held">4 tests: KB-4474, KB-4468, KB-4470, KB-4472 (held).</span></h3><ul><li>KB-4474: new word in the right slot (36 of 60).</li><li>KB-4468: who did what to whom.</li><li>KB-4470: word meaning from facts.</li><li>KB-4472: cause, concepts, logic.</li></ul></div>
+<div class="card"><h3><span class="o-held">Own sentences: KB-4476, then live KB-4484 (held).</span></h3><p>Baseline: 0 of 10 held-out cues. KB-4484 turns it on live and counts own replies.</p></div>
 </div>
 </section>
 
