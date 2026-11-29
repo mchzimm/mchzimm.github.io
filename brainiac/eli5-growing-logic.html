@@ -108,7 +108,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <main>
 <h1><a href="https://mchzimm.github.io/brainiac/eli5-growing-logic.html">How does brainiac learn to think for itself?</a></h1>
 <p class="sub">brainiac is a small computer brain that learns from text, the way a child learns from stories. Here is the plan to help it grow its own logic, and where it stands today.</p>
-<p class="upd">Updated <span id="upd">2026-11-28 21:51 PST</span></p>
+<p class="upd">Updated <span id="upd">2026-11-28 22:29 PST</span></p>
 
 <section id="s-idea">
 <h2 id="idea">The big idea</h2>
@@ -610,7 +610,7 @@ svg._nodes=nodes;window.__pm={nodes:nodes,links:links,cats:cats,pins:pins,apply:
 
 <p><span class="chip c-wait">KB-4460 done, no build</span> Paper check only: nothing built, no new ability. No counting method tried could pass the next-word guessing line on word pairs never heard together (best 43 of 2263, needed 83). The small guessing net did worse than always guessing common words even on pairs it had practiced (1007 and 1078 right vs 1907, of 20000).</p>
 
-<p><span class="chip c-fix">KB-4462 running</span> Paper test started: first the small guessing net must do at least as well as common-word guessing on pairs it has heard; only then is it asked to pick the really heard next word out of two on pairs never heard together. No result yet.</p>
+<p><span class="chip c-ok">KB-4462 passed</span> Offline report: nothing built, no live change, brainiac has no new sentence-structure ability. The small next-word net got 452 and 444 of 2975 heard word pairs right (two runs), vs 412 for always guessing the most common word. On 2214 never-heard pairs it picked the really heard next word 70.7 % and 70.9 % of the time (line 70 %, cleared by under 1 point), vs 55.1 % and 51.1 % when trained on shuffled word order. That is lower than the earlier, less fitted net (73.4 % / 72.5 %). The pass only allows a design card.</p>
 
  <p><span class="chip c-fix">KB-4230 measuring</span> Checking whether links heard once are dropped too soon. Counting started again at 0 of 30 replies at the 17:30 PST restart on 2026-11-28, waiting for real chat replies; closes at 30 replies or 2026-11-29 22:38 PST.</p>
 
