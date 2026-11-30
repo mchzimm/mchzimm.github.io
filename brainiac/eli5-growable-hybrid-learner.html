@@ -84,7 +84,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="card">
 <p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? Reached: it started on Sun Nov 29, 11:45 AM PST (live learning in sleep, KB-4480; pass confirmed 12:53 PM PST).</b></p>
-<p id="own-eta"><b>When will brainiac write its own sentences? Not estimable yet.</b> Next reads: KB-4588 seed SD ~08:15 PST, boundary-token diagnostic ~08:30 PST; ETA set once the diagnostic names the lever. (stamp 07:40 PST, late)</p>
+<p id="own-eta"><b>When will brainiac write its own sentences? Own sentences: rough ETA ~11:00 PST</b> (basis: END card build ~08:40 + training legs ~1.5 h + KB-4594 re-read; labeled rough; moves with each card). (stamp 08:00 PST)</p>
 <ul>
 <li><span class="o-pass">On copies, the trained learner beats the shuffled-text control: choice +0.320 heard, +0.246 held back.</span></li>
 <li><span class="o-undec">No further gain from 17:58 to about 18:09: miss score (lower is better) heard 4.411 to 4.416, held back 5.186 to 5.209. Held back: 0 exact overlap, 69 match once punctuation and case are removed.</span><div style="overflow-x:auto"><table style="border-collapse:collapse;margin-top:.3rem;font-size:.9rem;text-align:right">
@@ -158,7 +158,9 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
  <li><span class="o-fail">KB-4584 failed, stopped: noise on carried memory. Unseen stories, memory minus no memory of 5738 next words: run 1 -141 &rarr; +36 (noise 33.6), run 2 -61 &rarr; -11 (noise 27.9); both were needed.</span></li>
 <li><span class="o-fail">KB-4586 failed, stopped: training memory to carry did not help on unused stories. Memory minus no memory: run 1 +36 &rarr; 0, run 2 -11 &rarr; -11. The carried-memory line is closed.</span></li>
 <li><span class="o-pass">KB-4592 passed (count only): brainiac wrote 12 of the first 52 shown replies itself (23.1 %), so a reply route (KB-4598) is needed.</span></li>
-<li><span class="o-run">Running: KB-4594, how good brainiac&#39;s own sentences are, and KB-4588, a fair measuring stick for the learner. Both offline.</span></li>
+<li><span class="o-undec">KB-4588 decided: learner ruler = 5 seeds, p20 dev top-1 mean 3143, SD 78.67. Bar for learner levers: paired top-1 gain &gt; 2 SD = 157. KN trigram 3864. Top-5 and log-loss SDs provisional.</span></li>
+<li><span class="o-pass">KB-4602 passed (diagnostic): the learner has no sentence-end token. 720 of 720 replies hit the 8-word cap; incumbent 60 of 60 end below it.</span></li>
+<li><span class="o-run">Running: END-token build card (learned END cell, flag default off, held for guarded restart); topic-cue diagnostic (read-only); KB-4590 per-pass read.</span></li>
 <li><span class="o-run">KB-4568: offline part passed and merged. New stories: 29355 rows kept back as a fresh test, 227421 rows to learn from, no overlap. The live feed waits.</span></li>
 <li><span class="o-run">KB-4574: cause of the failing new-word-list ask found (a live setting); fix checked, merge held for the next live restart.</span></li>
 <li><span class="o-undec">Live brain restarted Mon Nov 30, 6:42 AM PST. It is running, not gaining right now: the learner is at its credit limit, so its count is unchanged.</span></li>
@@ -406,7 +408,9 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 <li><span class="o-undec">KB-4582: memory feed check (done: helps trained stories only).</span></li>
  <li><span class="o-fail">KB-4584: noise on carried memory (failed, stopped).</span></li>
  <li><span class="o-fail">KB-4586: train memory to carry into the next sentence (failed, stopped).</span></li>
-<li><span class="o-run">KB-4588: fair measuring stick for the learner (running: 5 seed legs, read ~08:15 PST).</span></li>
+<li><span class="o-undec">KB-4588: learner ruler (decided: mean 3143, SD 78.67, bar 157).</span></li>
+<li><span class="o-pass">KB-4602: sentence-end diagnostic (PASS-DIAGNOSTIC: no end token, 720/720 at cap).</span></li>
+<li><span class="o-run">END-token build card (running; learned END cell, flag off); topic-cue diagnostic (running, read-only); KB-4590 per-pass read (running).</span></li>
 <li><span class="o-pass">KB-4592: how often brainiac&#39;s own sentences are shown, offline (passed: 12 of 52; route needed).</span></li>
 <li><span class="o-fail">KB-4594: own sentences from learner copy (failed: L1 L 0 vs incumbent 3, p 1.0; L2 L 0, R 0; 717/777 hit 8-word cap; well-formed 2/300; on-topic 0).</span></li>
 <li><span class="o-run">New diagnostic: boundary token / stop rule (in progress).</span></li>
@@ -424,7 +428,7 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 <p><span class="o-fail">Done, failed:</span> KB-4594 (own sentences), KB-4586 (carry training), KB-4564 (memory across sentences), KB-4578 (better word picks), KB-4584 (noise on carried memory), KB-4558 (bigger learner), KB-4522.</p>
 <p><span class="o-undec">Done, no result or diagnosis:</span> KB-4580, memory re-read; KB-4582, memory helps trained stories only.</p>
 <ol class="next">
-<li><span class="o-run">Now, side by side:</span> KB-4588, a fair measuring stick for the learner; KB-4594, how good brainiac&#39;s own sentences are; KB-4568, new stories (offline part passed, live feed waits); KB-4574, new-word-list fix (waits for a restart).</li>
+<li><span class="o-run">Now, side by side:</span> END-token build card; topic-cue diagnostic; KB-4590 per-pass read; KB-4594, how good brainiac&#39;s own sentences are; KB-4568, new stories (offline part passed, live feed waits); KB-4574, new-word-list fix (waits for a restart).</li>
 <li><span class="o-queued">Next live restart:</span> KB-4566, KB-4572, KB-4574 and KB-4600 together.</li>
 <li><span class="o-queued">Before any restore:</span> KB-4576, restore safety.</li>
 <li><span class="o-queued">Later:</span> KB-4590 (more stories, more practice passes, or a better design?), KB-4596 (learning inside one sentence), KB-4598 (show own drafts).</li>
