@@ -65,7 +65,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <main>
 <h1><a href="https://mchzimm.github.io/brainiac/eli5-growable-hybrid-learner.html">brainiac's growable hybrid learner</a></h1>
 <p class="sub">A new way for brainiac to learn sentences: one network that guesses the next word, learns from its misses, and grows its own cells. It works beside the word memory brainiac already has.</p>
-<p class="upd">Page updated <span id="upd">2026-11-29 23:13 PST</span></p>
+<p class="upd">Page updated <span id="upd">2026-11-29 23:31 PST</span></p>
 
 <div class="row">
 <section id="s-idea">
@@ -80,7 +80,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 
 <section id="s-now">
 <h2 id="now">Where it stands</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 23:13 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 23:31 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="card">
 <p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? Reached: it started on Sun Nov 29, 11:45 AM PST (live learning in sleep, KB-4480; pass confirmed 12:53 PM PST).</b></p>
@@ -111,7 +111,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <li>15 minutes later, 1,119 sleeps: 3,135 of 20,675 (15.2%).</li>
 <li>45 minutes after the first pass, 2,058 sleeps: 3,379 of 20,675 (16.3%).</li>
 <li>Start of run, 69 sleeps: 2,001 of 18,801. Fewer rows, so not compared with the three above.</li>
-<li><span class="o-queued">Own sentences are not on yet (KB-4484); they wait on a learner pass, no date.</span></li>
+<li><span class="o-queued">Own sentences are not on yet (KB-4484); they wait on a KB-4578 pass (design, build, test round: about 1 h or more; rough, no date).</span></li>
 <li><span class="o-pass">KB-4526 passed: test-only fix, merged.</span></li>
 <li><span class="o-fail">KB-4522. Round 0: score -32, passing needs 0 or more; the 0.70 line was missed on both runs (0.6998, 0.6914).</span></li>
 <li><span class="o-fail">KB-4522 round 1: score -11.1 (gain 20.9), but story hits fell from round 0 in every grade except baby.</span></li>
@@ -138,7 +138,8 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <tr><td style="text-align:left">middle school</td><td>10,362 &rarr; 10,983</td><td>10,383 &rarr; 11,025</td></tr>
 <tr><td style="text-align:left">high school</td><td>12,888 &rarr; 13,764</td><td>12,873 &rarr; 13,790</td></tr>
 </table></div>Only the held-out row is text it did not learn from.</li>
-<li><span class="o-run">Next: KB-4474, the new-word test, is running; no finish time yet.</span> KB-4578 (new, queued) tries to raise the pick share at today&#39;s size.</li>
+<li><span class="o-run">KB-4474, new-word test: first run gave no verdict (its planted control missed: sham 6 of 10, line 3 or fewer). A rerun with a fixed item re-pick and a tighter sham is under way (one try).</span></li>
+<li><span class="o-queued">KB-4578, better word picks at today&#39;s size: design under way.</span></li>
 <li><span class="o-pass">KB-4556 passed and merged; live from 21:27 PST, stopped 21:45-22:06.</span> The learner file now has a checksum; every save is read back from disk; a damaged file is kept, never silently replaced. After the restart the learner loaded its saved work (3,811,706 words, 8,139 sleeps). At 23:00 PST: 3,822,432 words, 8,677 sleeps.</li>
 <li><span class="o-pass">KB-4566 and KB-4572 passed and merged; not live yet, they ship with a later live version.</span></li>
 <li><span class="o-queued">KB-4576: required before any restore runs; a restore can still overwrite the learner file without keeping a copy.</span></li>
@@ -267,7 +268,7 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 
 <section id="s-parts">
 <h2 id="parts">The parts</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 23:13 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 23:31 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="parts">
 <div class="card"><h3><span class="o-fail">Growable network: KB-4466 (failed).</span></h3><p>One network for all later skills. It learns from misses, starts with 128 cells and grows.</p><p>Pass: better picks on unheard pairs.</p></div>
@@ -281,14 +282,14 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 <div class="card"><h3><span class="o-run">4 tests: KB-4474 (running), KB-4468, KB-4470, KB-4472 (queued).</span></h3><ul><li>KB-4474: new word in the right slot (36 of 60).</li><li>KB-4468: who did what to whom.</li><li>KB-4470: word meaning from facts.</li><li>KB-4472: cause, concepts, logic.</li></ul><p>Tests read behavior only. A fail asks for better brain parts, never a coded skill.</p></div>
 <div class="card"><h3><span class="o-fail">Learner helps pick words: KB-4522 (failed).</span></h3><p>Round 3 brought no gain.</p></div>
 <div class="card"><h3><span class="o-fail">Bigger learner: KB-4558 (failed).</span></h3><p>Pick share 0.6821 and 0.6759; line 0.70. Not live.</p></div>
-<div class="card"><h3><span class="o-queued">Better word picks: KB-4578 (queued).</span></h3><p>A change aimed at the pick share, same size.</p></div>
+<div class="card"><h3><span class="o-queued">Better word picks: KB-4578 (queued).</span></h3><p>A change aimed at the pick share, same size. Design under way.</p></div>
 <div class="card"><h3><span class="o-pass">Learner file checksum: KB-4556 (passed).</span></h3><p>Merged; live from 21:27 PST, stopped 21:45-22:06. A damaged learner file is detected and kept.</p></div>
 <div class="card"><h3><span class="o-pass">Damaged files only: KB-4572 (passed).</span></h3><p>Refuses a fresh start when only damaged files are left; backups keep the checksums. Merged; not live yet.</p></div>
 <div class="card"><h3><span class="o-queued">Memory across sentences: KB-4564 (queued).</span></h3></div>
 <div class="card"><h3><span class="o-pass">Safe learner size change: KB-4566 (passed).</span></h3><p>Merged; not live yet.</p></div>
 <div class="card"><h3><span class="o-queued">Restore safety: KB-4576 (queued).</span></h3><p>Required before any restore runs.</p></div>
 <div class="card"><h3><span class="o-queued">New public-domain stories: KB-4568 (queued).</span></h3></div>
-<div class="card"><h3><span class="o-queued">Own sentences: KB-4476, then live KB-4484 (queued).</span></h3><p>Baseline: 0 of 10 held-out cues. KB-4484 turns it on live and counts own replies; it also waits on a learner pass, no date.</p></div>
+<div class="card"><h3><span class="o-queued">Own sentences: KB-4476, then live KB-4484 (queued).</span></h3><p>Baseline: 0 of 10 held-out cues. KB-4484 turns it on live and counts own replies; it also waits on a KB-4578 pass, no date.</p></div>
 </div>
 </section>
 
@@ -341,7 +342,7 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 <div class="row">
 <section id="s-steps">
 <h2 id="steps">All the steps</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 23:13 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 23:31 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <ol>
 <li><span class="o-undec">Write the plan (KB-4464): done, other.</span></li>
@@ -357,8 +358,8 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 <li><span class="o-pass">KB-4480: learn from stories in live sleep (passed).</span></li>
 <li><span class="o-pass">KB-4526: test fix (passed).</span></li>
 <li><span class="o-pass">KB-4542: two small test fixes (passed).</span></li>
-<li><span class="o-run">KB-4474: new-word test (running).</span></li>
-<li><span class="o-queued">KB-4468, KB-4470, KB-4472: the other 3 tests (queued).</span></li>
+<li><span class="o-run">KB-4474: new-word test (rerun under way; pass read waits on KB-4578).</span></li>
+<li><span class="o-queued">KB-4468, KB-4470, KB-4472: the other 3 tests (queued; wait on a KB-4578 pass).</span></li>
 <li><span class="o-queued">KB-4476: own sentences on brain copies (queued).</span></li>
 <li><span class="o-queued">KB-4478 rest: design, build, read the good-or-bad loop (queued).</span></li>
 <li><span class="o-fail">KB-4522: learner shapes word picks (failed, round 3 no gain).</span></li>
@@ -366,27 +367,27 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 <li><span class="o-pass">KB-4556: learner file checksum (passed, live from 21:27 PST, stopped 21:45-22:06).</span></li>
 <li><span class="o-pass">KB-4572: damaged learner files only (passed, merged, not live yet).</span></li>
 <li><span class="o-undec">KB-4550: per-grade learner read (done, report only).</span></li>
-<li><span class="o-queued">KB-4484: own sentences live (queued).</span></li>
+<li><span class="o-queued">KB-4484: own sentences live (queued; waits on a KB-4578 pass).</span></li>
 <li><span class="o-queued">KB-4564: memory across sentences (queued).</span></li>
 <li><span class="o-pass">KB-4566: safe learner size change (passed, merged, not live yet).</span></li>
 <li><span class="o-queued">KB-4568: new public-domain stories (queued).</span></li>
 <li><span class="o-queued">KB-4570: live crash, cause unknown (queued).</span></li>
 <li><span class="o-queued">KB-4576: restore keeps the learner file; required before any restore (queued).</span></li>
-<li><span class="o-queued">KB-4578: better word picks at today&#39;s size (queued).</span></li>
+<li><span class="o-queued">KB-4578: better word picks at today&#39;s size (queued; design under way).</span></li>
 </ol>
 </section>
 
 <section id="s-next">
 <h2 id="next">What's next</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 23:13 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 23:31 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <p><span class="o-pass">Done:</span> KB-4566 and KB-4572 (passed, merged, not live yet). Before them: KB-4556, safer learner file, live from 21:27 PST, stopped 21:45-22:06. Before it: KB-4480, learning from stories in live sleep.</p>
 <p><span class="o-fail">Done, failed:</span> KB-4558 (bigger learner), KB-4522.</p>
 <ol class="next">
-<li><span class="o-run">Now:</span> KB-4474, the new-word test (no finish time yet).</li>
+<li><span class="o-run">Now:</span> KB-4474, the new-word test: rerun under way (one try; first run no verdict). KB-4578 design under way.</li>
 <li><span class="o-queued">Before any restore:</span> KB-4576, restore safety.</li>
-<li><span class="o-queued">Next:</span> KB-4468, KB-4470, KB-4472 tests (KB-4468 and KB-4472 timing uncertain until KB-4564); KB-4578, better word picks.</li>
-<li><span class="o-queued">Then:</span> KB-4476 (after KB-4474 passes), the rest of KB-4478, then KB-4484 (waits on a learner pass too, no date).</li>
+<li><span class="o-queued">Next:</span> KB-4578, better word picks (build and test round about 1 h or more with design; rough, no date).</li>
+<li><span class="o-queued">Then, after a KB-4578 pass:</span> pass reads for KB-4474, KB-4468, KB-4470, KB-4472 (KB-4468 and KB-4472 timing also uncertain until KB-4564), then KB-4476, the rest of KB-4478, and KB-4484. No date.</li>
 </ol>
 <p>Further out: <a href="#future">future parts</a>, such as its own questions and own to-do list.</p>
 </section>
@@ -394,11 +395,12 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 
 <section id="s-live">
 <h2 id="live">Using the live brain</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 22:33 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 23:31 PST</span></p>
 <p><span class="o-pass">Live brain is running again since Sun Nov 29, 10:06 PM PST, version KB-4556.</span> It was stopped from 21:45 PST for computer data errors (KB-4570); a disk check then found two damaged old log files, and the brain data and backups clean. The computer’s memory has no error correction; the cause is not settled. Learning from stories (KB-4480, passed) first ran 11:45-19:38 PST. How to open, use and close the live brain is on the <a href="https://mchzimm.github.io/brainiac/eli5-growing-logic.html#try">growing-logic page</a>.</p>
 <p>Computer fault 15:48-17:44 PST. Live brain restarted 17:58 PST after checks: story learner on, learning in sleep.</p>
 <p><span class="o-undec">Live brainiac crashed (segfault) at 18:38 PST; restarted about 18:41 from the last save, after a backup; learning again. Cause unknown (KB-4570).</span></p>
 <p><span class="o-undec">Live learning stopped 19:38 PST: a computer memory fault. Rebooted 20:13 PST. Live learning ran again from Sun Nov 29, 8:29 PM PST. Stopped 9:45 PM PST: computer data errors. Running again since 10:06 PM PST.</span></p>
+<p>Running since 22:06 PST. At 23:30 PST: total tokens 3,844,920; sleep count 9,694; V = 12,029.</p>
 </section>
 
 <footer>More pictures: <a href="https://mchzimm.github.io/brainiac/">all brainiac pages</a> · <a href="https://mchzimm.github.io/brainiac/eli5-growing-logic.html">growing logic</a> · <a href="https://mchzimm.github.io/brainiac/eli5-client-capabilities.html">client capabilities</a>. Cards behind this page: KB-4464 KB-4466 KB-4510 KB-4512 KB-4516 KB-4468 KB-4470 KB-4472 KB-4474 KB-4476 KB-4478 KB-4480 KB-4482 KB-4484 KB-4520 KB-4522 KB-4508 KB-4526 KB-4542 KB-4550. Also named: KB-4572, KB-4576, KB-4556, KB-4558, KB-4564, KB-4566, KB-4568, KB-4570, KB-4578, KB-4462 (offline test), KB-3808 (growth data).</footer>
