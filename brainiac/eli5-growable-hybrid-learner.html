@@ -84,7 +84,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="card">
 <p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? Reached: it started on Sun Nov 29, 11:45 AM PST (live learning in sleep, KB-4480; pass confirmed 12:53 PM PST).</b></p>
-<p id="own-eta"><b>When will brainiac write its own sentences? Own sentences: rough ETA ~11:00 PST</b> (basis: END card build ~08:40 + training legs ~1.5 h + KB-4594 re-read; labeled rough; moves with each card). (stamp 08:00 PST)</p>
+<p id="own-eta"><b>When will brainiac write its own sentences? Own sentences: rough ETA ~13:00 PST</b> (basis: END build ~08:50, END legs to p18 ~10:00, context-carry build + legs ~12:30, dated read ~13:00; labeled rough; moves with each card). (stamp 08:30 PST)</p>
 <ul>
 <li><span class="o-pass">On copies, the trained learner beats the shuffled-text control: choice +0.320 heard, +0.246 held back.</span></li>
 <li><span class="o-undec">No further gain from 17:58 to about 18:09: miss score (lower is better) heard 4.411 to 4.416, held back 5.186 to 5.209. Held back: 0 exact overlap, 69 match once punctuation and case are removed.</span><div style="overflow-x:auto"><table style="border-collapse:collapse;margin-top:.3rem;font-size:.9rem;text-align:right">
@@ -158,9 +158,11 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
  <li><span class="o-fail">KB-4584 failed, stopped: noise on carried memory. Unseen stories, memory minus no memory of 5738 next words: run 1 -141 &rarr; +36 (noise 33.6), run 2 -61 &rarr; -11 (noise 27.9); both were needed.</span></li>
 <li><span class="o-fail">KB-4586 failed, stopped: training memory to carry did not help on unused stories. Memory minus no memory: run 1 +36 &rarr; 0, run 2 -11 &rarr; -11. The carried-memory line is closed.</span></li>
 <li><span class="o-pass">KB-4592 passed (count only): brainiac wrote 12 of the first 52 shown replies itself (23.1 %), so a reply route (KB-4598) is needed.</span></li>
-<li><span class="o-undec">KB-4588 decided: learner ruler = 5 seeds, p20 dev top-1 mean 3143, SD 78.67. Bar for learner levers: paired top-1 gain &gt; 2 SD = 157. KN trigram 3864. Top-5 and log-loss SDs provisional.</span></li>
+<li><span class="o-undec">DATED CORRECTION (2026-11-30 08:30 PST): the KB-4588 157 bar is superseded; it measured the collapsed pass-20 state. New ruler: per-seed peak top-1 over p10-p18, paired by seed; bar +47 hits (2 x SD 23.49 of peaks 3621, 3598, 3609, 3599, 3655). p14 and p20 report-only; peaks biased upward (p14 chosen on the same seeds).</span></li>
+<li><span class="o-undec">KB-4590 DECIDED-PEAK: top-1 seed mean p14 = 3609.8 (SD 11.5); p20 = 3143.0 collapse (log-loss 5.22 to 5.47). Verifier PASS c8124a7ef. Card open for 25% / 50% arms and live ceiling read. KN trigram 3864 never reached.</span></li>
+<li><span class="o-fail">KB-4604 FAIL-SIGNAL substrate-no-topic-signal: T1 30 vs 29 (p 0.5); PC 45 vs 15.</span></li>
 <li><span class="o-pass">KB-4602 passed (diagnostic): the learner has no sentence-end token. 720 of 720 replies hit the 8-word cap; incumbent 60 of 60 end below it.</span></li>
-<li><span class="o-run">Running: END-token build card (learned END cell, flag default off, held for guarded restart); topic-cue diagnostic (read-only); KB-4590 per-pass read.</span></li>
+<li><span class="o-run">Running: KB-4606 END-token build (learned END cell, read on new ruler); KB-4610 context carry across lines (design + rule only, build after KB-4606); live ceiling + tail diagnostic.</span></li>
 <li><span class="o-run">KB-4568: offline part passed and merged. New stories: 29355 rows kept back as a fresh test, 227421 rows to learn from, no overlap. The live feed waits.</span></li>
 <li><span class="o-run">KB-4574: cause of the failing new-word-list ask found (a live setting); fix checked, merge held for the next live restart.</span></li>
 <li><span class="o-undec">Live brain restarted Mon Nov 30, 6:42 AM PST. It is running, not gaining right now: the learner is at its credit limit, so its count is unchanged.</span></li>
@@ -408,9 +410,11 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 <li><span class="o-undec">KB-4582: memory feed check (done: helps trained stories only).</span></li>
  <li><span class="o-fail">KB-4584: noise on carried memory (failed, stopped).</span></li>
  <li><span class="o-fail">KB-4586: train memory to carry into the next sentence (failed, stopped).</span></li>
-<li><span class="o-undec">KB-4588: learner ruler (decided: mean 3143, SD 78.67, bar 157).</span></li>
+<li><span class="o-undec">KB-4588: learner ruler (bar 157 superseded 2026-11-30 08:30; new bar +47 on per-seed peak p10-p18).</span></li>
+<li><span class="o-undec">KB-4590: DECIDED-PEAK (p14 3609.8, p20 collapse 3143.0; card open).</span></li>
+<li><span class="o-fail">KB-4604: FAIL-SIGNAL (no topic signal).</span></li>
 <li><span class="o-pass">KB-4602: sentence-end diagnostic (PASS-DIAGNOSTIC: no end token, 720/720 at cap).</span></li>
-<li><span class="o-run">END-token build card (running; learned END cell, flag off); topic-cue diagnostic (running, read-only); KB-4590 per-pass read (running).</span></li>
+<li><span class="o-run">KB-4606 END-token build (running); KB-4610 context carry (design + rule only); live ceiling + tail diagnostic (running).</span></li>
 <li><span class="o-pass">KB-4592: how often brainiac&#39;s own sentences are shown, offline (passed: 12 of 52; route needed).</span></li>
 <li><span class="o-fail">KB-4594: own sentences from learner copy (failed: L1 L 0 vs incumbent 3, p 1.0; L2 L 0, R 0; 717/777 hit 8-word cap; well-formed 2/300; on-topic 0).</span></li>
 <li><span class="o-run">New diagnostic: boundary token / stop rule (in progress).</span></li>
