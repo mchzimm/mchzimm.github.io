@@ -65,7 +65,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <main>
 <h1><a href="https://mchzimm.github.io/brainiac/eli5-growable-hybrid-learner.html">brainiac's growable hybrid learner</a></h1>
 <p class="sub">A new way for brainiac to learn sentences: one network that guesses the next word, learns from its misses, and grows its own cells. It works beside the word memory brainiac already has.</p>
-<p class="upd">Page updated <span id="upd">2026-11-29 18:00 PST</span></p>
+<p class="upd">Page updated <span id="upd">2026-11-29 18:40 PST</span></p>
 
 <div class="row">
 <section id="s-idea">
@@ -80,11 +80,21 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 
 <section id="s-now">
 <h2 id="now">Where it stands</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 18:00 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 18:40 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="card">
 <p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? Reached: it started on Sun Nov 29, 11:45 AM PST (live learning in sleep, KB-4480; pass confirmed 12:53 PM PST).</b></p>
 <ul>
+<li><span class="o-pass">On copies, the trained learner beats the shuffled-text control: choice +0.320 heard, +0.246 held back.</span></li>
+<li><span class="o-undec">No further gain from 17:58 to about 18:09: miss score (lower is better) heard 4.411 to 4.416, held back 5.186 to 5.209. Held back: 0 exact overlap, 69 match once punctuation and case are removed.</span><div style="overflow-x:auto"><table style="border-collapse:collapse;margin-top:.3rem;font-size:.9rem;text-align:right">
+<tr><th style="text-align:left">17:58 to about 18:09</th><th style="padding-left:1rem">heard miss score</th><th style="padding-left:1rem">heard choice</th><th style="padding-left:1rem">held back miss score</th><th style="padding-left:1rem">held back choice</th></tr>
+<tr><td style="text-align:left">baby</td><td>5.015 &rarr; 5.085</td><td>0.841 &rarr; 0.852</td><td>6.191 &rarr; 6.185</td><td>0.818 &rarr; 0.818</td></tr>
+<tr><td style="text-align:left">pre-K</td><td>4.578 &rarr; 4.624</td><td>0.868 &rarr; 0.870</td><td>5.256 &rarr; 5.282</td><td>0.856 &rarr; 0.852</td></tr>
+<tr><td style="text-align:left">elementary</td><td>4.306 &rarr; 4.322</td><td>0.894 &rarr; 0.894</td><td>5.036 &rarr; 5.064</td><td>0.819 &rarr; 0.820</td></tr>
+<tr><td style="text-align:left">middle school</td><td>4.894 &rarr; 4.915</td><td>0.844 &rarr; 0.847</td><td>5.735 &rarr; 5.782</td><td>0.762 &rarr; 0.764</td></tr>
+<tr><td style="text-align:left">high school</td><td>4.895 &rarr; 4.901</td><td>0.843 &rarr; 0.846</td><td>5.849 &rarr; 5.877</td><td>0.769 &rarr; 0.778</td></tr>
+</table></div></li>
+<li><span class="o-undec">Projection: learning on the current story set tapers, under 10 % of the 17:58 pace about 19:30, frozen about 23:18 unless more stories (KB-4568).</span></li>
 <li>Computer fault 15:48-17:44 PST. Live brain restarted 17:58 PST after checks: story learner on, learning in sleep.</li>
 <li><span class="o-fail">KB-4466 failed its first check.</span> Combined with the core it got 60 of 100 unheard pairs right; the line is 70. The learner alone got 72, the core alone 51.</li>
 <li><span class="o-fail">KB-4510 failed: one of two runs passed.</span> The other got 748 ordinary picks against 762 for the core alone.</li>
@@ -115,8 +125,8 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <tr><td style="text-align:left">middle school (300)</td><td>71</td><td>69</td><td>72</td><td>73</td><td>59</td></tr>
 <tr><td style="text-align:left">high school (300)</td><td>63</td><td>62</td><td>64</td><td>63</td><td>49</td></tr>
 </table></li>
-<li><span class="o-run">KB-4558 in progress on maxbookpro; being handed back to omaxy.</span></li>
-<li><span class="o-run">KB-4556 in progress: learner file checksum, in build.</span></li>
+<li><span class="o-run">KB-4558 in progress on omaxy. KB-4468 and KB-4472 timing uncertain until KB-4564.</span></li>
+<li><span class="o-run">KB-4556 in progress on omaxy: learner file checksum, in verification.</span></li>
 <li><span class="o-undec">KB-4550 done (report only): high-grade failure not confirmed. Each readable grade beats its common-word floor; high school leads by 5.4 points, pre-K by 8.5; baby has too few rows.</span></li>
 <li><span class="o-undec">KB-4550 second reading: all per-grade changes within chance noise; pooled 16.9% to 17.1%.</span>
 <table style="border-collapse:collapse;margin-top:.3rem;font-size:.9rem;text-align:right">
@@ -242,7 +252,7 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 
 <section id="s-parts">
 <h2 id="parts">The parts</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 17:55 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 18:40 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="parts">
 <div class="card"><h3><span class="o-fail">Growable network: KB-4466 (failed).</span></h3><p>One network for all later skills. It learns from misses, starts with 128 cells and grows.</p><p>Pass: better picks on unheard pairs.</p></div>
@@ -255,8 +265,11 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 <div class="card"><h3><span class="o-pass">Learn live in sleep: KB-4480 (passed).</span></h3><p>Turn learning on live, feed short stories. The new part’s own guesses should improve; replies stay unchanged. On since 11:45 PST.</p></div>
 <div class="card"><h3><span class="o-queued">4 tests: KB-4474, KB-4468, KB-4470, KB-4472 (queued).</span></h3><ul><li>KB-4474: new word in the right slot (36 of 60).</li><li>KB-4468: who did what to whom.</li><li>KB-4470: word meaning from facts.</li><li>KB-4472: cause, concepts, logic.</li></ul><p>Tests read behavior only. A fail asks for better brain parts, never a coded skill.</p></div>
 <div class="card"><h3><span class="o-fail">Learner helps pick words: KB-4522 (failed).</span></h3><p>Round 3 brought no gain.</p></div>
-<div class="card"><h3><span class="o-run">Better learner: KB-4558 (in progress).</span></h3><p>On maxbookpro; being handed back to omaxy.</p></div>
-<div class="card"><h3><span class="o-run">Learner file checksum: KB-4556 (in progress).</span></h3><p>In build.</p></div>
+<div class="card"><h3><span class="o-run">Better learner: KB-4558 (in progress).</span></h3><p>Runs on omaxy.</p></div>
+<div class="card"><h3><span class="o-run">Learner file checksum: KB-4556 (in progress).</span></h3><p>On omaxy, in verification.</p></div>
+<div class="card"><h3><span class="o-queued">Memory across sentences: KB-4564 (queued).</span></h3></div>
+<div class="card"><h3><span class="o-queued">Safe learner size change: KB-4566 (queued).</span></h3></div>
+<div class="card"><h3><span class="o-queued">New public-domain stories: KB-4568 (queued).</span></h3></div>
 <div class="card"><h3><span class="o-queued">Own sentences: KB-4476, then live KB-4484 (queued).</span></h3><p>Baseline: 0 of 10 held-out cues. KB-4484 turns it on live and counts own replies; it also waits on KB-4558, no date.</p></div>
 </div>
 </section>
@@ -310,7 +323,7 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 <div class="row">
 <section id="s-steps">
 <h2 id="steps">All the steps</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 17:55 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 18:40 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <ol>
 <li><span class="o-undec">Write the plan (KB-4464): done, other.</span></li>
@@ -334,18 +347,21 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 <li><span class="o-run">KB-4556: learner file checksum (in progress).</span></li>
 <li><span class="o-undec">KB-4550: per-grade learner read (done, report only).</span></li>
 <li><span class="o-queued">KB-4484: own sentences live (queued).</span></li>
+<li><span class="o-queued">KB-4564: memory across sentences (queued).</span></li>
+<li><span class="o-queued">KB-4566: safe learner size change (queued).</span></li>
+<li><span class="o-queued">KB-4568: new public-domain stories (queued).</span></li>
 </ol>
 </section>
 
 <section id="s-next">
 <h2 id="next">What's next</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 17:55 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 18:40 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <p><span class="o-pass">Done:</span> KB-4480, brainiac learns from stories in its live sleep.</p>
 <p><span class="o-fail">Done, failed:</span> KB-4522.</p>
 <ol class="next">
-<li><span class="o-run">Now:</span> KB-4558 (better learner, handback to omaxy) and KB-4556 (learner file checksum).</li>
-<li><span class="o-queued">Next, the tests:</span> KB-4474, KB-4468, KB-4470, KB-4472, side by side.</li>
+<li><span class="o-run">Now:</span> KB-4558 (better learner) and KB-4556 (learner file checksum, in verification), on omaxy.</li>
+<li><span class="o-queued">Next, the tests:</span> KB-4474, KB-4468, KB-4470, KB-4472, side by side. KB-4468 and KB-4472 timing uncertain until KB-4564.</li>
 <li><span class="o-queued">Then:</span> KB-4476 (after KB-4474 passes), the rest of KB-4478, then KB-4484 (waits on KB-4558 too, no date).</li>
 </ol>
 <p>Further out: <a href="#future">future parts</a>, such as its own questions and own to-do list.</p>
@@ -359,6 +375,6 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 <p>Computer fault 15:48-17:44 PST. Live brain restarted 17:58 PST after checks: story learner on, learning in sleep.</p>
 </section>
 
-<footer>More pictures: <a href="https://mchzimm.github.io/brainiac/">all brainiac pages</a> · <a href="https://mchzimm.github.io/brainiac/eli5-growing-logic.html">growing logic</a> · <a href="https://mchzimm.github.io/brainiac/eli5-client-capabilities.html">client capabilities</a>. Cards behind this page: KB-4464 KB-4466 KB-4510 KB-4512 KB-4516 KB-4468 KB-4470 KB-4472 KB-4474 KB-4476 KB-4478 KB-4480 KB-4482 KB-4484 KB-4520 KB-4522 KB-4508 KB-4526 KB-4542 KB-4550. Also named: KB-4556, KB-4558, KB-4462 (offline test), KB-3808 (growth data).</footer>
+<footer>More pictures: <a href="https://mchzimm.github.io/brainiac/">all brainiac pages</a> · <a href="https://mchzimm.github.io/brainiac/eli5-growing-logic.html">growing logic</a> · <a href="https://mchzimm.github.io/brainiac/eli5-client-capabilities.html">client capabilities</a>. Cards behind this page: KB-4464 KB-4466 KB-4510 KB-4512 KB-4516 KB-4468 KB-4470 KB-4472 KB-4474 KB-4476 KB-4478 KB-4480 KB-4482 KB-4484 KB-4520 KB-4522 KB-4508 KB-4526 KB-4542 KB-4550. Also named: KB-4556, KB-4558, KB-4564, KB-4566, KB-4568, KB-4462 (offline test), KB-3808 (growth data).</footer>
 </main>
 </body></html>
