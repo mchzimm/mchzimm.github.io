@@ -65,7 +65,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <main>
 <h1><a href="https://mchzimm.github.io/brainiac/eli5-growable-hybrid-learner.html">brainiac's growable hybrid learner</a></h1>
 <p class="sub">A new way for brainiac to learn sentences: one network that guesses the next word, learns from its misses, and grows its own cells. It works beside the word memory brainiac already has.</p>
-<p class="upd">Page updated <span id="upd">2026-11-29 19:34 PST</span></p>
+<p class="upd">Page updated <span id="upd">2026-11-29 20:23 PST</span></p>
 
 <div class="row">
 <section id="s-idea">
@@ -80,7 +80,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 
 <section id="s-now">
 <h2 id="now">Where it stands</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 19:34 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 20:23 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="card">
 <p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? Reached: it started on Sun Nov 29, 11:45 AM PST (live learning in sleep, KB-4480; pass confirmed 12:53 PM PST).</b></p>
@@ -97,14 +97,15 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <li><span class="o-undec">Learning on the current story set has tapered: about 520 words a minute around 19:34 PST, about 9 % of the 17:58 pace (about 6,000). Projection: frozen about 23:18 unless more stories (KB-4568).</span></li>
 <li>Computer fault 15:48-17:44 PST. Live brain restarted 17:58 PST after checks: story learner on, learning in sleep.</li>
 <li><span class="o-undec">Live brainiac crashed (segfault) at 18:38 PST; restarted about 18:41 from the last save, after a backup; learning again. Cause unknown (KB-4570).</span></li>
+<li><span class="o-undec">Live learning stopped 19:38 PST: a computer memory fault. Rebooted 20:13 PST. Live brain not restarted; it waits for the user.</span></li>
 <li><span class="o-fail">KB-4466 failed its first check.</span> Combined with the core it got 60 of 100 unheard pairs right; the line is 70. The learner alone got 72, the core alone 51.</li>
 <li><span class="o-fail">KB-4510 failed: one of two runs passed.</span> The other got 748 ordinary picks against 762 for the core alone.</li>
 <li><span class="o-fail">KB-4512 failed: the stronger-learner path did not work.</span> Best other way got 342 right, the line was 398.</li>
 <li><span class="o-undec">KB-4516 closed with no read.</span> The pick was the plain learner, so nothing new to test.</li>
-<li><span class="o-pass">KB-4520 passed.</span> On held-out stories the new part guessed 6312 and 6187 next words right in two runs, against 3679 for always-common words. Replies unchanged. Merged; on in the live brain since 11:45 PST.</li>
-<li><span class="o-pass">KB-4482 passed.</span> The story store for sleep is merged. On in the live brain since 11:45 PST.</li>
+<li><span class="o-pass">KB-4520 passed.</span> On held-out stories the new part guessed 6312 and 6187 next words right in two runs, against 3679 for always-common words. Replies unchanged. Merged; on in the live brain 11:45-19:38 PST.</li>
+<li><span class="o-pass">KB-4482 passed.</span> The story store for sleep is merged. On in the live brain 11:45-19:38 PST.</li>
 <li><span class="o-pass">KB-4508 passed.</span> Backup and restore now carry the story store files.</li>
-<li><span class="o-pass">KB-4480 passed.</span> brainiac learns the next word from stored stories in its live sleep, since 11:45 PST.</li>
+<li><span class="o-pass">KB-4480 passed.</span> brainiac learns the next word from stored stories in its live sleep, 11:45-19:38 PST.</li>
 <li>Loaded: 19,478 story sentences from all five story folders, 00-baby to 04-high-9-12.</li>
 <li>First full pass, 636 sleeps: 2,816 of 20,675 held-out next words right (13.6%).</li>
 <li>15 minutes later, 1,119 sleeps: 3,135 of 20,675 (15.2%).</li>
@@ -159,7 +160,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <p>This is the same live brain. Its file is never wiped, so the chart goes on. Hover, tap or use the arrow keys to see numbers.</p>
 <div class="gh-wrap"><svg id="gh-svg" viewBox="0 0 720 300" role="img" tabindex="0" aria-label="Line chart of brainiac's synapses (blue) and neurons (yellow) over time, with a pink marker where the new learner's own series will start. Use the left and right arrow keys to step through the points."></svg><div id="gh-tip" class="gh-tip" role="status" aria-live="polite"></div></div>
 <p class="gh-sum" id="gh-sum"></p>
-<p class="gh-note">The blue and yellow lines are the whole brain, not the new learner. The new learner runs live (KB-4480); this chart has no data for its cells yet. Times are approximate: the log has no clock. Scales do not start at zero.</p>
+<p class="gh-note">The blue and yellow lines are the whole brain, not the new learner. The new learner ran live until 19:38 PST (KB-4480); this chart has no data for its cells yet. Times are approximate: the log has no clock. Scales do not start at zero.</p>
 </div>
 <script id="gh-js">(function(){
 var NS='http://www.w3.org/2000/svg',svg=document.getElementById('gh-svg'),tip=document.getElementById('gh-tip'),
@@ -222,7 +223,7 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 
 <section id="s-map">
 <h2 id="map">How the parts connect</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 13:00 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 20:23 PST</span></p>
 <div class="legend" aria-label="Diagram legend"><span><i class="sw sw-have"></i>in brainiac today</span><span><i class="sw sw-runb"></i>running now</span><span><i class="sw sw-queuedb"></i>planned, queued</span><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span></div>
 <div class="card">
 <svg viewBox="0 0 400 620" role="img" aria-labelledby="map-t">
@@ -246,24 +247,24 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 <rect class="d-box d-queued" x="210" y="460" width="170" height="60" rx="10"/><text class="d-t" x="295" y="485" text-anchor="middle">Own sentences</text><text class="d-s" x="295" y="505" text-anchor="middle">KB-4476</text>
 <rect class="d-box d-have" x="20" y="560" width="360" height="50" rx="10"/><text class="d-t" x="200" y="582" text-anchor="middle">Live brain</text><text class="d-s" x="200" y="600" text-anchor="middle">KB-4480 passed · own sentences not yet</text>
 </svg>
-<p class="gh-note">Solid tan boxes exist today. Solid orange boxes are being worked on. Dashed boxes are queued. Green boxes passed. The network and story store are on in the live brain; KB-4480 passed.</p>
+<p class="gh-note">Solid tan boxes exist today. Solid orange boxes are being worked on. Dashed boxes are queued. Green boxes passed. The network and story store were on in the live brain until it stopped at 19:38 PST; KB-4480 passed.</p>
 </div>
 </section>
 </div>
 
 <section id="s-parts">
 <h2 id="parts">The parts</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 18:40 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 20:23 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="parts">
 <div class="card"><h3><span class="o-fail">Growable network: KB-4466 (failed).</span></h3><p>One network for all later skills. It learns from misses, starts with 128 cells and grows.</p><p>Pass: better picks on unheard pairs.</p></div>
 <div class="card"><h3><span class="o-fail">New way to join: KB-4510 (failed).</span></h3><p>One rule for how the learner and the core pick a word together, fixed before the test.</p><p>Two-word picks 71 and 70 of 100 (line 70); one run failed two other lines.</p></div>
 <div class="card"><h3><span class="o-undec">Same rule, stronger learner: KB-4516 (no read).</span></h3><p>The pick was the plain learner, so no test ran.</p></div>
-<div class="card"><h3><span class="o-pass">Learn from stories first: KB-4520 (passed).</span></h3><p>The new part learns the next word from stories in sleep only.</p><p>Replies stay as before.</p><p>Merged, on in the live brain.</p></div>
+<div class="card"><h3><span class="o-pass">Learn from stories first: KB-4520 (passed).</span></h3><p>The new part learns the next word from stories in sleep only.</p><p>Replies stay as before.</p><p>Merged; on live until 19:38 PST.</p></div>
 <div class="card"><h3><span class="o-fail">Stronger learner: KB-4512 (failed).</span></h3><p>No growth rule or cell kind beat the plain learner by enough.</p><p>Right words alone: line 398, best other 342.</p></div>
-<div class="card"><h3><span class="o-pass">Sleep story store: KB-4482 (passed).</span></h3><p>Stories that sleep replays. The store is merged, on live since 11:45 PST; live sleep now replays its stories.</p><p>Pass: store fills, stays under its cap, survives a restart.</p></div>
+<div class="card"><h3><span class="o-pass">Sleep story store: KB-4482 (passed).</span></h3><p>Stories that sleep replays. The store is merged, on live 11:45-19:38 PST; live sleep replayed its stories.</p><p>Pass: store fills, stays under its cap, survives a restart.</p></div>
 <div class="card"><h3><span class="o-queued">Good or bad: KB-4478 (queued).</span></h3><p>brainiac learns from what follows its reply. The teacher's checks judge it offline; the chat grader judges it live. No coded rule.</p><p>First step done: a reward reaches the reply in a planted test, but 0 of 17 live.</p></div>
-<div class="card"><h3><span class="o-pass">Learn live in sleep: KB-4480 (passed).</span></h3><p>Turn learning on live, feed short stories. The new part’s own guesses should improve; replies stay unchanged. On since 11:45 PST.</p></div>
+<div class="card"><h3><span class="o-pass">Learn live in sleep: KB-4480 (passed).</span></h3><p>Turn learning on live, feed short stories. The new part’s own guesses should improve; replies stay unchanged. On 11:45-19:38 PST.</p></div>
 <div class="card"><h3><span class="o-queued">4 tests: KB-4474, KB-4468, KB-4470, KB-4472 (queued).</span></h3><ul><li>KB-4474: new word in the right slot (36 of 60).</li><li>KB-4468: who did what to whom.</li><li>KB-4470: word meaning from facts.</li><li>KB-4472: cause, concepts, logic.</li></ul><p>Tests read behavior only. A fail asks for better brain parts, never a coded skill.</p></div>
 <div class="card"><h3><span class="o-fail">Learner helps pick words: KB-4522 (failed).</span></h3><p>Round 3 brought no gain.</p></div>
 <div class="card"><h3><span class="o-run">Better learner: KB-4558 (in progress).</span></h3><p>Runs on omaxy.</p></div>
@@ -310,11 +311,11 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 
 <section id="s-where">
 <h2 id="where">Where it lives</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 12:02 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 20:23 PST</span></p>
 <ul>
 <li>Plan: <code>docs/superpowers/specs/2026-11-29-brainiac-next-word-learner-design.md</code> and rule <code>brainiac/docs/rules/kb4464_rule.md</code>.</li>
-<li>Network: <code>brainiac/server/src/nwl.rs</code>, switch <code>BRAINIAC_NWL</code> (merged, KB-4520; on in the live brain).</li>
-<li>Story store: one new module, switch <code>BRAINIAC_SLEEP_STORY</code> (merged, KB-4482; on in the live brain).</li>
+<li>Network: <code>brainiac/server/src/nwl.rs</code>, switch <code>BRAINIAC_NWL</code> (merged, KB-4520; was on in the live brain until 19:38 PST).</li>
+<li>Story store: one new module, switch <code>BRAINIAC_SLEEP_STORY</code> (merged, KB-4482; was on in the live brain until 19:38 PST).</li>
 <li>Own sentences: switch <code>BRAINIAC_NWL_SAY</code> (not built yet).</li>
 <li>Growth chart data: KB-3808 tool, refreshed with each page publish.</li>
 </ul>
@@ -372,10 +373,11 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 
 <section id="s-live">
 <h2 id="live">Using the live brain</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 19:00 PST</span></p>
-<p>Learning from stories is on since 11:45 PST (KB-4480, passed). How to open, use and close the live brain is on the <a href="https://mchzimm.github.io/brainiac/eli5-growing-logic.html#try">growing-logic page</a>.</p>
+<p class="upd sec-upd">Updated <span class="supd">2026-11-29 20:23 PST</span></p>
+<p>Learning from stories ran live 11:45-19:38 PST (KB-4480, passed); it is stopped now. How to open, use and close the live brain is on the <a href="https://mchzimm.github.io/brainiac/eli5-growing-logic.html#try">growing-logic page</a>.</p>
 <p>Computer fault 15:48-17:44 PST. Live brain restarted 17:58 PST after checks: story learner on, learning in sleep.</p>
 <p><span class="o-undec">Live brainiac crashed (segfault) at 18:38 PST; restarted about 18:41 from the last save, after a backup; learning again. Cause unknown (KB-4570).</span></p>
+<p><span class="o-undec">Live learning stopped 19:38 PST: a computer memory fault. Rebooted 20:13 PST. Live brain not restarted; it waits for the user.</span></p>
 </section>
 
 <footer>More pictures: <a href="https://mchzimm.github.io/brainiac/">all brainiac pages</a> · <a href="https://mchzimm.github.io/brainiac/eli5-growing-logic.html">growing logic</a> · <a href="https://mchzimm.github.io/brainiac/eli5-client-capabilities.html">client capabilities</a>. Cards behind this page: KB-4464 KB-4466 KB-4510 KB-4512 KB-4516 KB-4468 KB-4470 KB-4472 KB-4474 KB-4476 KB-4478 KB-4480 KB-4482 KB-4484 KB-4520 KB-4522 KB-4508 KB-4526 KB-4542 KB-4550. Also named: KB-4556, KB-4558, KB-4564, KB-4566, KB-4568, KB-4570, KB-4462 (offline test), KB-3808 (growth data).</footer>
