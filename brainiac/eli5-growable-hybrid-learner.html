@@ -80,11 +80,11 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 
 <section id="s-now">
 <h2 id="now">Where it stands</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-12-01 21:30 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-12-01 23:00 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="card">
 <p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? Reached: it started on Sun Nov 29, 11:45 AM PST (live learning in sleep, KB-4480; pass confirmed 12:53 PM PST).</b></p>
-<p id="own-eta"><b>When will brainiac write its own sentences? at risk, no firm ETA: stop-head read about 23:00 to 23:30 PST if the cheap kill check passes; own sentences still need stop + topic carry + integration read, no clock time</b> (stamp 22:00 PST)</p>
+<p id="own-eta"><b>When will brainiac write its own sentences? rough: stop piece done about 23:15 PST once verified; then merge, flag-on suite, guarded restart and a 1 h read put the first own-sentence read around 01:30 to 02:30 PST (assumes topic carry works live); an offline read on kept nets would be sooner</b> (stamp 23:00 PST)</p>
 <ul>
 <li><span class="o-pass">On copies, the trained learner beats the shuffled-text control: choice +0.320 heard, +0.246 held back.</span></li>
 <li><span class="o-undec">No further gain from 17:58 to about 18:09: miss score (lower is better) heard 4.411 to 4.416, held back 5.186 to 5.209. Held back: 0 exact overlap, 69 match once punctuation and case are removed.</span><div style="overflow-x:auto"><table style="border-collapse:collapse;margin-top:.3rem;font-size:.9rem;text-align:right">
@@ -180,11 +180,16 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <li><span class="o-pass">Detached MLP 0.743 vs early line 0.745 (under-fit); bigger preregistered fit (64 units, 24 epochs) reads 0.7528 / 0.7571, clears 0.74479 on all 10 seed-checkpoints.</span></li>
 <li><span class="o-pass">Empty-reply fix found: asking "stop?" after reply word 1 takes empty replies 1800 to 0 of 3600; one-word replies (811) are the measure, gate &lt;= 882.</span></li>
 <li><span class="o-undec">Fixed-weight coupling arm (D3) shelved: its window is empty under the online reader.</span></li>
-<li><span class="o-run">New arm: detached stop readout refit by replay per checkpoint; kill check (one-word replies &lt;= 882) and OFF wave seeds 6-10 (5 legs, ~57 min) running.</span></li>
-<li><span class="o-queued">KB-4644: line-end token in the vocabulary (backlog), starts if this arm fails.</span></li>
+<li><span class="o-pass">KB-4636 fresh read on 5 new seeds PASSED (Python): recall peak 0.753 / next 0.752 vs line 0.745.</span></li>
+<li><span class="o-pass">False positives 2164 / 2156 vs limit 2398.5; one-word replies 810 of 3600 vs limit 882.</span></li>
+<li><span class="o-run">Pending: independent verifier rerun and Rust-version check (both running).</span></li>
+<li><span class="o-undec">Rust version missed a parity tolerance on calibration nets (end_fp +51.2 vs 50); extra safety margin dropped, stricter line still passes.</span></li>
+<li><span class="o-pass">Empty replies: stop now read after the first reply word; 1800 to 0 of 3600.</span></li>
+<li><span class="o-undec">Rust refit code built on branch kb4636b (unmerged): 73 tests pass, 3 stub checks red as expected.</span></li>
+<li><span class="o-run">KB-4646 (own-sentences integration read: carry + refit stop together) filed. KB-4640 (compiler warning fix) running.</span></li>
+<li><span class="o-queued">KB-4644: line-end token stays backlog (fallback).</span></li>
 <li><span class="o-queued">KB-4642: torn-save check (backlog).</span></li>
 <li><span class="o-queued">KB-4638: ghl_changes blind spot (backlog).</span></li>
-<li><span class="o-queued">KB-4640: nwl_carry warning (backlog).</span></li>
 <li><span class="o-run">pace lesson: legs per wave &lt;= 5 on this host.</span></li>
 <li><span class="o-run">KB-4568: offline part passed and merged. New stories: 29355 rows kept back as a fresh test, 227421 rows to learn from, no overlap. The live feed waits.</span></li>
 <li><span class="o-run">KB-4574: cause of the failing new-word-list ask found (a live setting); fix checked, merge held for the next live restart.</span></li>
