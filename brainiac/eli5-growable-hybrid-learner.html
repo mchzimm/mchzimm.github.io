@@ -80,11 +80,11 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 
 <section id="s-now">
 <h2 id="now">Where it stands</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-12-01 23:00 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-12-01 23:30 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="card">
 <p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? Reached: it started on Sun Nov 29, 11:45 AM PST (live learning in sleep, KB-4480; pass confirmed 12:53 PM PST).</b></p>
-<p id="own-eta"><b>When will brainiac write its own sentences? rough: stop piece done about 23:15 PST once verified; then merge, flag-on suite, guarded restart and a 1 h read put the first own-sentence read around 01:30 to 02:30 PST (assumes topic carry works live); an offline read on kept nets would be sooner</b> (stamp 23:00 PST)</p>
+<p id="own-eta"><b>When will brainiac write its own sentences? rough: stop piece checked by a separate verifier (Python PASS; Rust version passes too, branch not merged); merge check done about 23:50 PST; first own-sentence read around 01:30 to 02:30 PST if it needs the live restart (KB-4646, a re-read like KB-4594 on a repaired or peak net, not the collapsed live copy)</b> (stamp 23:30 PST)</p>
 <ul>
 <li><span class="o-pass">On copies, the trained learner beats the shuffled-text control: choice +0.320 heard, +0.246 held back.</span></li>
 <li><span class="o-undec">No further gain from 17:58 to about 18:09: miss score (lower is better) heard 4.411 to 4.416, held back 5.186 to 5.209. Held back: 0 exact overlap, 69 match once punctuation and case are removed.</span><div style="overflow-x:auto"><table style="border-collapse:collapse;margin-top:.3rem;font-size:.9rem;text-align:right">
@@ -186,7 +186,12 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <li><span class="o-undec">Rust version missed a parity tolerance on calibration nets (end_fp +51.2 vs 50); extra safety margin dropped, stricter line still passes.</span></li>
 <li><span class="o-pass">Empty replies: stop now read after the first reply word; 1800 to 0 of 3600.</span></li>
 <li><span class="o-undec">Rust refit code built on branch kb4636b (unmerged): 73 tests pass, 3 stub checks red as expected.</span></li>
-<li><span class="o-run">KB-4646 (own-sentences integration read: carry + refit stop together) filed. KB-4640 (compiler warning fix) running.</span></li>
+<li><span class="o-pass">KB-4636 stop piece PASS (Python), checked by a separate verifier: same numbers on rerun; a stub that raises the recall line flips it to FAIL.</span></li>
+<li><span class="o-pass">KB-4636 Rust stop readout SHIP-OK on 5 fresh seeds: ends found 0.75068 (line 0.74479), false stops 2155.6 (limit 2398.5), one-word replies 824 (limit 882). Branch kb4636b, not merged; merge check running.</span></li>
+<li><span class="o-pass">KB-4640 done: one compiler warning removed (goes in with the merge).</span></li>
+<li><span class="o-run">KB-4646 (own-sentences read: carry + refit stop together) filed; re-read like KB-4594 on a repaired net.</span></li>
+<li><span class="o-undec">Reminder: live learner read on held-out stories fell 3528 to 3137 (-391, KB-4608, all grades down); fix KB-4612 (+459.4 offline) ships with the held batched restart, not yet live.</span></li>
+<li><span class="o-pass">entity.news gap fixed: no learner results posted since Nov 30 6:43 AM; rule now posts every learner card result; 5 late posts sent.</span></li>
 <li><span class="o-queued">KB-4644: line-end token stays backlog (fallback).</span></li>
 <li><span class="o-queued">KB-4642: torn-save check (backlog).</span></li>
 <li><span class="o-queued">KB-4638: ghl_changes blind spot (backlog).</span></li>
