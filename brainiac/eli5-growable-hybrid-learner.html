@@ -65,7 +65,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <main>
 <h1><a href="https://mchzimm.github.io/brainiac/eli5-growable-hybrid-learner.html">brainiac's growable hybrid learner</a></h1>
 <p class="sub">A new way for brainiac to learn sentences: one network that guesses the next word, learns from its misses, and grows its own cells. It works beside the word memory brainiac already has.</p>
-<p class="upd">Page updated <span id="upd">2026-12-01 21:30 PST</span></p>
+<p class="upd">Page updated <span id="upd">2026-12-01 22:00 PST</span></p>
 
 <div class="row">
 <section id="s-idea">
@@ -84,7 +84,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="card">
 <p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? Reached: it started on Sun Nov 29, 11:45 AM PST (live learning in sleep, KB-4480; pass confirmed 12:53 PM PST).</b></p>
-<p id="own-eta"><b>When will brainiac write its own sentences? at risk, no firm ETA: KB-4634 FAIL (detached stop head recall 0.645 vs line 0.745; false-positive half ok); half of replies come back empty at the stop threshold (1800 of 3600), now the named blocker; next: offline probe of the kept nets (KB-4636 step 0) about 22:00 PST picks the next stop-head arm; stop-head read no earlier than about 23:30 to 01:00 PST; own sentences still need stop + topic carry + integration read, no clock time</b> (stamp 21:30 PST)</p>
+<p id="own-eta"><b>When will brainiac write its own sentences? at risk, no firm ETA: stop-head read about 23:00 to 23:30 PST if the cheap kill check passes; own sentences still need stop + topic carry + integration read, no clock time</b> (stamp 22:00 PST)</p>
 <ul>
 <li><span class="o-pass">On copies, the trained learner beats the shuffled-text control: choice +0.320 heard, +0.246 held back.</span></li>
 <li><span class="o-undec">No further gain from 17:58 to about 18:09: miss score (lower is better) heard 4.411 to 4.416, held back 5.186 to 5.209. Held back: 0 exact overlap, 69 match once punctuation and case are removed.</span><div style="overflow-x:auto"><table style="border-collapse:collapse;margin-top:.3rem;font-size:.9rem;text-align:right">
@@ -176,7 +176,12 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <li><span class="o-pass">KB-4618 PASS with caveats: END-masked top-1 d1 -31.6 vs -46.98 line at p17; margin stop theta -0.5 recall 0.7716, end_fp 2888 vs KN-END 0.7308 / 3783; theta in-sample, no single theta passes p17 and p18.</span></li>
 <li><span class="o-fail">KB-4616 S0 gate fixed and verified, S1 FAIL-STOP+FAIL-HARM (s&gt;0 recall 0.4392 vs 0.73079; H5 -74.8 vs -63.96).</span></li>
 <li><span class="o-fail">KB-4634: Done FAIL (EARLY-FAIL-CAL).</span></li>
-<li><span class="o-run">KB-4636: step 0 offline probe first (running).</span></li>
+<li><span class="o-pass">KB-4636 step 0 probe done: probes are ceilings (+0.017 joint, +0.034 detached over online heads).</span></li>
+<li><span class="o-pass">Detached MLP 0.743 vs early line 0.745 (under-fit); bigger preregistered fit (64 units, 24 epochs) reads 0.7528 / 0.7571, clears 0.74479 on all 10 seed-checkpoints.</span></li>
+<li><span class="o-pass">Empty-reply fix found: asking "stop?" after reply word 1 takes empty replies 1800 to 0 of 3600; one-word replies (811) are the measure, gate &lt;= 882.</span></li>
+<li><span class="o-undec">Fixed-weight coupling arm (D3) shelved: its window is empty under the online reader.</span></li>
+<li><span class="o-run">New arm: detached stop readout refit by replay per checkpoint; kill check (one-word replies &lt;= 882) and OFF wave seeds 6-10 (5 legs, ~57 min) running.</span></li>
+<li><span class="o-queued">KB-4644: line-end token in the vocabulary (backlog), starts if this arm fails.</span></li>
 <li><span class="o-queued">KB-4642: torn-save check (backlog).</span></li>
 <li><span class="o-queued">KB-4638: ghl_changes blind spot (backlog).</span></li>
 <li><span class="o-queued">KB-4640: nwl_carry warning (backlog).</span></li>
