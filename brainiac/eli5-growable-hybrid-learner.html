@@ -82,7 +82,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <main>
 <h1><a href="https://mchzimm.github.io/brainiac/eli5-growable-hybrid-learner.html">brainiac's growable hybrid learner</a></h1>
 <p class="sub">A new way for brainiac to learn sentences: one network that guesses the next word, learns from its misses, and grows its own cells. It works beside the word memory brainiac already has.</p>
-<p class="upd">Page updated <span id="upd">2026-12-02 02:13 PST</span></p>
+<p class="upd">Page updated <span id="upd">2026-12-02 03:00 PST</span></p>
 
 <div class="row">
 <section id="s-idea">
@@ -97,11 +97,11 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 
 <section id="s-now">
 <h2 id="now">Where it stands</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-12-02 02:00 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-12-02 03:00 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="card">
 <p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? Reached: it started on Sun Nov 29, 11:45 AM PST (live learning in sleep, KB-4480; pass confirmed 12:53 PM PST).</b></p>
-<p id="own-eta"><b>When will brainiac write its own sentences? rough: not before about 06:00 to 09:00 PST; the old 02:15 to 03:00 ETA is dead (carry route at k=160 failed). Basis: KB-4648 verdict about 03:15 PST, then a fixed-k or TV-only lever read, then a blind marker; live restart still held</b> (stamp 02:00 PST)</p>
+<p id="own-eta"><b>When will brainiac write its own sentences? rough: not before about 05:30 to 08:00 PST. Basis: KB-4650 legs end about 04:15, read about 04:30, then a blind marker if the pre-gates pass; if harm fails again the ETA moves out and a TV-only lever starts; live restart still held</b> (stamp 03:00 PST)</p>
 <ul>
 <li><span class="o-pass">On copies, the trained learner beats the shuffled-text control: choice +0.320 heard, +0.246 held back.</span></li>
 <li><span class="o-undec">No further gain from 17:58 to about 18:09: miss score (lower is better) heard 4.411 to 4.416, held back 5.186 to 5.209. Held back: 0 exact overlap, 69 match once punctuation and case are removed.</span><div style="overflow-x:auto"><table style="border-collapse:collapse;margin-top:.3rem;font-size:.9rem;text-align:right">
@@ -209,7 +209,9 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <li><span class="o-pass">KB-4636 and KB-4640 done and merged to main (flag off, not live); KB-4636 stays PASS (Python verifier + Rust SHIP-OK).</span></li>
 <li><span class="o-fail">KB-4646 FAIL 01:45 PST (read VOID): carry arm (k=160) top-1 peaks about 1802 vs OFF about 3610 (H1 -1808.4, bar -46.98); TV 0.6943 to 0.4294 (bar 0.6682, passes); one-word replies 810 to 0 (bar 882, passes); positive control PC-X missed (p 0.025947 vs 0.025). No Claude calls.</span></li>
 <li><span class="o-undec">Diagnosis: carry trails OFF from p01 (0.57 to 0.65 of OFF); k=160 never read against OFF at live scale; about 500 of the p01 gap is in trained weights, 250 to 470 in the k*c read term.</span></li>
-<li><span class="o-run">KB-4648 started 01:53 PST: carry k sweep (k=1, 12.65, seeds 6-8, stop p05, plus pairing leg), ends about 03:15 PST; if k=1 is also gapped, pivot off k.</span></li>
+<li><span class="o-pass">KB-4648 done 02:41 PST (K-CAUSE): carry harm comes from k=160, not protocol or binary; top-1 gap vs OFF at p05: k=160 -1507.3, k=12.65 +0.33, k=1 +28.0; planted recall 1.0 to 0.34/0.23/0.43 to 0.125, so no k promoted.</span></li>
+<li><span class="o-undec">Length TV at p05 with small-k carry 0.33-0.37 vs OFF 0.6052 (LE1 0-4 vs 321): small-k carry may be a length lever.</span></li>
+<li><span class="o-run">KB-4650 started 02:45 PST: 5 carry legs at k=12.65 (seeds 6-10) to peak, end about 04:15; then label-free read (TV, LE1, harm, topic pre-gate) about 04:30.</span></li>
 <li><span class="o-run">KB-4646 reshaped: arm A (refit + V1 decode on peak nets) already fails the length gate (TV 0.6943 vs 0.6682), so it is control only; arm C = carry legs, then label-free read, then a blind marker; A0 parity check running. C1 parity reference moved to the Rust forward (k=160); Rust-order port is bit-exact on 5/5 nets at p07 (384/384 rows, falsify k=1 red).</span></li>
 <li><span class="o-undec">Reminder: live learner read on held-out stories fell 3528 to 3137 (-391, KB-4608, all grades down); fix KB-4612 (+459.4 offline) ships with the held batched restart, not yet live.</span></li>
 <li><span class="o-pass">entity.news gap fixed: no learner results posted since Nov 30 6:43 AM; entity.news now posts every learner card result; 5 late posts sent.</span></li>
