@@ -87,7 +87,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <div class="row">
 <section id="s-idea">
 <h2 id="idea">The big idea</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-11-29 05:50 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-12-02 07:30 PST</span></p>
 <p><b>Guess, check, learn, grow.</b> A wrong guess teaches brainiac. High misses add a cell. An unused cell is pruned.</p>
 <p><b>Why "hybrid".</b> brainiac keeps a memory of word pairs it has heard. That stays. Two tries at joining the two failed (KB-4466, KB-4510); no stronger learner was found (KB-4512), so learning from stories goes first (KB-4520).</p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
@@ -101,7 +101,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="card">
 <p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? Reached: it started on Sun Nov 29, 11:45 AM PST (live learning in sleep, KB-4480; pass confirmed 12:53 PM PST).</b></p>
-<p id="own-eta"><b>When will brainiac write its own sentences? rough: not before about 13:00 to 17:00 PST today. Own sentences still missing. Basis: last proxies cannot judge topic, so a paid marker round is needed per lever (one retrain leg about 70 min, then a blind marker round, then fix or next lever); live restart still held</b> (stamp 05:00 PST)</p>
+<p id="own-eta"><b>When will brainiac write its own sentences? rough: not before 2026-12-03. Blocker: the join teaches start-a-reply-after-? but not which reply; no lever yet passes the own-vs-wrong-question check. Next: KB-4664 cycle 2 (peer session) and a many-shuffle re-read of the KB-4666 nets (card to be filed).</b> (stamp 07:30 PST)</p>
 <ul>
 <li><span class="o-pass">On copies, the trained learner beats the shuffled-text control: choice +0.320 heard, +0.246 held back.</span></li>
 <li><span class="o-undec">No further gain from 17:58 to about 18:09: miss score (lower is better) heard 4.411 to 4.416, held back 5.186 to 5.209. Held back: 0 exact overlap, 69 match once punctuation and case are removed.</span><div style="overflow-x:auto"><table style="border-collapse:collapse;margin-top:.3rem;font-size:.9rem;text-align:right">
@@ -215,8 +215,10 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <li><span class="o-fail">KB-4652 FAIL-TOPIC 04:30 PST (blind marker R1): carry writes well-formed sentences (0.036 to 0.489) but off-topic (0.069 to 0.003); own sentences 0/0 both; carry erased the cue-to-reply link OFF had (own-vs-rotated on-topic +0.063 to 0).</span></li>
 <li><span class="o-fail">KB-4654 FAIL-CAL: 0-call topic-noun proxy OFF own-vs-rotated gap +0.0056 vs >=0.04; recall 1/25.</span></li>
 <li><span class="o-fail">KB-4656 FAIL-CAL: teacher answer-word proxy v1, OFF gap +0.0083 vs >=0.04; recall 4/25. Carry-L decode looks like OFF-L (wf3 0.540 vs 0.592, empties 0/720). Code check: carry protocol B decode is training-matched, so KB-4652 FAIL-TOPIC stands, no confound.</span></li>
-<li><span class="o-run">KB-4658 started 05:00 PST: train cue+reply as one line so the cue reaches the reply through h.</span></li>
-<li><span class="o-run">KB-4660 in progress: growth chart now plots a pink learner line; live brain flat 46 h, every handed sentence a repeat.</span></li>
+<li><span class="o-fail">KB-4658 FAIL-COPY as written: join share 0.66 %, underpowered; no-join carry-L 0.2333 beat the line (0.1333).</span></li>
+<li><span class="o-undec">KB-4660 merged: learner-flat tool and pink learner line on the growth chart; live brain flat, UNDECIDED.</span></li>
+<li><span class="o-fail">KB-4662 FAIL-LENGTH: LE1 208 > 182.6, wf3 0.4417 vs 0.40; join share 2.6 %.</span></li>
+<li><span class="o-undec">KB-4666 held-pair read PASS-TRANSFER as written, but wrong-cue GENERIC-ONSET: right first word 20 vs 5 of 93; own vs wrong question 20 vs 17, p 0.073. Gain is mostly start-a-reply-after-?, not answering the question.</span></li>
 <li><span class="o-run">KB-4646 reshaped: arm A (refit + V1 decode on peak nets) already fails the length gate (TV 0.6943 vs 0.6682), so it is control only; arm C = carry legs, then label-free read, then a blind marker; A0 parity check running. C1 parity reference moved to the Rust forward (k=160); Rust-order port is bit-exact on 5/5 nets at p07 (384/384 rows, falsify k=1 red).</span></li>
 <li><span class="o-undec">Reminder: live learner read on held-out stories fell 3528 to 3137 (-391, KB-4608, all grades down); fix KB-4612 (+459.4 offline) ships with the held batched restart, not yet live.</span></li>
 <li><span class="o-pass">entity.news gap fixed: no learner results posted since Nov 30 6:43 AM; entity.news now posts every learner card result; 5 late posts sent.</span></li>
