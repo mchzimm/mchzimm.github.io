@@ -334,12 +334,13 @@ if(window.fetch&&location.protocol!=='file:')fetch('eli5-growing-logic-growth.js
 </section>
 <section id="s-web">
 <h2 id="web">How the parts connect, live web</h2>
-<p class="upd sec-upd">Updated <span class="supd" id="pm-upd">2026-11-29 22:38 PST</span> <span class="gh-dim">(time of the newest card event on a part).</span></p>
+<p class="upd sec-upd">Updated <span class="supd" id="pm-upd">2026-12-02 07:48 PST</span> <span class="gh-dim">(time of the newest card event on a part).</span></p>
 <div class="legend" aria-label="Web legend: dot colors"><span><i class="sw pm-dot sw-pass"></i>working or done</span><span><i class="sw pm-dot sw-run"></i>testing now</span><span><i class="sw pm-dot pm-sp"></i>planned</span><span><i class="sw pm-dot sw-fail"></i>did not pass, switched off</span></div>
 <div class="legend" id="pm-cats" aria-label="Web legend: dashed loops around groups"></div>
 <div class="card" id="pm">
 <div class="pm-wrap" id="pm-wrap"><svg id="pm-svg" role="img" aria-label="Web of brainiac's parts in three groups: the new growing-logic parts, brainiac's original parts, and the understory helper parts around live chat. Each dot can be focused with Tab to read its details; Enter keeps its box open."></svg></div>
 <p class="gh-sum" id="pm-msg"></p>
+<p class="gh-note" id="pm-retired">4 retired parts hidden (failed, no open follow-up, replaced by the learner path): Word liking, Day-dream replay, Shapes from chat, Story sharing. Cards stay on the board.</p>
 <p class="gh-note">Each dot is one part of brainiac. A line means two parts feed each other. Bigger dots have more lines. A dashed loop goes around each group of parts. Move over a dot (or tap it) to see what it does and when a card for it last ran; click a dot to keep its box open (click again or press its x to close); drag a dot to pull the web around. Green parts run in the live brain today; red parts did not pass and stay switched off. The web refreshes by itself when the board changes.</p>
 </div>
 <script id="pm-js">(function(){
@@ -459,6 +460,8 @@ else if(JSON.stringify(n.p)!==JSON.stringify(p)){res.changed++;var ov=n.v;n.p=p;
 fade(1,0,function(x){ov.style.opacity=x},function(){ov.remove()});fade(0,1,function(x){nv.style.opacity=x},function(){nv.style.opacity=''});
 if(pins[n.id])pins[n.id]=swapTip(pins[n.id],n,true);if(hov&&hov.n===n)hov.t=swapTip(hov.t,n,false)}});
 syncLinks(D,true);radii();highlight();heat(0.3);return res}
+var RETIRED=['val','replay','shape','share'];
+function clean(D){var ok={},ps=(D.parts||[]).filter(function(p){if(RETIRED.indexOf(p.id)>=0)return false;ok[p.id]=1;return true});return{cats:D.cats,parts:ps,edges:(D.edges||[]).filter(function(e){var q=String(e).split('-');return q.length===2&&ok[q[0]]&&ok[q[1]]})}}
 var GURL=/brainiac-eli5-/.test(location.pathname)?'brainiac-eli5-growing-logic-graph.json':'eli5-growing-logic-graph.json';
 function sig(D){return JSON.stringify([D.cats,D.parts,D.edges])}
 function p2(n){return(n<10?'0':'')+n}
@@ -469,7 +472,7 @@ function fb(){if(inited)return;upd.textContent='n/a';msg.textContent='The web sh
 function init(D){inited=true;msg.textContent='';setCats(D.cats||[]);size();(D.parts||[]).forEach(function(p,i){var A=anchor(p.cat),a=i*2.4;addNode(p,A.x+Math.cos(a)*(20+i*2),A.y+Math.sin(a)*(20+i*2),1)});syncLinks(D,false);radii();lastSig=sig(D);
 for(var s=0;s<360;s++)tick();alpha=Math.max(alpha,0.03);render();declutter();window.__pmReady=true;heat(0.03);stamp(D);if(window.__fit)window.__fit()}
 function poll(){if(location.protocol==='file:'||!window.fetch){fb();return Promise.resolve(null)}
-return fetch(GURL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(function(D){if(!D||!D.parts)throw new Error('no parts');if(!inited){init(D);return{added:D.parts.length,removed:0,changed:0}}var s=sig(D);if(s===lastSig)return{added:0,removed:0,changed:0};lastSig=s;stamp(D);var r=apply(D);if(window.__fit)window.__fit();return r}).catch(function(){fb();return null})}
+return fetch(GURL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(function(D){if(!D||!D.parts)throw new Error('no parts');D=clean(D);if(!inited){init(D);return{added:D.parts.length,removed:0,changed:0}}var s=sig(D);if(s===lastSig)return{added:0,removed:0,changed:0};lastSig=s;stamp(D);var r=apply(D);if(window.__fit)window.__fit();return r}).catch(function(){fb();return null})}
 window.__graphPoll=poll;
 poll();setInterval(poll,60000);
 svg._nodes=nodes;window.__pm={nodes:nodes,links:links,cats:cats,pins:pins,apply:apply,PAD:PAD,FADE:FADE,hov:function(){return hov},resize:function(){size();unhover();refit();heat(0.2)}};
