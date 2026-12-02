@@ -65,7 +65,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <main>
 <h1><a href="https://mchzimm.github.io/brainiac/eli5-growable-hybrid-learner.html">brainiac's growable hybrid learner</a></h1>
 <p class="sub">A new way for brainiac to learn sentences: one network that guesses the next word, learns from its misses, and grows its own cells. It works beside the word memory brainiac already has.</p>
-<p class="upd">Page updated <span id="upd">2026-12-01 15:30 PST</span></p>
+<p class="upd">Page updated <span id="upd">2026-12-01 16:30 PST</span></p>
 
 <div class="row">
 <section id="s-idea">
@@ -80,11 +80,11 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 
 <section id="s-now">
 <h2 id="now">Where it stands</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-12-01 15:30 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-12-01 16:30 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="card">
 <p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? Reached: it started on Sun Nov 29, 11:45 AM PST (live learning in sleep, KB-4480; pass confirmed 12:53 PM PST).</b></p>
-<p id="own-eta"><b>When will brainiac write its own sentences? no firm ETA: stop head KB-4616 S0 b and S0 g passed (g as Rust-vs-Python parity), independent verifier running, then S0a/dry, ~2.7 h legs (stop read about 18:30-19:00 PST, at risk on recall; machine load stretches legs); carry: KB-4626 void, KB-4628 discriminator running; no clock time until both resolve</b> (stamp 15:30 PST)</p>
+<p id="own-eta"><b>When will brainiac write its own sentences? at risk, no firm ETA: KB-4616 stop head NOT-VERIFIED (S0 c'' gate target-blind), gate fix about 17:30 PST, then verifier, then ~2.7 h legs at load ~45: stop-head read no earlier than about 20:00 PST; own sentences still need stop + topic carry + integration read, no clock time</b> (stamp 16:30 PST)</p>
 <ul>
 <li><span class="o-pass">On copies, the trained learner beats the shuffled-text control: choice +0.320 heard, +0.246 held back.</span></li>
 <li><span class="o-undec">No further gain from 17:58 to about 18:09: miss score (lower is better) heard 4.411 to 4.416, held back 5.186 to 5.209. Held back: 0 exact overlap, 69 match once punctuation and case are removed.</span><div style="overflow-x:auto"><table style="border-collapse:collapse;margin-top:.3rem;font-size:.9rem;text-align:right">
@@ -169,12 +169,13 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <li><span class="o-fail">KB-4610 carry FAIL-LEVER (wc LR grid all top-1 0.125 = chance).</span></li>
 <li><span class="o-fail">KB-4620 FAIL-LEVER: k=160 0.875 &lt; 0.9.</span></li>
 <li><span class="o-fail">KB-4622 FAIL-PRE: input-side whitening ratio 1.26/1.31 &lt; 2x, no build.</span></li>
-<li><span class="o-run">KB-4626 pre-step running: epoch checkpoints, cadence feasibility, live sightings per noun. Live carry trains on no path after the restart batch.</span></li>
+<li><span class="o-fail">KB-4626 VOID. KB-4628 LIVE-EXPOSED-OK.</span></li>
+<li><span class="o-pass">KB-4630 carry (k=160, flag off) VERIFIED, merged: top-1 1.0000 from p3, carry-off 0.0000, stubs 0.125 chance; toy only, live read after batched restart.</span></li>
 <li><span class="o-undec">KB-4624 class found: per-noun exposure (path confound open); epoch-path probe k=160 top-1 1.000 at 500 epochs vs credit-20 0.875 at p18.</span></li>
 <li><span class="o-fail">KB-4624 STOP-COHERENCE + CENTER-NO: dp-side room 1.75/1.84 &lt; 2, centering cos -0.97; Wc top mode = line-type class signal.</span></li>
 <li><span class="o-pass">KB-4618 PASS with caveats: END-masked top-1 d1 -31.6 vs -46.98 line at p17; margin stop theta -0.5 recall 0.7716, end_fp 2888 vs KN-END 0.7308 / 3783; theta in-sample, no single theta passes p17 and p18.</span></li>
-<li><span class="o-run">KB-4616 stop head built; S0 c and S0 c' VOID, S0 c'' PASS (on AUC 0.9904, recall@5% inside 0.936, sham AUC 0.0044); S0 g next (toy recall 0.774 vs line 0.73079 at s>0); F3: head calibrated but imbalanced.</span></li>
-<li><span class="o-run">Running: KB-4626 pre-step; KB-4616 S0 g rewrite.</span></li>
+<li><span class="o-undec">KB-4616 stop head NOT-VERIFIED: S0 c'' gate target-blind (all toy lines LEN 6, stub stayed green, s>0 recall 0.0000); S0 b/g parity PASS stand. Fix running: variable-length toy + s>0 recall gate; S1 legs held.</span></li>
+<li><span class="o-run">Running: KB-4616 gate fix.</span></li>
 <li><span class="o-run">KB-4568: offline part passed and merged. New stories: 29355 rows kept back as a fresh test, 227421 rows to learn from, no overlap. The live feed waits.</span></li>
 <li><span class="o-run">KB-4574: cause of the failing new-word-list ask found (a live setting); fix checked, merge held for the next live restart.</span></li>
 <li><span class="o-undec">Live brain restarted Mon Nov 30, 6:42 AM PST. It is running, not gaining right now: the learner is at its credit limit, so its count is unchanged.</span></li>
