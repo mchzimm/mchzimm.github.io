@@ -76,13 +76,16 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 .pm-tip{display:none;position:fixed;overflow-y:auto;left:0;top:0;z-index:10;max-width:min(300px,calc(100vw - 32px));background:var(--tipbg);color:var(--tipink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.85rem;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 .pm-tip b{display:block;font-size:.95rem;padding-right:22px}.pm-tip.pin{border-color:var(--link)}.pm-tip .pm-last{color:var(--tipink)}.pm-o{margin-top:5px;padding-top:4px;border-top:1px solid var(--line)}.pm-oh{font-weight:600}.pm-o.fl .pm-oh{color:var(--fail)}.pm-o .pm-d{font-size:.8rem}.pm-x{pointer-events:auto;position:absolute;top:4px;right:6px;background:none;border:0;color:var(--tipink);font-size:1.2rem;line-height:1;cursor:pointer;padding:2px 6px}.pm-x:focus-visible{outline:2px solid var(--link)}.pm-tip div{margin:3px 0}.pm-tip .pm-d{color:var(--dim)}
 @media(max-width:600px){body{font-size:16px}.card{padding:10px}.gh-tip{position:static;max-width:none;margin-top:6px;font-size:.85rem}}
+.bs{cursor:help;border-bottom:1px dotted var(--dim)}.bs:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+#ghl-ov{display:none;position:fixed;left:0;top:0;z-index:50;box-sizing:border-box;width:max-content;max-width:min(440px,calc(100vw - 16px));overflow:auto;background:var(--tipbg);color:var(--tipink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.85rem;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#ghl-ov.pin{pointer-events:auto;border-color:var(--link)}#ghl-ov table{font-size:.8rem}#ghl-ov svg{max-width:100%;height:auto}
 </style>
 </head>
 <body>
 <main>
 <h1><a href="https://mchzimm.github.io/brainiac/eli5-growable-hybrid-learner.html">brainiac's growable hybrid learner</a></h1>
 <p class="sub">A new way for brainiac to learn sentences: one network that guesses the next word, learns from its misses, and grows its own cells. It works beside the word memory brainiac already has.</p>
-<p class="upd">Page updated <span id="upd">2026-12-02 06:13 PST</span></p>
+<p class="upd">Page updated <span id="upd">2026-12-02 08:02 PST</span></p>
 
 <div class="row">
 <section id="s-idea">
@@ -97,158 +100,37 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 
 <section id="s-now">
 <h2 id="now">Where it stands</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-12-02 06:18 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-12-02 08:02 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="card">
 <p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? Reached: it started on Sun Nov 29, 11:45 AM PST (live learning in sleep, KB-4480; pass confirmed 12:53 PM PST).</b></p>
-<p id="own-eta"><b>When will brainiac write its own sentences? rough: not before 2026-12-03. Blocker: the join teaches start-a-reply-after-? but not which reply; no lever yet passes the own-vs-wrong-question check. Next: KB-4664 cycle 2 (peer session) and a many-shuffle re-read of the KB-4666 nets (card to be filed).</b> (stamp 07:30 PST)</p>
-<ul>
-<li><span class="o-pass">On copies, the trained learner beats the shuffled-text control: choice +0.320 heard, +0.246 held back.</span></li>
-<li><span class="o-undec">No further gain from 17:58 to about 18:09: miss score (lower is better) heard 4.411 to 4.416, held back 5.186 to 5.209. Held back: 0 exact overlap, 69 match once punctuation and case are removed.</span><div style="overflow-x:auto"><table style="border-collapse:collapse;margin-top:.3rem;font-size:.9rem;text-align:right">
-<tr><th style="text-align:left">17:58 to about 18:09</th><th style="padding-left:1rem">heard miss score</th><th style="padding-left:1rem">heard choice</th><th style="padding-left:1rem">held back miss score</th><th style="padding-left:1rem">held back choice</th></tr>
-<tr><td style="text-align:left">baby</td><td>5.015 &rarr; 5.085</td><td>0.841 &rarr; 0.852</td><td>6.191 &rarr; 6.185</td><td>0.818 &rarr; 0.818</td></tr>
-<tr><td style="text-align:left">pre-K</td><td>4.578 &rarr; 4.624</td><td>0.868 &rarr; 0.870</td><td>5.256 &rarr; 5.282</td><td>0.856 &rarr; 0.852</td></tr>
-<tr><td style="text-align:left">elementary</td><td>4.306 &rarr; 4.322</td><td>0.894 &rarr; 0.894</td><td>5.036 &rarr; 5.064</td><td>0.819 &rarr; 0.820</td></tr>
-<tr><td style="text-align:left">middle school</td><td>4.894 &rarr; 4.915</td><td>0.844 &rarr; 0.847</td><td>5.735 &rarr; 5.782</td><td>0.762 &rarr; 0.764</td></tr>
-<tr><td style="text-align:left">high school</td><td>4.895 &rarr; 4.901</td><td>0.843 &rarr; 0.846</td><td>5.849 &rarr; 5.877</td><td>0.769 &rarr; 0.778</td></tr>
-</table></div></li>
-<li><span class="o-undec">Learning on the current story set has tapered: about 520 words a minute around 19:34 PST, about 9 % of the 17:58 pace (about 6,000). Projection: frozen about 23:18 unless more stories (KB-4568). Estimate made before the 19:38 stop.</span></li>
-<li>Computer fault 15:48-17:44 PST. Live brain restarted 17:58 PST after checks: story learner on, learning in sleep.</li>
-<li><span class="o-undec">Live brainiac crashed (segfault) at 18:38 PST; restarted about 18:41 from the last save, after a backup; learning again. Cause unknown (KB-4570).</span></li>
-<li><span class="o-undec">Live learning stopped 19:38 PST: a computer memory fault. Rebooted 20:13 PST. Live learning ran again from Sun Nov 29, 8:29 PM PST. Stopped 9:45 PM PST: computer data errors. Running again since 10:06 PM PST.</span></li>
-<li><span class="o-fail">KB-4466 failed its first check.</span> Combined with the core it got 60 of 100 unheard pairs right; the line is 70. The learner alone got 72, the core alone 51.</li>
-<li><span class="o-fail">KB-4510 failed: one of two runs passed.</span> The other got 748 ordinary picks against 762 for the core alone.</li>
-<li><span class="o-fail">KB-4512 failed: the stronger-learner path did not work.</span> Best other way got 342 right, the line was 398.</li>
-<li><span class="o-undec">KB-4516 closed with no read.</span> The pick was the plain learner, so nothing new to test.</li>
-<li><span class="o-pass">KB-4520 passed.</span> On held-out stories the new part guessed 6312 and 6187 next words right in two runs, against 3679 for always-common words. Replies unchanged. Merged; on in the live brain (running since Nov 30, 06:42 PST).</li>
-<li><span class="o-pass">KB-4482 passed.</span> The story store for sleep is merged. On in the live brain (running since Nov 30, 06:42 PST).</li>
-<li><span class="o-pass">KB-4508 passed.</span> Backup and restore now carry the story store files.</li>
-<li><span class="o-pass">KB-4480 passed.</span> brainiac learns the next word from stored stories in its live sleep (live running since Nov 30, 06:42 PST).</li>
-<li>Loaded: 19,478 story sentences from all five story folders, 00-baby to 04-high-9-12.</li>
-<li>First full pass, 636 sleeps: 2,816 of 20,675 held-out next words right (13.6%).</li>
-<li>15 minutes later, 1,119 sleeps: 3,135 of 20,675 (15.2%).</li>
-<li>45 minutes after the first pass, 2,058 sleeps: 3,379 of 20,675 (16.3%).</li>
-<li>Start of run, 69 sleeps: 2,001 of 18,801. Fewer rows, so not compared with the three above.</li>
-<li><span class="o-queued">Own sentences are not on yet (KB-4484); KB-4484 waits for KB-4594, KB-4476 and the reply route KB-4598 (no date).</span></li>
-<li><span class="o-pass">KB-4526 passed: test-only fix, merged.</span></li>
-<li><span class="o-fail">KB-4522. Round 0: score -32, passing needs 0 or more; the 0.70 line was missed on both runs (0.6998, 0.6914).</span></li>
-<li><span class="o-fail">KB-4522 round 1: score -11.1 (gain 20.9), but story hits fell from round 0 in every grade except baby.</span></li>
-<li><span class="o-fail">KB-4522 round 2 (more practice): score -1.2, gain +9.9. The gain must be more than 10 (+10 in whole hits only equals it), so rounds stopped. Run A: 906 of 1296, needs 908.</span></li>
-<li><span class="o-fail">KB-4522 round 3 (average of three saved networks in each run): score -3.2, below round 2, so no gain and rounds stopped. L1: run A 912, run B 904 of 1296, needs 908. All other lines clear.</span></li>
-<li><span class="o-fail">KB-4522 done: failed.</span> Offline test, not live; the confirm read never ran. Held out fell 32 to 30 (A) and 35 to 33 (B).
-<table style="border-collapse:collapse;margin-top:.3rem;font-size:.9rem;text-align:right">
-<tr><th style="text-align:left">Story hits (rows)</th><th style="padding-left:1rem">R2 A</th><th style="padding-left:1rem">R2 B</th><th style="padding-left:1rem">R3 A</th><th style="padding-left:1rem">R3 B</th><th style="padding-left:1rem">off</th></tr>
-<tr><td style="text-align:left">baby (204)</td><td>57</td><td>57</td><td>58</td><td>57</td><td>48</td></tr>
-<tr><td style="text-align:left">pre-K (300)</td><td>83</td><td>81</td><td>82</td><td>82</td><td>64</td></tr>
-<tr><td style="text-align:left">elementary (300)</td><td>62</td><td>60</td><td>63</td><td>64</td><td>51</td></tr>
-<tr><td style="text-align:left">elementary held out (300)</td><td>32</td><td>35</td><td>30</td><td>33</td><td>30</td></tr>
-<tr><td style="text-align:left">middle school (300)</td><td>71</td><td>69</td><td>72</td><td>73</td><td>59</td></tr>
-<tr><td style="text-align:left">high school (300)</td><td>63</td><td>62</td><td>64</td><td>63</td><td>49</td></tr>
-</table></li>
-<li><span class="o-fail">KB-4558 failed: a bigger learner (128 to 256 cells) did not pick better.</span> Score -11.1 &rarr; -31.2; offline, not live. Learner rounds stopped.
-<svg viewBox="0 0 400 124" role="img" aria-label="Word-pick share: run A 0.6998 then 0.6821, run B 0.6914 then 0.6759, line 0.70" style="max-width:400px;width:100%;height:auto;display:block"><text class="d-s" x="124" y="17" text-anchor="end">A, today&#39;s size</text><rect x="130" y="4" width="191.3" height="17" style="fill:var(--trk)"/><text class="d-s" x="396" y="17" text-anchor="end">0.6998</text><text class="d-s" x="124" y="39" text-anchor="end">A, bigger</text><rect x="130" y="26" width="157.4" height="17" style="fill:var(--fail)"/><text class="d-s" x="396" y="39" text-anchor="end">0.6821</text><text class="d-s" x="124" y="65" text-anchor="end">B, today&#39;s size</text><rect x="130" y="52" width="175.2" height="17" style="fill:var(--trk)"/><text class="d-s" x="396" y="65" text-anchor="end">0.6914</text><text class="d-s" x="124" y="87" text-anchor="end">B, bigger</text><rect x="130" y="74" width="145.5" height="17" style="fill:var(--fail)"/><text class="d-s" x="396" y="87" text-anchor="end">0.6759</text><path class="d-a" d="M321.7 0V96" style="stroke-dasharray:5 3;stroke:var(--ink)"/><text class="d-s" x="321.7" y="111" text-anchor="middle">line 0.70</text><text class="d-s" x="130" y="111">scale from 0.60</text></svg>
-<div style="overflow-x:auto"><table style="border-collapse:collapse;margin-top:.3rem;font-size:.9rem;text-align:right">
-<tr><th style="text-align:left">Next words right</th><th style="padding-left:1rem">run A: today &rarr; bigger</th><th style="padding-left:1rem">run B: today &rarr; bigger</th></tr>
-<tr><td style="text-align:left">baby (too few rows)</td><td>56 &rarr; 56</td><td>55 &rarr; 57</td></tr>
-<tr><td style="text-align:left">pre-K</td><td>2,075 &rarr; 2,202</td><td>2,078 &rarr; 2,214</td></tr>
-<tr><td style="text-align:left">elementary</td><td>2,915 &rarr; 3,094</td><td>2,942 &rarr; 3,101</td></tr>
-<tr><td style="text-align:left">elementary held out</td><td>108 &rarr; 115</td><td>110 &rarr; 115</td></tr>
-<tr><td style="text-align:left">middle school</td><td>10,362 &rarr; 10,983</td><td>10,383 &rarr; 11,025</td></tr>
-<tr><td style="text-align:left">high school</td><td>12,888 &rarr; 13,764</td><td>12,873 &rarr; 13,790</td></tr>
-</table></div>Only the held-out row is text it did not learn from.</li>
-<li><span class="o-undec">KB-4474, new-word test: Blocked. Planted control missed twice (sham 6 of 10 and 5 of 10, line 3 or fewer; real and rotated 10 of 10); parked until the KB-4588 and KB-4594 reads decide what it waits for.</span></li>
-<li><span class="o-fail">KB-4578 failed: no gain. Margin -11.1 &rarr; -8.2, noise floor 10.8; offline, not live.</span>
-<svg viewBox="0 0 400 124" role="img" aria-label="Share of choice questions right: run A 0.6998 to 0.6937, run B 0.6914 to 0.6968, line 0.7000" style="max-width:400px;width:100%;height:auto;display:block"><text class="d-s" x="124" y="17" text-anchor="end">A, today</text><rect x="130" y="4" width="191.3" height="17" style="fill:var(--trk)"/><text class="d-s" x="396" y="17" text-anchor="end">0.6998</text><text class="d-s" x="124" y="39" text-anchor="end">A, dropout</text><rect x="130" y="26" width="179.6" height="17" style="fill:var(--fail)"/><text class="d-s" x="396" y="39" text-anchor="end">0.6937</text><text class="d-s" x="124" y="65" text-anchor="end">B, today</text><rect x="130" y="52" width="175.2" height="17" style="fill:var(--trk)"/><text class="d-s" x="396" y="65" text-anchor="end">0.6914</text><text class="d-s" x="124" y="87" text-anchor="end">B, dropout</text><rect x="130" y="74" width="185.6" height="17" style="fill:var(--fail)"/><text class="d-s" x="396" y="87" text-anchor="end">0.6968</text><path class="d-a" d="M321.7 0V96" style="stroke-dasharray:5 3;stroke:var(--ink)"/><text class="d-s" x="321.7" y="111" text-anchor="middle">line 0.7000</text><text class="d-s" x="130" y="111">scale from 0.60</text></svg>
-<div style="overflow-x:auto"><table style="border-collapse:collapse;margin-top:.3rem;font-size:.9rem;text-align:right">
-<tr><th style="text-align:left">Next words right</th><th style="padding-left:1rem">run A: today &rarr; dropout</th><th style="padding-left:1rem">run B: today &rarr; dropout</th></tr>
-<tr><td style="text-align:left">baby (too few rows)</td><td>56 &rarr; 55</td><td>55 &rarr; 48</td></tr>
-<tr><td style="text-align:left">pre-K</td><td>2,075 &rarr; 2,019</td><td>2,078 &rarr; 2,021</td></tr>
-<tr><td style="text-align:left">elementary</td><td>2,915 &rarr; 2,858</td><td>2,942 &rarr; 2,844</td></tr>
-<tr><td style="text-align:left">elementary held out</td><td>108 &rarr; 106</td><td>110 &rarr; 108</td></tr>
-<tr><td style="text-align:left">middle school</td><td>10,362 &rarr; 10,174</td><td>10,383 &rarr; 10,165</td></tr>
-<tr><td style="text-align:left">high school</td><td>12,888 &rarr; 12,576</td><td>12,873 &rarr; 12,548</td></tr>
-</table></div>Words right fell on every story grade in both runs.</li>
-<li><span class="o-undec">KB-4564 Part A (saved learners re-read with memory carried over): choice hits 907&rarr;893 and 896&rarr;882; uninformative (64 of 65 needed in one condition), not against the idea: never trained with memory.</span></li>
-<li><span class="o-fail">KB-4564 failed: memory across sentences gave no gain.</span> The score on unseen positions fell against round 0. Its own earlier text did no better than wrong-topic text.</li>
-<li><span class="o-undec">KB-4580 done, no result: re-read on whole unused stories. Any carried memory lowers right answers.</span> Unseen-story right next words of 6555, before &rarr; new with memory: run 1 996&rarr;966 (-30), run 2 995&rarr;985 (-10).</li>
-<li><span class="o-undec">KB-4582 done: memory is fed the same way. It helps on trained stories (+974, +1035) and hurts on unused ones (-141, -61 of 5738).</span></li>
- <li><span class="o-fail">KB-4584 failed, stopped: noise on carried memory. Unseen stories, memory minus no memory of 5738 next words: run 1 -141 &rarr; +36 (noise 33.6), run 2 -61 &rarr; -11 (noise 27.9); both were needed.</span></li>
-<li><span class="o-fail">KB-4586 failed, stopped: training memory to carry did not help on unused stories. Memory minus no memory: run 1 +36 &rarr; 0, run 2 -11 &rarr; -11. The carried-memory line is closed.</span></li>
-<li><span class="o-pass">KB-4608 done (verifier PASS): live learner top-1 3137 = collapsed (p20 mean 3143.0, p14 peak 3609.8); credit ceiling reached, live cannot train further. Tail CONCENTRATED: S10(20) 0.528 vs head 0.307, onset p16; cause = laggard catch-up burst starving early sets, not over-training.</span></li>
-<li><span class="o-pass">KB-4612 PASS (verifier PASS): one balanced permutation replay pass from p20 gives top-1 3602.4 (+459.4 vs p20; vs p14 peak -7.4, noise), sham 3428.6, top-5 +698.8, log-loss -0.307; 2nd pass flat; C2 mean-based (seeds 4, 5 below line).</span></li>
-<li><span class="o-pass">KB-4592 passed (count only): brainiac wrote 12 of the first 52 shown replies itself (23.1 %), so a reply route (KB-4598) is needed.</span></li>
-<li><span class="o-undec">DATED CORRECTION (2026-11-30 08:30 PST): the KB-4588 157 bar is superseded; it measured the collapsed pass-20 state. New ruler: per-seed peak top-1 over p10-p18, paired by seed; bar +47 hits (2 x SD 23.49 of peaks 3621, 3598, 3609, 3599, 3655). p14 and p20 report-only; peaks biased upward (p14 chosen on the same seeds).</span></li>
-<li><span class="o-undec">KB-4590 DECIDED-PEAK: top-1 seed mean p14 = 3609.8 (SD 11.5); p20 = 3143.0 collapse (log-loss 5.22 to 5.47). Verifier PASS c8124a7ef. Card open for 25% / 50% arms and live ceiling read. KN trigram 3864 never reached.</span></li>
-<li><span class="o-fail">KB-4604 FAIL-SIGNAL substrate-no-topic-signal: T1 30 vs 29 (p 0.5); PC 45 vs 15.</span></li>
-<li><span class="o-pass">KB-4602 passed (diagnostic): the learner has no sentence-end token. 720 of 720 replies hit the 8-word cap; incumbent 60 of 60 end below it.</span></li>
-<li><span class="o-fail">KB-4606 END cell FAIL: S2 H1 -242.6 vs +46.98; END recall 0.6854 vs KN 0.7308; no logit offset passes; unpunctuated lines hold 36.9 % of misses.</span></li>
-<li><span class="o-pass">KB-4614 epoch replay verified: 41 tests, 7/7 falsify stubs red, E1b diagnostic PASS; flag off.</span></li>
-<li><span class="o-fail">KB-4610 carry FAIL-LEVER (wc LR grid all top-1 0.125 = chance).</span></li>
-<li><span class="o-fail">KB-4620 FAIL-LEVER: k=160 0.875 &lt; 0.9.</span></li>
-<li><span class="o-fail">KB-4622 FAIL-PRE: input-side whitening ratio 1.26/1.31 &lt; 2x, no build.</span></li>
-<li><span class="o-fail">KB-4626 VOID. KB-4628 LIVE-EXPOSED-OK.</span></li>
-<li><span class="o-pass">KB-4630 carry (k=160, flag off) VERIFIED, merged: top-1 1.0000 from p3, carry-off 0.0000, stubs 0.125 chance; toy only, live read after batched restart.</span></li>
-<li><span class="o-undec">KB-4624 class found: per-noun exposure (path confound open); epoch-path probe k=160 top-1 1.000 at 500 epochs vs credit-20 0.875 at p18.</span></li>
-<li><span class="o-fail">KB-4624 STOP-COHERENCE + CENTER-NO: dp-side room 1.75/1.84 &lt; 2, centering cos -0.97; Wc top mode = line-type class signal.</span></li>
-<li><span class="o-pass">KB-4618 PASS with caveats: END-masked top-1 d1 -31.6 vs -46.98 line at p17; margin stop theta -0.5 recall 0.7716, end_fp 2888 vs KN-END 0.7308 / 3783; theta in-sample, no single theta passes p17 and p18.</span></li>
-<li><span class="o-fail">KB-4616 S0 gate fixed and verified, S1 FAIL-STOP+FAIL-HARM (s&gt;0 recall 0.4392 vs 0.73079; H5 -74.8 vs -63.96).</span></li>
-<li><span class="o-fail">KB-4634: Done FAIL (EARLY-FAIL-CAL).</span></li>
-<li><span class="o-pass">KB-4636 step 0 probe done: probes are ceilings (+0.017 joint, +0.034 detached over online heads).</span></li>
-<li><span class="o-pass">Detached MLP 0.743 vs early line 0.745 (under-fit); bigger preregistered fit (64 units, 24 epochs) reads 0.7528 / 0.7571, clears 0.74479 on all 10 seed-checkpoints.</span></li>
-<li><span class="o-pass">Empty-reply fix found: asking "stop?" after reply word 1 takes empty replies 1800 to 0 of 3600; one-word replies (811) are the measure, gate &lt;= 882.</span></li>
-<li><span class="o-undec">Fixed-weight coupling arm (D3) shelved: its window is empty under the online reader.</span></li>
-<li><span class="o-pass">KB-4636 fresh read on 5 new seeds PASSED (Python): recall peak 0.753 / next 0.752 vs line 0.745.</span></li>
-<li><span class="o-pass">False positives 2164 / 2156 vs limit 2398.5; one-word replies 810 of 3600 vs limit 882.</span></li>
-<li><span class="o-run">Pending: independent verifier rerun and Rust-version check (both running).</span></li>
-<li><span class="o-undec">Rust version missed a parity tolerance on calibration nets (end_fp +51.2 vs 50); extra safety margin dropped, stricter line still passes.</span></li>
-<li><span class="o-pass">Empty replies: stop now read after the first reply word; 1800 to 0 of 3600.</span></li>
-<li><span class="o-undec">Rust refit code built on branch kb4636b (unmerged): 73 tests pass, 3 stub checks red as expected.</span></li>
-<li><span class="o-pass">KB-4636 stop piece PASS (Python), checked by a separate verifier: same numbers on rerun; a stub that raises the recall line flips it to FAIL.</span></li>
-<li><span class="o-pass">KB-4636 Rust stop readout SHIP-OK on 5 fresh seeds: ends found 0.75068 (line 0.74479), false stops 2155.6 (limit 2398.5), one-word replies 824 (limit 882). Branch kb4636b, not merged; merge check running.</span></li>
-<li><span class="o-pass">KB-4640 done: one compiler warning removed (goes in with the merge).</span></li>
-<li><span class="o-pass">KB-4636 and KB-4640 done and merged to main (flag off, not live); KB-4636 stays PASS (Python verifier + Rust SHIP-OK).</span></li>
-<li><span class="o-fail">KB-4646 FAIL 01:45 PST (read VOID): carry arm (k=160) top-1 peaks about 1802 vs OFF about 3610 (H1 -1808.4, bar -46.98); TV 0.6943 to 0.4294 (bar 0.6682, passes); one-word replies 810 to 0 (bar 882, passes); positive control PC-X missed (p 0.025947 vs 0.025). No Claude calls.</span></li>
-<li><span class="o-undec">Diagnosis: carry trails OFF from p01 (0.57 to 0.65 of OFF); k=160 never read against OFF at live scale; about 500 of the p01 gap is in trained weights, 250 to 470 in the k*c read term.</span></li>
-<li><span class="o-pass">KB-4648 done 02:41 PST (K-CAUSE): carry harm comes from k=160, not protocol or binary; top-1 gap vs OFF at p05: k=160 -1507.3, k=12.65 +0.33, k=1 +28.0; planted recall 1.0 to 0.34/0.23/0.43 to 0.125, so no k promoted.</span></li>
-<li><span class="o-undec">Length TV at p05 with small-k carry 0.33-0.37 vs OFF 0.6052 (LE1 0-4 vs 321): small-k carry may be a length lever.</span></li>
-<li><span class="o-pass">KB-4650 DONE 04:03 PST, label-free OK: small-k carry (k=12.65) to peak, no harm (H1 -1808.4 to +36.8 vs k=160 carry); peak top-1 3621-3707 = OFF level; TV 0.4294 to 0.3724.</span></li>
-<li><span class="o-fail">KB-4652 FAIL-TOPIC 04:30 PST (blind marker R1): carry writes well-formed sentences (0.036 to 0.489) but off-topic (0.069 to 0.003); own sentences 0/0 both; carry erased the cue-to-reply link OFF had (own-vs-rotated on-topic +0.063 to 0).</span></li>
-<li><span class="o-fail">KB-4654 FAIL-CAL: 0-call topic-noun proxy OFF own-vs-rotated gap +0.0056 vs >=0.04; recall 1/25.</span></li>
-<li><span class="o-fail">KB-4656 FAIL-CAL: teacher answer-word proxy v1, OFF gap +0.0083 vs >=0.04; recall 4/25. Carry-L decode looks like OFF-L (wf3 0.540 vs 0.592, empties 0/720). Code check: carry protocol B decode is training-matched, so KB-4652 FAIL-TOPIC stands, no confound.</span></li>
-<li><span class="o-fail">KB-4658 FAIL-COPY as written: join share 0.66 %, underpowered; no-join carry-L 0.2333 beat the line (0.1333).</span></li>
-<li><span class="o-undec">KB-4660 merged: learner-flat tool and pink learner line on the growth chart; live brain flat, UNDECIDED.</span></li>
-<li><span class="o-fail">KB-4662 FAIL-LENGTH: LE1 208 > 182.6, wf3 0.4417 vs 0.40; join share 2.6 %.</span></li>
-<li><span class="o-undec">KB-4666 held-pair read PASS-TRANSFER as written, but wrong-cue GENERIC-ONSET: right first word 20 vs 5 of 93; own vs wrong question 20 vs 17, p 0.073. Gain is mostly start-a-reply-after-?, not answering the question.</span></li>
-<li><span class="o-run">KB-4646 reshaped: arm A (refit + V1 decode on peak nets) already fails the length gate (TV 0.6943 vs 0.6682), so it is control only; arm C = carry legs, then label-free read, then a blind marker; A0 parity check running. C1 parity reference moved to the Rust forward (k=160); Rust-order port is bit-exact on 5/5 nets at p07 (384/384 rows, falsify k=1 red).</span></li>
-<li><span class="o-undec">Reminder: live learner read on held-out stories fell 3528 to 3137 (-391, KB-4608, all grades down); fix KB-4612 (+459.4 offline) ships with the held batched restart, not yet live.</span></li>
-<li><span class="o-pass">entity.news gap fixed: no learner results posted since Nov 30 6:43 AM; entity.news now posts every learner card result; 5 late posts sent.</span></li>
-<li><span class="o-queued">KB-4644: line-end token stays backlog (fallback).</span></li>
-<li><span class="o-queued">KB-4642: torn-save check (backlog).</span></li>
-<li><span class="o-queued">KB-4638: ghl_changes blind spot (backlog).</span></li>
-<li><span class="o-run">pace lesson: legs per wave &lt;= 5 on this host.</span></li>
-<li><span class="o-run">KB-4568: offline part passed and merged. New stories: 29355 rows kept back as a fresh test, 227421 rows to learn from, no overlap. The live feed waits.</span></li>
-<li><span class="o-run">KB-4574: cause of the failing new-word-list ask found (a live setting); fix checked, merge held for the next live restart.</span></li>
-<li><span class="o-undec">Live brain restarted Mon Nov 30, 6:42 AM PST. It is running, not gaining right now: the learner is at its credit limit, so its count is unchanged.</span></li>
-<li><span class="o-pass">KB-4556 passed and merged; live from 21:27 PST, stopped 21:45-22:06.</span> The learner file now has a checksum; every save is read back from disk; a damaged file is kept, never silently replaced. After the restart the learner loaded its saved work (3,811,706 words, 8,139 sleeps). At 23:00 PST: 3,822,432 words, 8,677 sleeps.</li>
-<li><span class="o-pass">KB-4566 and KB-4572 passed and merged; not live yet, they ship with a later live version.</span></li>
-<li><span class="o-queued">KB-4576: required before any restore runs; a restore can still overwrite the learner file without keeping a copy.</span></li>
-<li><span class="o-undec">KB-4550 done (report only): high-grade failure not confirmed. Each readable grade beats its common-word floor; high school leads by 5.4 points, pre-K by 8.5; baby has too few rows.</span></li>
-<li><span class="o-undec">KB-4550 second reading: all per-grade changes within chance noise; pooled 16.9% to 17.1%.</span>
-<table style="border-collapse:collapse;margin-top:.3rem;font-size:.9rem;text-align:right">
-<tr><th style="text-align:left">Lead over common-word floor (points)</th><th style="padding-left:1rem">first</th><th style="padding-left:1rem">second</th></tr>
-<tr><td style="text-align:left">pre-K</td><td>8.5</td><td>10.0</td></tr>
-<tr><td style="text-align:left">elementary</td><td>8.0</td><td>7.3</td></tr>
-<tr><td style="text-align:left">middle school</td><td>6.6</td><td>7.1</td></tr>
-<tr><td style="text-align:left">high school</td><td>5.4</td><td>6.0</td></tr>
-<tr><td style="text-align:left">other</td><td>12.1</td><td>11.9</td></tr>
-<tr><td style="text-align:left">pooled</td><td>8.7</td><td>8.9</td></tr>
-<tr><td style="text-align:left">baby</td><td colspan="2">too few rows</td></tr>
-</table></li>
-<li><span class="o-pass">KB-4542 passed: two small test fixes, merged.</span></li>
-<li><span class="o-queued">KB-4478 first step finished; the rest is queued.</span> In a planted test a reward reached the reply it judged. Live it reached 0 of 17.</li>
-<li><span class="o-queued">The other plan cards are queued.</span> The user lifted the pause on 2026-11-29.</li>
-<li><span class="o-undec">KB-4464 done: other.</span> The plan was written down. A pass line is a goal, not a result.</li>
-<li>Replies matched with learning on and off, on a brain copy.</li>
+<p id="own-eta"><b><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Own sentences: rough ETA not before 2026-12-03.</span></b><template class="bf"><b>When will brainiac write its own sentences? rough: not before 2026-12-03. Blocker: the join teaches start-a-reply-after-? but not which reply; no lever yet passes the own-vs-wrong-question check. Next: KB-4664 cycle 3 (KB-4668; cycle 2 failed at floor) and a many-shuffle re-read of the KB-4666 nets (card to be filed).</b> (stamp 07:30 PST)</template></p>
+<ul id="ghl-now">
+<li><span class="o-fail"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Latest sentence experiment failed at floor; next run is queued.</span><template class="bf">KB-4664 hypothesis loop: cycle 1 done (H1 UNDECIDED, H2 PASS with null caveat, H3 UNDECIDED, H4 FAIL toy; no lever supported). Cycle 2 ran 2026-12-02, FAIL-kill at 5 seeds: own-sentence lever 0 of 20 on new items, QJ120 0 of 20, CARRY 1 of 20 (all at floor); lever 25 of 30 vs QJ120 17 of 30 on trained items. Toy stage only. Cycle 3 (KB-4668, noun-count dose) is claimed and queued.</template></span></li>
+<li><span class="o-pass"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Trained learner beats the shuffled control on copies.</span><template class="bf"><span class="o-pass">On copies, the trained learner beats the shuffled-text control: choice +0.320 heard, +0.246 held back.</span></template></span></li>
+<li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Learning on current stories has slowed to a crawl.</span><template class="bf"><span class="o-undec">Learning on the current story set has tapered: about 520 words a minute around 19:34 PST, about 9 % of the 17:58 pace (about 6,000). Projection: frozen about 23:18 unless more stories (KB-4568). Estimate made before the 19:38 stop.</span></template></span></li>
+<li><span class="o-pass"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">New word-guesser beats always-common-words on unseen stories.</span><template class="bf"><span class="o-pass">KB-4520 passed.</span> On held-out stories the new part guessed 6312 and 6187 next words right in two runs, against 3679 for always-common words. Replies unchanged. Merged; on in the live brain (running since Nov 30, 06:42 PST).</template></span></li>
+<li><span class="o-pass"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Story store for sleep is merged and live.</span><template class="bf"><span class="o-pass">KB-4482 passed.</span> The story store for sleep is merged. On in the live brain (running since Nov 30, 06:42 PST).</template></span></li>
+<li><span class="o-pass"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Backup and restore now carry the story files.</span><template class="bf"><span class="o-pass">KB-4508 passed.</span> Backup and restore now carry the story store files.</template></span></li>
+<li><span class="o-pass"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Learning next words from stories in sleep is on live.</span><template class="bf"><span class="o-pass">KB-4480 passed.</span> brainiac learns the next word from stored stories in its live sleep (live running since Nov 30, 06:42 PST).</template></span></li>
+<li><span><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">It loaded about 19,500 story sentences, baby to high school.</span><template class="bf">Loaded: 19,478 story sentences from all five story folders, 00-baby to 04-high-9-12.</template></span></li>
+<li><span class="o-queued"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Own sentences are not on yet; they wait on other steps.</span><template class="bf"><span class="o-queued">Own sentences are not on yet (KB-4484); KB-4484 waits for KB-4594, KB-4476 and the reply route KB-4598 (no date).</span></template></span></li>
+<li><span class="o-fail"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Carrying memory across sentences did not help. Line closed.</span><template class="bf"><span class="o-fail">KB-4586 failed, stopped: training memory to carry did not help on unused stories. Memory minus no memory: run 1 +36 &rarr; 0, run 2 -11 &rarr; -11. The carried-memory line is closed.</span></template></span></li>
+<li><span class="o-pass"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Live word-guessing dipped when learning ran past its peak.</span><template class="bf"><span class="o-pass">KB-4608 done (verifier PASS): live learner top-1 3137 = collapsed (p20 mean 3143.0, p14 peak 3609.8); credit ceiling reached, live cannot train further. Tail CONCENTRATED: S10(20) 0.528 vs head 0.307, onset p16; cause = laggard catch-up burst starving early sets, not over-training.</span></template></span></li>
+<li><span class="o-pass"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Brainiac wrote about one reply in four itself.</span><template class="bf"><span class="o-pass">KB-4592 passed (count only): brainiac wrote 12 of the first 52 shown replies itself (23.1 %), so a reply route (KB-4598) is needed.</span></template></span></li>
+<li><span class="o-pass"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Empty replies are fixed: 1800 down to 0.</span><template class="bf"><span class="o-pass">Empty replies: stop now read after the first reply word; 1800 to 0 of 3600.</span></template></span></li>
+<li><span class="o-pass"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Reply-stop readout passed on fresh seeds.</span><template class="bf"><span class="o-pass">KB-4636 Rust stop readout SHIP-OK on 5 fresh seeds: ends found 0.75068 (line 0.74479), false stops 2155.6 (limit 2398.5), one-word replies 824 (limit 882). Branch kb4636b, not merged; merge check running.</span></template></span></li>
+<li><span class="o-pass"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Stop readout and a warning fix are merged, off live.</span><template class="bf"><span class="o-pass">KB-4636 and KB-4640 done and merged to main (flag off, not live); KB-4636 stays PASS (Python verifier + Rust SHIP-OK).</span></template></span></li>
+<li><span class="o-pass"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Small carried memory helps with no harm.</span><template class="bf"><span class="o-pass">KB-4650 DONE 04:03 PST, label-free OK: small-k carry (k=12.65) to peak, no harm (H1 -1808.4 to +36.8 vs k=160 carry); peak top-1 3621-3707 = OFF level; TV 0.4294 to 0.3724.</span></template></span></li>
+<li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Learner-flat tool and pink learner line are on the chart.</span><template class="bf"><span class="o-undec">KB-4660 merged: learner-flat tool and pink learner line on the growth chart; live brain flat, UNDECIDED.</span></template></span></li>
+<li><span class="o-fail"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Own-sentence test failed: replies came out too long.</span><template class="bf"><span class="o-fail">KB-4662 FAIL-LENGTH: LE1 208 > 182.6, wf3 0.4417 vs 0.40; join share 2.6 %.</span></template></span></li>
+<li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Held-pair test passed, but only first words are right.</span><template class="bf"><span class="o-undec">KB-4666 held-pair read PASS-TRANSFER as written, but wrong-cue GENERIC-ONSET: right first word 20 vs 5 of 93; own vs wrong question 20 vs 17, p 0.073. Gain is mostly start-a-reply-after-?, not answering the question.</span></template></span></li>
+<li><span class="o-run"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">New story set is ready: more to learn from.</span><template class="bf"><span class="o-run">KB-4568: offline part passed and merged. New stories: 29355 rows kept back as a fresh test, 227421 rows to learn from, no overlap. The live feed waits.</span></template></span></li>
+<li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Live brain runs, but is not gaining right now.</span><template class="bf"><span class="o-undec">Live brain restarted Mon Nov 30, 6:42 AM PST. It is running, not gaining right now: the learner is at its credit limit, so its count is unchanged.</span></template></span></li>
+<li><span class="o-pass"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Learner file now has a checksum and read-back.</span><template class="bf"><span class="o-pass">KB-4556 passed and merged; live from 21:27 PST, stopped 21:45-22:06.</span> The learner file now has a checksum; every save is read back from disk; a damaged file is kept, never silently replaced. After the restart the learner loaded its saved work (3,811,706 words, 8,139 sleeps). At 23:00 PST: 3,822,432 words, 8,677 sleeps.</template></span></li>
+<li><span class="o-pass"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Two safety fixes are merged, live in a later version.</span><template class="bf"><span class="o-pass">KB-4566 and KB-4572 passed and merged; not live yet, they ship with a later live version.</span></template></span></li>
+<li><span class="o-queued"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Restore can still overwrite the learner file unsafely.</span><template class="bf"><span class="o-queued">KB-4576: required before any restore runs; a restore can still overwrite the learner file without keeping a copy.</span></template></span></li>
+<li><span class="o-queued"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">First step of the reward test worked on a copy.</span><template class="bf"><span class="o-queued">KB-4478 first step finished; the rest is queued.</span> In a planted test a reward reached the reply it judged. Live it reached 0 of 17.</template></span></li>
 </ul>
 </div>
 </section>
@@ -264,7 +146,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <p>This is the same live brain. Its file is never wiped, so the chart goes on. Hover, tap or use the arrow keys to see numbers.</p>
 <div class="gh-wrap"><svg id="gh-svg" viewBox="0 0 720 300" role="img" tabindex="0" aria-label="Line chart of brainiac's synapses (blue), neurons (yellow) and the new learner's words read (pink, own scale) over time, with a dashed pink marker where the new learner started. Use the left and right arrow keys to step through the points."></svg><div id="gh-tip" class="gh-tip" role="status" aria-live="polite"></div></div>
 <p class="gh-sum" id="gh-sum"></p>
-<p class="gh-note">The blue and yellow lines are the whole brain. The pink line is the new learner (KB-4480): how many words it has read, on its own scale; hover for words read and words known. A flat pink line means it got no new sentences, and the summary above says so. Times are approximate: the log has no clock. Scales do not start at zero.</p>
+<p class="gh-note"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Pink line: words the new learner has read.</span><template class="bf">The blue and yellow lines are the whole brain. The pink line is the new learner (KB-4480): how many words it has read, on its own scale; hover for words read and words known. A flat pink line means it got no new sentences, and the summary above says so. Times are approximate: the log has no clock. Scales do not start at zero.</template></p>
 </div>
 <script id="gh-js">(function(){
 var NS='http://www.w3.org/2000/svg',svg=document.getElementById('gh-svg'),tip=document.getElementById('gh-tip'),
@@ -692,4 +574,18 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 <footer>More pictures: <a href="https://mchzimm.github.io/brainiac/">all brainiac pages</a> · <a href="https://mchzimm.github.io/brainiac/eli5-growing-logic.html">growing logic</a> · <a href="https://mchzimm.github.io/brainiac/eli5-client-capabilities.html">client capabilities</a>. Cards behind this page: KB-4464 KB-4466 KB-4510 KB-4512 KB-4516 KB-4468 KB-4470 KB-4472 KB-4474 KB-4476 KB-4478 KB-4480 KB-4482 KB-4484 KB-4520 KB-4522 KB-4508 KB-4526 KB-4542 KB-4550. Also named: KB-4572, KB-4576, KB-4556, KB-4558, KB-4564, KB-4566, KB-4568, KB-4570, KB-4574, KB-4578, KB-4580, KB-4582, KB-4584, KB-4586, KB-4588, KB-4590, KB-4592, KB-4594, KB-4596, KB-4598, KB-4600, KB-4462 (offline test), KB-3808 (growth data).</footer>
 </main>
+<div id="ghl-ov" role="tooltip"></div>
+<script id="ghl-ov-js">(function(){var ov=document.getElementById('ghl-ov'),cur=null,pinned=false;
+function show(el){var t=el.closest('li,p').querySelector('template.bf');if(!t)return;cur=el;ov.innerHTML=t.innerHTML;ov.style.display='block';ov.style.maxHeight='';ov.style.maxWidth=Math.min(440,document.documentElement.clientWidth-16)+'px';ov.style.left='0px';ov.style.top='0px';
+var r=el.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=window.innerHeight,w=ov.offsetWidth,h=ov.offsetHeight,below=vh-r.bottom-8,above=r.top-8,g=6;
+var useBelow=h<=below||below>=above,sp=useBelow?below:above;if(h>sp){ov.style.maxHeight=Math.max(60,sp-g)+'px';h=ov.offsetHeight}
+var top=useBelow?r.bottom+g:r.top-g-h;top=Math.max(4,Math.min(top,vh-h-4));var left=Math.max(8,Math.min(r.left,vw-w-8));ov.style.left=left+'px';ov.style.top=top+'px'}
+function hide(){ov.style.display='none';ov.classList.remove('pin');pinned=false;cur=null}
+document.querySelectorAll('.bs').forEach(function(el){el.addEventListener('mouseenter',function(){if(!pinned)show(el)});el.addEventListener('mouseleave',function(){if(!pinned)hide()});
+el.addEventListener('focus',function(){if(!pinned)show(el)});el.addEventListener('blur',function(){if(!pinned)hide()});
+el.addEventListener('click',function(e){e.stopPropagation();if(pinned&&cur===el){hide();return}pinned=false;show(el);pinned=true;ov.classList.add('pin')});
+el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}})});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')hide()});
+document.addEventListener('pointerdown',function(e){if(pinned&&!ov.contains(e.target)&&!(e.target.classList&&e.target.classList.contains('bs')))hide()});
+window.addEventListener('resize',function(){if(cur&&ov.style.display==='block'){var c=cur;show(c)}});})();</script>
 </body></html>
