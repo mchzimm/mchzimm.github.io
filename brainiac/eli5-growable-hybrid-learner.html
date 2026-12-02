@@ -46,14 +46,14 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 .d-ah{fill:var(--trk)}
 .gh-wrap{position:relative}
 .gh-sw{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle}
-.gh-syn{background:var(--syn)}.gh-neu{background:var(--neu)}.gh-nwl{background:transparent;border-top:3px dashed var(--nwl);height:0}
+.gh-syn{background:var(--syn)}.gh-neu{background:var(--neu)}.gh-nwl{background:transparent;border-top:3px dashed var(--nwl);height:0}.gh-nwls{background:var(--nwl)}
 .gh-ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
-.gh-syn-l{stroke:var(--syn)}.gh-neu-l{stroke:var(--neu)}
+.gh-syn-l{stroke:var(--syn)}.gh-neu-l{stroke:var(--neu)}.gh-nwl-l{stroke:var(--nwl)}
 .gh-grid{stroke:var(--line);stroke-width:1}.gh-base{stroke:var(--trk);stroke-width:1}
 .gh-ax{font-size:12px;fill:var(--dim)}.gh-axs{fill:var(--syn)}.gh-axn{fill:var(--neu)}
 .gh-mk{stroke:var(--nwl);stroke-width:2;stroke-dasharray:5 4}.gh-mkt{font-size:12px;fill:var(--nwl)}
 .gh-vl{stroke:var(--dim);stroke-dasharray:3 3}
-.gh-ds{fill:var(--syn);stroke:var(--bg);stroke-width:2}.gh-dn{fill:var(--neu);stroke:var(--bg);stroke-width:2}
+.gh-ds{fill:var(--syn);stroke:var(--bg);stroke-width:2}.gh-dn{fill:var(--neu);stroke:var(--bg);stroke-width:2}.gh-dl{fill:var(--nwl);stroke:var(--bg);stroke-width:2}
 #gh-svg{touch-action:pan-y}#gh-svg:focus{outline:2px solid var(--link);outline-offset:2px}
 .gh-tip{display:none;position:absolute;top:8px;max-width:300px;background:var(--tipbg);color:var(--tipink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.82rem;line-height:1.35;pointer-events:none;z-index:2}
 .gh-tip div{margin:2px 0}.gh-dim{color:var(--dim)}
@@ -82,7 +82,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <main>
 <h1><a href="https://mchzimm.github.io/brainiac/eli5-growable-hybrid-learner.html">brainiac's growable hybrid learner</a></h1>
 <p class="sub">A new way for brainiac to learn sentences: one network that guesses the next word, learns from its misses, and grows its own cells. It works beside the word memory brainiac already has.</p>
-<p class="upd">Page updated <span id="upd">2026-12-02 04:30 PST</span></p>
+<p class="upd">Page updated <span id="upd">2026-12-02 06:13 PST</span></p>
 
 <div class="row">
 <section id="s-idea">
@@ -97,7 +97,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 
 <section id="s-now">
 <h2 id="now">Where it stands</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-12-02 05:00 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-12-02 06:18 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="card">
 <p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? Reached: it started on Sun Nov 29, 11:45 AM PST (live learning in sleep, KB-4480; pass confirmed 12:53 PM PST).</b></p>
@@ -216,6 +216,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <li><span class="o-fail">KB-4654 FAIL-CAL: 0-call topic-noun proxy OFF own-vs-rotated gap +0.0056 vs >=0.04; recall 1/25.</span></li>
 <li><span class="o-fail">KB-4656 FAIL-CAL: teacher answer-word proxy v1, OFF gap +0.0083 vs >=0.04; recall 4/25. Carry-L decode looks like OFF-L (wf3 0.540 vs 0.592, empties 0/720). Code check: carry protocol B decode is training-matched, so KB-4652 FAIL-TOPIC stands, no confound.</span></li>
 <li><span class="o-run">KB-4658 started 05:00 PST: train cue+reply as one line so the cue reaches the reply through h.</span></li>
+<li><span class="o-run">KB-4660 in progress: growth chart now plots a pink learner line; live brain flat 46 h, every handed sentence a repeat.</span></li>
 <li><span class="o-run">KB-4646 reshaped: arm A (refit + V1 decode on peak nets) already fails the length gate (TV 0.6943 vs 0.6682), so it is control only; arm C = carry legs, then label-free read, then a blind marker; A0 parity check running. C1 parity reference moved to the Rust forward (k=160); Rust-order port is bit-exact on 5/5 nets at p07 (384/384 rows, falsify k=1 red).</span></li>
 <li><span class="o-undec">Reminder: live learner read on held-out stories fell 3528 to 3137 (-391, KB-4608, all grades down); fix KB-4612 (+459.4 offline) ships with the held batched restart, not yet live.</span></li>
 <li><span class="o-pass">entity.news gap fixed: no learner results posted since Nov 30 6:43 AM; entity.news now posts every learner card result; 5 late posts sent.</span></li>
@@ -255,13 +256,13 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <div class="lcol" id="lcol">
 <section id="s-growth">
 <h2 id="growth">How it has grown so far</h2>
-<p class="upd sec-upd">Updated <span class="supd" id="gh-upd">2026-11-29 21:50 PST</span> <span class="gh-dim">(time of the newest growth point).</span></p>
-<div class="legend gh-lg" aria-label="Chart legend"><span><i class="gh-sw gh-syn"></i>Synapses (links), left scale</span><span><i class="gh-sw gh-neu"></i>Neurons (cells), right scale</span><span><i class="gh-sw gh-nwl"></i>New learner: on since 11:45 PST, no chart data yet</span></div>
+<p class="upd sec-upd">Updated <span class="supd" id="gh-upd">2026-12-02 06:18 PST</span> <span class="gh-dim">(time of the newest growth point).</span></p>
+<div class="legend gh-lg" aria-label="Chart legend"><span><i class="gh-sw gh-syn"></i>Synapses (links), left scale</span><span><i class="gh-sw gh-neu"></i>Neurons (cells), right scale</span><span><i class="gh-sw gh-nwls"></i>New learner: words read, own scale <span id="gh-nwl-st" class="gh-dim"></span></span><span><i class="gh-sw gh-nwl"></i>Learner start (Nov 29, 11:45 PST)</span></div>
 <div class="card" id="gh">
 <p>This is the same live brain. Its file is never wiped, so the chart goes on. Hover, tap or use the arrow keys to see numbers.</p>
-<div class="gh-wrap"><svg id="gh-svg" viewBox="0 0 720 300" role="img" tabindex="0" aria-label="Line chart of brainiac's synapses (blue) and neurons (yellow) over time, with a pink marker where the new learner's own series will start. Use the left and right arrow keys to step through the points."></svg><div id="gh-tip" class="gh-tip" role="status" aria-live="polite"></div></div>
+<div class="gh-wrap"><svg id="gh-svg" viewBox="0 0 720 300" role="img" tabindex="0" aria-label="Line chart of brainiac's synapses (blue), neurons (yellow) and the new learner's words read (pink, own scale) over time, with a dashed pink marker where the new learner started. Use the left and right arrow keys to step through the points."></svg><div id="gh-tip" class="gh-tip" role="status" aria-live="polite"></div></div>
 <p class="gh-sum" id="gh-sum"></p>
-<p class="gh-note">The blue and yellow lines are the whole brain, not the new learner. The new learner runs live (KB-4480; stopped 21:45-22:06 PST); this chart has no data for its cells yet. Times are approximate: the log has no clock. Scales do not start at zero.</p>
+<p class="gh-note">The blue and yellow lines are the whole brain. The pink line is the new learner (KB-4480): how many words it has read, on its own scale; hover for words read and words known. A flat pink line means it got no new sentences, and the summary above says so. Times are approximate: the log has no clock. Scales do not start at zero.</p>
 </div>
 <script id="gh-js">(function(){
 var NS='http://www.w3.org/2000/svg',svg=document.getElementById('gh-svg'),tip=document.getElementById('gh-tip'),
@@ -270,18 +271,21 @@ function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttr
 function fmt(n){return n==null?'n/a':Number(n).toLocaleString('en-US')}
 function sg(n){return n==null?'':(n>=0?'+':'')+Number(n).toLocaleString('en-US')}
 function p2(n){return(n<10?'0':'')+n}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function pst(s){var ms=Date.parse(s);if(isNaN(ms))return 'n/a';var d=new Date(ms-8*3600e3);return d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate())+' '+p2(d.getUTCHours())+':'+p2(d.getUTCMinutes())+' PST'}
 function rng(a){var lo=Math.min.apply(null,a),hi=Math.max.apply(null,a),p=(hi-lo)*0.08||1;return[lo-p,hi+p]}
 function nice(lo,hi,n){var s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f<1.5?1:f<3?2:f<7?5:10)*m,o=[];for(var v=Math.ceil(lo/st)*st;v<=hi;v+=st)o.push(v);return o}
 function short(v){return v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?(v/1e3).toFixed(v>=1e5?0:1)+'k':String(v)}
 function draw(d){
-D=d;W=Math.max(300,Math.round(svg.parentNode.clientWidth||720));var fh=+svg.getAttribute('data-h');H=fh>100?fh:Math.round(Math.min(420,Math.max(260,W*0.6)));L=R=W<560?46:64;svg.setAttribute('viewBox','0 0 '+W+' '+H);var r=d.rows;
-var nt=r.concat(d.events||[]).reduce(function(m,x){var v=Date.parse(x.t);return v>m?v:m},0);upd.textContent=nt?pst(new Date(nt).toISOString()):'n/a';
-var t=r.map(function(x){return Date.parse(x.t)}),t0=t[0],t1=t[t.length-1]||t0+1,
+D=d;W=Math.max(300,Math.round(svg.parentNode.clientWidth||720));var fh=+svg.getAttribute('data-h');H=fh>100?fh:Math.round(Math.min(420,Math.max(260,W*0.6)));L=R=W<560?46:64;svg.setAttribute('viewBox','0 0 '+W+' '+H);var r=d.rows,lr=d.learner||[];
+var nt=r.concat(d.events||[],lr).reduce(function(m,x){var v=Date.parse(x.t);return v>m?v:m},0);upd.textContent=nt?pst(new Date(nt).toISOString()):'n/a';
+var t=r.map(function(x){return Date.parse(x.t)}),lt=lr.map(function(x){return Date.parse(x.t)}),t0=t[0],t1=Math.max(t[t.length-1]||t0+1,lt.length?lt[lt.length-1]:0),
 sy=rng(r.map(function(x){return x.synapses})),ny=rng(r.map(function(x){return x.neurons})),
 px=function(v){return L+(v-t0)/((t1-t0)||1)*(W-L-R)},
 ps=function(v){return T+(1-(v-sy[0])/(sy[1]-sy[0]))*(H-T-B)},
-pn=function(v){return T+(1-(v-ny[0])/(ny[1]-ny[0]))*(H-T-B)};
+pn=function(v){return T+(1-(v-ny[0])/(ny[1]-ny[0]))*(H-T-B)},
+ly=lr.length?rng(lr.map(function(x){return x.total_tokens})):[0,1],
+pl=function(v){return T+(1-(v-ly[0])/(ly[1]-ly[0]))*(H-T-B)};
 svg.textContent='';X=t.map(px);
 nice(sy[0],sy[1],4).forEach(function(v){var y=ps(v);el('line',{x1:L,x2:W-R,y1:y,y2:y,'class':'gh-grid'});el('text',{x:L-6,y:y+4,'text-anchor':'end','class':'gh-ax gh-axs'},short(v))});
 nice(ny[0],ny[1],4).forEach(function(v){el('text',{x:W-R+6,y:pn(v)+4,'class':'gh-ax gh-axn'},short(v))});
@@ -291,24 +295,29 @@ el('line',{x1:L,x2:W-R,y1:H-B,y2:H-B,'class':'gh-base'});
 function path(f,k){return r.map(function(x,i){return(i?'L':'M')+X[i].toFixed(1)+' '+f(x[k]).toFixed(1)}).join('')}
 el('path',{d:path(ps,'synapses'),'class':'gh-ln gh-syn-l'});
 el('path',{d:path(pn,'neurons'),'class':'gh-ln gh-neu-l'});
+if(lr.length)el('path',{d:lr.map(function(x,i){return(i?'L':'M')+px(lt[i]).toFixed(1)+' '+pl(x.total_tokens).toFixed(1)}).join(''),'class':'gh-ln gh-nwl-l'});
+var lst=document.getElementById('gh-nwl-st');if(lst)lst.textContent=!lr.length?'(no data in this file yet)':d.learner_flat?'(flat: no new sentences)':'';
 var LS=Date.parse('2026-11-29T19:45:00Z'),mx=px(LS);svg._mx=mx;var ml=el('line',{x1:mx,x2:mx,y1:T,y2:H-B,'class':'gh-mk','data-t':LS});var mtl=document.createElementNS(NS,'title');mtl.textContent='New learner started Sun Nov 29, 11:45 AM PST (2026-11-29T19:45:00Z)';ml.appendChild(mtl);el('text',{x:mx+(mx>W/2?-6:6),y:T+12,'text-anchor':mx>W/2?'end':'start','class':'gh-mkt'},'New learner');
 var g=el('g',{'class':'gh-hov'});
 var vl=document.createElementNS(NS,'line');vl.setAttribute('class','gh-vl');vl.setAttribute('y1',T);vl.setAttribute('y2',H-B);g.appendChild(vl);
 var ds=document.createElementNS(NS,'circle'),dn=document.createElementNS(NS,'circle');ds.setAttribute('r',5);dn.setAttribute('r',5);ds.setAttribute('class','gh-ds');dn.setAttribute('class','gh-dn');g.appendChild(ds);g.appendChild(dn);
+var dl=document.createElementNS(NS,'circle');dl.setAttribute('r',5);dl.setAttribute('class','gh-dl');g.appendChild(dl);
 svg._show=function(i){cur=i;var x=r[i],p=i?r[i-1]:null;g.style.display='';vl.setAttribute('x1',X[i]);vl.setAttribute('x2',X[i]);
 ds.setAttribute('cx',X[i]);ds.setAttribute('cy',ps(x.synapses));dn.setAttribute('cx',X[i]);dn.setAttribute('cy',pn(x.neurons));
+var j=-1;for(var q=0;q<lt.length&&lt[q]<=t[i]+6e5;q++)j=q;if(j>=0){dl.style.display='';dl.setAttribute('cx',px(lt[j]));dl.setAttribute('cy',pl(lr[j].total_tokens))}else dl.style.display='none';
 tip.innerHTML='<b>'+pst(x.t)+'</b> <span class="gh-dim">(about)</span>'+
 '<div><i class="gh-sw gh-syn"></i> Synapses <b>'+fmt(x.synapses)+'</b> <span class="gh-dim">'+(p?sg(x.synapses-p.synapses)+' since last point':'first point')+'</span></div>'+
 '<div><i class="gh-sw gh-neu"></i> Neurons <b>'+fmt(x.neurons)+'</b> <span class="gh-dim">'+(p?sg(x.neurons-p.neurons)+' since last point':'first point')+'</span></div>'+
-'<div><i class="gh-sw gh-nwl"></i> New learner cells: <span class="gh-dim">no chart data yet</span></div>'+
+'<div><i class="gh-sw gh-nwls"></i> New learner: '+(!lr.length?'<span class="gh-dim">no learner data in this growth file yet</span>':j<0?'<span class="gh-dim">not started yet</span>':'words read <b>'+fmt(lr[j].total_tokens)+'</b> · words known '+fmt(lr[j].V)+' <span class="gh-dim">'+(j?sg(lr[j].total_tokens-lr[j-1].total_tokens)+' since last point':'first point')+'</span>')+'</div>'+
 '<div>Stories learned from: <b>'+x.stories+'</b> of '+d.stories_total+'</div>'+
 '<div>Word pieces kept: '+fmt(x.cells)+' · words known: '+fmt(x.words)+'</div>'+
 '<div class="gh-dim">Practice rounds: '+fmt(x.trial)+' · restarts so far: '+fmt(x.restarts)+'</div>';
 tip.style.display='block';var wr=svg.getBoundingClientRect(),sx=wr.width/W,left=X[i]*sx+12,tw=tip.offsetWidth;
 if(left+tw>wr.width)left=Math.max(0,X[i]*sx-tw-12);tip.style.left=left+'px'};
 g.style.display='none';
-var a=r[0],z=r[r.length-1],pc=function(b,e){return b?((e-b)/b*100).toFixed(1):'0'};
-sum.innerHTML='Since '+pst(a.t)+': synapses <b>'+sg(z.synapses-a.synapses)+'</b> ('+pc(a.synapses,z.synapses)+' %), neurons <b>'+sg(z.neurons-a.neurons)+'</b> ('+pc(a.neurons,z.neurons)+' %). Stories learned from: <b>'+z.stories+'</b> of '+d.stories_total+'.'}
+var a=r[0],z=r[r.length-1],pc=function(b,e){return b?((e-b)/b*100).toFixed(1):'0'},lz=lr[lr.length-1],why=String(d.learner_note||'').split('; ')[1]||'',
+ls=!lr.length?' New learner: no learner data in this growth file yet.':d.learner_flat?' New learner: <b>flat</b> since '+(d.learner_last_change?pst(d.learner_last_change):'its first point')+', at '+fmt(lz.total_tokens)+' words read and '+fmt(lz.V)+' words known'+(why?' ('+esc(why)+')':'')+'.':' New learner: '+fmt(lz.total_tokens)+' words read, '+fmt(lz.V)+' words known ('+esc(d.learner_note||'')+').';
+sum.innerHTML='Since '+pst(a.t)+': synapses <b>'+sg(z.synapses-a.synapses)+'</b> ('+pc(a.synapses,z.synapses)+' %), neurons <b>'+sg(z.neurons-a.neurons)+'</b> ('+pc(a.neurons,z.neurons)+' %). Stories learned from: <b>'+z.stories+'</b> of '+d.stories_total+'.'+ls}
 function near(e){var b=svg.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W,bi=0;for(var i=1;i<X.length;i++)if(Math.abs(X[i]-x)<Math.abs(X[bi]-x))bi=i;return bi}
 svg.addEventListener('pointermove',function(e){if(X.length)svg._show(near(e))});
 svg.addEventListener('pointerdown',function(e){if(X.length)svg._show(near(e))});
