@@ -85,7 +85,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <main>
 <h1><a href="https://mchzimm.github.io/brainiac/eli5-growable-hybrid-learner.html">brainiac's growable hybrid learner</a></h1>
 <p class="sub">A new way for brainiac to learn sentences: one network that guesses the next word, learns from its misses, and grows its own cells. It works beside the word memory brainiac already has.</p>
-<p class="upd">Page updated <span id="upd">2026-12-04 05:00 PST</span></p>
+<p class="upd">Page updated <span id="upd">2026-12-04 05:30 PST</span></p>
 
 <div class="row">
 <div class="lcol">
@@ -133,12 +133,12 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 
 <section id="s-now">
 <h2 id="now">Where it stands</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-12-04 05:00 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-12-04 05:30 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="card">
 <p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? Reached: it started on Sun Nov 29, 11:45 AM PST (live learning in sleep, KB-4480; pass confirmed 12:53 PM PST).</b></p>
 <p id="own-eta"><b><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">No reliable date; recall only helps same-story prompts; next: stop copying training text.</span></b><template class="bf"><b>When will brainiac write its own sentences? No reliable date; recall only helps same-story prompts; next: stop copying training text. Chat replies are about 3 words and ~80% off-topic; the cue does not steer topic. Basis: 9 lever cards scored an offline copy (KB-4694, 4740, 4742, 4752, 4756, 4796, 4802, 4810, 4818), 0 passed; later cards were reads/toys; no promise of another card.</b> (stamp 01:00 PST) Bottleneck: replies do not pick stored story paths; Chat memory cap is only a setting; raising it needs no migration. (KB-4862)</template></p>
-<p id="ghl-eta2"><b>ETA: own sentences not yet seen in live mode (0 of 1,800); retrieve-then-swap needs at least 2 more cards; no time promised (rough)</b></p>
+<p id="ghl-eta2"><b>ETA: own sentences not yet seen in live mode (0 of 1,800); retrieval shortcut closed (KB-5230); swap check running (KB-5240); no time promised (rough)</b></p>
 <ul id="ghl-now">
 <li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Cue does not steer topic yet; only story order helps.</span><template class="bf"><span class="o-undec">Measured 2.1 points, which is noise; learning order explains the earlier 8. The 9 lever cards scored an offline copy of the brain, so they could not have changed chat replies.</span></template></span></li>
 <li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Good replies: 2.1% (5+ words, on-topic, original).</span><template class="bf"><span class="o-undec">Share of chat replies that are at least 5 words, on-topic and not copied: 2.1% (range 0.6-4.0). The goal is most replies. Priming: 4.6% own vs 2.7% other, test broke.</span></template></span></li>
@@ -270,7 +270,9 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5198 Done ⚠️ saturated: every question has story sentences to swap into; test too easy</span><template class="bf"><span class="o-undec">KB-5198 Done. 300 of 300 cues fit all variants. Licenses no build. Replaces KB-5196 (live replies had nothing to swap).</span></template></span></li>
 <li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5212 Done ⚠️ material exists for 233 of 300 questions; on-topic not shown</span><template class="bf"><span class="o-undec">KB-5212 Done (with KB-5202: about 45 picking cards counted). New idea, not KB-4900 renamed. Count control could not fail. Licenses no build.</span></template></span></li>
 <li><span class="o-pass"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5216 Done ✅ conditional: about 79 of 300 questions could use story-sentence retrieval; on-topic not yet known</span><template class="bf"><span class="o-pass">KB-5216 Done. Line 64, strict 68. Two rough proxies. 0 Claude calls.</span></template></span></li>
-<li><span class="o-run"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5220 running: measuring with Claude as grader whether picked sentences are on-topic (paid, ~2,000 calls)</span><template class="bf"><span class="o-run">Running. Paid, about 2,000 Claude calls.</span></template></span></li>
+<li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5220 Done ⚠️ grader missed its own accuracy bar by one item; no verdict</span><template class="bf"><span class="o-undec">KB-5220 Done. 8 Claude calls (not ~2,000). Two-topic questions; control could not fail. Rerun as KB-5230.</span></template></span></li>
+<li><span class="o-fail"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5230 Done ❌ no room for retrieval shortcut: 79 usable questions, bar 88</span><template class="bf"><span class="o-fail">KB-5230 Done. 20 sonnet calls. Picked sentence on-topic 73% vs rotated control 11%. But frames are copies of story sentences, not own sentences. Nothing built. Bar 64 (estimate) to 88 (measured).</span></template></span></li>
+<li><span class="o-run"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5240 running: 0-cost check: can swapping one question word make a new sentence?</span><template class="bf"><span class="o-run">Running. 68 frames, rotated-cue control. Fewer than 6 closes it.</span></template></span></li>
 
 
 <li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Learned word-picker idea: parked (old mode figures retired).</span><template class="bf"><span class="o-undec">Parked: its earlier paper figure came from the old test mode and is retired; re-check in live mode.</span></template></span></li>
