@@ -35,9 +35,12 @@ body{display:flex;flex-direction:column;height:100vh}
 .message-image-thumb{max-width:240px;height:180px;object-fit:contain;display:block;cursor:zoom-in;margin:4px 0}
 .cert-badges{display:inline-flex;gap:2px;margin-left:4px}
 .state{color:var(--text-dim);font-size:12px}
+.messages{overflow-anchor:none}
+.new-ind{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:5;background:var(--panel);color:var(--accent);border:1px solid var(--border);border-radius:12px;padding:4px 12px;font-size:12px;cursor:pointer}
 </style></head><body>
 <div class="chat-top"><h1># brainiac.demo1</h1><span class="state" id="state">loading…</span><a href="./">Entity</a></div>
 <div class="messages" id="messages"></div>
+<button class="new-ind" id="newind" hidden></button>
 <script>
 (function(){
 'use strict';
@@ -94,17 +97,59 @@ var sid=E('span','message-short-id');sid.title='Reference with #xxx-xxx';sid.tex
 meta.appendChild(au);meta.appendChild(E('span','cert-badges'));meta.appendChild(tm);meta.appendChild(sid);
 var c=E('div','message-content');renderContent(c,m.content);
 body.appendChild(meta);body.appendChild(c);d.appendChild(body);return d;}
-var box=document.getElementById('messages'),st=document.getElementById('state'),sig='';
-function render(doc){var ms=doc.messages||[],near=box.scrollHeight-box.scrollTop-box.clientHeight<80||!sig;
-var frag=document.createDocumentFragment(),prev=null;
-ms.forEach(function(m){var k=dayKey(m.created_at);if(k!==prev){var dv=E('div','date-divider'),sp=E('span');sp.textContent=dayLabel(m.created_at);dv.appendChild(sp);frag.appendChild(dv);}prev=k;frag.appendChild(row(m));});
-box.replaceChildren(frag);if(near)box.scrollTop=box.scrollHeight;}
+var box=document.getElementById('messages'),st=document.getElementById('state'),ind=document.getElementById('newind');
+// Lazy window: at most CAP messages in memory and in the DOM, a contiguous `seq` range of the archive
+// (head JSON = newest 100 + chunk count; chunk n = seq 50n..50n+49, immutable). Older chunks load only when the
+// top sentinel scrolls into view; rows beyond CAP on the far side are dropped and re-fetched when scrolled back.
+var CAP=100,win=[],meta=null,busy=false,ready=false,fresh=0,net=[];
+var topS=E('div'),botS=E('div');topS.style.cssText=botS.style.cssText='height:1px;flex-shrink:0';box.appendChild(topS);box.appendChild(botS);
+function log(u,why){net.push({url:u,why:why,at:Date.now()});if(net.length>60)net.shift();}
+function getJson(u,why,opt){log(u,why);return fetch(u,opt).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
+function getHead(why){return getJson(FEED+'?t='+Date.now(),why,{cache:'no-store'}).then(function(d){
+meta={total:d.total|0,size:d.chunk_size|0,chunks:d.chunks|0,path:d.chunk_path,updated:d.updated_at};return d.messages||[];});}
+function lastSeq(){return win.length?win[win.length-1].seq:-1;}
+function atLive(){return !!meta&&lastSeq()===meta.total-1;}
+function nearBottom(){return box.scrollHeight-box.scrollTop-box.clientHeight<80;}
+// messages with a<=seq<b (b-a<=chunk size): from full chunks, else from the head
+function range(a,b,why){var ps=[],n;
+for(n=Math.floor(a/meta.size);n<=Math.floor((b-1)/meta.size)&&n<meta.chunks;n++)
+ps.push(getJson(meta.path.replace('{n}',n),why).then(function(c){return c.messages;}));
+if(b>meta.chunks*meta.size)ps.push(getHead(why));
+return Promise.all(ps).then(function(ls){var out=[],seen={};ls.forEach(function(l){l.forEach(function(m){if(m.seq>=a&&m.seq<b&&!seen[m.seq]){seen[m.seq]=1;out.push(m);}});});
+return out.sort(function(x,y){return x.seq-y.seq;});});}
+function anchor(){var top=box.getBoundingClientRect().top,rows=box.querySelectorAll('.message');
+for(var i=0;i<rows.length;i++){var t=rows[i].getBoundingClientRect().top-top;if(t>=0)return {id:rows[i].getAttribute('data-message-id'),off:t};}return null;}
+function restore(a){if(!a)return;var el=box.querySelector('[data-message-id="'+a.id+'"]');if(el)box.scrollTop+=el.getBoundingClientRect().top-box.getBoundingClientRect().top-a.off;}
+function draw(){var frag=document.createDocumentFragment(),prev=null;
+win.forEach(function(m){var k=dayKey(m.created_at);if(k!==prev){var dv=E('div','date-divider'),sp=E('span');sp.textContent=dayLabel(m.created_at);dv.appendChild(sp);frag.appendChild(dv);}prev=k;frag.appendChild(row(m));});
+while(topS.nextSibling!==botS)box.removeChild(topS.nextSibling);box.insertBefore(frag,botS);status();}
+function status(){if(!meta)return;if(atLive()&&nearBottom())fresh=0;ind.hidden=!fresh&&atLive();
+ind.textContent=fresh?fresh+' new message'+(fresh===1?'':'s')+' ↓':'Jump to latest ↓';
+st.textContent='live · read-only · '+win.length+' of '+meta.total+' messages loaded · feed updated '+stamp(meta.updated);}
+function loadOlder(){if(busy||!win.length||win[0].seq<=0)return;busy=true;var s=win[0].seq;
+range(Math.max(0,s-meta.size),s,'older').then(function(ms){var a=anchor();win=ms.concat(win).slice(0,CAP);draw();restore(a);}).catch(fail).then(done);}
+function loadNewer(){if(busy||atLive()||!win.length)return;busy=true;var e=lastSeq()+1;
+range(e,Math.min(meta.total,e+meta.size),'newer').then(function(ms){var a=anchor();win=win.concat(ms);win=win.slice(Math.max(0,win.length-CAP));draw();restore(a);}).catch(fail).then(done);}
+function jumpLatest(){if(busy)return;busy=true;getHead('latest').then(function(ms){win=ms.slice(-CAP);draw();box.scrollTop=box.scrollHeight;status();}).catch(fail).then(done);}
+function done(){busy=false;}
+function fail(){st.textContent='feed unavailable, retrying';}
 function stamp(ms){try{return new Intl.DateTimeFormat(undefined,{month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'}).format(new Date(ms));}catch(e){return new Date(ms).toISOString();}}
-function poll(){fetch(FEED+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(doc){
-var ms=doc.messages||[],s=ms.length+'|'+(ms.length?ms[ms.length-1].id:'')+'|'+doc.updated_at;
-if(s!==sig){render(doc);sig=s;}
-st.textContent='live · read-only · newest '+ms.length+' messages · feed updated '+stamp(doc.updated_at);
-}).catch(function(){st.textContent='feed unavailable, retrying';});}
+function poll(){if(busy)return;var live=atLive(),near=nearBottom(),prevTotal=meta?meta.total:0;busy=true;getHead('poll').then(function(ms){
+var bySeq={};ms.forEach(function(m){bySeq[m.seq]=m;});
+if(!ready){win=ms.slice(-CAP);draw();box.scrollTop=box.scrollHeight;ready=true;
+requestAnimationFrame(function(){io.observe(topS);io.observe(botS);});return;}
+var ch=false;win=win.map(function(m){var h=bySeq[m.seq];if(h&&h.id===m.id&&h.content!==m.content){ch=true;return h;}return m;});
+var add=live&&near?ms.filter(function(m){return m.seq>lastSeq();}):[];if(!add.length&&meta.total>prevTotal)fresh+=meta.total-prevTotal;
+if(add.length){win=win.concat(add);win=win.slice(Math.max(0,win.length-CAP));draw();box.scrollTop=box.scrollHeight;status();}
+else if(ch){var a=anchor();draw();restore(a);}else status();}).catch(fail).then(done);}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting||!ready)return;
+if(e.target===topS)loadOlder();else loadNewer();});},{root:box,rootMargin:'300px 0px'});
+ind.onclick=function(){if(atLive())box.scrollTop=box.scrollHeight;else jumpLatest();};
+box.addEventListener('scroll',function(){if(fresh&&atLive()&&nearBottom())status();});
+// read-only test hooks (counts and seqs only)
+window.__demo1={seqs:function(){return win.map(function(m){return m.seq;});},ids:function(){return win.map(function(m){return m.id;});},
+count:function(){return win.length;},dom:function(){return box.querySelectorAll('.message').length;},net:function(){return net.slice();},
+meta:function(){return meta;},busy:function(){return busy;},poll:poll};
 poll();setInterval(poll,POLL_MS);
 })();
 </script></body></html>
