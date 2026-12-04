@@ -44,7 +44,7 @@ body{display:flex;flex-direction:column;height:100vh}
 <script>
 (function(){
 'use strict';
-var FEED='brainiac-demo1.json',POLL_MS=30000;
+var META='brainiac-demo1.meta.json',POLL_MS=30000;
 // --- blockie_svg (state/src/format.rs): ethereum/blockies xorshift, i32 wrapping ---
 function rngNew(s){var seed=[0,0,0,0],i=0;for(var ch of s){var k=i%4;seed[k]=((seed[k]<<5)-seed[k]+ch.codePointAt(0))|0;i++;}return seed;}
 function rnd(r){var t=r[0]^(r[0]<<11);r[0]=r[1];r[1]=r[2];r[2]=r[3];r[3]=r[3]^(r[3]>>>19)^t^(t>>>8);return (r[3]>>>0)/2147483648;}
@@ -98,58 +98,71 @@ meta.appendChild(au);meta.appendChild(E('span','cert-badges'));meta.appendChild(
 var c=E('div','message-content');renderContent(c,m.content);
 body.appendChild(meta);body.appendChild(c);d.appendChild(body);return d;}
 var box=document.getElementById('messages'),st=document.getElementById('state'),ind=document.getElementById('newind');
-// Lazy window: at most CAP messages in memory and in the DOM, a contiguous `seq` range of the archive
-// (head JSON = newest 100 + chunk count; chunk n = seq 50n..50n+49, immutable). Older chunks load only when the
-// top sentinel scrolls into view; rows beyond CAP on the far side are dropped and re-fetched when scrolled back.
-var CAP=100,win=[],meta=null,busy=false,ready=false,fresh=0,net=[];
-var topS=E('div'),botS=E('div');topS.style.cssText=botS.style.cssText='height:1px;flex-shrink:0';box.appendChild(topS);box.appendChild(botS);
-function log(u,why){net.push({url:u,why:why,at:Date.now()});if(net.length>60)net.shift();}
-function getJson(u,why,opt){log(u,why);return fetch(u,opt).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
-function getHead(why){return getJson(FEED+'?t='+Date.now(),why,{cache:'no-store'}).then(function(d){
-meta={total:d.total|0,size:d.chunk_size|0,chunks:d.chunks|0,path:d.chunk_path,updated:d.updated_at};return d.messages||[];});}
+// Lazy window over ONE append-only file (brainiac-demo1.jsonl, one message per line with global `seq`). The meta file
+// carries total, bytes and offsets[k] = byte offset of seq 100k, so each 100-message block is one HTTP Range request
+// (Chromium sends Accept-Encoding: identity with Range, so offsets are raw-file bytes; Content-Range total is checked).
+// At most CAP messages in memory and DOM: newest CAP on open; scrolling up/down slides the window by STEP, dropping
+// the far side. Sticky bottom (harmonia KB-111): pinned within STICKY_PX of the bottom -> new messages append and the
+// view stays pinned; scrolled up -> no auto-scroll, a new-messages button instead.
+var CAP=100,STEP=50,STICKY_PX=24,EDGE_PX=300;
+var win=[],meta=null,busy=false,ready=false,fresh=0,sticky=true,lastTop=0,net=[];
+function log(e){e.at=Date.now();net.push(e);if(net.length>80)net.shift();}
+function dist(){return box.scrollHeight-box.scrollTop-box.clientHeight;}
 function lastSeq(){return win.length?win[win.length-1].seq:-1;}
 function atLive(){return !!meta&&lastSeq()===meta.total-1;}
-function nearBottom(){return box.scrollHeight-box.scrollTop-box.clientHeight<80;}
-// messages with a<=seq<b (b-a<=chunk size): from full chunks, else from the head
-function range(a,b,why){var ps=[],n;
-for(n=Math.floor(a/meta.size);n<=Math.floor((b-1)/meta.size)&&n<meta.chunks;n++)
-ps.push(getJson(meta.path.replace('{n}',n),why).then(function(c){return c.messages;}));
-if(b>meta.chunks*meta.size)ps.push(getHead(why));
-return Promise.all(ps).then(function(ls){var out=[],seen={};ls.forEach(function(l){l.forEach(function(m){if(m.seq>=a&&m.seq<b&&!seen[m.seq]){seen[m.seq]=1;out.push(m);}});});
-return out.sort(function(x,y){return x.seq-y.seq;});});}
+function getMeta(why){var u=META+'?t='+Date.now();log({url:u,why:why});
+return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('meta '+r.status);return r.json();}).then(function(d){
+if(!Array.isArray(d.offsets)||d.offsets[d.offsets.length-1]!==d.bytes)throw new Error('meta offsets');
+meta={total:d.total|0,bytes:d.bytes|0,block:d.block|0,offs:d.offsets,file:d.file,updated:d.updated_at};return meta;});}
+// block k (seq k*block..) via one Range request; ?v=<bytes> = one CDN cache key per file version
+function block(k,why){var m=meta,a=m.offs[k],b=m.offs[k+1]-1,u=m.file+'?v='+m.bytes,rg='bytes='+a+'-'+b,e={url:u,why:why,range:rg};log(e);
+return fetch(u,{headers:{Range:rg}}).then(function(r){e.status=r.status;var cr=r.headers.get('content-range')||'';e.cr=cr;
+if(r.status!==206||cr!=='bytes '+a+'-'+b+'/'+m.bytes)throw new Error('range '+r.status+' '+cr);return r.text();}).then(function(t){
+var out=t.split('\n').filter(Boolean).map(function(l){return JSON.parse(l);}),s0=k*m.block,n=Math.min(m.block,m.total-s0);
+if(out.length!==n||out.some(function(x,i){return x.seq!==s0+i;}))throw new Error('block '+k+' seq');return out;});}
+// messages a<=seq<b: one Range request per 100-block touched
+function range(a,b,why){var ks=[];if(b<=a)return Promise.resolve([]);
+for(var k=Math.floor(a/meta.block);k<=Math.floor((b-1)/meta.block);k++)ks.push(block(k,why));
+return Promise.all(ks).then(function(ls){var out=[];ls.forEach(function(l){l.forEach(function(x){if(x.seq>=a&&x.seq<b)out.push(x);});});return out;});}
 function anchor(){var top=box.getBoundingClientRect().top,rows=box.querySelectorAll('.message');
 for(var i=0;i<rows.length;i++){var t=rows[i].getBoundingClientRect().top-top;if(t>=0)return {id:rows[i].getAttribute('data-message-id'),off:t};}return null;}
-function restore(a){if(!a)return;var el=box.querySelector('[data-message-id="'+a.id+'"]');if(el)box.scrollTop+=el.getBoundingClientRect().top-box.getBoundingClientRect().top-a.off;}
+function restore(a){if(!a)return;var el=box.querySelector('[data-message-id="'+a.id+'"]');if(el)box.scrollTop+=el.getBoundingClientRect().top-box.getBoundingClientRect().top-a.off;lastTop=box.scrollTop;}
 function draw(){var frag=document.createDocumentFragment(),prev=null;
 win.forEach(function(m){var k=dayKey(m.created_at);if(k!==prev){var dv=E('div','date-divider'),sp=E('span');sp.textContent=dayLabel(m.created_at);dv.appendChild(sp);frag.appendChild(dv);}prev=k;frag.appendChild(row(m));});
-while(topS.nextSibling!==botS)box.removeChild(topS.nextSibling);box.insertBefore(frag,botS);status();}
-function status(){if(!meta)return;if(atLive()&&nearBottom())fresh=0;ind.hidden=!fresh&&atLive();
+box.textContent='';box.appendChild(frag);status();}
+function toBottom(){box.scrollTop=box.scrollHeight;lastTop=box.scrollTop;sticky=true;status();}
+function status(){if(!meta)return;if(atLive()&&sticky)fresh=0;ind.hidden=!fresh&&atLive();
 ind.textContent=fresh?fresh+' new message'+(fresh===1?'':'s')+' ↓':'Jump to latest ↓';
 st.textContent='live · read-only · '+win.length+' of '+meta.total+' messages loaded · feed updated '+stamp(meta.updated);}
-function loadOlder(){if(busy||!win.length||win[0].seq<=0)return;busy=true;var s=win[0].seq;
-range(Math.max(0,s-meta.size),s,'older').then(function(ms){var a=anchor();win=ms.concat(win).slice(0,CAP);draw();restore(a);}).catch(fail).then(done);}
-function loadNewer(){if(busy||atLive()||!win.length)return;busy=true;var e=lastSeq()+1;
-range(e,Math.min(meta.total,e+meta.size),'newer').then(function(ms){var a=anchor();win=win.concat(ms);win=win.slice(Math.max(0,win.length-CAP));draw();restore(a);}).catch(fail).then(done);}
-function jumpLatest(){if(busy)return;busy=true;getHead('latest').then(function(ms){win=ms.slice(-CAP);draw();box.scrollTop=box.scrollHeight;status();}).catch(fail).then(done);}
-function done(){busy=false;}
-function fail(){st.textContent='feed unavailable, retrying';}
+function done(){busy=false;requestAnimationFrame(edges);}
+function fail(e){st.textContent='feed unavailable, retrying';log({error:String(e)});}
 function stamp(ms){try{return new Intl.DateTimeFormat(undefined,{month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'}).format(new Date(ms));}catch(e){return new Date(ms).toISOString();}}
-function poll(){if(busy)return;var live=atLive(),near=nearBottom(),prevTotal=meta?meta.total:0;busy=true;getHead('poll').then(function(ms){
-var bySeq={};ms.forEach(function(m){bySeq[m.seq]=m;});
-if(!ready){win=ms.slice(-CAP);draw();box.scrollTop=box.scrollHeight;ready=true;
-requestAnimationFrame(function(){io.observe(topS);io.observe(botS);});return;}
-var ch=false;win=win.map(function(m){var h=bySeq[m.seq];if(h&&h.id===m.id&&h.content!==m.content){ch=true;return h;}return m;});
-var add=live&&near?ms.filter(function(m){return m.seq>lastSeq();}):[];if(!add.length&&meta.total>prevTotal)fresh+=meta.total-prevTotal;
-if(add.length){win=win.concat(add);win=win.slice(Math.max(0,win.length-CAP));draw();box.scrollTop=box.scrollHeight;status();}
-else if(ch){var a=anchor();draw();restore(a);}else status();}).catch(fail).then(done);}
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting||!ready)return;
-if(e.target===topS)loadOlder();else loadNewer();});},{root:box,rootMargin:'300px 0px'});
-ind.onclick=function(){if(atLive())box.scrollTop=box.scrollHeight;else jumpLatest();};
-box.addEventListener('scroll',function(){if(fresh&&atLive()&&nearBottom())status();});
+// older: seq [a, first) with a on a STEP boundary, so it lies inside one 100-block (one Range request)
+function loadOlder(){if(busy||!win.length||win[0].seq<=0)return;busy=true;var s=win[0].seq,a=Math.max(0,s%STEP?s-s%STEP:s-STEP);
+range(a,s,'older').then(function(ms){var an=anchor();win=ms.concat(win).slice(0,CAP);draw();restore(an);}).catch(fail).then(done);}
+function loadNewer(){if(busy||atLive()||!win.length)return;busy=true;var e=lastSeq()+1,b=Math.min(meta.total,e%STEP?e-e%STEP+STEP:e+STEP);
+range(e,b,'newer').then(function(ms){var an=anchor();win=win.concat(ms);win=win.slice(Math.max(0,win.length-CAP));draw();restore(an);}).catch(fail).then(done);}
+function openLatest(why){return range(Math.max(0,meta.total-CAP),meta.total,why).then(function(ms){win=ms;draw();toBottom();ready=true;});}
+function jumpLatest(){if(busy)return;busy=true;getMeta('latest').then(function(){fresh=0;return openLatest('latest');}).catch(fail).then(done);}
+function poll(){if(busy)return;busy=true;var prev=meta;getMeta('poll').then(function(m){
+if(!ready||!prev)return openLatest('open');
+var grown=m.total-prev.total;if(grown<=0){status();return;}
+// a scroll not yet dispatched as an event wins over the flag (scrollTop moved since the last handled scroll)
+var pinned=box.scrollTop!==lastTop?dist()<=STICKY_PX:sticky;
+if(lastSeq()===prev.total-1&&pinned){var e=lastSeq()+1,a=Math.max(e,m.total-CAP);
+return range(a,m.total,'append').then(function(ms){win=(a>e?[]:win).concat(ms);win=win.slice(Math.max(0,win.length-CAP));draw();toBottom();});}
+fresh+=grown;status();}).catch(fail).then(done);}
+// lazy loads follow the scroll direction near an edge (no IntersectionObserver ping-pong after a slide)
+function edges(dir){if(!ready||busy)return;if(dir===undefined)dir=0;
+if(dir<=0&&box.scrollTop<EDGE_PX&&win.length&&win[0].seq>0&&(dir<0||!atLive()))loadOlder();
+else if(dir>=0&&dist()<EDGE_PX&&!atLive()&&(dir>0||box.scrollTop>=EDGE_PX))loadNewer();}
+box.addEventListener('scroll',function(){var t=box.scrollTop,dir=t-lastTop;lastTop=t;sticky=dist()<=STICKY_PX;status();if(dir)edges(dir);});
+ind.onclick=function(){if(atLive())toBottom();else jumpLatest();};
 // read-only test hooks (counts and seqs only)
 window.__demo1={seqs:function(){return win.map(function(m){return m.seq;});},ids:function(){return win.map(function(m){return m.id;});},
 count:function(){return win.length;},dom:function(){return box.querySelectorAll('.message').length;},net:function(){return net.slice();},
-meta:function(){return meta;},busy:function(){return busy;},poll:poll};
+meta:function(){return meta;},busy:function(){return busy;},sticky:function(){return sticky;},dist:dist,fresh:function(){return fresh;},
+btn:function(){return !ind.hidden;},ready:function(){return ready;},poll:poll};
 poll();setInterval(poll,POLL_MS);
 })();
 </script></body></html>
