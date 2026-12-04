@@ -99,7 +99,9 @@ var c=E('div','message-content');renderContent(c,m.content);
 body.appendChild(meta);body.appendChild(c);d.appendChild(body);return d;}
 var box=document.getElementById('messages'),st=document.getElementById('state'),ind=document.getElementById('newind');
 // Lazy window over ONE append-only file (brainiac-demo1.jsonl, one message per line with global `seq`). The meta file
-// carries total, bytes and offsets[k] = byte offset of seq 100k, so each 100-message block is one HTTP Range request
+// carries total (last seq + 1), first_seq (oldest retained line: the file keeps the newest 1000; absent = 0), bytes and
+// offsets[i] = byte offset of seq max(first_seq, (first_seq/100|0)*100 + 100i), so each 100-message block (aligned to
+// global seq) is one HTTP Range request; nothing below first_seq is ever requested
 // (Chromium sends Accept-Encoding: identity with Range, so offsets are raw-file bytes; Content-Range total is checked).
 // At most CAP messages in memory and DOM: newest CAP on open; scrolling up/down slides the window by STEP, dropping
 // the far side. Sticky bottom (harmonia KB-111): pinned within STICKY_PX of the bottom -> new messages append and the
@@ -113,15 +115,16 @@ function atLive(){return !!meta&&lastSeq()===meta.total-1;}
 function getMeta(why){var u=META+'?t='+Date.now();log({url:u,why:why});
 return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('meta '+r.status);return r.json();}).then(function(d){
 if(!Array.isArray(d.offsets)||d.offsets[d.offsets.length-1]!==d.bytes)throw new Error('meta offsets');
-meta={total:d.total|0,bytes:d.bytes|0,block:d.block|0,offs:d.offsets,file:d.file,updated:d.updated_at};return meta;});}
-// block k (seq k*block..) via one Range request; ?v=<bytes> = one CDN cache key per file version
-function block(k,why){var m=meta,a=m.offs[k],b=m.offs[k+1]-1,u=m.file+'?v='+m.bytes,rg='bytes='+a+'-'+b,e={url:u,why:why,range:rg};log(e);
+meta={total:d.total|0,first:d.first_seq|0,bytes:d.bytes|0,block:d.block|0,offs:d.offsets,file:d.file,updated:d.updated_at};return meta;});}
+// block k (seq max(first,k*block)..) via one Range request; ?v=<first>.<total> = one CDN cache key per file version
+// (the file is rewritten when trimmed, so its byte size alone is not unique)
+function block(k,why){var m=meta,i=k-Math.floor(m.first/m.block),a=m.offs[i],b=m.offs[i+1]-1,u=m.file+'?v='+m.first+'.'+m.total,rg='bytes='+a+'-'+b,e={url:u,why:why,range:rg};log(e);
 return fetch(u,{headers:{Range:rg}}).then(function(r){e.status=r.status;var cr=r.headers.get('content-range')||'';e.cr=cr;
 if(r.status!==206||cr!=='bytes '+a+'-'+b+'/'+m.bytes)throw new Error('range '+r.status+' '+cr);return r.text();}).then(function(t){
-var out=t.split('\n').filter(Boolean).map(function(l){return JSON.parse(l);}),s0=k*m.block,n=Math.min(m.block,m.total-s0);
+var out=t.split('\n').filter(Boolean).map(function(l){return JSON.parse(l);}),s0=Math.max(m.first,k*m.block),n=Math.min((k+1)*m.block,m.total)-s0;
 if(out.length!==n||out.some(function(x,i){return x.seq!==s0+i;}))throw new Error('block '+k+' seq');return out;});}
 // messages a<=seq<b: one Range request per 100-block touched
-function range(a,b,why){var ks=[];if(b<=a)return Promise.resolve([]);
+function range(a,b,why){var ks=[];a=Math.max(a,meta.first);if(b<=a)return Promise.resolve([]);
 for(var k=Math.floor(a/meta.block);k<=Math.floor((b-1)/meta.block);k++)ks.push(block(k,why));
 return Promise.all(ks).then(function(ls){var out=[];ls.forEach(function(l){l.forEach(function(x){if(x.seq>=a&&x.seq<b)out.push(x);});});return out;});}
 function anchor(){var top=box.getBoundingClientRect().top,rows=box.querySelectorAll('.message');
@@ -138,14 +141,17 @@ function done(){busy=false;requestAnimationFrame(edges);}
 function fail(e){st.textContent='feed unavailable, retrying';log({error:String(e)});}
 function stamp(ms){try{return new Intl.DateTimeFormat(undefined,{month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'}).format(new Date(ms));}catch(e){return new Date(ms).toISOString();}}
 // older: seq [a, first) with a on a STEP boundary, so it lies inside one 100-block (one Range request)
-function loadOlder(){if(busy||!win.length||win[0].seq<=0)return;busy=true;var s=win[0].seq,a=Math.max(0,s%STEP?s-s%STEP:s-STEP);
+function loadOlder(){if(busy||!win.length||win[0].seq<=meta.first)return;busy=true;var s=win[0].seq,a=Math.max(meta.first,s%STEP?s-s%STEP:s-STEP);
 range(a,s,'older').then(function(ms){var an=anchor();win=ms.concat(win).slice(0,CAP);draw();restore(an);}).catch(fail).then(done);}
 function loadNewer(){if(busy||atLive()||!win.length)return;busy=true;var e=lastSeq()+1,b=Math.min(meta.total,e%STEP?e-e%STEP+STEP:e+STEP);
 range(e,b,'newer').then(function(ms){var an=anchor();win=win.concat(ms);win=win.slice(Math.max(0,win.length-CAP));draw();restore(an);}).catch(fail).then(done);}
-function openLatest(why){return range(Math.max(0,meta.total-CAP),meta.total,why).then(function(ms){win=ms;draw();toBottom();ready=true;});}
+function openLatest(why){return range(Math.max(meta.first,meta.total-CAP),meta.total,why).then(function(ms){win=ms;draw();toBottom();ready=true;});}
 function jumpLatest(){if(busy)return;busy=true;getMeta('latest').then(function(){fresh=0;return openLatest('latest');}).catch(fail).then(done);}
 function poll(){if(busy)return;busy=true;var prev=meta;getMeta('poll').then(function(m){
 if(!ready||!prev)return openLatest('open');
+// the file was trimmed past the held window: none of it left -> reopen at the newest; partly -> drop the trimmed rows
+if(win.length&&win[0].seq<m.first){if(lastSeq()<m.first){fresh=0;return openLatest('trimmed');}
+var an=anchor();win=win.filter(function(x){return x.seq>=m.first;});draw();restore(an);}
 var grown=m.total-prev.total;if(grown<=0){status();return;}
 // a scroll not yet dispatched as an event wins over the flag (scrollTop moved since the last handled scroll)
 var pinned=box.scrollTop!==lastTop?dist()<=STICKY_PX:sticky;
@@ -154,7 +160,7 @@ return range(a,m.total,'append').then(function(ms){win=(a>e?[]:win).concat(ms);w
 fresh+=grown;status();}).catch(fail).then(done);}
 // lazy loads follow the scroll direction near an edge (no IntersectionObserver ping-pong after a slide)
 function edges(dir){if(!ready||busy)return;if(dir===undefined)dir=0;
-if(dir<=0&&box.scrollTop<EDGE_PX&&win.length&&win[0].seq>0&&(dir<0||!atLive()))loadOlder();
+if(dir<=0&&box.scrollTop<EDGE_PX&&win.length&&win[0].seq>meta.first&&(dir<0||!atLive()))loadOlder();
 else if(dir>=0&&dist()<EDGE_PX&&!atLive()&&(dir>0||box.scrollTop>=EDGE_PX))loadNewer();}
 box.addEventListener('scroll',function(){var t=box.scrollTop,dir=t-lastTop;lastTop=t;sticky=dist()<=STICKY_PX;status();if(dir)edges(dir);});
 ind.onclick=function(){if(atLive())toBottom();else jumpLatest();};
