@@ -1,1 +1,112 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>invest</title><style>body{background:#111;color:#ddd;font-family:sans-serif;margin:3rem}</style></head><body><h1>invest</h1><p>coming soon</p></body></html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>Entity: an AI brain for robots</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0f17;--surface:#131a26;--surface2:#1a2433;--text:#e6edf7;--muted:#a9b6c9;--accent:#6cb6ff;--green:#5fd38d;--amber:#f0b455;--red:#ff8a80;--line:#33425a}
+*{box-sizing:border-box}
+html,body{background:#0b0f17;background:var(--bg);color:var(--text);margin:0}
+body{font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:2.4rem;margin:.2em 0 0}h2{font-size:1.4rem;margin:0 0 .4em;color:var(--accent)}h3{font-size:1.05rem;margin:1.2em 0 .3em}
+section{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+.lead{font-size:1.2rem;color:var(--text)}.upd,.note,figcaption{color:var(--muted);font-size:.9rem}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--text)}
+.sv{font-size:15px;font-weight:600}.sl{font-size:15px;fill:var(--muted)!important}.fl{font-size:18px;font-weight:700}.fs{font-size:13px;fill:var(--muted)!important}
+ul.bl{list-style:none;padding:0;margin:12px 0 0}
+ul.bl li{margin:6px 0;position:relative}
+.b{display:block;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+.b:hover,.b:focus{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}
+.tip{display:none;position:fixed;z-index:10;width:min(320px,calc(100vw - 16px));padding:10px 12px;border-radius:8px;border:1px solid var(--line);font-size:.92rem;line-height:1.4;color:var(--text);background:color-mix(in srgb,var(--surface2) 75%,transparent)}
+.tip.show{display:block}
+.rules{display:grid;gap:8px;margin:8px 0}.r{border-radius:8px;padding:10px 12px;border:1px solid var(--line);background:var(--surface2)}
+.r b{display:block}.ok{border-left:6px solid var(--green)}.mid{border-left:6px solid var(--amber)}.no{border-left:6px solid var(--red)}
+footer{color:var(--muted);font-size:.88rem;padding:8px 4px 24px}
+</style></head><body>
+<header><h1>Entity</h1><p class="lead">An AI brain for robots. We license it to the companies that build them.</p>
+<p class="upd">Updated <time id="upd" datetime="2026-12-04T17:44:40Z">2026-12-04T17:44:40Z</time></p></header>
+<main>
+<section><h2>What Entity is</h2>
+<p>Robots need two things. A body and a brain. Many companies build bodies. Entity builds the brain.</p>
+<p>We do not sell robots. We license the brain to robot makers. They put it in their robots.</p>
+<svg viewBox="0 0 640 120" role="img" aria-label="One brain, many robot bodies: home helper, factory arm, warehouse mover, moon rover">
+<rect x="20" y="30" width="110" height="60" rx="30" fill="var(--surface2)" stroke="var(--accent)" stroke-width="2"/><text x="75" y="66" text-anchor="middle" class="fl">Brain</text>
+<g class="fs"><rect x="200" y="20" width="90" height="36" rx="8" fill="var(--surface2)" stroke="var(--line)"/><text x="245" y="43" text-anchor="middle">Home helper</text>
+<rect x="310" y="20" width="90" height="36" rx="8" fill="var(--surface2)" stroke="var(--line)"/><text x="355" y="43" text-anchor="middle">Factory arm</text>
+<rect x="420" y="20" width="90" height="36" rx="8" fill="var(--surface2)" stroke="var(--line)"/><text x="465" y="43" text-anchor="middle">Warehouse</text>
+<rect x="530" y="20" width="90" height="36" rx="8" fill="var(--surface2)" stroke="var(--line)"/><text x="575" y="43" text-anchor="middle">Moon rover</text></g>
+<path d="M132 60 H170 M170 38 V82 M170 38 H198 M170 82 H300" stroke="var(--muted)" fill="none" stroke-width="2"/>
+<text x="400" y="100" text-anchor="middle" class="fs">Same brain. Many bodies.</text></svg>
+</section>
+
+<section><h2>How Entity earns</h2>
+<svg viewBox="0 0 640 170" role="img" aria-label="Flow: robot makers build robots with the Entity brain, pay Entity a yearly license of 30 percent of the robot wholesale price, and skills sold in a marketplace add more">
+<defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+<rect x="4" y="30" width="170" height="80" rx="10" fill="var(--surface2)" stroke="var(--line)"/><text x="89" y="66" text-anchor="middle" class="fl">Robot maker</text><text x="89" y="88" text-anchor="middle" class="fs">builds the body</text>
+<rect x="235" y="30" width="170" height="80" rx="10" fill="var(--surface2)" stroke="var(--accent)" stroke-width="2"/><text x="320" y="66" text-anchor="middle" class="fl">Entity brain</text><text x="320" y="88" text-anchor="middle" class="fs">runs inside the robot</text>
+<rect x="466" y="30" width="170" height="80" rx="10" fill="var(--surface2)" stroke="var(--green)" stroke-width="2"/><text x="551" y="66" text-anchor="middle" class="fl">Entity earns</text><text x="551" y="88" text-anchor="middle" class="fs">every robot, every year</text>
+<line x1="176" y1="70" x2="232" y2="70" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="407" y1="70" x2="463" y2="70" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar)"/>
+<text x="320" y="140" text-anchor="middle" class="fs">License = 30% of the robot wholesale price, per robot, per year</text>
+<text x="320" y="160" text-anchor="middle" class="fs">Plus a skills marketplace from year 2</text></svg>
+<p>The license is a share of each robot's wholesale price. It repeats every year the robot runs.</p>
+<ul class="bl"><li><span class="b" tabindex="0" aria-describedby="t1">Robot makers pay us 30% of wholesale, per robot.</span><span class="tip" id="t1" role="tooltip">The license is 30% of the robot&#x27;s wholesale price, per robot, per year. It recurs every year the robot is in use.</span></li><li><span class="b" tabindex="0" aria-describedby="t2">The fee repeats every year, not just once.</span><span class="tip" id="t2" role="tooltip">Recurring revenue: a robot sold once keeps paying a yearly license while it runs Entity.</span></li><li><span class="b" tabindex="0" aria-describedby="t3">A skills marketplace adds revenue from year 2.</span><span class="tip" id="t3" role="tooltip">Developers and partners sell extra skills for robots running Entity. Entity takes a share. It starts in year 2.</span></li><li><span class="b" tabindex="0" aria-describedby="t4">Home robots get a falling fixed yearly fee.</span><span class="tip" id="t4" role="tooltip">Per year, Y1 to Y6: $6,000, $3,000, $1,687, $949, $534, $300. The marketplace carries home revenue later.</span></li></ul>
+</section>
+
+<section><h2>The numbers</h2>
+<p class="note">Model output, not a promise. Year 6 means the sixth year of sales.</p>
+<h3>Entity revenue, billions of dollars</h3>
+<figure><svg viewBox="0 0 640 300" role="img" aria-label="Bar chart of Entity revenue in billions of dollars, year 1 to year 6: 0.10, 0.89, 4.21, 15.27, 44.00, 111.89"><line x1="30" y1="260" x2="630" y2="260" stroke="var(--line)"/><rect x="40" y="258.0" width="64" height="2.0" rx="4" fill="var(--accent)"/><text x="72.0" y="250.0" text-anchor="middle" class="sv">$0.1B</text><text x="72.0" y="282" text-anchor="middle" class="sl">Y1</text><rect x="140" y="258.0" width="64" height="2.0" rx="4" fill="var(--accent)"/><text x="172.0" y="250.0" text-anchor="middle" class="sv">$0.89B</text><text x="172.0" y="282" text-anchor="middle" class="sl">Y2</text><rect x="240" y="251.3" width="64" height="8.7" rx="4" fill="var(--accent)"/><text x="272.0" y="243.3" text-anchor="middle" class="sv">$4.21B</text><text x="272.0" y="282" text-anchor="middle" class="sl">Y3</text><rect x="340" y="228.6" width="64" height="31.4" rx="4" fill="var(--accent)"/><text x="372.0" y="220.6" text-anchor="middle" class="sv">$15.27B</text><text x="372.0" y="282" text-anchor="middle" class="sl">Y4</text><rect x="440" y="169.6" width="64" height="90.4" rx="4" fill="var(--accent)"/><text x="472.0" y="161.6" text-anchor="middle" class="sv">$44B</text><text x="472.0" y="282" text-anchor="middle" class="sl">Y5</text><rect x="540" y="30.0" width="64" height="230.0" rx="4" fill="var(--accent)"/><text x="572.0" y="22.0" text-anchor="middle" class="sv">$111.89B</text><text x="572.0" y="282" text-anchor="middle" class="sl">Y6</text></svg><figcaption>Base case. Entity revenue grows from $0.10B in Y1 to $111.89B in Y6.</figcaption></figure>
+<h3>Year 6, three cases</h3>
+<figure><svg viewBox="0 0 560 160" role="img" aria-label="Year 6 Entity revenue: floor 104.28, base 111.89, upside 116.84 billion dollars"><text x="0" y="36" class="sl">Floor</text><rect x="70" y="14" width="321" height="32" rx="4" fill="var(--amber)"/><text x="399" y="36" class="sv">$104.28B</text><text x="0" y="82" class="sl">Base</text><rect x="70" y="60" width="345" height="32" rx="4" fill="var(--accent)"/><text x="423" y="82" class="sv">$111.89B</text><text x="0" y="128" class="sl">Upside</text><rect x="70" y="106" width="360" height="32" rx="4" fill="var(--green)"/><text x="438" y="128" class="sv">$116.84B</text></svg><figcaption>Floor: holding and restraining roles never licensed. Upside: direct sales to the US Defense Department.</figcaption></figure>
+<ul class="bl"><li><span class="b" tabindex="0" aria-describedby="t5">Base case: Entity earns about $112B in year 6.</span><span class="tip" id="t5" role="tooltip">Base case Y6 Entity revenue is $111.89B. Y1 to Y6 in $B: 0.10, 0.89, 4.21, 15.27, 44.00, 111.89.</span></li><li><span class="b" tabindex="0" aria-describedby="t6">Floor case is still about $104B.</span><span class="tip" id="t6" role="tooltip">Floor: holding and restraining roles are never licensed. Y6 Entity revenue $104.28B.</span></li><li><span class="b" tabindex="0" aria-describedby="t7">Upside adds US defense sales, about $117B.</span><span class="tip" id="t7" role="tooltip">Upside: the US Defense Department buys directly. Y6 Entity revenue $116.84B. Military is about 9% of Entity revenue in Y6.</span></li><li><span class="b" tabindex="0" aria-describedby="t8">Robots running Entity move $606B in year 6.</span><span class="tip" id="t8" role="tooltip">Market of robots running Entity (hardware, services, license, marketplace), Y1 to Y6 in $B: 14.27, 40.89, 96.27, 194.45, 351.62, 605.70.</span></li><li><span class="b" tabindex="0" aria-describedby="t9">The whole robot market is about $1.11T in year 6.</span><span class="tip" id="t9" role="tooltip">Software and hardware, including other companies&#x27; robot brains. Floor $1.08T, upside $1.13T. Assumption: other brains are priced like Entity.</span></li><li><span class="b" tabindex="0" aria-describedby="t10">About 6.8M robots sell in year 6.</span><span class="tip" id="t10" role="tooltip">Y6: about 6.77M robots sold, about 15.5M in use. Demand is about 6x announced factory capacity, so supply is a bottleneck.</span></li><li><span class="b" tabindex="0" aria-describedby="t11">Home robots fall from about $20k to $6k.</span><span class="tip" id="t11" role="tooltip">Price path Y1 to Y6. Sales grow as price falls. The price response is an assumption (elasticity 1.5).</span></li></ul>
+</section>
+
+<section><h2>Why now</h2>
+<p>Robot bodies are arriving. Brains are the missing piece. Rules are being written now.</p>
+<ul class="bl"><li><span class="b" tabindex="0" aria-describedby="t12">Factories cannot build robots fast enough.</span><span class="tip" id="t12" role="tooltip">Modeled demand in Y6 is about 6x announced factory capacity. Whoever supplies the brain scales with every maker.</span></li><li><span class="b" tabindex="0" aria-describedby="t13">Makers want a ready brain, not years of research.</span><span class="tip" id="t13" role="tooltip">Licensing lets a maker ship a smart robot without building its own AI from scratch.</span></li><li><span class="b" tabindex="0" aria-describedby="t14">The US issued 4 AI executive orders in 2025-2026.</span><span class="tip" id="t14" role="tooltip">EO 14179, EO 14320, EO 14365 and EO 14409.</span></li><li><span class="b" tabindex="0" aria-describedby="t15">Founder thesis: robot policy will follow AI policy.</span><span class="tip" id="t15" role="tooltip">Founder thesis, not a fact: robots are AI&#x27;s physical extension, so robotics policy will likely follow. Entity published its limits early.</span></li></ul>
+</section>
+
+<section><h2>Partners first, own robots second</h2>
+<ul class="bl"><li><span class="b" tabindex="0" aria-describedby="t16">We license to makers. We earn more per partner robot.</span><span class="tip" id="t16" role="tooltip">About $39.6k a year in license on a robot of about $132k, versus about $12k one-time margin if Entity builds its own.</span></li><li><span class="b" tabindex="0" aria-describedby="t17">Our own factories come later, as they scale.</span><span class="tip" id="t17" role="tooltip">Until then licensing earns more. Entity builds its own only where no maker serves.</span></li><li><span class="b" tabindex="0" aria-describedby="t18">We build our own only where nobody else does.</span><span class="tip" id="t18" role="tooltip">Examples: the Moon, in-space work, specialty government roles.</span></li></ul>
+</section>
+
+<section><h2>What we won't do</h2>
+<p>Entity's charter limits where the brain may run. Published roles only.</p>
+<div class="rules"><div class="r ok"><b>Yes</b>No-force roles: helping, carrying, building, caring.</div>
+<div class="r mid"><b>Only after a safety check</b>Holding, restraining and shielding roles.</div>
+<div class="r no"><b>Never</b>Weapons, lethal force, crowd control.</div></div>
+<ul class="bl"><li><span class="b" tabindex="0" aria-describedby="t19">No weapons. No lethal force. No crowd control.</span><span class="tip" id="t19" role="tooltip">These are never licensed, at any price, to anyone.</span></li><li><span class="b" tabindex="0" aria-describedby="t20">Holding or shielding roles need a special safety check.</span><span class="tip" id="t20" role="tooltip">Only after the check passes. If they are never licensed, the floor case applies ($104.28B in Y6).</span></li><li><span class="b" tabindex="0" aria-describedby="t21">Entity licenses only into published roles.</span><span class="tip" id="t21" role="tooltip">Every role is listed in the charter, so makers and buyers know the limits.</span></li></ul>
+</section>
+
+<section><h2>What the company claims</h2>
+<p class="note">Company claims, not yet independently tested.</p>
+<ul class="bl"><li><span class="b" tabindex="0" aria-describedby="t22">A self-contained brain that deploys fast.</span><span class="tip" id="t22" role="tooltip">Company claim, not yet independently tested: a self-contained black box brain that is fast to deploy.</span></li><li><span class="b" tabindex="0" aria-describedby="t23">Hard to copy or attack.</span><span class="tip" id="t23" role="tooltip">Company claim, not yet independently tested: resistant to reverse engineering and attacks.</span></li><li><span class="b" tabindex="0" aria-describedby="t24">It heals itself and keeps learning.</span><span class="tip" id="t24" role="tooltip">Company claim, not yet independently tested: self-healing and self-learning.</span></li></ul>
+</section>
+
+<section><h2>Risks</h2>
+<ul class="bl"><li><span class="b" tabindex="0" aria-describedby="t25">US defense buying rules may shut us out.</span><span class="tip" id="t25" role="tooltip">Defense buying rules can exclude AI vendors that limit how their product is used. Entity accepts that risk and keeps its limits.</span></li><li><span class="b" tabindex="0" aria-describedby="t26">The numbers rest on assumptions.</span><span class="tip" id="t26" role="tooltip">Price response (elasticity 1.5), other brains priced like Entity, and factory supply all drive the model.</span></li><li><span class="b" tabindex="0" aria-describedby="t27">Factory supply is a bottleneck.</span><span class="tip" id="t27" role="tooltip">Demand of about 6x announced capacity means growth depends on makers building enough bodies.</span></li><li><span class="b" tabindex="0" aria-describedby="t28">Company claims are not yet independently tested.</span><span class="tip" id="t28" role="tooltip">Speed, security, self-healing and self-learning are the company&#x27;s own claims.</span></li></ul>
+</section>
+</main>
+<footer><p>Model output, not a promise. Assumptions are labeled where they appear. Figures are model results for a base case and two variants, not forecasts of certainty. Nothing here is an offer to sell securities or legal, tax or investment advice. The founder thesis on robot policy is an opinion.</p>
+<p>Entity: an AI brain licensed to robot makers.</p></footer>
+<script>
+(function(){
+var t=document.getElementById('upd');
+try{var d=new Date(t.getAttribute('datetime'));
+t.textContent=new Intl.DateTimeFormat(undefined,{year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'}).format(d);}catch(e){}
+function place(b,p){var r=b.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight,vw=window.innerWidth,vh=window.innerHeight;
+var x=Math.max(8,Math.min(r.left,vw-w-8)),y=r.bottom+6;if(y+h>vh-8)y=Math.max(8,r.top-h-6);
+p.style.left=x+'px';p.style.top=y+'px';}
+function hideAll(){document.querySelectorAll('.tip.show').forEach(function(e){e.classList.remove('show')});}
+function show(b){hideAll();var p=document.getElementById(b.getAttribute('aria-describedby'));p.classList.add('show');place(b,p);}
+document.querySelectorAll('.b').forEach(function(b){
+b.addEventListener('mouseenter',function(){show(b)});
+b.addEventListener('focus',function(){show(b)});
+b.addEventListener('mouseleave',hideAll);
+b.addEventListener('blur',hideAll);
+b.addEventListener('click',function(){var p=document.getElementById(b.getAttribute('aria-describedby'));if(p.classList.contains('show')&&b.dataset.pin==='1'){b.dataset.pin='';hideAll();}else{show(b);b.dataset.pin='1';}});
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')hideAll();});
+window.addEventListener('scroll',hideAll,{passive:true});
+window.addEventListener('resize',hideAll);
+})();
+</script></body></html>
