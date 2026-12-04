@@ -22,7 +22,7 @@ ul.bl li{margin:6px 0;position:relative}
 footer{color:var(--muted);font-size:.88rem;padding:8px 4px 24px}
 </style></head><body>
 <header><h1>Entity</h1><p class="lead">An AI brain for robots. We license it to the companies that build them.</p>
-<p class="upd">Updated <time id="upd" datetime="2026-12-04T17:44:40Z">2026-12-04T17:44:40Z</time></p></header>
+<p class="upd">Updated <time id="upd" datetime="2026-12-04T17:53:20Z">2026-12-04T17:53:20Z</time></p></header>
 <main>
 <section><h2>What Entity is</h2>
 <p>Robots need two things. A body and a brain. Many companies build bodies. Entity builds the brain.</p>
@@ -62,11 +62,11 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 4px 24px}
 
 <section><h2>Why now</h2>
 <p>Robot bodies are arriving. Brains are the missing piece. Rules are being written now.</p>
-<ul class="bl"><li><span class="b" tabindex="0" aria-describedby="t12">Factories cannot build robots fast enough.</span><span class="tip" id="t12" role="tooltip">Modeled demand in Y6 is about 6x announced factory capacity. Whoever supplies the brain scales with every maker.</span></li><li><span class="b" tabindex="0" aria-describedby="t13">Makers want a ready brain, not years of research.</span><span class="tip" id="t13" role="tooltip">Licensing lets a maker ship a smart robot without building its own AI from scratch.</span></li><li><span class="b" tabindex="0" aria-describedby="t14">The US issued 4 AI executive orders in 2025-2026.</span><span class="tip" id="t14" role="tooltip">EO 14179, EO 14320, EO 14365 and EO 14409.</span></li><li><span class="b" tabindex="0" aria-describedby="t15">Founder thesis: robot policy will follow AI policy.</span><span class="tip" id="t15" role="tooltip">Founder thesis, not a fact: robots are AI&#x27;s physical extension, so robotics policy will likely follow. Entity published its limits early.</span></li></ul>
+<ul class="bl"><li><span class="b" tabindex="0" aria-describedby="t12">Factories cannot build robots fast enough.</span><span class="tip" id="t12" role="tooltip">Modeled demand in Y6 is about 6x announced factory capacity. Whoever supplies the brain scales with every maker.</span></li><li><span class="b" tabindex="0" aria-describedby="t13">Makers want a ready brain, not years of research.</span><span class="tip" id="t13" role="tooltip">Licensing lets a maker ship a smart robot without building its own AI from scratch.</span></li><li><span class="b" tabindex="0" aria-describedby="t14">The US issued at least four AI executive orders since 2025.</span><span class="tip" id="t14" role="tooltip">At least four AI executive orders: EO 14179, EO 14320, EO 14365 and EO 14409.</span></li><li><span class="b" tabindex="0" aria-describedby="t15">Founder thesis: robot policy will follow AI policy.</span><span class="tip" id="t15" role="tooltip">Founder thesis, not a fact: robots are AI&#x27;s physical extension, so robotics policy will likely follow. Entity published its limits early.</span></li></ul>
 </section>
 
 <section><h2>Partners first, own robots second</h2>
-<ul class="bl"><li><span class="b" tabindex="0" aria-describedby="t16">We license to makers. We earn more per partner robot.</span><span class="tip" id="t16" role="tooltip">About $39.6k a year in license on a robot of about $132k, versus about $12k one-time margin if Entity builds its own.</span></li><li><span class="b" tabindex="0" aria-describedby="t17">Our own factories come later, as they scale.</span><span class="tip" id="t17" role="tooltip">Until then licensing earns more. Entity builds its own only where no maker serves.</span></li><li><span class="b" tabindex="0" aria-describedby="t18">We build our own only where nobody else does.</span><span class="tip" id="t18" role="tooltip">Examples: the Moon, in-space work, specialty government roles.</span></li></ul>
+<ul class="bl"><li><span class="b" tabindex="0" aria-describedby="t16">We license to makers. We earn more per partner robot.</span><span class="tip" id="t16" role="tooltip">About $39.6k a year (license plus marketplace) on a business robot, versus about $12k one-time margin if Entity builds its own. Both are model assumptions.</span></li><li><span class="b" tabindex="0" aria-describedby="t17">Our own factories come later, as they scale.</span><span class="tip" id="t17" role="tooltip">Until then licensing earns more. Entity builds its own only where no maker serves.</span></li><li><span class="b" tabindex="0" aria-describedby="t18">We build our own only where nobody else does.</span><span class="tip" id="t18" role="tooltip">Examples: the Moon, in-space work, specialty government roles.</span></li></ul>
 </section>
 
 <section><h2>What we won't do</h2>
@@ -98,14 +98,18 @@ var x=Math.max(8,Math.min(r.left,vw-w-8)),y=r.bottom+6;if(y+h>vh-8)y=Math.max(8,
 p.style.left=x+'px';p.style.top=y+'px';}
 function hideAll(){document.querySelectorAll('.tip.show').forEach(function(e){e.classList.remove('show')});}
 function show(b){hideAll();var p=document.getElementById(b.getAttribute('aria-describedby'));p.classList.add('show');place(b,p);}
+var touch=window.matchMedia('(hover:none)').matches,cur=null;
+function hide(){hideAll();cur=null;}
+function open(b){show(b);cur=b;}
 document.querySelectorAll('.b').forEach(function(b){
-b.addEventListener('mouseenter',function(){show(b)});
-b.addEventListener('focus',function(){show(b)});
-b.addEventListener('mouseleave',hideAll);
-b.addEventListener('blur',hideAll);
-b.addEventListener('click',function(){var p=document.getElementById(b.getAttribute('aria-describedby'));if(p.classList.contains('show')&&b.dataset.pin==='1'){b.dataset.pin='';hideAll();}else{show(b);b.dataset.pin='1';}});
+if(!touch){b.addEventListener('mouseenter',function(){open(b)});
+b.addEventListener('focus',function(){open(b)});
+b.addEventListener('mouseleave',hide);
+b.addEventListener('blur',hide);}
+b.addEventListener('click',function(e){e.stopPropagation();if(touch){if(cur===b)hide();else open(b);}});
 });
-document.addEventListener('keydown',function(e){if(e.key==='Escape')hideAll();});
+document.addEventListener('click',function(){if(touch)hide();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')hide();});
 window.addEventListener('scroll',hideAll,{passive:true});
 window.addEventListener('resize',hideAll);
 })();
