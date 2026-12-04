@@ -85,7 +85,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <main>
 <h1><a href="https://mchzimm.github.io/brainiac/eli5-growable-hybrid-learner.html">brainiac's growable hybrid learner</a></h1>
 <p class="sub">A new way for brainiac to learn sentences: one network that guesses the next word, learns from its misses, and grows its own cells. It works beside the word memory brainiac already has.</p>
-<p class="upd">Page updated <span id="upd">2026-12-04 00:32 PST</span></p>
+<p class="upd">Page updated <span id="upd">2026-12-04 04:30 PST</span></p>
 
 <div class="row">
 <div class="lcol">
@@ -133,12 +133,12 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 
 <section id="s-now">
 <h2 id="now">Where it stands</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-12-04 03:57 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-12-04 04:30 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="card">
 <p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? Reached: it started on Sun Nov 29, 11:45 AM PST (live learning in sleep, KB-4480; pass confirmed 12:53 PM PST).</b></p>
 <p id="own-eta"><b><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">No reliable date; recall only helps same-story prompts; next: stop copying training text.</span></b><template class="bf"><b>When will brainiac write its own sentences? No reliable date; recall only helps same-story prompts; next: stop copying training text. Chat replies are about 3 words and ~80% off-topic; the cue does not steer topic. Basis: 9 lever cards scored an offline copy (KB-4694, 4740, 4742, 4752, 4756, 4796, 4802, 4810, 4818), 0 passed; later cards were reads/toys; no promise of another card.</b> (stamp 01:00 PST) Bottleneck: replies do not pick stored story paths; Chat memory cap is only a setting; raising it needs no migration. (KB-4862)</template></p>
-<p id="ghl-eta2"><b>ETA: own sentences not yet seen in live mode (0 of 1,800); testing word swaps into story sentences; no time promised (rough)</b></p>
+<p id="ghl-eta2"><b>ETA: own sentences not yet seen in live mode (0 of 1,800); retrieve-then-swap needs at least 2 more cards; no time promised (rough)</b></p>
 <ul id="ghl-now">
 <li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Cue does not steer topic yet; only story order helps.</span><template class="bf"><span class="o-undec">Measured 2.1 points, which is noise; learning order explains the earlier 8. The 9 lever cards scored an offline copy of the brain, so they could not have changed chat replies.</span></template></span></li>
 <li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Good replies: 2.1% (5+ words, on-topic, original).</span><template class="bf"><span class="o-undec">Share of chat replies that are at least 5 words, on-topic and not copied: 2.1% (range 0.6-4.0). The goal is most replies. Priming: 4.6% own vs 2.7% other, test broke.</span></template></span></li>
@@ -267,8 +267,9 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5182 Done ⚠️ stand-in model could not copy how real replies stop.</span><template class="bf"><span class="o-undec">KB-5182 Done. Checked against 271 real replies, missed twice, so nothing graded. Real brainiac sometimes goes past a weak ending.</span></template></span></li>
 <li><span class="o-fail"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5186 Done ❌ the 3-word memory makes brainiac copy its stories</span><template class="bf"><span class="o-fail">KB-5186 Done. Filled the built-in 3-word memory on a copy. Replies follow the stories 360 of 364 steps. New word groups fell 30 to 7. 0 new sentences. No Claude calls.</span></template></span></li>
 <li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5194 Done ⚠️ changed replies are story fragments, cut by the length limit</span><template class="bf"><span class="o-undec">KB-5194 Done. Only 3 of 164 are whole story sentences. Most start mid-sentence. About half stop at the 8-word limit.</span></template></span></li>
-<li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5196 Done ⚠️ swapping words into whole story sentences: nothing to swap on route output</span><template class="bf"><span class="o-undec">KB-5196 Done. Only 4 whole story sentences appear in live replies, all 1-2 words. Closed for live replies only. Swapping into story sentences chosen by the question is untested.</span></template></span></li>
-<li><span class="o-run"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5198 running: counting story sentences where a question word fits and makes a new word group (no Claude calls)</span><template class="bf"><span class="o-run">Running. Counts only, no brainiac run. Fewer than 6 questions closes the idea.</span></template></span></li>
+<li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5198 Done ⚠️ saturated: every question has story sentences to swap into; test too easy</span><template class="bf"><span class="o-undec">KB-5198 Done. 300 of 300 cues fit all variants. Licenses no build. Replaces KB-5196 (live replies had nothing to swap).</span></template></span></li>
+<li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5202 Done ⚠️ picking the right story sentence is the open lever; most picking ideas already tried</span><template class="bf"><span class="o-undec">KB-5202 Done. About 45 cards counted. Untried: chunk retrieval by at least 2 question words. KB-4900 is a prior against.</span></template></span></li>
+<li><span class="o-run"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5212 running: checking if two-word retrieval is really new and has material (0 Claude calls)</span><template class="bf"><span class="o-run">Running. Counts only, no Claude calls.</span></template></span></li>
 
 
 <li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Learned word-picker idea: parked (old mode figures retired).</span><template class="bf"><span class="o-undec">Parked: its earlier paper figure came from the old test mode and is retired; re-check in live mode.</span></template></span></li>
