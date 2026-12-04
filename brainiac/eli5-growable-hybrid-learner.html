@@ -133,12 +133,12 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 
 <section id="s-now">
 <h2 id="now">Where it stands</h2>
-<p class="upd sec-upd">Updated <span class="supd">2026-12-04 06:19 PST</span></p>
+<p class="upd sec-upd">Updated <span class="supd">2026-12-04 08:29 PST</span></p>
 <div class="legend" aria-label="Color legend for card outcomes"><span><i class="sw sw-pass"></i>passed</span><span><i class="sw sw-fail"></i>failed</span><span><i class="sw sw-undec"></i>undecided or other</span><span><i class="sw sw-run"></i>running now</span><span><i class="sw sw-queued"></i>queued, not started</span></div>
 <div class="card">
 <p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? Reached: it started on Sun Nov 29, 11:45 AM PST (live learning in sleep, KB-4480; pass confirmed 12:53 PM PST).</b></p>
 <p id="own-eta"><b><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">No reliable date; recall only helps same-story prompts; next: stop copying training text.</span></b><template class="bf"><b>When will brainiac write its own sentences? No reliable date; recall only helps same-story prompts; next: stop copying training text. Chat replies are about 3 words and ~80% off-topic; the cue does not steer topic. Basis: 9 lever cards scored an offline copy (KB-4694, 4740, 4742, 4752, 4756, 4796, 4802, 4810, 4818), 0 passed; later cards were reads/toys; no promise of another card.</b> (stamp 01:00 PST) Bottleneck: replies do not pick stored story paths; Chat memory cap is only a setting; raising it needs no migration. (KB-4862)</template></p>
-<p id="ghl-eta2"><b>ETA: own sentences not yet seen (0 of 1,800); learner was trained to look back one word only, fixing how it learns (KB-5302); no time promised (rough)</b></p>
+<p id="ghl-eta2"><b>ETA: own sentences not yet seen (0 of 1,800); learner memory improves with longer look-back but not enough yet; checking the live reply path uses the learner (KB-5308); no time promised (rough)</b></p>
 <ul id="ghl-now">
 <li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Cue does not steer topic yet; only story order helps.</span><template class="bf"><span class="o-undec">Measured 2.1 points, which is noise; learning order explains the earlier 8. The 9 lever cards scored an offline copy of the brain, so they could not have changed chat replies.</span></template></span></li>
 <li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Good replies: 2.1% (5+ words, on-topic, original).</span><template class="bf"><span class="o-undec">Share of chat replies that are at least 5 words, on-topic and not copied: 2.1% (range 0.6-4.0). The goal is most replies. Priming: 4.6% own vs 2.7% other, test broke.</span></template></span></li>
@@ -296,11 +296,17 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 - Toy k=10: tail-6 gap .094 to .221 (pass .30)
 - Seed 1 diverged without clipping
 - Live d&gt;=3 agreement .8554 vs KN3 .8636</span></template></span></li>
-<li><span class="o-run"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5302 running: look back further, clip gradients.</span><template class="bf"><span class="o-run">Zero Claude calls.
-- Toy: k=10 plus clipping, 5+ seeds
-- Dose points k=3 and k=5
-- First: do cue and reply share one sequence?
-- Then flagged Rust version on data copy</span></template></span></li>
+<li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5302 Done ⚠️ partial: longer look-back helps, not enough.</span><template class="bf"><span class="o-undec">Zero Claude calls.
+- Clipped k=10: tail-6 gap .138 (pass .30)
+- Probe .651 (pass .70)
+- 0 of 20 runs diverged
+- Dose k1 to k10: .048, .099, .120, .138
+- Default path resets state per sentence</span></template></span></li>
+<li><span class="o-run"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5308 running: sweep clip strength, check live path.</span><template class="bf"><span class="o-run">Zero Claude calls.
+- Toy: k=10 x clip 1, 5, 10, none
+- k=1 x clip 1, none; 5 seeds
+- Log how often clipping fires
+- Does live reply path read the learner?</span></template></span></li>
 
 
 <li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Learned word-picker idea: parked (old mode figures retired).</span><template class="bf"><span class="o-undec">Parked: its earlier paper figure came from the old test mode and is retired; re-check in live mode.</span></template></span></li>
