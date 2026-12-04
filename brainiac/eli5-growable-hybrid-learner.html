@@ -138,7 +138,7 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 <div class="card">
 <p id="ghl-eta"><b>When will brainiac start learning by itself from the stories? Reached: it started on Sun Nov 29, 11:45 AM PST (live learning in sleep, KB-4480; pass confirmed 12:53 PM PST).</b></p>
 <p id="own-eta"><b><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">No reliable date; recall only helps same-story prompts; next: stop copying training text.</span></b><template class="bf"><b>When will brainiac write its own sentences? No reliable date; recall only helps same-story prompts; next: stop copying training text. Chat replies are about 3 words and ~80% off-topic; the cue does not steer topic. Basis: 9 lever cards scored an offline copy (KB-4694, 4740, 4742, 4752, 4756, 4796, 4802, 4810, 4818), 0 passed; later cards were reads/toys; no promise of another card.</b> (stamp 01:00 PST) Bottleneck: replies do not pick stored story paths; Chat memory cap is only a setting; raising it needs no migration. (KB-4862)</template></p>
-<p id="ghl-eta2"><b>ETA: own sentences not yet seen (0 of 1,800); learner forgets after ~2 words (KB-5280 fixing); no time promised (rough)</b></p>
+<p id="ghl-eta2"><b>ETA: own sentences not yet seen (0 of 1,800); learner was trained to look back one word only, fixing how it learns (KB-5302); no time promised (rough)</b></p>
 <ul id="ghl-now">
 <li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Cue does not steer topic yet; only story order helps.</span><template class="bf"><span class="o-undec">Measured 2.1 points, which is noise; learning order explains the earlier 8. The 9 lever cards scored an offline copy of the brain, so they could not have changed chat replies.</span></template></span></li>
 <li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Good replies: 2.1% (5+ words, on-topic, original).</span><template class="bf"><span class="o-undec">Share of chat replies that are at least 5 words, on-topic and not copied: 2.1% (range 0.6-4.0). The goal is most replies. Priming: 4.6% own vs 2.7% other, test broke.</span></template></span></li>
@@ -291,10 +291,16 @@ footer{margin-top:2em;padding-top:10px;border-top:1px solid var(--line);color:va
 - Verb agreement: learner .80-.83, plain .864
 - Topic memory fades: .53, .16, .083
 - Held-out set small: 242 pairs</span></template></span></li>
-<li><span class="o-run"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5280 running: why learner forgets context.</span><template class="bf"><span class="o-run">Zero Claude calls.
-- Check how learner state carries over
-- Probe hidden states, one fix try
-- Score live learner on 611 pairs</span></template></span></li>
+<li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5280 Done ⚠️ cause found: learner looks back one word only.</span><template class="bf"><span class="o-undec">Zero Claude calls.
+- Cause: BPTT-1, state reset per sentence
+- Toy k=10: tail-6 gap .094 to .221 (pass .30)
+- Seed 1 diverged without clipping
+- Live d&gt;=3 agreement .8554 vs KN3 .8636</span></template></span></li>
+<li><span class="o-run"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">KB-5302 running: look back further, clip gradients.</span><template class="bf"><span class="o-run">Zero Claude calls.
+- Toy: k=10 plus clipping, 5+ seeds
+- Dose points k=3 and k=5
+- First: do cue and reply share one sequence?
+- Then flagged Rust version on data copy</span></template></span></li>
 
 
 <li><span class="o-undec"><span class="bs" tabindex="0" role="button" aria-haspopup="true" aria-describedby="ghl-ov">Learned word-picker idea: parked (old mode figures retired).</span><template class="bf"><span class="o-undec">Parked: its earlier paper figure came from the old test mode and is retired; re-check in live mode.</span></template></span></li>
