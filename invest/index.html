@@ -30,11 +30,24 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 4px 24px}
 .tlw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}svg.tls{min-width:680px}
 .tl,.tl *{stroke-width:0}.tl:focus{outline:none}.tl:focus-visible .hit{stroke:var(--text);stroke-width:2px}
 .demo{display:inline-block;max-width:100%;margin:12px 0 4px;padding:12px 22px;border-radius:999px;background:var(--accent);color:#0b0f17;font-weight:700;font-size:1.1rem;text-decoration:none;overflow-wrap:anywhere}.demo:hover{filter:brightness(1.1)}.demo:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.orgw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;margin:12px 0 4px}
+.org{display:grid;grid-template-columns:1fr 1fr 1fr 48px;grid-template-rows:auto 20px auto 20px auto auto;min-width:520px;font-size:.9rem;line-height:1.3;color:var(--text)}
+.org .ob{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;text-align:center;justify-self:center;align-self:center;position:relative;z-index:1}
+.org .ob b{display:block}.org .pc{color:var(--accent);font-weight:700}
+.org .rl{grid-column:1/4;position:relative}.org .rl i{position:absolute;border:0 solid var(--muted)}
+.org .fr{border-radius:10px;margin:6px 4px 0;padding:6px 8px;text-align:center;font-weight:700;border:1px solid}
+.org .fb{grid-column:1;background:rgba(147,197,253,.20);border-color:rgba(147,197,253,.55)}
+.org .fg{grid-column:2;background:rgba(203,213,225,.16);border-color:rgba(203,213,225,.5)}
+.org .fy{grid-column:3;background:rgba(253,230,138,.18);border-color:rgba(253,230,138,.55)}
+.org .stf{grid-column:1/3;grid-row:6;z-index:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 10px 10px}
+.org .stf .pr{display:flex;gap:16px;justify-content:center;width:100%}.org .stf .pr .ob{flex:1;max-width:46%}
+.org .inv{grid-column:4;grid-row:1/7;margin-left:6px;border-radius:10px;background:rgba(134,239,172,.18);border:1px solid rgba(134,239,172,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px 0}
+.org .vt{writing-mode:vertical-rl;font-weight:700;letter-spacing:.08em}
 </style></head><body>
 <header><h1>Entity</h1><p class="lead">An AI brain for robots. We license it to the companies that build them.</p>
 <p><a class="demo" id="live-demo" href="https://mchzimm.github.io/harmonia-webclient/?cb=1aef98cdc10249e9a1fcba5d8d4ed6dd#view=9c736b.0cd225.76f14fe760b922993c18f22794d8d1cc7cc5d2fda0d6f75a08793c4075e8cf5e" target="_blank" rel="noopener">Check out the Live Demo</a></p>
 <p class="inv-note" role="note"><strong>For investors only.</strong> This page is investor information, not a press release or public announcement.</p>
-<p class="upd">Updated <time id="upd" datetime="2026-12-05T04:52:28Z">2026-12-05T04:52:28Z</time></p></header>
+<p class="upd">Updated <time id="upd" datetime="2026-12-05T05:25:39Z">2026-12-05T05:25:39Z</time></p></header>
 <main>
 <section><h2>1. What Entity is</h2>
 <p>Robots need two things. A body and a brain. Many companies build bodies. Entity builds the brain.</p>
@@ -127,7 +140,20 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 4px 24px}
 <ul class="bl"><li><span class="b" tabindex="0" aria-describedby="t22">A self-contained brain that deploys fast.</span><span class="tip" id="t22" role="tooltip">Company claim, not yet independently tested: a self-contained black box brain that is fast to deploy.</span></li><li><span class="b" tabindex="0" aria-describedby="t23">Hard to copy or attack.</span><span class="tip" id="t23" role="tooltip">Company claim, not yet independently tested: resistant to reverse engineering and attacks.</span></li><li><span class="b" tabindex="0" aria-describedby="t24">It heals itself and keeps learning.</span><span class="tip" id="t24" role="tooltip">Company claim, not yet independently tested: self-healing and self-learning.</span></li></ul>
 </section>
 
-<section><h2>9. Business structure</h2>
+<section class="wide"><h2>9. Company structure</h2>
+<div class="orgw"><div class="org" role="img" aria-label="Company structure, planned, not final: Markus, Founder and CEO, 45%. Under him Hasib, Co-founder and CTO, 44%, and a CFO, in progress, percent to be set. Under the CTO: Software and Hardware, staffed by Scientists and Engineers from the employee option pool, 11%. Under the CFO: CFO, HR and Sales. Investors: percent to be set.">
+<div class="ob" id="org-ceo" style="grid-column:1/4;grid-row:1"><b>Markus — Founder &amp; CEO</b> <span class="pc">45%</span></div>
+<div class="rl" style="grid-row:2"><i style="left:50%;top:0;height:50%;border-left-width:2px"></i><i style="left:33.3%;right:16.7%;top:50%;border-top-width:2px"></i><i style="left:33.3%;top:50%;bottom:0;border-left-width:2px"></i><i style="left:83.3%;top:50%;bottom:0;border-left-width:2px"></i></div>
+<div class="ob" id="org-cto" style="grid-column:1/3;grid-row:3"><b>Hasib — Co-founder &amp; CTO</b> <span class="pc">44%</span></div>
+<div class="ob" id="org-cfo" style="grid-column:3;grid-row:3"><b>CFO</b> in progress, % TBD</div>
+<div class="rl" style="grid-row:4"><i style="left:33.3%;top:0;height:50%;border-left-width:2px"></i><i style="left:16.7%;right:50%;top:50%;border-top-width:2px"></i><i style="left:16.7%;top:50%;bottom:0;border-left-width:2px"></i><i style="left:50%;top:50%;bottom:0;border-left-width:2px"></i><i style="left:83.3%;top:0;bottom:0;border-left-width:2px"></i></div>
+<div class="fr fb" id="org-sw" style="grid-row:5/7">Software</div>
+<div class="fr fg" id="org-hw" style="grid-row:5/7">Hardware</div>
+<div class="fr fy" id="org-biz" style="grid-row:5/7">CFO + HR + Sales</div>
+<div class="stf"><div class="pr"><div class="ob" id="org-sci">Scientists</div><div class="ob" id="org-eng">Engineers</div></div><span>employee option pool <span class="pc">11%</span></span></div>
+<div class="inv" id="org-inv"><span class="vt" id="org-inv-l">Investors</span><span>% TBD</span></div>
+</div></div>
+<p class="note">Equity split is planned, not final.</p>
 <p>Two founders today. More co-founders and first hires are planned.</p>
 <ul class="bl"><li><span class="b" tabindex="0" aria-describedby="t30">Founder &amp; CEO: leads the business side.</span><span class="tip" id="t30" role="tooltip">Founder &amp; CEO. Leads the business side of the company.</span></li><li><span class="b" tabindex="0" aria-describedby="t31">Co-founder &amp; CTO: leads the technical build.</span><span class="tip" id="t31" role="tooltip">Co-founder &amp; CTO. Leads implementation, the technical build of Entity.</span></li><li><span class="b" tabindex="0" aria-describedby="t32">First planned hires: a neuroscientist and a software engineer.</span><span class="tip" id="t32" role="tooltip">The first two planned hires. Their options come from the employee option pool. Not hired yet.</span></li><li><span class="b" tabindex="0" aria-describedby="t33">Planned ownership: founders hold most, a pool for hires.</span><span class="tip" id="t33" role="tooltip"><span class="tt" style="display:block">Planned equity ownership (planned, not final)</span><span class="g g2" style="display:grid"><span>Founder &amp; CEO</span><span class="n eq" data-pct="45">45%</span><span>Co-founder &amp; CTO</span><span class="n eq" data-pct="44">44%</span><span>Future co-founders</span><span class="n">to be set</span><span>Investors</span><span class="n">to be set</span><span>Employee option pool</span><span class="n eq" data-pct="11">11%</span></span><span class="th" style="display:block">Planned at company formation, fully diluted. Future co-founders and investors would dilute all holders.</span></span></li></ul>
 </section>
