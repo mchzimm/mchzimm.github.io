@@ -18,7 +18,7 @@ ul.bl li{margin:6px 0;position:relative}
 .b{display:block;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
 .b:hover,.b:focus{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}
 .tip{display:none;position:fixed;z-index:10;width:min(460px,calc(100vw - 16px));padding:10px 12px;border-radius:8px;border:1px solid var(--line);font-size:.92rem;line-height:1.4;color:var(--text);background:color-mix(in srgb,var(--surface2) 75%,transparent)}
-.tip.show{display:block}
+.tip.show{display:block}.tip.flw{pointer-events:none}
 .rules{display:grid;gap:8px;margin:8px 0}.r{border-radius:8px;padding:10px 12px;border:1px solid var(--line);background:var(--surface2)}
 .r b{display:block}.ok{border-left:6px solid var(--green)}.mid{border-left:6px solid var(--amber)}.no{border-left:6px solid var(--red)}
 footer{color:var(--muted);font-size:.88rem;padding:8px 4px 24px}
@@ -31,17 +31,21 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 4px 24px}
 .tl,.tl *{stroke-width:0}.tl:focus{outline:none}.tl:focus-visible .hit{stroke:var(--text);stroke-width:2px}
 .demo{display:inline-block;max-width:100%;margin:12px 0 4px;padding:12px 22px;border-radius:999px;background:var(--accent);color:#0b0f17;font-weight:700;font-size:1.1rem;text-decoration:none;overflow-wrap:anywhere}.demo:hover{filter:brightness(1.1)}.demo:focus-visible{outline:3px solid var(--text);outline-offset:3px}
 .orgw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;margin:12px 0 4px}
-.org{display:grid;grid-template-columns:1fr 1fr 1fr 48px;grid-template-rows:auto 20px auto 20px auto auto;min-width:520px;font-size:.9rem;line-height:1.3;color:var(--text)}
+.org{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 52px;grid-template-rows:auto 20px auto 20px auto auto auto;min-width:520px;font-size:.9rem;line-height:1.3;color:var(--text)}
 .org .ob{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;text-align:center;justify-self:center;align-self:center;position:relative;z-index:1}
 .org .ob b{display:block}.org .pc{color:var(--accent);font-weight:700}
 .org .rl{grid-column:1/4;position:relative}.org .rl i{position:absolute;border:0 solid var(--muted)}
-.org .fr{border-radius:10px;margin:6px 4px 0;padding:6px 8px;text-align:center;font-weight:700;border:1px solid}
+.org .fh{grid-row:5;text-align:center;font-weight:700;padding:2px 4px 4px;background:none;border:0;border-radius:6px;justify-self:center}
+.org .fr{grid-row:6;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;border-radius:10px;margin:0 4px;padding:10px 8px;text-align:center;border:1px solid;position:relative}
+.org .ob{max-width:100%}.org .fr .ob{justify-self:auto;align-self:stretch}
 .org .fb{grid-column:1;background:rgba(147,197,253,.20);border-color:rgba(147,197,253,.55)}
 .org .fg{grid-column:2;background:rgba(203,213,225,.16);border-color:rgba(203,213,225,.5)}
-.org .fy{grid-column:3;background:rgba(253,230,138,.18);border-color:rgba(253,230,138,.55)}
-.org .stf{grid-column:1/3;grid-row:6;z-index:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 10px 10px}
-.org .stf .pr{display:flex;gap:16px;justify-content:center;width:100%}.org .stf .pr .ob{flex:1;max-width:46%}
-.org .inv{grid-column:4;grid-row:1/7;margin-left:6px;border-radius:10px;background:rgba(134,239,172,.18);border:1px solid rgba(134,239,172,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px 0}
+.org .fy{grid-column:3;background:rgba(253,230,138,.18);border-color:rgba(253,230,138,.55);padding-top:22px}
+.org .fy>i{position:absolute;left:50%;top:0;height:22px;border-left:2px solid var(--muted)}
+.org .pool{grid-column:1/-1;grid-row:7;margin-top:12px}
+.org .inv{grid-column:4;grid-row:1/7;margin-left:6px;border-radius:10px;background:rgba(134,239,172,.18);border:1px solid rgba(134,239,172,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px 2px;text-align:center}
+@media(max-width:600px){.org{min-width:0;font-size:.74rem;grid-template-columns:repeat(3,minmax(0,1fr)) 40px}.org .ob{padding:4px 5px}.org .fr{padding:8px 4px;margin:0 2px}.org .fy{padding-top:22px}.org .inv{margin-left:3px}}
+@media(hover:none){.org .fb,.org .fg{padding-bottom:22px}}
 .org .vt{writing-mode:vertical-rl;font-weight:700;letter-spacing:.08em}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 8px;font-size:.85rem;color:var(--muted)}.legend span{display:inline-flex;align-items:center;gap:6px}
 #s5{--syn:#5aa9ff;--neu:#f5d442;--nwl:#ff9ad5;--dim:#b4b3c4;--trk:#7a7a96;--tipink:#f4f2ea}
@@ -63,7 +67,7 @@ svg text.gh-ax{font-size:12px;fill:var(--dim)}svg text.gh-axs{fill:var(--syn)}sv
 <header><h1>Entity</h1><p class="lead">A brain for robots, modeled on how biological brains work. Not traditional AI: designed to grow and keep learning while it runs. One brain per robot, licensed through robot makers.</p>
 <p><a class="demo" id="live-demo" href="https://mchzimm.github.io/harmonia-webclient/?cb=1aef98cdc10249e9a1fcba5d8d4ed6dd#view=9c736b.0cd225.76f14fe760b922993c18f22794d8d1cc7cc5d2fda0d6f75a08793c4075e8cf5e" target="_blank" rel="noopener">Check out the Live Demo</a></p>
 <p class="inv-note" role="note"><strong>For investors only.</strong> This page is investor information, not a press release or public announcement.</p>
-<p class="upd">Updated <time id="upd" datetime="2026-12-06T13:03:25Z">2026-12-06T13:03:25Z</time></p></header>
+<p class="upd">Updated <time id="upd" datetime="2026-12-06T18:29:09Z">2026-12-06T18:29:09Z</time></p></header>
 <main>
 <section id="s1"><h2>1. What Entity is</h2>
 <p>Robots need two things. A body and a brain. Many companies build bodies. Entity builds the brain.</p>
@@ -280,22 +284,27 @@ var rz=0;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTime
 </section>
 
 <section class="wide" id="s12"><h2>12. Company structure</h2>
-<div class="orgw"><div class="org" role="img" aria-label="Company structure, planned, not final: Markus, Founder and CEO, 29.7%. Under him Hasib, Co-founder and CTO, 29.7%, and a CFO, HR and Sales lead, to be named, 29.6%. Under the CTO: Software and Hardware, staffed by Scientists and Engineers from the employee option pool, 11%. Under the CFO box: a yellow area for CFO, HR and Sales. Investors: percent to be set.">
-<div class="ob" id="org-ceo" style="grid-column:1/4;grid-row:1"><b>Markus — Founder &amp; CEO</b> <span class="pc">29.7%</span></div>
+<div class="orgw"><div class="org" role="group" aria-label="Company structure, planned, not final: Markus, Founder and CEO, 30%. Under him Hasib, Co-founder and CTO, 29%, and a CFO, HR and Sales co-founder, to be named, 29%. Under the CTO: Software and Hardware, each staffed by Scientists and Engineers. Under the CFO, HR and Sales co-founder: a yellow area with the HR and Sales teams, the non-tech employees. Employee option pool, 12%. Investors: percent to be set.">
+<div class="ob b" id="org-ceo" tabindex="0" aria-describedby="t92" style="grid-column:1/4;grid-row:1"><b>Markus — Founder &amp; CEO</b> <span class="pc">30%</span></div>
 <div class="rl" style="grid-row:2"><i style="left:50%;top:0;height:50%;border-left-width:2px"></i><i style="left:33.3%;right:16.7%;top:50%;border-top-width:2px"></i><i style="left:33.3%;top:50%;bottom:0;border-left-width:2px"></i><i style="left:83.3%;top:50%;bottom:0;border-left-width:2px"></i></div>
-<div class="ob" id="org-cto" style="grid-column:1/3;grid-row:3"><b>Hasib — Co-founder &amp; CTO</b> <span class="pc">29.7%</span></div>
-<div class="ob" id="org-cfo" style="grid-column:3;grid-row:3"><b><em>TBD</em> — CFO/HR/Sales</b> <span class="pc">29.6%</span></div>
+<div class="ob b" id="org-cto" tabindex="0" aria-describedby="t93" style="grid-column:1/3;grid-row:3"><b>Hasib — Co-founder &amp; CTO</b> <span class="pc">29%</span></div>
+<div class="ob b" id="org-cfo" tabindex="0" aria-describedby="t94" style="grid-column:3;grid-row:3"><b><em>TBD</em> — CFO/<wbr>HR/<wbr>Sales</b> <span class="pc">29%</span></div>
 <div class="rl" style="grid-row:4"><i style="left:33.3%;top:0;height:50%;border-left-width:2px"></i><i style="left:16.7%;right:50%;top:50%;border-top-width:2px"></i><i style="left:16.7%;top:50%;bottom:0;border-left-width:2px"></i><i style="left:50%;top:50%;bottom:0;border-left-width:2px"></i><i style="left:83.3%;top:0;bottom:0;border-left-width:2px"></i></div>
-<div class="fr fb" id="org-sw" style="grid-row:5/7">Software</div>
-<div class="fr fg" id="org-hw" style="grid-row:5/7">Hardware</div>
-<div class="fr fy" id="org-biz" style="grid-row:5/7;min-height:48px" aria-hidden="true"></div>
-<div class="stf"><div class="pr"><div class="ob" id="org-sci">Scientists</div><div class="ob" id="org-eng">Engineers</div></div><span>employee option pool <span class="pc">11%</span></span></div>
-<div class="inv" id="org-inv"><span class="vt" id="org-inv-l">Investors</span><span>% TBD</span></div>
+<div class="fh b" id="org-sw-h" tabindex="0" aria-describedby="t95" style="grid-column:1">Software</div>
+<div class="fh b" id="org-hw-h" tabindex="0" aria-describedby="t98" style="grid-column:2">Hardware</div>
+<div class="rl" style="grid-column:3;grid-row:5"><i style="left:50%;top:0;bottom:0;border-left-width:2px"></i></div>
+<div class="fr fb b" id="org-sw" tabindex="0" aria-describedby="t95"><div class="ob b" id="org-sw-sci" tabindex="0" aria-describedby="t96">Scientists</div><div class="ob b" id="org-sw-eng" tabindex="0" aria-describedby="t97">Engineers</div></div>
+<div class="fr fg b" id="org-hw" tabindex="0" aria-describedby="t98"><div class="ob b" id="org-hw-sci" tabindex="0" aria-describedby="t99">Scientists</div><div class="ob b" id="org-hw-eng" tabindex="0" aria-describedby="t100">Engineers</div></div>
+<div class="fr fy b" id="org-biz" tabindex="0" aria-describedby="t101"><i></i><div class="ob b" id="org-hrs" tabindex="0" aria-describedby="t102">HR/Sales teams</div></div>
+<div class="inv b" id="org-inv" tabindex="0" aria-describedby="t104"><span class="vt" id="org-inv-l">Investors</span><span id="org-inv-p">% TBD</span></div>
+<div class="ob b pool" id="org-pool" tabindex="0" aria-describedby="t103">employee option pool <span class="pc">12%</span></div>
 </div></div>
+<div class="tip" id="t92" role="tooltip"><p class="tt">Markus, Founder &amp; CEO: 30%</p><ul><li>Leads the business side, funding and licensing.</li><li>Holds 30%, the largest single share.</li><li>Has the deciding vote, per the founders&#x27; plan.</li></ul><p><em>Planned, not final.</em></p></div><div class="tip" id="t93" role="tooltip"><p class="tt">Hasib, Co-founder &amp; CTO: 29%</p><ul><li>Leads the technical build of the Entity brain.</li><li>Owns both groups: Software and Hardware.</li><li>Same planned share as the CFO/HR/Sales co-founder.</li></ul><p><em>Planned, not final.</em></p></div><div class="tip" id="t94" role="tooltip"><p class="tt">CFO/HR/Sales co-founder: 29%</p><ul><li>Third co-founder, not yet named.</li><li>Role: finance (CFO), HR and Sales.</li><li>Leads the HR/Sales teams, the non-tech employees.</li><li>Same planned share as Hasib.</li></ul><p><em>Planned, not final.</em></p></div><div class="tip" id="t95" role="tooltip"><p class="tt">Software (under the CTO)</p><ul><li>Builds the software side of the Entity brain.</li><li>Staffed by scientists and engineers.</li><li>Their options come from the employee option pool.</li></ul><p><em>Planned, not final.</em></p></div><div class="tip" id="t96" role="tooltip"><p class="tt">Scientists, Software group</p><ul><li>Scientists working on the brain&#x27;s software, under the CTO.</li><li>First planned hires include a neuroscientist.</li><li>Options from the employee option pool. <strong>Not hired yet.</strong></li></ul><p><em>Planned, not final.</em></p></div><div class="tip" id="t97" role="tooltip"><p class="tt">Engineers, Software group</p><ul><li>Engineers building the brain&#x27;s software, under the CTO.</li><li>First planned hires include a software engineer.</li><li>Options from the employee option pool. <strong>Not hired yet.</strong></li></ul><p><em>Planned, not final.</em></p></div><div class="tip" id="t98" role="tooltip"><p class="tt">Hardware (under the CTO)</p><ul><li>Builds a self-contained, low-power compute platform.</li><li>Staffed by scientists and engineers.</li><li>Their options come from the employee option pool.</li></ul><p><em>Planned, not final.</em></p></div><div class="tip" id="t99" role="tooltip"><p class="tt">Scientists, Hardware group</p><ul><li>Scientists working on the compute platform, under the CTO.</li><li>No hardware hires named yet.</li><li>Options from the employee option pool. <strong>Not hired yet.</strong></li></ul><p><em>Planned, not final.</em></p></div><div class="tip" id="t100" role="tooltip"><p class="tt">Engineers, Hardware group</p><ul><li>Engineers building the compute platform, under the CTO.</li><li>No hardware hires named yet.</li><li>Options from the employee option pool. <strong>Not hired yet.</strong></li></ul><p><em>Planned, not final.</em></p></div><div class="tip" id="t101" role="tooltip"><p class="tt">Non-tech employees (yellow area)</p><ul><li>Staff outside Software and Hardware.</li><li>Led by the CFO/HR/Sales co-founder.</li><li>Holds the HR/Sales teams.</li></ul><p><em>Planned, not final.</em></p></div><div class="tip" id="t102" role="tooltip"><p class="tt">HR/Sales teams</p><ul><li>Non-tech employees working in HR and Sales.</li><li>Report to the CFO/HR/Sales co-founder.</li><li>Options from the employee option pool. <strong>Not hired yet.</strong></li></ul><p><em>Planned, not final.</em></p></div><div class="tip" id="t103" role="tooltip"><p class="tt">Employee option pool: 12%</p><ul><li>Reserved for employee stock options.</li><li>Covers scientists, engineers and HR/Sales staff.</li><li>Planned at company formation, fully diluted.</li></ul><p><em>Planned, not final.</em></p></div><div class="tip" id="t104" role="tooltip"><p class="tt">Investors: % to be set</p><ul><li>Investor share is not set yet.</li><li>Investors would dilute all holders.</li><li>Planned use of funding: finish software, build compute platform.</li></ul><p><em>Planned, not final.</em></p></div>
 <p class="note">Equity split is planned, not final.</p>
-<p class="note">29.6% is reserved for a third co-founder (CFO/HR/Sales), not yet named.</p>
+<p class="note">29% is reserved for a third co-founder (CFO/HR/Sales), not yet named.</p>
+<p class="note">Markus holds the largest single share (30%) and, per the founders&#x27; plan, the deciding vote. Planned, not final.</p>
 <p>Two founders today. More co-founders and first hires are planned.</p>
-<ul class="bl"><li><span class="b" tabindex="0" aria-describedby="t30">Markus, Founder &amp; CEO: leads the business side and funding.</span><div class="tip" id="t30" role="tooltip"><p class="tt">Markus, Founder &amp; CEO</p><ul><li><strong>Leads the business side</strong> of the company, including funding and licensing to robot makers.</li><li><strong>Founders' aim:</strong> make autonomous robots as common as smartphones, with a robot market of about $1T within 5 to 7 years (a target, not a sourced forecast). The model reaches about $1.1T in 2034, about a year after that window, if rivals price like Entity (<a href="#t9">details</a>); a curve derived from Citi&#x27;s humanoid figures reaches $1T only around 2042 (<a href="#t26">assumptions</a>).</li><li><strong>Use of funding:</strong> complete the software side and build a self-contained, low-power compute platform ready for the <a href="#t40">pilot program</a>, then license the technology to those makers.</li></ul></div></li><li><span class="b" tabindex="0" aria-describedby="t31">Hasib, Co-founder &amp; CTO: leads the technical build.</span><div class="tip" id="t31" role="tooltip"><p class="tt">Hasib, Co-founder &amp; CTO</p><ul><li><strong>Leads implementation:</strong> the technical build of the Entity brain.</li><li><strong>Core idea:</strong> <em>current AI focuses on IQ; Entity is modeled after the biological brain and uses EQ with continuous learning</em>, to act as supervisor for a robot's existing motor-control AI (<a href="#t39">how</a>).</li><li><strong>Path:</strong> from 3 conceptual software prototypes toward a working beta and a pilot program with robot makers (<a href="#tl4">alpha</a>, <a href="#tl6">pilot</a>, <a href="#tl7">beta</a>).</li><li><strong>Founders' aim:</strong> 2 to 5 robot makers in the pilot.</li></ul></div></li><li><span class="b" tabindex="0" aria-describedby="t32">First planned hires: a neuroscientist and a software engineer.</span><div class="tip" id="t32" role="tooltip">The first two planned hires. Their options come from the employee option pool. <strong>Not hired yet.</strong></div></li><li><span class="b" tabindex="0" aria-describedby="t33">Planned: three near-equal co-founder stakes, an 11% hire pool.</span><div class="tip" id="t33" role="tooltip"><span class="tt" style="display:block">Planned equity ownership (planned, not final)</span><span class="g g2" style="display:grid"><span>Founder &amp; CEO</span><span class="n eq" data-pct="29.7">29.7%</span><span>Co-founder &amp; CTO</span><span class="n eq" data-pct="29.7">29.7%</span><span>CFO</span><span class="n eq" data-pct="29.6">29.6%</span><span>Investors</span><span class="n">to be set</span><span>Employee option pool</span><span class="n eq" data-pct="11">11%</span></span><span class="th" style="display:block">Planned at company formation, fully diluted. Investors would dilute all holders.</span></div></li></ul>
+<ul class="bl"><li><span class="b" tabindex="0" aria-describedby="t30">Markus, Founder &amp; CEO: leads the business side and funding.</span><div class="tip" id="t30" role="tooltip"><p class="tt">Markus, Founder &amp; CEO</p><ul><li><strong>Leads the business side</strong> of the company, including funding and licensing to robot makers.</li><li><strong>Founders' aim:</strong> make autonomous robots as common as smartphones, with a robot market of about $1T within 5 to 7 years (a target, not a sourced forecast). The model reaches about $1.1T in 2034, about a year after that window, if rivals price like Entity (<a href="#t9">details</a>); a curve derived from Citi&#x27;s humanoid figures reaches $1T only around 2042 (<a href="#t26">assumptions</a>).</li><li><strong>Use of funding:</strong> complete the software side and build a self-contained, low-power compute platform ready for the <a href="#t40">pilot program</a>, then license the technology to those makers.</li></ul></div></li><li><span class="b" tabindex="0" aria-describedby="t31">Hasib, Co-founder &amp; CTO: leads the technical build.</span><div class="tip" id="t31" role="tooltip"><p class="tt">Hasib, Co-founder &amp; CTO</p><ul><li><strong>Leads implementation:</strong> the technical build of the Entity brain.</li><li><strong>Core idea:</strong> <em>current AI focuses on IQ; Entity is modeled after the biological brain and uses EQ with continuous learning</em>, to act as supervisor for a robot's existing motor-control AI (<a href="#t39">how</a>).</li><li><strong>Path:</strong> from 3 conceptual software prototypes toward a working beta and a pilot program with robot makers (<a href="#tl4">alpha</a>, <a href="#tl6">pilot</a>, <a href="#tl7">beta</a>).</li><li><strong>Founders' aim:</strong> 2 to 5 robot makers in the pilot.</li></ul></div></li><li><span class="b" tabindex="0" aria-describedby="t32">First planned hires: a neuroscientist and a software engineer.</span><div class="tip" id="t32" role="tooltip">The first two planned hires. Their options come from the employee option pool. <strong>Not hired yet.</strong></div></li><li><span class="b" tabindex="0" aria-describedby="t33">Planned: Markus 30%, two co-founders 29% each, 12% hire pool.</span><div class="tip" id="t33" role="tooltip"><span class="tt" style="display:block">Planned equity ownership (planned, not final)</span><span class="g g2" style="display:grid"><span>Founder &amp; CEO</span><span class="n eq" data-pct="30">30%</span><span>Co-founder &amp; CTO</span><span class="n eq" data-pct="29">29%</span><span>Co-founder, CFO/HR/Sales</span><span class="n eq" data-pct="29">29%</span><span>Investors</span><span class="n">to be set</span><span>Employee option pool</span><span class="n eq" data-pct="12">12%</span></span><span class="th" style="display:block">Planned at company formation, fully diluted. Investors would dilute all holders.</span></div></li></ul>
 </section>
 
 <section id="s13"><h2>13. Risks</h2>
@@ -313,7 +322,7 @@ t.textContent=new Intl.DateTimeFormat(undefined,{year:'numeric',month:'short',da
 function place(b,p){var r=b.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight,vw=window.innerWidth,vh=window.innerHeight;
 var x=Math.max(8,Math.min(r.left,vw-w-8)),y=r.bottom+6;if(y+h>vh-8)y=Math.max(8,r.top-h-6);
 if(y+h>vh-8)y=Math.max(8,vh-8-h);p.style.left=x+'px';p.style.top=y+'px';}
-function hideAll(){document.querySelectorAll('.tip.show').forEach(function(e){e.classList.remove('show')});unfade();}
+function hideAll(){document.querySelectorAll('.tip.show').forEach(function(e){e.classList.remove('show','flw')});unfade();}
 function show(b){hideAll();var p=document.getElementById(b.getAttribute('aria-describedby'));p.classList.add('show');place(b,p);fade(p);}
 function r1(n){var i=Math.round(n);return Math.abs(n-i)<0.1+1e-9?String(i):n.toFixed(1);}
 function sm(x,u){if(x<1){var t=x.toFixed(2);return t==='0.00'?'<'+u[0]+'0.01'+u[1]:t==='1.00'?u[0]+'1'+u[1]:u[0]+t+u[1];}return u[0]+r1(x)+u[1];}
@@ -332,22 +341,25 @@ var FS='h1,h2,h3,p,figcaption,.b,.r,svg rect,svg text,svg line,svg path,footer';
 var faded=[];
 function unfade(){faded.forEach(function(e){e.classList.remove('fade')});faded=[];}
 function fade(p){unfade();var q=p.getBoundingClientRect();document.querySelectorAll(FS).forEach(function(e){
-if(p.contains(e)||e.contains(p)||(cur&&(e===cur||cur.contains(e)))||e.closest('defs')||e.closest('.tip'))return;
+if(p.contains(e)||e.contains(p)||(cur&&(e===cur||cur.contains(e)||e.contains(cur)))||e.closest('defs')||e.closest('.tip'))return;
 if(e.matches('footer')&&e.querySelector('p'))return;
 var r=e.getBoundingClientRect();if(r.width===0&&r.height===0)return;
 if(r.left<q.right&&r.right>q.left&&r.top<q.bottom&&r.bottom>q.top){e.classList.add('fade');faded.push(e);}});}
 document.querySelectorAll(FS).forEach(function(e){e.classList.add('fadable')});
 window.__fade=fade;window.__unfade=unfade;
 var touch=window.matchMedia('(hover:none)').matches,cur=null;
-var ht=0;function hide(){clearTimeout(ht);hideAll();cur=null;}
-function open(b){clearTimeout(ht);cur=b;show(b);}
-function act(){if(!cur)return false;var q=document.getElementById(cur.getAttribute('aria-describedby'));return cur.matches(':hover')||q.matches(':hover')||cur===document.activeElement||q.contains(document.activeElement);}
-function later(){clearTimeout(ht);ht=setTimeout(function(){if(act())return;hide();},250);}
+var ht=0,pin=false,mm=false;function hide(){clearTimeout(ht);hideAll();cur=null;pin=false;mm=false;}
+function open(b){clearTimeout(ht);cur=b;pin=false;mm=false;show(b);}
+function tipOf(b){return document.getElementById(b.getAttribute('aria-describedby'));}
+function at(p,x,y){var w=p.offsetWidth,h=p.offsetHeight,vw=window.innerWidth,vh=window.innerHeight,L=x+14,T=y+16;
+if(L+w>vw-8)L=x-14-w;L=Math.max(8,Math.min(L,vw-w-8));if(T+h>vh-8)T=y-12-h;T=Math.max(8,Math.min(T,vh-h-8));p.style.left=L+'px';p.style.top=T+'px';}
+var fq=0;function refade(){if(fq)return;fq=requestAnimationFrame(function(){fq=0;if(cur)fade(tipOf(cur));});}
+function act(){if(!cur)return false;if(pin)return true;var q=document.getElementById(cur.getAttribute('aria-describedby'));return cur.matches(':hover')||q.matches(':hover')||cur===document.activeElement||q.contains(document.activeElement);}
+function later(){clearTimeout(ht);if(pin)return;ht=setTimeout(function(){if(act())return;hide();},250);}
 document.querySelectorAll('.tip').forEach(function(p){p.addEventListener('mouseenter',function(){clearTimeout(ht)});p.addEventListener('mouseleave',function(){if(!touch)later()});
 p.addEventListener('focusout',function(e){if(!touch&&!(e.relatedTarget&&p.contains(e.relatedTarget)))later()});});
 document.querySelectorAll('.b,.bar').forEach(function(b){
-if(!touch){b.addEventListener('mouseenter',function(){open(b)});
-b.addEventListener('focus',function(){open(b)});
+if(!touch){b.addEventListener('focus',function(){if(cur!==b)open(b)});
 b.addEventListener('mouseleave',later);
 b.addEventListener('blur',function(e){var q=document.getElementById(b.getAttribute('aria-describedby'));if(e.relatedTarget&&q&&q.contains(e.relatedTarget))return;later();});}
 b.addEventListener('click',function(e){e.stopPropagation();if(touch){if(cur===b)hide();else open(b);}});
@@ -364,7 +376,15 @@ function hh(){var h=location.hash;if(h.length>1)go(decodeURIComponent(h.slice(1)
 window.addEventListener('hashchange',hh);
 if(document.readyState==='complete')hh();else window.addEventListener('load',hh);
 document.addEventListener('keydown',function(e){if(e.key==='Escape')hide();});
-window.addEventListener('scroll',function(){if(cur){var q=document.getElementById(cur.getAttribute('aria-describedby'));place(cur,q);fade(q);}},{passive:true});
-window.addEventListener('resize',hideAll);
+if(!touch){document.addEventListener('pointermove',function(e){if(e.pointerType!=='mouse'||pin)return;
+var t=e.target&&e.target.closest?e.target.closest('.b,.bar'):null;
+if(t){if(t!==cur)open(t);else clearTimeout(ht);var q=tipOf(t);q.classList.add('flw');mm=true;at(q,e.clientX,e.clientY);refade();}
+else if(cur&&mm)later();});
+document.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button!==0)return;var q=cur?tipOf(cur):null;
+if(pin){if(!(q&&q.contains(e.target)))hide();return;}
+var t=e.target&&e.target.closest?e.target.closest('.b,.bar'):null;if(!t)return;
+if(t!==cur){open(t);at(tipOf(t),e.clientX,e.clientY);}q=tipOf(t);q.classList.remove('flw');pin=true;mm=false;},true);}
+window.addEventListener('scroll',function(){if(cur){var q=tipOf(cur);if(!pin&&!mm)place(cur,q);refade();}},{passive:true});
+window.addEventListener('resize',hide);
 })();
 </script></body></html>
