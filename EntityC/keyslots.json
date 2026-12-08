@@ -16,7 +16,7 @@
       "name": "johnny",
       "admin": false,
       "created": "2026-12-08",
-      "last_access": "-",
+      "last_access": "2026-12-08",
       "kdf": "PBKDF2-SHA256",
       "iterations": 600000,
       "salt": "6VqTeQZheHc+2F2yk4l04g==",
@@ -30,9 +30,9 @@
       "last_access": "-",
       "kdf": "PBKDF2-SHA256",
       "iterations": 600000,
-      "salt": "14sxeII5h38rNv18lqSzOQ==",
-      "iv": "RdVsvR5u+8UzhohR",
-      "wrapped": "+6PpAtne3gPII1ak978D6lc7MoakeruPNPRmMQtM5dx91mooN2D1u5N/TgjvP451"
+      "salt": "k6YkudXtYKK5/M3DS1tLpA==",
+      "iv": "Z5/Yj7lmk5NcMNcc",
+      "wrapped": "tCfpU67cQEg55A8nOf6STr0AV0vLIKKwNbcueFCjmy0LbrUtAS7cUh5iPJjVmro/"
     }
   ]
 }
