@@ -344,12 +344,13 @@ async function putBlobs(blobs) {
 // apply() returning false means there is nothing to write.
 async function putManifest(apply) {
   for (let attempt = 0; ; attempt++) {
-    const g = await ghReq('GET', 'data/manifest.bin');
+    // object media type: works up to 100 MB (the default JSON type stops at 1 MB)
+    const g = await ghReq('GET', 'data/manifest.bin', null, 'application/vnd.github.object+json');
     if (!g.ok) throw new Error(`manifest read failed (HTTP ${g.status})`);
     const j = await g.json();
     let raw;
     if (j.encoding === 'base64' && j.content) raw = unb64(j.content.replace(/\s/g, ''));
-    else { // files over 1 MB come only via the raw media type
+    else { // over 1 MB the content is empty here: fetch the bytes via the raw media type
       const g2 = await ghReq('GET', 'data/manifest.bin', null, 'application/vnd.github.raw+json');
       if (!g2.ok) throw new Error(`manifest read failed (HTTP ${g2.status})`);
       raw = new Uint8Array(await g2.arrayBuffer());
