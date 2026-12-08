@@ -339,26 +339,35 @@ async function putBlobs(blobs) {
   }
 }
 
-// Reads the manifest from the GitHub API (with its sha), never from the possibly stale Pages copy,
-// applies the change to that fresh copy and writes it back. On 409 (changed meanwhile) re-reads once.
-// apply() returning false means there is nothing to write.
+// Exact bytes of a git blob. The contents API can return transcoded bytes for binary files
+// (not the stored blob), so it is only ever used for the sha.
+async function ghBlob(sha) {
+  const r = await fetch(`https://api.github.com/repos/${GH_REPO}/git/blobs/${sha}`, {
+    headers: { Authorization: `Bearer ${state.token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+    cache: 'no-store', credentials: 'omit' });
+  if (!r.ok) throw new Error(`manifest read failed (HTTP ${r.status})`);
+  const j = await r.json();
+  if (j.encoding !== 'base64') throw new Error('manifest read failed (encoding)');
+  return unb64(j.content.replace(/\s/g, ''));
+}
+
+// Reads the manifest from the GitHub API (sha from contents, bytes from git blobs), never from the
+// possibly stale Pages copy, applies the change to that fresh copy and writes it back. On 409 (changed
+// meanwhile) re-reads once. apply() returning false means there is nothing to write.
 async function putManifest(apply) {
+  const step = (name) => (err) => { throw new Error(err.message?.startsWith('manifest ') ? err.message : `manifest ${name} failed (${err.message || err.name})`); };
   for (let attempt = 0; ; attempt++) {
-    // object media type: works up to 100 MB (the default JSON type stops at 1 MB)
-    const g = await ghReq('GET', 'data/manifest.bin', null, 'application/vnd.github.object+json');
-    if (!g.ok) throw new Error(`manifest read failed (HTTP ${g.status})`);
-    const j = await g.json();
-    let raw;
-    if (j.encoding === 'base64' && j.content) raw = unb64(j.content.replace(/\s/g, ''));
-    else { // over 1 MB the content is empty here: fetch the bytes via the raw media type
-      const g2 = await ghReq('GET', 'data/manifest.bin', null, 'application/vnd.github.raw+json');
-      if (!g2.ok) throw new Error(`manifest read failed (HTTP ${g2.status})`);
-      raw = new Uint8Array(await g2.arrayBuffer());
-    }
-    const manifest = JSON.parse(dec.decode(await openBytes(state.cek, raw, 'manifest')));
+    const { sha, raw } = await (async () => {
+      // object media type: returns the sha up to 100 MB (the default JSON type stops at 1 MB)
+      const g = await ghReq('GET', 'data/manifest.bin', null, 'application/vnd.github.object+json');
+      if (!g.ok) throw new Error(`manifest read failed (HTTP ${g.status})`);
+      const { sha } = await g.json();
+      return { sha, raw: await ghBlob(sha) };
+    })().catch(step('read'));
+    const manifest = await openBytes(state.cek, raw, 'manifest').then((u) => JSON.parse(dec.decode(u))).catch(step('decrypt'));
     if (apply(manifest.root) === false) return manifest;
     const sealed = await sealBytes(state.cek, enc.encode(JSON.stringify(manifest)), 'manifest');
-    const p = await ghReq('PUT', 'data/manifest.bin', { content: b64(sealed), sha: j.sha });
+    const p = await ghReq('PUT', 'data/manifest.bin', { content: b64(sealed), sha }).catch(step('write'));
     if (p.ok) return manifest;
     if (p.status === 409 && attempt < 1) continue;
     throw new Error(`manifest write failed (HTTP ${p.status})`);
