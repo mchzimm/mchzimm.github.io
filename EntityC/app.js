@@ -55,7 +55,14 @@ function b64(u8) {
   return btoa(s);
 }
 function unb64(s) { const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
-const today = () => new Date().toISOString().slice(0, 10);
+const now = () => new Date().toISOString();
+// Stored full UTC timestamps show as local "YYYY-MM-DD HH:MM"; old date-only values and "-" show as stored.
+function fmtTime(v) {
+  const d = new Date(v);
+  if (!v || !v.includes('T') || Number.isNaN(d.getTime())) return v || '-';
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
 const busy = (on) => { document.body.dataset.busy = on ? '1' : ''; };
 
 async function fetchFresh(path) {
@@ -82,7 +89,7 @@ async function makeSlot(name, password, cek, admin) {
   const kek = await deriveKek(password, salt, ITER);
   const wrapped = new Uint8Array(await crypto.subtle.wrapKey('raw', cek, kek,
     { name: 'AES-GCM', iv, additionalData: slotAad(name) }));
-  return { name, admin, created: today(), last_access: '-', kdf: 'PBKDF2-SHA256',
+  return { name, admin, created: now(), last_access: '-', kdf: 'PBKDF2-SHA256',
     iterations: ITER, salt: b64(salt), iv: b64(iv), wrapped: b64(wrapped) };
 }
 
@@ -203,7 +210,7 @@ async function unlock(pw) {
   state.cek = cek;
   state.slotName = slots[i].name;
   state.admin = !!slots[i].admin;
-  slots[i].last_access = today(); // in memory; persisted only when an admin saves
+  slots[i].last_access = now(); // in memory; persisted only when an admin saves
   adopt(manifest.root);
   state.session = hex(rand(16));
   go(state.root.id);
@@ -723,7 +730,7 @@ async function openPasswords() {
         if (s.admin && slots.filter((x) => x.admin).length === 1) { msg.textContent = 'cannot delete the last admin'; form.hidden = false; return; }
         slots.splice(slots.indexOf(s), 1); state.dirty = true; refresh();
       } }, '-'),
-      el('span', { class: 'pw-text' }, `${s.name} : ${await fingerprint(s)} : ${s.created} : ${s.last_access || '-'}`))));
+      el('span', { class: 'pw-text' }, `${s.name} : ${await fingerprint(s)} : ${fmtTime(s.created)} : ${fmtTime(s.last_access)}`))));
     lines.replaceChildren(...rows);
     saveState.textContent = state.dirty ? 'unsaved changes' : '';
   }
