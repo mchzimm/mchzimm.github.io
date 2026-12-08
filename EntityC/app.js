@@ -56,12 +56,12 @@ function b64(u8) {
 }
 function unb64(s) { const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 const now = () => new Date().toISOString();
-// Stored full UTC timestamps show as local "YYYY-MM-DD HH:MM"; old date-only values and "-" show as stored.
+// Stored full UTC timestamps show as local "YYYY-MM-DD HH:MM:SS"; old date-only values and "-" show as stored.
 function fmtTime(v) {
   const d = new Date(v);
   if (!v || !v.includes('T') || Number.isNaN(d.getTime())) return v || '-';
   const p = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
 const busy = (on) => { document.body.dataset.busy = on ? '1' : ''; };
 
