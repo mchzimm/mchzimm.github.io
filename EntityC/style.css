@@ -42,3 +42,5 @@ input:focus, button:focus-visible { outline: 1px solid var(--acc); }
 .pw-form[hidden] { display: none; }
 .adm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: -8px 0 12px; }
 .adm .gh-token, .adm #mk-name { width: min(360px, 90vw); }
+.log-lines { font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+.log-line { padding: 4px 0; border-bottom: 1px solid var(--line); white-space: pre-wrap; word-break: break-all; }

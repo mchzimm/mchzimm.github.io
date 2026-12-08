@@ -33,6 +33,9 @@ const state = {
   local: new Map(),   // blob id -> ciphertext uploaded this session (opens before Pages deploys)
   notice: '',
   writing: false,
+  logKey: null,       // admin-only key for data/log.bin (memory only)
+  pending: [],        // log entries not yet in the repo; kept across lock so none is lost
+  logSeen: [],        // log entries last written by this session
 };
 
 // ---------- helpers ----------
@@ -70,23 +73,30 @@ async function fetchFresh(path) {
 }
 
 // ---------- crypto ----------
+// The KEK is the PBKDF2 output; the same output also seeds (via HKDF) the admin-only log key.
 async function deriveKek(password, salt, iterations) {
-  const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations },
-    base, { name: 'AES-GCM', length: 256 }, false, ['wrapKey', 'unwrapKey']);
+  const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, base, 256));
+  const kek = await crypto.subtle.importKey('raw', bits, { name: 'AES-GCM' }, false, ['wrapKey', 'unwrapKey']);
+  const ikm = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+  bits.fill(0);
+  return { kek, ikm };
 }
+const deriveLogKey = (ikm) => crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: enc.encode('EntityC-log') },
+  ikm, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 const slotAad = (name) => enc.encode('EntityC-slot:' + name);
 
 async function unwrapSlot(slot, password) {
-  const kek = await deriveKek(password, unb64(slot.salt), slot.iterations);
-  return crypto.subtle.unwrapKey('raw', unb64(slot.wrapped), kek,
+  const { kek, ikm } = await deriveKek(password, unb64(slot.salt), slot.iterations);
+  const cek = await crypto.subtle.unwrapKey('raw', unb64(slot.wrapped), kek,
     { name: 'AES-GCM', iv: unb64(slot.iv), additionalData: slotAad(slot.name) },
     { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
+  return { cek, ikm };
 }
 
 async function makeSlot(name, password, cek, admin) {
   const salt = rand(16), iv = rand(12);
-  const kek = await deriveKek(password, salt, ITER);
+  const { kek } = await deriveKek(password, salt, ITER);
   const wrapped = new Uint8Array(await crypto.subtle.wrapKey('raw', cek, kek,
     { name: 'AES-GCM', iv, additionalData: slotAad(name) }));
   return { name, admin, created: now(), last_access: '-', kdf: 'PBKDF2-SHA256',
@@ -129,6 +139,7 @@ function lock() {
   state.cek = null; state.admin = false; state.slotName = null; state.session = null;
   state.nodes = new Map(); state.root = null;
   state.token = null; state.local = new Map(); state.notice = '';
+  state.logKey = null; state.logSeen = [];
   history.replaceState(null, '', location.pathname);
   showLogin();
 }
@@ -197,7 +208,7 @@ async function unlock(pw) {
   const results = await Promise.allSettled(slots.map((s) => unwrapSlot(s, pw)));
   const i = results.findIndex((r) => r.status === 'fulfilled');
   if (i < 0) return false;
-  const cek = results[i].value;
+  const { cek, ikm } = results[i].value;
   let manifest;
   try {
     const r = await fetchFresh('data/manifest.bin');
@@ -211,6 +222,10 @@ async function unlock(pw) {
   state.slotName = slots[i].name;
   state.admin = !!slots[i].admin;
   slots[i].last_access = now(); // in memory; persisted only when an admin saves
+  if (state.admin) {
+    state.logKey = await deriveLogKey(ikm);
+    await record('login', ''); // no token yet: buffered
+  }
   adopt(manifest.root);
   state.session = hex(rand(16));
   go(state.root.id);
@@ -230,6 +245,7 @@ function renderDir(dir) {
   const adm = state.admin ? adminTools(dir) : null;
   const bar = el('div', { class: 'bar' },
     state.admin ? el('button', { id: 'btn-passwords', onclick: openPasswords }, 'passwords') : null,
+    state.admin ? el('button', { id: 'btn-log', onclick: openLog }, 'log') : null,
     ...(adm ? adm.buttons : []),
     el('button', { id: 'btn-lock', onclick: lock }, 'lock'),
     el('nav', { class: 'crumbs' }, ...crumbs.flatMap((n, i) => [
@@ -278,6 +294,7 @@ function adminTools(dir) {
     const t = tokenIn.value.trim(); tokenIn.value = '';
     if (!t) return;
     state.token = t; tokenIn.hidden = true; setNotice('');
+    record('token entry', '').then(logResult);
     const a = pending; pending = null; if (a) a();
   });
   nameIn.addEventListener('keydown', (e) => {
@@ -289,7 +306,7 @@ function adminTools(dir) {
     if (hasName(dir, n)) { setNotice('name exists in this folder'); return; }
     nameIn.value = ''; nameIn.hidden = true;
     const node = { id: hex(rand(8)), type: 'dir', name: n, children: [] };
-    runChange([], (root) => addChild(root, dir.id, node));
+    runChange([], (root) => addChild(root, dir.id, node), 'mkdir', pathOf(dir.id, n));
   });
   fileIn.addEventListener('change', async () => {
     const f = fileIn.files[0];
@@ -311,7 +328,7 @@ function adminTools(dir) {
       blobs = [[blob, await sealBytes(state.cek, bytes, 'blob:' + blob)]];
       bytes.fill(0);
     } catch { setNotice('cannot read file'); return; }
-    runChange(blobs, (root) => addChild(root, dir.id, node));
+    runChange(blobs, (root) => addChild(root, dir.id, node), 'upload', pathOf(dir.id, f.name));
   });
   const buttons = [
     el('button', { id: 'btn-mkdir', onclick: () => need(() => { nameIn.hidden = false; nameIn.focus(); }) }, 'create folder'),
@@ -381,21 +398,25 @@ async function putManifest(apply) {
   }
 }
 
-async function runChange(blobs, apply) {
+async function runChange(blobs, apply, action, path) {
   if (state.writing) return;
   state.writing = true; busy(true);
   setNotice('committing');
+  const user = state.slotName;
+  const release = await acquire();
   try {
     // blobs first, manifest last: a published manifest never points at a missing blob
     await putBlobs(blobs);
     const manifest = await putManifest(apply);
+    release();
     for (const [id, bytes] of blobs) state.local.set(id, bytes);
     adopt(manifest.root);
-    setNotice('committed; deploying, reload in a minute');
+    const logged = await record(action, path, user);
+    setNotice('committed; deploying, reload in a minute' + (logged ? '' : '; log write failed'));
     route();
   } catch (err) {
     setNotice('failed: ' + (err.message || err));
-  } finally { state.writing = false; busy(false); }
+  } finally { release(); state.writing = false; busy(false); }
 }
 
 // Removes node id from a fresh manifest copy. Returns the removed node, or null if it is already gone.
@@ -426,23 +447,134 @@ async function runDelete(id) {
   if (state.writing) return;
   state.writing = true; busy(true);
   setNotice('committing');
+  const user = state.slotName;
+  const action = state.nodes.get(id)?.type === 'dir' ? 'delete folder' : 'delete file';
+  const path = pathOf(id); // before the node is gone
+  const release = await acquire();
   try {
     let blob = null; // set only if this run removed a file from the fresh manifest
+    let removed = false;
     const apply = (root) => {
       const node = removeChild(root, id);
       blob = node?.blob || null;
-      return !!node;
+      removed = !!node;
+      return removed;
     };
     let warn = '';
     const manifest = await putManifest(apply);
     if (blob) warn = await deleteBlob(blob);
+    release();
     state.local.delete(state.nodes.get(id)?.blob);
     adopt(manifest.root);
-    setNotice(`deleted; ${warn ? `data file not removed (${warn}); ` : ''}deploying, reload in a minute`);
+    const logged = removed ? await record(action, path, user) : true;
+    setNotice(`deleted; ${warn ? `data file not removed (${warn}); ` : ''}deploying, reload in a minute${logged ? '' : '; log write failed'}`);
     route();
   } catch (err) {
     setNotice('failed: ' + (err.message || err));
-  } finally { state.writing = false; busy(false); }
+  } finally { release(); state.writing = false; busy(false); }
+}
+
+// ---------- activity log ----------
+// data/log.bin = IV || ciphertext || tag, AAD "log", sealed with the admin-only log key (not the CEK).
+// Only a session holding the GitHub token can write it; until then entries wait in state.pending.
+let writeChain = Promise.resolve();
+// One writer to the branch at a time (parallel commits conflict). Resolves to an idempotent release().
+function acquire() {
+  let release;
+  const prev = writeChain;
+  writeChain = new Promise((res) => { release = res; });
+  return prev.then(() => release);
+}
+
+// "/folder/name" of node id, or of child `name` inside it
+function pathOf(id, name) {
+  const parts = name === undefined ? [] : [name];
+  for (let n = state.nodes.get(id); n?.parent; n = state.nodes.get(n.parent)) parts.unshift(n.name);
+  return '/' + parts.join('/');
+}
+
+const logEntry = (action, input, user) => ({ id: hex(rand(8)), a: action, i: input, u: user, t: now() });
+function addEntry(action, input, user = state.slotName) {
+  state.pending.push(logEntry(action, input, user));
+}
+// Resolves false only if a write was attempted and failed (the entries stay pending).
+function record(action, input, user) {
+  addEntry(action, input, user);
+  return flushLog();
+}
+function logResult(ok) {
+  if (ok) return;
+  // appended, so a late failure never hides the result of the action itself
+  if (!state.notice.includes('log write failed')) setNotice((state.notice ? state.notice + '; ' : '') + 'log write failed');
+  const e = document.querySelector('.log-err');
+  if (e) e.textContent = 'log write failed';
+}
+
+// union by entry id (so a retried write never duplicates), oldest first
+function mergeLog(...lists) {
+  const m = new Map();
+  for (const l of lists) for (const e of l) m.set(e.id, e);
+  return [...m.values()].sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
+}
+const openLogBytes = async (key, raw) => JSON.parse(dec.decode(await openBytes(key, raw, 'log'))).entries;
+const sealLog = (key, entries) => sealBytes(key, enc.encode(JSON.stringify({ format: 'EntityC-log-1', entries })), 'log');
+
+async function readRepoLog(key) {
+  const g = await ghReq('GET', 'data/log.bin', null, 'application/vnd.github.object+json');
+  if (g.status === 404) return { sha: undefined, entries: [] };
+  if (!g.ok) throw new Error(`log read failed (HTTP ${g.status})`);
+  const { sha } = await g.json();
+  return { sha, entries: await openLogBytes(key, await ghBlob(sha)) }; // undecryptable: throw, never overwrite
+}
+
+async function flushLog() {
+  if (!state.token || !state.logKey) return true; // buffered
+  const release = await acquire();
+  try {
+    const key = state.logKey, batch = state.pending.slice();
+    if (!key || !state.token || !batch.length) return true;
+    for (let attempt = 0; ; attempt++) {
+      const { sha, entries } = await readRepoLog(key);
+      const merged = mergeLog(entries, batch);
+      const p = await ghReq('PUT', 'data/log.bin', { content: b64(await sealLog(key, merged)), sha });
+      if (p.ok) {
+        state.pending = state.pending.filter((e) => !batch.includes(e));
+        if (state.logKey === key) state.logSeen = merged;
+        return true;
+      }
+      if ((p.status === 409 || p.status === 422) && attempt < 2) continue;
+      return false;
+    }
+  } catch { return false; } finally { release(); }
+}
+
+async function openLog() {
+  if (!state.admin || document.getElementById('log-overlay')) return;
+  const key = state.logKey;
+  const lines = el('div', { class: 'log-lines' });
+  const status = el('div', { class: 'err log-err' });
+  const close = () => { root.remove(); document.removeEventListener('keydown', onKey, true); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  const root = el('div', { class: 'overlay', id: 'log-overlay' }, el('div', { class: 'panel' },
+    el('button', { class: 'close', title: 'close', onclick: close }, 'x'),
+    el('p', { class: 'muted' }, 'Viewer (non-admin) activity cannot be recorded without a server.'),
+    status, lines));
+  const render = (repo) => lines.replaceChildren(...mergeLog(repo, state.logSeen, state.pending).reverse()
+    .map((e) => el('div', { class: 'log-line' }, `${e.a} [${e.i}] : ${e.u} : ${fmtTime(e.t)}`)));
+  document.addEventListener('keydown', onKey, true);
+  document.body.append(root);
+  render([]);
+  try {
+    let repo = [];
+    if (state.token) repo = (await readRepoLog(key)).entries;
+    else { // Pages copy: may lag behind the repo
+      const r = await fetchFresh('data/log.bin');
+      if (r.ok) repo = await openLogBytes(key, new Uint8Array(await r.arrayBuffer()));
+      else if (r.status !== 404) throw new Error('HTTP ' + r.status);
+    }
+    render(repo);
+    root.dataset.loaded = '1';
+  } catch { status.textContent = 'log read failed'; root.dataset.loaded = '1'; }
 }
 
 // ---------- viewer ----------
@@ -585,7 +717,7 @@ function ghDefaults() {
 }
 
 // Commit files via the GitHub Contents API. Token stays in this closure only.
-function ghPanel(getFiles, message) {
+function ghPanel(getFiles, message, onDone) {
   const d = ghDefaults();
   const token = el('input', { type: 'password', placeholder: 'fine-grained GitHub token (optional, memory only)', autocomplete: 'off' });
   const repo = el('input', { value: d.repo, placeholder: 'owner/repo' });
@@ -596,6 +728,8 @@ function ghPanel(getFiles, message) {
     const tok = token.value.trim(); token.value = '';
     if (!tok || !repo.value.includes('/')) { status.textContent = 'token and owner/repo required'; return; }
     btn.disabled = true;
+    const target = { repo: repo.value.trim(), branch: branch.value, dir: dir.value.replace(/^\/+|\/+$/g, '') };
+    const release = await acquire();
     try {
       const files = await getFiles();
       let n = 0;
@@ -611,9 +745,11 @@ function ghPanel(getFiles, message) {
         const p = await fetch(url, { method: 'PUT', headers: { ...hdr, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         if (!p.ok) throw new Error(`PUT ${f.path}: HTTP ${p.status}`);
       }
+      release();
       status.textContent = `committed ${files.length} file(s)`;
+      if (onDone) onDone(tok, target);
     } catch (err) { status.textContent = String(err.message || err); }
-    finally { btn.disabled = false; }
+    finally { release(); btn.disabled = false; }
   } }, 'commit via GitHub');
   return el('div', { class: 'gh' }, token, repo, branch, dir, el('div', {}, btn, ' ', status));
 }
@@ -687,12 +823,15 @@ function showSetup() {
       const manifest = { format: 'EntityC-manifest-1', root: await strip(root) };
       files.unshift({ path: 'data/manifest.bin', bytes: await sealBytes(cek, enc.encode(JSON.stringify(manifest)), 'manifest') });
       state.doc = { slots: [slot] };
+      // the setup entry ships with the setup files: this page keeps nothing across the reload
+      const logKey = await deriveLogKey((await unwrapSlot(slot, a)).ikm);
+      files.push({ path: 'data/log.bin', bytes: await sealLog(logKey, [logEntry('setup', n, n)]) });
       // last: commits are sequential, so a partial failure never leaves a login without its manifest and files
       files.push({ path: 'keyslots.json', bytes: enc.encode(keyslotsJson()) });
       const z = zip(files);
       box.replaceChildren(
         el('h2', {}, 'EntityC setup done'),
-        el('p', {}, `${files.length} files generated (keyslots.json, data/manifest.bin, ${files.length - 2} encrypted blobs). Unzip into the EntityC folder of the repo and commit, or commit them via GitHub below. Then reload this page and log in.`),
+        el('p', {}, `${files.length} files generated (keyslots.json, data/manifest.bin, data/log.bin, ${files.length - 3} encrypted blobs). Unzip into the EntityC folder of the repo and commit, or commit them via GitHub below. Then reload this page and log in.`),
         el('button', { id: 'setup-download', onclick: () => download('EntityC-setup.zip', z, 'application/zip') }, 'download EntityC-setup.zip'),
         ghPanel(async () => files, 'EntityC: first-run setup'),
         el('p', { class: 'muted' }, 'Add real files later with tools/entityc.mjs (node).'));
@@ -712,23 +851,29 @@ async function openPasswords() {
   const create = el('button', { id: 'pw-create' }, 'create');
   const form = el('div', { class: 'pw-form', hidden: true }, name, pass, create, msg);
   const saveState = el('span', { class: 'muted pw-dirty' });
+  const logErr = el('span', { class: 'err log-err' });
   const close = () => { root.remove(); document.removeEventListener('keydown', onKey, true); };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
   const root = el('div', { class: 'overlay', id: 'pw-overlay' }, el('div', { class: 'panel' },
     el('button', { class: 'close', title: 'close', onclick: close }, 'x'),
     el('div', { class: 'pw-top' },
       el('button', { id: 'pw-add', onclick: () => { form.hidden = !form.hidden; if (!form.hidden) name.focus(); } }, 'add'),
-      el('button', { id: 'pw-save', onclick: () => { download('keyslots.json', enc.encode(keyslotsJson()), 'application/json'); state.dirty = false; refresh(); } }, 'save keyslots.json'),
-      saveState),
+      el('button', { id: 'pw-save', onclick: () => { download('keyslots.json', enc.encode(keyslotsJson()), 'application/json'); state.dirty = false; refresh(); record('keyslots download', 'keyslots.json').then(logResult); } }, 'save keyslots.json'),
+      saveState, logErr),
     el('p', { class: 'muted' }, 'Deleting a password does not revoke anyone who already has the content key.'),
     el('div', { class: 'pw-body' }, lines, form),
-    ghPanel(async () => { state.dirty = false; setTimeout(refresh); return [{ path: 'keyslots.json', bytes: enc.encode(keyslotsJson()) }]; }, 'EntityC: update keyslots')));
+    ghPanel(async () => { state.dirty = false; setTimeout(refresh); return [{ path: 'keyslots.json', bytes: enc.encode(keyslotsJson()) }]; }, 'EntityC: update keyslots', (tok, t) => {
+      if (!state.admin) return;
+      // a token that just wrote this folder also serves the other admin writes (memory only)
+      if (t.repo === GH_REPO && t.branch === GH_BRANCH && t.dir === GH_DIR) { state.token = tok; addEntry('token entry', ''); }
+      record('keyslots commit', 'keyslots.json').then(logResult);
+    })));
   async function refresh() {
     const slots = state.doc.slots;
     const rows = await Promise.all(slots.map(async (s) => el('div', { class: 'pw-line' },
       el('button', { class: 'pw-del', title: 'delete', onclick: () => {
         if (s.admin && slots.filter((x) => x.admin).length === 1) { msg.textContent = 'cannot delete the last admin'; form.hidden = false; return; }
-        slots.splice(slots.indexOf(s), 1); state.dirty = true; refresh();
+        slots.splice(slots.indexOf(s), 1); state.dirty = true; refresh(); record('account delete', s.name).then(logResult);
       } }, '-'),
       el('span', { class: 'pw-text' }, `${s.name} : ${await fingerprint(s)} : ${fmtTime(s.created)} : ${fmtTime(s.last_access)}`))));
     lines.replaceChildren(...rows);
@@ -745,6 +890,7 @@ async function openPasswords() {
     try {
       state.doc.slots.push(await makeSlot(n, p, state.cek, false));
       name.value = ''; state.dirty = true; await refresh();
+      record('account create', n).then(logResult);
     } finally { create.disabled = false; busy(false); }
   });
   document.addEventListener('keydown', onKey, true);
