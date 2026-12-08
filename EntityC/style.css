@@ -38,3 +38,5 @@ input:focus, button:focus-visible { outline: 1px solid var(--acc); }
 .pw-line button { padding: 0 8px; }
 .pw-form { display: grid; gap: 6px; width: 240px; }
 .pw-form[hidden] { display: none; }
+.adm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: -8px 0 12px; }
+.adm .gh-token, .adm #mk-name { width: min(360px, 90vw); }

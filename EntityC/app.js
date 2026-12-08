@@ -9,6 +9,15 @@ const IDLE_MS = 1000;
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 const app = document.getElementById('app');
+// Admin writes go to this repo via the GitHub Contents API.
+const GH_REPO = 'mchzimm/mchzimm.github.io', GH_DIR = 'EntityC', GH_BRANCH = 'main';
+// "Create or update file contents" has a 100 MB file size limit
+// (https://github.blog/changelog/2022-05-03-increased-file-size-limit-when-retrieving-file-contents-via-rest-api/).
+// The request carries the file as base64 (4/3 inflation), so the cap is applied to the base64 length;
+// the encrypted blob adds 28 bytes (12 IV + 16 tag).
+const GH_MAX_B64 = 100000000;
+const MAX_UPLOAD = Math.floor(GH_MAX_B64 / 4) * 3 - 28;
+const UPLOAD_MIMES = { md: 'text/markdown', markdown: 'text/markdown', pdf: 'application/pdf' };
 
 const state = {
   doc: null,          // parsed keyslots.json
@@ -20,6 +29,10 @@ const state = {
   root: null,
   dirty: false,
   viewer: null,       // open viewer handle
+  token: null,        // GitHub token (memory only, admin writes)
+  local: new Map(),   // blob id -> ciphertext uploaded this session (opens before Pages deploys)
+  notice: '',
+  writing: false,
 };
 
 // ---------- helpers ----------
@@ -108,6 +121,7 @@ function lock() {
   closeViewer();
   state.cek = null; state.admin = false; state.slotName = null; state.session = null;
   state.nodes = new Map(); state.root = null;
+  state.token = null; state.local = new Map(); state.notice = '';
   history.replaceState(null, '', location.pathname);
   showLogin();
 }
@@ -130,12 +144,27 @@ window.addEventListener('hashchange', route);
 async function boot() {
   let r;
   try { r = await fetchFresh('keyslots.json'); } catch { app.replaceChildren(el('p', { class: 'muted' }, 'offline')); return; }
-  if (r.status === 404) { state.doc = { slots: [] }; showSetup(); return; }
+  if (r.status === 404) {
+    state.doc = { slots: [] };
+    // Pages can lag a commit: if keyslots.json already exists in the repo, never offer setup again.
+    if (await keyslotsInRepo()) app.replaceChildren(el('p', { class: 'muted deploying' }, 'deploying, reload in a minute'));
+    else showSetup();
+    return;
+  }
   if (!r.ok) { app.replaceChildren(el('p', { class: 'muted' }, `unavailable (HTTP ${r.status})`)); return; }
   state.doc = await r.json();
   if (!Array.isArray(state.doc.slots) || state.doc.slots.length === 0) { state.doc = { slots: [] }; showSetup(); return; }
   for (const s of state.doc.slots) s.last_access = s.last_access || '-';
   showLogin();
+}
+
+// Unauthenticated check; unreachable or rate-limited API falls back to the setup form.
+async function keyslotsInRepo() {
+  try {
+    const g = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${GH_DIR}/keyslots.json?ref=${GH_BRANCH}`,
+      { cache: 'no-store', credentials: 'omit', headers: { Accept: 'application/vnd.github+json' } });
+    return g.ok;
+  } catch { return false; }
 }
 
 // ---------- login ----------
@@ -175,20 +204,26 @@ async function unlock(pw) {
   state.slotName = slots[i].name;
   state.admin = !!slots[i].admin;
   slots[i].last_access = today(); // in memory; persisted only when an admin saves
-  state.root = manifest.root;
-  state.nodes = new Map();
-  (function walk(n, parent) { n.parent = parent; state.nodes.set(n.id, n); (n.children || []).forEach((c) => walk(c, n.id)); })(state.root, null);
+  adopt(manifest.root);
   state.session = hex(rand(16));
   go(state.root.id);
   return true;
+}
+
+function adopt(root) {
+  state.root = root;
+  state.nodes = new Map();
+  (function walk(n, parent) { n.parent = parent; state.nodes.set(n.id, n); (n.children || []).forEach((c) => walk(c, n.id)); })(root, null);
 }
 
 // ---------- listing ----------
 function renderDir(dir) {
   const crumbs = [];
   for (let n = dir; n; n = n.parent ? state.nodes.get(n.parent) : null) crumbs.unshift(n);
+  const adm = state.admin ? adminTools(dir) : null;
   const bar = el('div', { class: 'bar' },
     state.admin ? el('button', { id: 'btn-passwords', onclick: openPasswords }, 'passwords') : null,
+    ...(adm ? adm.buttons : []),
     el('button', { id: 'btn-lock', onclick: lock }, 'lock'),
     el('nav', { class: 'crumbs' }, ...crumbs.flatMap((n, i) => [
       i ? el('span', {}, '/') : null,
@@ -201,7 +236,144 @@ function renderDir(dir) {
       class: 'entry ' + n.type, onclick: () => (n.type === 'dir' ? go(n.id) : go(dir.id, n.id)),
     }, n.type === 'dir' ? n.name + '/' : n.name))));
   if (!kids.length) list.append(el('li', { class: 'muted' }, '(empty)'));
-  app.replaceChildren(bar, list);
+  app.replaceChildren(bar, ...(adm ? [adm.row] : []), list);
+}
+
+// ---------- admin: create folder, upload ----------
+function setNotice(t) {
+  state.notice = t;
+  const s = document.getElementById('adm-status');
+  if (s) s.textContent = t;
+}
+const validName = (n) => !!n && n.length <= 255 && !n.includes('/') && n !== '.' && n !== '..' && n.trim() === n;
+const hasName = (dir, name) => (dir.children || []).some((c) => c.name === name);
+
+function adminTools(dir) {
+  let pending = null;
+  const tokenIn = el('input', { type: 'password', id: 'gh-token', class: 'gh-token', placeholder: 'fine-grained GitHub token (memory only)', autocomplete: 'off', spellcheck: false, hidden: true });
+  const nameIn = el('input', { id: 'mk-name', placeholder: 'new folder name', autocomplete: 'off', spellcheck: false, hidden: true });
+  const fileIn = el('input', { type: 'file', id: 'up-file', accept: '.pdf,.md,.markdown', hidden: true });
+  const status = el('span', { class: 'muted', id: 'adm-status' }, state.notice);
+  const need = (act) => {
+    if (state.writing) return;
+    if (state.token) { act(); return; }
+    pending = act; tokenIn.hidden = false; tokenIn.focus();
+    setNotice('GitHub token needed (kept in memory only)');
+  };
+  tokenIn.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { tokenIn.value = ''; tokenIn.hidden = true; pending = null; setNotice(''); return; }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const t = tokenIn.value.trim(); tokenIn.value = '';
+    if (!t) return;
+    state.token = t; tokenIn.hidden = true; setNotice('');
+    const a = pending; pending = null; if (a) a();
+  });
+  nameIn.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { nameIn.value = ''; nameIn.hidden = true; return; }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const n = nameIn.value.trim();
+    if (!validName(n)) { setNotice('folder name: not empty, no "/", not "." or ".."'); return; }
+    if (hasName(dir, n)) { setNotice('name exists in this folder'); return; }
+    nameIn.value = ''; nameIn.hidden = true;
+    const node = { id: hex(rand(8)), type: 'dir', name: n, children: [] };
+    runChange([], (root) => addChild(root, dir.id, node));
+  });
+  fileIn.addEventListener('change', async () => {
+    const f = fileIn.files[0];
+    fileIn.value = '';
+    if (!f) return;
+    if (!state.token) { setNotice('GitHub token needed'); return; }
+    const ext = f.name.includes('.') ? f.name.split('.').pop().toLowerCase() : '';
+    const mime = UPLOAD_MIMES[ext];
+    if (!mime) { setNotice('only .pdf .md .markdown'); return; }
+    if (!validName(f.name)) { setNotice('invalid file name'); return; }
+    if (f.size > MAX_UPLOAD) { setNotice(`file too large: ${f.size} bytes, limit ${MAX_UPLOAD} bytes (GitHub API 100 MB incl. base64)`); return; }
+    if (hasName(dir, f.name)) { setNotice('name exists in this folder'); return; }
+    let blobs = [];
+    const blob = hex(rand(16));
+    const node = { id: hex(rand(8)), type: 'file', name: f.name, mime, size: f.size, blob };
+    try {
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      node.size = bytes.length;
+      blobs = [[blob, await sealBytes(state.cek, bytes, 'blob:' + blob)]];
+      bytes.fill(0);
+    } catch { setNotice('cannot read file'); return; }
+    runChange(blobs, (root) => addChild(root, dir.id, node));
+  });
+  const buttons = [
+    el('button', { id: 'btn-mkdir', onclick: () => need(() => { nameIn.hidden = false; nameIn.focus(); }) }, 'create folder'),
+    el('button', { id: 'btn-upload', onclick: () => need(() => fileIn.click()) }, 'upload'),
+  ];
+  return { buttons, row: el('div', { class: 'adm' }, tokenIn, nameIn, fileIn, status) };
+}
+
+function addChild(root, dirId, node) {
+  let dir = null;
+  (function find(n) { if (n.id === dirId) dir = n; else (n.children || []).forEach(find); })(root);
+  if (!dir || dir.type !== 'dir') throw new Error('folder no longer exists');
+  dir.children = dir.children || [];
+  if (hasName(dir, node.name)) throw new Error('name exists in this folder');
+  dir.children.push(node);
+}
+
+// GitHub Contents API. Paths and commit messages carry only random ids, never file or folder names.
+function ghReq(method, path, body, accept = 'application/vnd.github+json') {
+  const headers = { Authorization: `Bearer ${state.token}`, Accept: accept, 'X-GitHub-Api-Version': '2022-11-28' };
+  let url = `https://api.github.com/repos/${GH_REPO}/contents/${GH_DIR}/${path}`;
+  const opt = { method, headers, cache: 'no-store', credentials: 'omit' };
+  if (method === 'GET') url += `?ref=${GH_BRANCH}`;
+  else { headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify({ ...body, message: `EntityC: update (${path})`, branch: GH_BRANCH }); }
+  return fetch(url, opt);
+}
+
+async function putBlobs(blobs) {
+  for (const [id, bytes] of blobs) {
+    const r = await ghReq('PUT', `data/${id}.bin`, { content: b64(bytes) });
+    if (!r.ok) throw new Error(`blob upload failed (HTTP ${r.status})`);
+  }
+}
+
+// Reads the manifest from the GitHub API (with its sha), never from the possibly stale Pages copy,
+// applies the change to that fresh copy and writes it back. On 409 (changed meanwhile) re-reads once.
+async function putManifest(apply) {
+  for (let attempt = 0; ; attempt++) {
+    const g = await ghReq('GET', 'data/manifest.bin');
+    if (!g.ok) throw new Error(`manifest read failed (HTTP ${g.status})`);
+    const j = await g.json();
+    let raw;
+    if (j.encoding === 'base64' && j.content) raw = unb64(j.content.replace(/\s/g, ''));
+    else { // files over 1 MB come only via the raw media type
+      const g2 = await ghReq('GET', 'data/manifest.bin', null, 'application/vnd.github.raw+json');
+      if (!g2.ok) throw new Error(`manifest read failed (HTTP ${g2.status})`);
+      raw = new Uint8Array(await g2.arrayBuffer());
+    }
+    const manifest = JSON.parse(dec.decode(await openBytes(state.cek, raw, 'manifest')));
+    apply(manifest.root);
+    const sealed = await sealBytes(state.cek, enc.encode(JSON.stringify(manifest)), 'manifest');
+    const p = await ghReq('PUT', 'data/manifest.bin', { content: b64(sealed), sha: j.sha });
+    if (p.ok) return manifest;
+    if (p.status === 409 && attempt < 1) continue;
+    throw new Error(`manifest write failed (HTTP ${p.status})`);
+  }
+}
+
+async function runChange(blobs, apply) {
+  if (state.writing) return;
+  state.writing = true; busy(true);
+  setNotice('committing');
+  try {
+    // blobs first, manifest last: a published manifest never points at a missing blob
+    await putBlobs(blobs);
+    const manifest = await putManifest(apply);
+    for (const [id, bytes] of blobs) state.local.set(id, bytes);
+    adopt(manifest.root);
+    setNotice('committed; deploying, reload in a minute');
+    route();
+  } catch (err) {
+    setNotice('failed: ' + (err.message || err));
+  } finally { state.writing = false; busy(false); }
 }
 
 // ---------- viewer ----------
@@ -255,9 +427,13 @@ function openViewer(file, dir) {
 
   const my = gen;
   (async () => {
-    const r = await fetchFresh('data/' + file.blob + '.bin');
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const plain = await openBytes(state.cek, new Uint8Array(await r.arrayBuffer()), 'blob:' + file.blob);
+    let ct = state.local.get(file.blob); // uploaded this session: Pages may not have deployed it yet
+    if (!ct) {
+      const r = await fetchFresh('data/' + file.blob + '.bin');
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      ct = new Uint8Array(await r.arrayBuffer());
+    }
+    const plain = await openBytes(state.cek, ct, 'blob:' + file.blob);
     if (my !== gen || state.viewer?.id !== file.id) { plain.fill(0); return; }
     buffer = plain;
     if (file.mime === 'application/pdf') {
