@@ -12,7 +12,9 @@ input:focus, button:focus-visible { outline: 1px solid var(--acc); }
 .crumbs button { background: none; border: none; padding: 2px 4px; color: var(--acc); }
 .list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .list li { border-bottom: 1px solid var(--line); }
-.entry { display: block; width: 100%; text-align: left; background: none; border: none; border-radius: 0; padding: 8px 6px; }
+.list li.row { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.del { flex: none; padding: 2px 8px; font-size: 13px; color: var(--bad); }
+.entry { display: block; flex: 1; min-width: 0; overflow-wrap: anywhere; width: 100%; text-align: left; background: none; border: none; border-radius: 0; padding: 8px 6px; }
 .entry:hover { background: #151a21; }
 .entry.dir { color: var(--acc); }
 .muted { color: var(--dim); }

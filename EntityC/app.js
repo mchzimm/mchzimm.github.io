@@ -232,14 +232,18 @@ function renderDir(dir) {
   const kids = [...(dir.children || [])].sort((a, b) => (a.type === b.type ? a.name.localeCompare(b.name) : a.type === 'dir' ? -1 : 1));
   const list = el('ul', { class: 'list' },
     dir.parent ? el('li', {}, el('button', { class: 'entry dir up', onclick: () => go(dir.parent) }, '..')) : null,
-    ...kids.map((n) => el('li', {}, el('button', {
-      class: 'entry ' + n.type, onclick: () => (n.type === 'dir' ? go(n.id) : go(dir.id, n.id)),
-    }, n.type === 'dir' ? n.name + '/' : n.name))));
+    // the row opens the item (a click on .entry bubbles up to it); the delete button stops there
+    ...kids.map((n) => el('li', { class: 'row', onclick: () => (n.type === 'dir' ? go(n.id) : go(dir.id, n.id)) },
+      el('button', { class: 'entry ' + n.type }, n.type === 'dir' ? n.name + '/' : n.name),
+      adm ? el('button', { class: 'del', 'data-id': n.id, onclick: (e) => {
+        e.stopPropagation();
+        adm.need(() => runDelete(n.id));
+      } }, 'delete') : null)));
   if (!kids.length) list.append(el('li', { class: 'muted' }, '(empty)'));
   app.replaceChildren(bar, ...(adm ? [adm.row] : []), list);
 }
 
-// ---------- admin: create folder, upload ----------
+// ---------- admin: create folder, upload, delete ----------
 function setNotice(t) {
   state.notice = t;
   const s = document.getElementById('adm-status');
@@ -306,7 +310,7 @@ function adminTools(dir) {
     el('button', { id: 'btn-mkdir', onclick: () => need(() => { nameIn.hidden = false; nameIn.focus(); }) }, 'create folder'),
     el('button', { id: 'btn-upload', onclick: () => need(() => fileIn.click()) }, 'upload'),
   ];
-  return { buttons, row: el('div', { class: 'adm' }, tokenIn, nameIn, fileIn, status) };
+  return { buttons, need, row: el('div', { class: 'adm' }, tokenIn, nameIn, fileIn, status) };
 }
 
 function addChild(root, dirId, node) {
@@ -324,7 +328,7 @@ function ghReq(method, path, body, accept = 'application/vnd.github+json') {
   let url = `https://api.github.com/repos/${GH_REPO}/contents/${GH_DIR}/${path}`;
   const opt = { method, headers, cache: 'no-store', credentials: 'omit' };
   if (method === 'GET') url += `?ref=${GH_BRANCH}`;
-  else { headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify({ ...body, message: `EntityC: update (${path})`, branch: GH_BRANCH }); }
+  else { headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify({ ...body, message: `EntityC: ${method === 'DELETE' ? 'delete' : 'update'} (${path})`, branch: GH_BRANCH }); }
   return fetch(url, opt);
 }
 
@@ -337,6 +341,7 @@ async function putBlobs(blobs) {
 
 // Reads the manifest from the GitHub API (with its sha), never from the possibly stale Pages copy,
 // applies the change to that fresh copy and writes it back. On 409 (changed meanwhile) re-reads once.
+// apply() returning false means there is nothing to write.
 async function putManifest(apply) {
   for (let attempt = 0; ; attempt++) {
     const g = await ghReq('GET', 'data/manifest.bin');
@@ -350,7 +355,7 @@ async function putManifest(apply) {
       raw = new Uint8Array(await g2.arrayBuffer());
     }
     const manifest = JSON.parse(dec.decode(await openBytes(state.cek, raw, 'manifest')));
-    apply(manifest.root);
+    if (apply(manifest.root) === false) return manifest;
     const sealed = await sealBytes(state.cek, enc.encode(JSON.stringify(manifest)), 'manifest');
     const p = await ghReq('PUT', 'data/manifest.bin', { content: b64(sealed), sha: j.sha });
     if (p.ok) return manifest;
@@ -370,6 +375,53 @@ async function runChange(blobs, apply) {
     for (const [id, bytes] of blobs) state.local.set(id, bytes);
     adopt(manifest.root);
     setNotice('committed; deploying, reload in a minute');
+    route();
+  } catch (err) {
+    setNotice('failed: ' + (err.message || err));
+  } finally { state.writing = false; busy(false); }
+}
+
+// Removes node id from a fresh manifest copy. Returns the removed node, or null if it is already gone.
+function removeChild(root, id) {
+  let parent = null, node = null;
+  (function find(n) { for (const c of n.children || []) { if (c.id === id) { parent = n; node = c; } else find(c); } })(root);
+  if (!node) return null;
+  if (node.type === 'dir' && node.children?.length) throw new Error('folder not empty');
+  parent.children.splice(parent.children.indexOf(node), 1);
+  return node;
+}
+
+// The contents API needs the file's sha to delete it. The object media type returns it up to 100 MB
+// (above 1 MB with empty content). Returns '' on success or if already gone, else a short reason.
+async function deleteBlob(id) {
+  const path = `data/${id}.bin`;
+  try {
+    const g = await ghReq('GET', path, null, 'application/vnd.github.object+json');
+    if (g.status === 404) return '';
+    if (!g.ok) return `HTTP ${g.status}`;
+    const d = await ghReq('DELETE', path, { sha: (await g.json()).sha });
+    return d.ok || d.status === 404 ? '' : `HTTP ${d.status}`;
+  } catch { return 'network error'; }
+}
+
+// Manifest first, blob last: a published manifest never points at a missing blob.
+async function runDelete(id) {
+  if (state.writing) return;
+  state.writing = true; busy(true);
+  setNotice('committing');
+  try {
+    let blob = null; // set only if this run removed a file from the fresh manifest
+    const apply = (root) => {
+      const node = removeChild(root, id);
+      blob = node?.blob || null;
+      return !!node;
+    };
+    let warn = '';
+    const manifest = await putManifest(apply);
+    if (blob) warn = await deleteBlob(blob);
+    state.local.delete(state.nodes.get(id)?.blob);
+    adopt(manifest.root);
+    setNotice(`deleted; ${warn ? `data file not removed (${warn}); ` : ''}deploying, reload in a minute`);
     route();
   } catch (err) {
     setNotice('failed: ' + (err.message || err));
