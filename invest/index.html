@@ -71,7 +71,7 @@ svg text.gh-ax{font-size:12px;fill:var(--dim)}svg text.gh-axs{fill:var(--syn)}sv
 <header><h1>Entity</h1><p class="lead">A brain for robots, modeled on how biological brains work. Not traditional AI: designed to grow and keep learning while it runs. One brain per robot, licensed through robot makers.</p>
 <p><a class="demo" id="live-demo" href="https://mchzimm.github.io/harmonia-webclient/?cb=1aef98cdc10249e9a1fcba5d8d4ed6dd#view=9c736b.0cd225.76f14fe760b922993c18f22794d8d1cc7cc5d2fda0d6f75a08793c4075e8cf5e" target="_blank" rel="noopener">Check out the Live Demo</a></p>
 <p class="inv-note" role="note"><strong>For investors only.</strong> This page is investor information, not a press release or public announcement.</p>
-<p class="upd">Updated <time id="upd" datetime="2026-12-08T02:37:27Z">2026-12-08T02:37:27Z</time></p></header>
+<p class="upd">Updated <time id="upd" datetime="2026-12-08T03:58:21Z">2026-12-08T03:58:21Z</time></p></header>
 <main>
 <section id="s1"><h2>1. What Entity is</h2>
 <p>Robots need two things. A body and a brain. Many companies build bodies. Entity builds the brain.</p>
@@ -365,8 +365,9 @@ document.querySelectorAll('.b,.bar').forEach(function(b){
 if(!touch){b.addEventListener('focus',function(){if(cur!==b)open(b)});
 b.addEventListener('mouseleave',later);
 b.addEventListener('blur',function(e){var q=document.getElementById(b.getAttribute('aria-describedby'));if(e.relatedTarget&&q&&q.contains(e.relatedTarget))return;later();});}
-b.addEventListener('click',function(e){e.stopPropagation();if(touch){if(cur===b)hide();else open(b);}});
+b.addEventListener('click',function(e){e.stopPropagation();if(touch){var t=(td&&Date.now()-td.at<1000&&td.el)||b;td=null;if(cur===t)hide();else open(t);}});
 });
+var td=null;if(touch)document.addEventListener('pointerdown',function(e){var el=document.elementFromPoint(e.clientX,e.clientY);td={el:el&&el.closest?el.closest('.b,.bar'):null,at:Date.now()};},true);
 function trig(id){return /^[A-Za-z][\w-]*$/.test(id)?document.querySelector('[aria-describedby="'+id+'"]'):null;}
 function go(id){var el=id?document.getElementById(id):null,b=trig(id||'');
 if(b){hide();b.scrollIntoView({block:'center',behavior:'instant'});try{b.focus({preventScroll:true})}catch(e){}open(b);return true;}
