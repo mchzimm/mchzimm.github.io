@@ -716,7 +716,7 @@ function ghDefaults() {
   return { repo: '', dir: 'EntityC' };
 }
 
-// Commit files via the GitHub Contents API. Token stays in this closure only.
+// Commit files via the GitHub Contents API. The token stays in memory; onDone may adopt it for the session.
 function ghPanel(getFiles, message, onDone) {
   const d = ghDefaults();
   const token = el('input', { type: 'password', placeholder: 'fine-grained GitHub token (optional, memory only)', autocomplete: 'off' });
