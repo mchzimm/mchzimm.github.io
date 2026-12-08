@@ -442,7 +442,8 @@ function showSetup() {
       const manifest = { format: 'EntityC-manifest-1', root: await strip(root) };
       files.unshift({ path: 'data/manifest.bin', bytes: await sealBytes(cek, enc.encode(JSON.stringify(manifest)), 'manifest') });
       state.doc = { slots: [slot] };
-      files.unshift({ path: 'keyslots.json', bytes: enc.encode(keyslotsJson()) });
+      // last: commits are sequential, so a partial failure never leaves a login without its manifest and files
+      files.push({ path: 'keyslots.json', bytes: enc.encode(keyslotsJson()) });
       const z = zip(files);
       box.replaceChildren(
         el('h2', {}, 'EntityC setup done'),
