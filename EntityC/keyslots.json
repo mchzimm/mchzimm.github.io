@@ -5,7 +5,7 @@
       "name": "admin",
       "admin": true,
       "created": "2026-12-08",
-      "last_access": "2026-12-08",
+      "last_access": "2026-12-10T08:15:02.285Z",
       "kdf": "PBKDF2-SHA256",
       "iterations": 600000,
       "salt": "PE+0Os0Olfqcju0CYBrUvQ==",
@@ -33,6 +33,17 @@
       "salt": "k6YkudXtYKK5/M3DS1tLpA==",
       "iv": "Z5/Yj7lmk5NcMNcc",
       "wrapped": "tCfpU67cQEg55A8nOf6STr0AV0vLIKKwNbcueFCjmy0LbrUtAS7cUh5iPJjVmro/"
+    },
+    {
+      "name": "markus",
+      "admin": false,
+      "created": "2026-12-10T08:15:18.970Z",
+      "last_access": "-",
+      "kdf": "PBKDF2-SHA256",
+      "iterations": 600000,
+      "salt": "i40rcoFULav4N7JI29+WYQ==",
+      "iv": "ZW08E9ZkDOYh3j40",
+      "wrapped": "wHBzseW+ernD0o3Z8xwU6Hbk5XCHtN+7D3YNh6MK22EfpQ/rUWP73BpKvNGyGCyN"
     }
   ]
 }
