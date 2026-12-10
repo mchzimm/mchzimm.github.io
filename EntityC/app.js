@@ -42,6 +42,7 @@ const state = {
   perms: new Set(),   // effective permissions of this session (see computePerms); UI only, never the enforcement
   grants: null,       // editable copy of the grants document (passwords overlay), signed on save
   rejected: 0,        // manifest changes this session refused (bad signature / chain / semantics)
+  rejectedWhy: '',
   bh: new Map(),      // blob id -> signed sha256 of its ciphertext (permissions on)
   usersDirty: false, grantsDirty: false,
 };
@@ -278,13 +279,17 @@ async function loadPolicy(doc, pin) {
   const root = await importSignPub(body.root).catch(() => null);
   if (!root || !await verifyDoc('policy', p.policy.body, p.policy.sig, root)) throw new Error('permissions policy signature invalid');
   if (pin && body.root.kid !== pin) throw new Error('permissions policy root does not match this account');
-  const pol = { vault: body.vault, rootKid: body.root.kid, root, pubs: {}, kids: {}, auditKid: body.audit_kid || '', pinned: !!pin, users: null, grants: {}, flags: [] };
+  const pol = { vault: body.vault, rootKid: body.root.kid, root, pubs: {}, kids: {}, auditKid: body.audit_kid || '', pinned: !!pin, users: null, grants: null, flags: [] };
   for (const perm of SIGN_PERMS) {
     const pub = await importSignPub(body.keys?.[perm]).catch(() => null);
     if (pub) { pol.pubs[perm] = pub; pol.kids[perm] = body.keys[perm].kid; }
   }
   pol.users = await signedPart(pol, p.users, 'users', 'users');
   if (!pol.users) pol.flags.push('user list signature invalid');
+  else {
+    const names = new Set((doc.slots || []).map((s) => s.name)), gone = (pol.users.slots || []).filter((u) => !names.has(u.name)).length;
+    if (gone) pol.flags.push(`${gone} signed account(s) missing from keyslots.json`);
+  }
   const g = await signedPart(pol, p.grants, 'grants', 'perms');
   if (g) pol.grants = g.grants || {}; else pol.flags.push('permission grants signature invalid');
   return pol;
@@ -301,12 +306,13 @@ async function slotListed(slot) {
   return !!state.policy?.users?.slots?.some((u) => u.name === slot.name && u.h === h);
 }
 // UI permissions. Write permissions and admin need the verified key, show log the audit key; download and
-// show users are policy only (granted list). Off: admin flag -> everything, others view + download.
+// show users are policy only (granted list). Invalid grants document: key-backed permissions only (fail closed).
+// Off: admin flag -> everything, others view + download.
 function computePerms(pol, slot, held, auditPrivs) {
   if (!pol) return new Set(slot.admin ? PERMS : DEFAULT_PERMS);
   if (held.root) return new Set(PERMS);
   const out = new Set(['view']);
-  for (const p of pol.grants[slot.name] || DEFAULT_PERMS) {
+  for (const p of pol.grants ? pol.grants[slot.name] || DEFAULT_PERMS : [...SIGN_PERMS, 'log']) {
     if (SIGN_PERMS.includes(p)) { if (held[p]) out.add(p); }
     else if (p === 'log') { if (auditPrivs.some((k) => k.kid === pol.auditKid)) out.add(p); }
     else if (p === 'download' || p === 'show_users') out.add(p);
@@ -385,6 +391,10 @@ function walkFiles(n, out = []) {
 async function signPermDocs() {
   const pol = state.policy;
   if (!pol) return;
+  // no valid signed baseline: re-signing would drop or reset every account, so refuse (restore keyslots.json from git)
+  const BAD = 'signature invalid: restore keyslots.json from its last good commit before saving';
+  if (state.usersDirty && !pol.users) throw new Error('user list ' + BAD);
+  if (state.grantsDirty && !pol.grants) throw new Error('permission grants ' + BAD);
   if (state.usersDirty) {
     const k = await signerKey('users');
     const prev = new Map((pol.users?.slots || []).map((u) => [u.name, u.h]));
@@ -606,9 +616,10 @@ async function unlock(pw) {
   state.auditPrivs = [...auditPrivs, ...opened.audit.filter((a) => !auditPrivs.some((b) => b.kid === a.kid))];
   state.perms = computePerms(policy, slot, held, state.auditPrivs);
   state.admin = policy ? state.perms.has('admin') : !!slot.admin;
-  state.grants = policy ? structuredClone(policy.grants) : null;
+  state.grants = policy ? structuredClone(policy.grants || {}) : null;
   state.bh = view ? view.bh : new Map();
   state.rejected = view ? view.bad.length : 0;
+  state.rejectedWhy = view ? [...new Set(view.bad)].join(', ') : '';
   audit('unlock', '', 'ok', { reason: `slot ${slot.name}` });
   if (state.rejected) audit('manifest verify', 'manifest', 'denied', { reason: `${state.rejected} change(s) ignored: ${[...new Set(view.bad)].join(',').slice(0, 60)}` });
   auditState.fails = 0;
@@ -642,7 +653,7 @@ function renderDir(dir) {
     el('button', { id: 'btn-lock', onclick: () => lock('user') }, 'lock'),
     pol ? null : el('span', { class: 'muted perm-note', id: 'perm-note' }, 'permissions not enforced'),
     pol && (state.rejected || pol.flags.length || !pol.pinned) ? el('span', { class: 'err perm-note', id: 'perm-flags' },
-      [state.rejected ? `${state.rejected} unsigned change(s) ignored` : '', ...pol.flags, pol.pinned ? '' : 'account not pinned: re-add it'].filter(Boolean).join('; ')) : null,
+      [state.rejected ? `${state.rejected} unsigned change(s) ignored (${state.rejectedWhy})` : '', ...pol.flags, pol.pinned ? '' : 'account not pinned: re-add it'].filter(Boolean).join('; ')) : null,
     el('nav', { class: 'crumbs' }, ...crumbs.flatMap((n, i) => [
       i ? el('span', {}, '/') : null,
       el('button', { class: 'crumb', onclick: () => { audit('breadcrumb nav', tgt(n)); go(n.id); } }, n.parent ? n.name : 'EntityC'),
@@ -1679,7 +1690,7 @@ async function openPasswords() {
       } }, '-') : null,
       state.policy && can('perms') ? el('button', { class: 'pw-perms', 'data-name': s.name, onclick: () => openPermissions(s, () => { state.dirty = true; refresh(); }) }, 'permissions') : null,
       el('span', { class: 'pw-text' }, `${s.name} : ${await fingerprint(s)} : ${fmtTime(s.created)} : ${fmtTime(s.last_access)}`
-        + (state.policy ? ` : ${(state.grants[s.name] || DEFAULT_PERMS).join(' ')}${await slotListed(s) ? '' : ' : NOT SIGNED'}${s.box_pub ? '' : ' : legacy'}` : '')))));
+        + (state.policy ? ` : ${(state.grants[s.name] || (state.policy.grants ? DEFAULT_PERMS : ['?'])).join(' ')}${await slotListed(s) ? '' : ' : NOT SIGNED'}${s.box_pub ? '' : ' : legacy'}` : '')))));
     lines.replaceChildren(...rows);
     saveState.textContent = state.dirty ? 'unsaved changes' : '';
     akBtn.textContent = state.doc.audit_pub ? 'audit key on' : 'enable audit key';

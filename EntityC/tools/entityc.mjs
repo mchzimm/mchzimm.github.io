@@ -14,7 +14,9 @@
 // Then commit the data/ changes (keyslots.json is not modified). Plaintext is never written to the EntityC folder.
 //
 // Format (shared with app.js): keyslots.json slots wrap the 256-bit content key (CEK) with
-// AES-256-GCM under PBKDF2-SHA256(password, salt, iterations); AAD "EntityC-slot:<name>".
+// AES-256-GCM under PBKDF2-SHA256(password, salt, iterations); AAD "EntityC-slot:<name>" (+ "|pin:<root kid>" on pinned slots).
+// Permissions enforced (keyslots.json has "perm"): every manifest change must be signed with a permission key,
+// which this tool does not do: add/mkdir/rm/ls/cat refuse (use the page); audit still works for slots with the audit key.
 // data/manifest.bin and data/<blob>.bin = IV(12) || ciphertext || tag(16), AAD "manifest" / "blob:<id>".
 
 import { pbkdf2Sync, createCipheriv, createDecipheriv, randomBytes, hkdfSync, createHash, createPrivateKey, createPublicKey, diffieHellman } from 'node:crypto';
@@ -31,7 +33,7 @@ const MIMES = { '.md': 'text/markdown', '.markdown': 'text/markdown', '.pdf': 'a
 
 function die(msg) { process.stderr.write(msg + '\n'); process.exit(1); }
 if (!cmd || cmd === '-h' || cmd === '--help') {
-  process.stdout.write(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 17).map((l) => l.replace(/^\/\/ ?/, '')).join('\n') + '\n');
+  process.stdout.write(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 19).map((l) => l.replace(/^\/\/ ?/, '')).join('\n') + '\n');
   process.exit(cmd ? 0 : 1);
 }
 
@@ -79,7 +81,7 @@ function unlockCek(slots, pw) {
     const kek = pbkdf2Sync(pw, Buffer.from(s.salt, 'base64'), s.iterations, 32, 'sha256');
     const wrapped = Buffer.from(s.wrapped, 'base64');
     const iv = Buffer.from(s.iv, 'base64');
-    try { return { cek: gcmOpen(kek, Buffer.concat([iv, wrapped]), 'EntityC-slot:' + s.name), slot: s, kek }; } catch { /* next slot */ }
+    try { return { cek: gcmOpen(kek, Buffer.concat([iv, wrapped]), 'EntityC-slot:' + s.name + (s.pin ? '|pin:' + s.pin : '')), slot: s, kek }; } catch { /* next slot */ }
   }
   return null;
 }
@@ -134,7 +136,8 @@ function ensureDir(root, path) {
 const ksPath = join(dir, 'keyslots.json');
 const mfPath = join(dir, 'data', 'manifest.bin');
 if (!existsSync(ksPath) || !existsSync(mfPath)) die(`no keyslots.json / data/manifest.bin in ${dir}: run first-run setup in the page and commit its files first`);
-const slots = JSON.parse(readFileSync(ksPath, 'utf8')).slots || [];
+const ksDoc = JSON.parse(readFileSync(ksPath, 'utf8')), slots = ksDoc.slots || [];
+if (ksDoc.perm && cmd !== 'audit') die('permissions are enforced on this folder: changes must be signed with a permission key, which this tool does not do; use the page');
 const pw = await readPassword();
 const unlocked = unlockCek(slots, pw);
 if (!unlocked) die('wrong password');
