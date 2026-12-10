@@ -44,3 +44,4 @@ input:focus, button:focus-visible { outline: 1px solid var(--acc); }
 .adm .gh-token, .adm #mk-name { width: min(360px, 90vw); }
 .log-lines { font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
 .log-line { padding: 4px 0; border-bottom: 1px solid var(--line); white-space: pre-wrap; word-break: break-all; }
+.stage iframe { display: block; width: 100%; height: calc(min(88vh, 1200px) - 76px); border: 0; background: #fff; border-radius: 4px; }

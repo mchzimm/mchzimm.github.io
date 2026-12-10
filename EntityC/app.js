@@ -17,7 +17,7 @@ const GH_REPO = 'mchzimm/mchzimm.github.io', GH_DIR = 'EntityC', GH_BRANCH = 'ma
 // the encrypted blob adds 28 bytes (12 IV + 16 tag).
 const GH_MAX_B64 = 100000000;
 const MAX_UPLOAD = Math.floor(GH_MAX_B64 / 4) * 3 - 28;
-const UPLOAD_MIMES = { md: 'text/markdown', markdown: 'text/markdown', pdf: 'application/pdf' };
+const UPLOAD_MIMES = { md: 'text/markdown', markdown: 'text/markdown', pdf: 'application/pdf', html: 'text/html', htm: 'text/html' };
 
 const state = {
   doc: null,          // parsed keyslots.json
@@ -279,7 +279,7 @@ function adminTools(dir) {
   let pending = null;
   const tokenIn = el('input', { type: 'password', id: 'gh-token', class: 'gh-token', placeholder: 'fine-grained GitHub token (memory only)', autocomplete: 'off', spellcheck: false, hidden: true });
   const nameIn = el('input', { id: 'mk-name', placeholder: 'new folder name', autocomplete: 'off', spellcheck: false, hidden: true });
-  const fileIn = el('input', { type: 'file', id: 'up-file', accept: '.pdf,.md,.markdown', hidden: true });
+  const fileIn = el('input', { type: 'file', id: 'up-file', accept: '.pdf,.md,.markdown,.html,.htm', hidden: true });
   const status = el('span', { class: 'muted', id: 'adm-status' }, state.notice);
   const need = (act) => {
     if (state.writing) return;
@@ -315,7 +315,7 @@ function adminTools(dir) {
     if (!state.token) { setNotice('GitHub token needed'); return; }
     const ext = f.name.includes('.') ? f.name.split('.').pop().toLowerCase() : '';
     const mime = UPLOAD_MIMES[ext];
-    if (!mime) { setNotice('only .pdf .md .markdown'); return; }
+    if (!mime) { setNotice('only .pdf .md .markdown .html .htm'); return; }
     if (!validName(f.name)) { setNotice('invalid file name'); return; }
     if (f.size > MAX_UPLOAD) { setNotice(`file too large: ${f.size} bytes, limit ${MAX_UPLOAD} bytes (GitHub API 100 MB incl. base64)`); return; }
     if (hasName(dir, f.name)) { setNotice('name exists in this folder'); return; }
@@ -595,7 +595,7 @@ function openViewer(file, dir) {
   const closeBtn = el('button', { class: 'close', title: 'close', onclick: () => go(dir.id) }, 'x');
   const panel = el('div', { class: 'panel' }, closeBtn, stage, cover);
   const root = el('div', { class: 'overlay', id: 'viewer' }, panel);
-  let timer = 0, pdfTask = null, pdfDoc = null, buffer = null, gen = 0;
+  let timer = 0, pdfTask = null, pdfDoc = null, buffer = null, gen = 0, msgOff = null;
   const urls = [];
   const hide = () => { clearTimeout(timer); stage.classList.remove('show'); cover.classList.remove('off'); };
   const show = () => {
@@ -610,6 +610,7 @@ function openViewer(file, dir) {
     stage.replaceChildren();
     if (buffer) { buffer.fill(0); buffer = null; }
     pdfDoc = null;
+    if (msgOff) { msgOff(); msgOff = null; }
     if (pdfTask) { pdfTask.destroy(); pdfTask = null; } // destroys the document and its worker-side copy
     while (urls.length) URL.revokeObjectURL(urls.pop());
     cover.textContent = 'unloaded';
@@ -659,6 +660,20 @@ function openViewer(file, dir) {
         page.cleanup();
       }
       root.dataset.rendered = '1';
+    } else if (file.mime === 'text/html') {
+      // sandboxed viewer: opaque origin (no allow-same-origin), own CSP, no network; plaintext goes in by postMessage only
+      const html = dec.decode(buffer);
+      buffer.fill(0); buffer = null;
+      const fr = el('iframe', { id: 'html-frame', title: 'page', sandbox: 'allow-scripts', referrerpolicy: 'no-referrer', src: 'viewer.html' });
+      const onMsg = (e) => {
+        if (e.source !== fr.contentWindow) return;
+        if (e.data === 'ready') { fr.contentWindow.postMessage({ html }, '*'); root.dataset.rendered = '1'; }
+        else if (e.data === 'esc') go(dir.id);
+        else if (e.data === 'act') show();
+      };
+      window.addEventListener('message', onMsg);
+      msgOff = () => window.removeEventListener('message', onMsg);
+      stage.append(fr);
     } else if (file.mime === 'text/markdown') {
       const html = window.DOMPurify.sanitize(window.marked.parse(dec.decode(buffer)), { USE_PROFILES: { html: true } });
       buffer.fill(0); buffer = null;

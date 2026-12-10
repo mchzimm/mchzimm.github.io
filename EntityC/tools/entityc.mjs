@@ -25,7 +25,7 @@ let dir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const di = args.indexOf('--dir');
 if (di >= 0) { dir = resolve(args[di + 1]); args.splice(di, 2); }
 const [cmd, ...rest] = args;
-const MIMES = { '.md': 'text/markdown', '.markdown': 'text/markdown', '.pdf': 'application/pdf', '.txt': 'text/plain' };
+const MIMES = { '.md': 'text/markdown', '.markdown': 'text/markdown', '.pdf': 'application/pdf', '.txt': 'text/plain', '.html': 'text/html', '.htm': 'text/html' };
 
 function die(msg) { process.stderr.write(msg + '\n'); process.exit(1); }
 if (!cmd || cmd === '-h' || cmd === '--help') {
@@ -125,7 +125,7 @@ if (cmd === 'ls') {
   const [src, dest = ''] = rest;
   if (!src) die('add <local file> [vault folder]');
   const mime = MIMES[extname(src).toLowerCase()];
-  if (!mime) die('only .md .markdown .pdf .txt');
+  if (!mime) die('only .md .markdown .pdf .txt .html .htm');
   const folder = ensureDir(root, dest);
   const name = basename(src);
   if (folder.children.some((c) => c.name === name)) die(`exists: ${dest}/${name}`);
