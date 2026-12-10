@@ -53,3 +53,10 @@ input:focus, button:focus-visible { outline: 1px solid var(--acc); }
 .dlbox .err:empty { display: none; }
 .audit { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 16px 0 0; font-size: 12px; }
 .audit .gh-token { width: min(360px, 90vw); }
+.log-line { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.log-line > span { min-width: 0; overflow-wrap: anywhere; }
+.lg-src { flex: none; width: 5.5em; color: var(--acc); }
+.log-line[data-src="legacy"] .lg-src { color: #c9a227; }
+.log-line[data-src="unsaved"] .lg-src { color: #d77; }
+.lg-actor, .lg-ts { flex: none; }
+.log-bad { color: #e88; }

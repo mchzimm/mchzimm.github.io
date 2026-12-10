@@ -34,8 +34,6 @@ const state = {
   notice: '',
   writing: false,
   logKey: null,       // admin-only key for data/log.bin (memory only)
-  pending: [],        // log entries not yet in the repo; kept across lock so none is lost
-  logSeen: [],        // log entries last written by this session
   auditKey: null,     // HKDF(CEK, 'entityc-audit-v1') for .audit/ (memory only)
 };
 
@@ -143,7 +141,7 @@ function lock(reason = 'user') {
   state.cek = null; state.admin = false; state.slotName = null; state.session = null;
   state.nodes = new Map(); state.root = null;
   state.token = null; state.local = new Map(); state.notice = '';
-  state.logKey = null; state.logSeen = [];
+  state.logKey = null;
   history.replaceState(null, '', location.pathname);
   showLogin();
 }
@@ -234,7 +232,7 @@ async function unlock(pw) {
   slots[i].last_access = now(); // in memory; persisted only when an admin saves
   if (state.admin) {
     state.logKey = await deriveLogKey(ikm);
-    await record('login', ''); // no token yet: buffered
+    record('login', ''); // audit(): queued in memory until a token exists
   }
   adopt(manifest.root);
   state.session = hex(rand(16));
@@ -306,7 +304,6 @@ function adminTools(dir) {
     if (!t) return;
     audit('token supplied', '', 'ok', { reason: 'admin-write' });
     state.token = t; tokenIn.hidden = true; setNotice('');
-    record('token entry', '').then(logResult);
     const a = pending; pending = null; if (a) a();
   });
   nameIn.addEventListener('keydown', (e) => {
@@ -426,9 +423,8 @@ async function runChange(blobs, apply, action, path, meta = {}) {
     for (const [id, bytes] of blobs) state.local.set(id, bytes);
     adopt(manifest.root);
     audit(action === 'mkdir' ? 'create folder' : action, { id: meta.id, name: meta.name, path }, 'ok', { size: meta.size, mime: meta.mime });
-    const logged = await record(action, path, user);
     auditFlush();
-    setNotice('committed; deploying, reload in a minute' + (logged ? '' : '; log write failed'));
+    setNotice('committed; deploying, reload in a minute');
     route();
   } catch (err) {
     audit(action === 'mkdir' ? 'create folder' : action, { id: meta.id, name: meta.name, path }, 'error', { reason: String(err.message || err).slice(0, 80), size: meta.size, mime: meta.mime });
@@ -487,9 +483,8 @@ async function runDelete(id) {
     adopt(manifest.root);
     if (removed) audit(action, dtgt, 'ok', { size: dnode?.size, mime: dnode?.mime });
     else audit(action, dtgt, 'denied', { reason: 'already-gone' });
-    const logged = removed ? await record(action, path, user) : true;
     auditFlush();
-    setNotice(`deleted; ${warn ? `data file not removed (${warn}); ` : ''}deploying, reload in a minute${logged ? '' : '; log write failed'}`);
+    setNotice(`deleted; ${warn ? `data file not removed (${warn}); ` : ''}deploying, reload in a minute`);
     route();
   } catch (err) {
     audit(action, dtgt, 'error', { reason: String(err.message || err).slice(0, 80) });
@@ -499,8 +494,8 @@ async function runDelete(id) {
 }
 
 // ---------- activity log ----------
-// data/log.bin = IV || ciphertext || tag, AAD "log", sealed with the admin-only log key (not the CEK).
-// Only a session holding the GitHub token can write it; until then entries wait in state.pending.
+// Legacy data/log.bin = IV || ciphertext || tag, AAD "log", sealed with the admin-only log key (not the CEK).
+// Read-only now (written once by first-run setup); new events live in .audit/.
 let writeChain = Promise.resolve();
 // One writer to the branch at a time (parallel commits conflict). Resolves to an idempotent release().
 function acquire() {
@@ -517,59 +512,57 @@ function pathOf(id, name) {
   return '/' + parts.join('/');
 }
 
+// Only used for the first-run setup seal of data/log.bin (see setup). All runtime events go through audit().
 const logEntry = (action, input, user) => ({ id: hex(rand(8)), a: action, i: input, u: user, t: now() });
-function addEntry(action, input, user = state.slotName) {
-  state.pending.push(logEntry(action, input, user));
-}
-// Resolves false only if a write was attempted and failed (the entries stay pending).
-function record(action, input, user) {
-  addEntry(action, input, user);
-  return flushLog();
-}
-function logResult(ok) {
-  if (ok) return;
-  // appended, so a late failure never hides the result of the action itself
-  if (!state.notice.includes('log write failed')) setNotice((state.notice ? state.notice + '; ' : '') + 'log write failed');
-  const e = document.querySelector('.log-err');
-  if (e) e.textContent = 'log write failed';
+// Legacy name kept for call sites: routes to audit() (sealed .audit/ batches). Never writes data/log.bin.
+function record(action, input) {
+  audit(action, input ? { name: String(input), path: String(input) } : null);
+  return Promise.resolve(true);
 }
 
-// union by entry id (so a retried write never duplicates), oldest first
-function mergeLog(...lists) {
-  const m = new Map();
-  for (const l of lists) for (const e of l) m.set(e.id, e);
-  return [...m.values()].sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
-}
 const openLogBytes = async (key, raw) => JSON.parse(dec.decode(await openBytes(key, raw, 'log'))).entries;
 const sealLog = (key, entries) => sealBytes(key, enc.encode(JSON.stringify({ format: 'EntityC-log-1', entries })), 'log');
 
-async function readRepoLog(key) {
-  const g = await ghReq('GET', 'data/log.bin', null, 'application/vnd.github.object+json');
-  if (g.status === 404) return { sha: undefined, entries: [] };
-  if (!g.ok) throw new Error(`log read failed (HTTP ${g.status})`);
-  const { sha } = await g.json();
-  return { sha, entries: await openLogBytes(key, await ghBlob(sha)) }; // undecryptable: throw, never overwrite
+// Read path for the legacy data/log.bin (never written after setup). Missing file (404) = no entries.
+async function readLegacyLog(key) {
+  const r = await fetchFresh('data/log.bin');
+  if (r.status === 404) return [];
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return openLogBytes(key, new Uint8Array(await r.arrayBuffer()));
 }
-
-async function flushLog() {
-  if (!state.token || !state.logKey) return true; // buffered
-  const release = await acquire();
-  try {
-    const key = state.logKey, batch = state.pending.slice();
-    if (!key || !state.token || !batch.length) return true;
-    for (let attempt = 0; ; attempt++) {
-      const { sha, entries } = await readRepoLog(key);
-      const merged = mergeLog(entries, batch);
-      const p = await ghReq('PUT', 'data/log.bin', { content: b64(await sealLog(key, merged)), sha });
-      if (p.ok) {
-        state.pending = state.pending.filter((e) => !batch.includes(e));
-        if (state.logKey === key) state.logSeen = merged;
-        return true;
-      }
-      if ((p.status === 409 || p.status === 422) && attempt < 2) continue;
-      return false;
-    }
-  } catch { return false; } finally { release(); }
+// A sealed .audit/ file (token: GitHub API, else the Pages copy). null if missing.
+async function readAuditFile(path, key, aad) {
+  let raw;
+  if (state.token) {
+    const g = await ghReq('GET', path, null, 'application/vnd.github.object+json');
+    if (g.status === 404) return null;
+    if (!g.ok) throw new Error('HTTP ' + g.status);
+    raw = await ghBlob((await g.json()).sha);
+  } else {
+    const r = await fetchFresh(path);
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    raw = new Uint8Array(await r.arrayBuffer());
+  }
+  return JSON.parse(dec.decode(await openBytes(key, raw, aad)));
+}
+// Rows for the admin panel from .audit/. A bad batch gives one error row, never an exception.
+async function readAuditRows(key) {
+  const rows = [], idx = await readAuditFile(`${AUDIT_DIR}/index.bin`, key, 'audit-index');
+  if (!idx) return rows;
+  for (const b of idx.batches || []) {
+    try {
+      const d = await readAuditFile(`${AUDIT_DIR}/${b.name}.bin`, key, 'audit:' + b.name);
+      if (!d) throw new Error('missing');
+      for (const s of d.entries) rows.push({ ...auditToRow(s), h: null, hs: s });
+    } catch (err) { rows.push({ src: 'audit', error: true, ts: b.ts || '', actor: '', action: 'unreadable batch', target: b.name, result: 'error', msg: String(err.message || err).slice(0, 40) }); }
+  }
+  return rows;
+}
+function auditToRow(s, unsaved) {
+  const e = JSON.parse(s), t = e.target;
+  return { src: unsaved ? 'unsaved' : 'audit', ts: e.ts_utc, seq: e.seq, actor: e.actor || '', action: e.action,
+    target: typeof t === 'string' ? t : t ? (t.path || t.name || '') : '', result: e.result };
 }
 
 async function openLog() {
@@ -584,22 +577,34 @@ async function openLog() {
     el('button', { class: 'close', title: 'close', onclick: close }, 'x'),
     el('p', { class: 'muted' }, 'Viewer (non-admin) activity cannot be recorded without a server.'),
     status, lines));
-  const render = (repo) => lines.replaceChildren(...mergeLog(repo, state.logSeen, state.pending).reverse()
-    .map((e) => el('div', { class: 'log-line' }, `${e.a} [${e.i}] : ${e.u} : ${fmtTime(e.t)}`)));
+  const queued = () => [...auditState.queue, ...(auditState.inflight ? auditState.inflight.entries : [])].filter((x) => !x.meta)
+    .map((x) => ({ ...auditToRow(x.s, true), hs: x.s }));
+  // time order, newest first; the textContent of a row stays plain text (no markup from entries)
+  const render = (repo) => {
+    const seen = new Set(repo.filter((r) => r.hs).map((r) => r.hs));
+    const all = [...repo, ...queued().filter((r) => !seen.has(r.hs))]
+      .map((r, n) => ({ r, n, ms: Date.parse(r.ts) || 0 })).sort((a, b) => b.ms - a.ms || b.n - a.n).map((x) => x.r);
+    lines.replaceChildren(...all.map((e) => {
+      const d = new Date(e.ts), ok = !Number.isNaN(d.getTime());
+      return el('div', { class: 'log-line' + (e.error ? ' log-bad' : ''), 'data-src': e.src, 'data-ts': e.ts },
+        el('span', { class: 'lg-src' }, e.src),
+        el('span', { class: 'lg-ts', title: ok ? d.toISOString().replace('T', ' ').slice(0, 19) + ' UTC' : '' }, ok ? fmtTime(e.ts) : '-'),
+        el('span', { class: 'lg-actor' }, e.actor || '-'), el('span', { class: 'lg-action' }, e.action),
+        el('span', { class: 'lg-target' }, e.target ? `[${e.target}]` : '[]'), el('span', { class: 'lg-result' }, e.error ? `error (${e.msg})` : e.result));
+    }));
+  };
   document.addEventListener('keydown', onKey, true);
   document.body.append(root);
   render([]);
-  try {
-    let repo = [];
-    if (state.token) repo = (await readRepoLog(key)).entries;
-    else { // Pages copy: may lag behind the repo
-      const r = await fetchFresh('data/log.bin');
-      if (r.ok) repo = await openLogBytes(key, new Uint8Array(await r.arrayBuffer()));
-      else if (r.status !== 404) throw new Error('HTTP ' + r.status);
-    }
-    render(repo);
-    root.dataset.loaded = '1';
-  } catch { status.textContent = 'log read failed'; root.dataset.loaded = '1'; }
+  const errs = [];
+  let rows = [];
+  try { // legacy log.bin: read only; missing is fine
+    rows.push(...(await readLegacyLog(key)).map((e) => ({ src: 'legacy', ts: e.t, actor: e.u || '', action: e.a, target: e.i || '', result: '-' })));
+  } catch { errs.push('legacy log read failed'); }
+  try { rows.push(...await readAuditRows(state.auditKey)); } catch { errs.push('audit log read failed'); }
+  render(rows);
+  status.textContent = errs.join('; ');
+  root.dataset.loaded = '1';
 }
 
 // ---------- audit log (.audit/) ----------
@@ -1118,24 +1123,23 @@ async function openPasswords() {
     el('button', { class: 'close', title: 'close', onclick: close }, 'x'),
     el('div', { class: 'pw-top' },
       el('button', { id: 'pw-add', onclick: () => { form.hidden = !form.hidden; if (!form.hidden) name.focus(); } }, 'add'),
-      el('button', { id: 'pw-save', onclick: () => { download('keyslots.json', enc.encode(keyslotsJson()), 'application/json'); state.dirty = false; refresh(); audit('keyslots download', 'keyslots.json'); record('keyslots download', 'keyslots.json').then(logResult); } }, 'save keyslots.json'),
+      el('button', { id: 'pw-save', onclick: () => { download('keyslots.json', enc.encode(keyslotsJson()), 'application/json'); state.dirty = false; refresh(); audit('keyslots download', 'keyslots.json'); } }, 'save keyslots.json'),
       saveState, logErr),
     el('p', { class: 'muted' }, 'Deleting a password does not revoke anyone who already has the content key.'),
     el('div', { class: 'pw-body' }, lines, form),
     ghPanel(async () => { state.dirty = false; setTimeout(refresh); return [{ path: 'keyslots.json', bytes: enc.encode(keyslotsJson()) }]; }, 'EntityC: update keyslots', (tok, t) => {
       if (!state.admin) return;
       // a token that just wrote this folder also serves the other admin writes (memory only)
-      if (t.repo === GH_REPO && t.branch === GH_BRANCH && t.dir === GH_DIR) { audit('token supplied', '', 'ok', { reason: 'keyslots-commit' }); state.token = tok; addEntry('token entry', ''); }
+      if (t.repo === GH_REPO && t.branch === GH_BRANCH && t.dir === GH_DIR) { audit('token supplied', '', 'ok', { reason: 'keyslots-commit' }); state.token = tok; }
       audit('keyslots commit', 'keyslots.json');
       auditFlush();
-      record('keyslots commit', 'keyslots.json').then(logResult);
     })));
   async function refresh() {
     const slots = state.doc.slots;
     const rows = await Promise.all(slots.map(async (s) => el('div', { class: 'pw-line' },
       el('button', { class: 'pw-del', title: 'delete', onclick: () => {
         if (s.admin && slots.filter((x) => x.admin).length === 1) { audit('account delete', s.name, 'denied', { reason: 'last-admin' }); msg.textContent = 'cannot delete the last admin'; form.hidden = false; return; }
-        slots.splice(slots.indexOf(s), 1); state.dirty = true; refresh(); audit('account delete', s.name); record('account delete', s.name).then(logResult);
+        slots.splice(slots.indexOf(s), 1); state.dirty = true; refresh(); audit('account delete', s.name);
       } }, '-'),
       el('span', { class: 'pw-text' }, `${s.name} : ${await fingerprint(s)} : ${fmtTime(s.created)} : ${fmtTime(s.last_access)}`))));
     lines.replaceChildren(...rows);
@@ -1153,7 +1157,6 @@ async function openPasswords() {
       state.doc.slots.push(await makeSlot(n, p, state.cek, false));
       name.value = ''; state.dirty = true; await refresh();
       audit('account create', n);
-      record('account create', n).then(logResult);
     } finally { create.disabled = false; busy(false); }
   });
   document.addEventListener('keydown', onKey, true);
