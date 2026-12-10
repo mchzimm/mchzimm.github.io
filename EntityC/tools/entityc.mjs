@@ -9,14 +9,15 @@
 //   node tools/entityc.mjs mkdir <vault folder path>
 //   node tools/entityc.mjs rm <vault path>            (file or empty folder; deletes its blob)
 //   node tools/entityc.mjs cat <vault file path>      (writes DECRYPTED bytes to stdout)
+//   node tools/entityc.mjs audit [print|verify]       (decrypt .audit/, print entries, verify the hash chains; exit 1 on FAIL)
 // Then commit the data/ changes (keyslots.json is not modified). Plaintext is never written to the EntityC folder.
 //
 // Format (shared with app.js): keyslots.json slots wrap the 256-bit content key (CEK) with
 // AES-256-GCM under PBKDF2-SHA256(password, salt, iterations); AAD "EntityC-slot:<name>".
 // data/manifest.bin and data/<blob>.bin = IV(12) || ciphertext || tag(16), AAD "manifest" / "blob:<id>".
 
-import { pbkdf2Sync, createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
-import { readFileSync, writeFileSync, unlinkSync, existsSync, renameSync } from 'node:fs';
+import { pbkdf2Sync, createCipheriv, createDecipheriv, randomBytes, hkdfSync, createHash } from 'node:crypto';
+import { readFileSync, writeFileSync, unlinkSync, existsSync, renameSync, readdirSync } from 'node:fs';
 import { basename, dirname, join, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,7 +30,7 @@ const MIMES = { '.md': 'text/markdown', '.markdown': 'text/markdown', '.pdf': 'a
 
 function die(msg) { process.stderr.write(msg + '\n'); process.exit(1); }
 if (!cmd || cmd === '-h' || cmd === '--help') {
-  process.stdout.write(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 15).map((l) => l.replace(/^\/\/ ?/, '')).join('\n') + '\n');
+  process.stdout.write(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 16).map((l) => l.replace(/^\/\/ ?/, '')).join('\n') + '\n');
   process.exit(cmd ? 0 : 1);
 }
 
@@ -151,4 +152,53 @@ if (cmd === 'ls') {
   const n = findPath(root, rest[0] || '');
   if (!n || n.type !== 'file') die('not a file');
   process.stdout.write(gcmOpen(cek, readFileSync(join(dir, 'data', n.blob + '.bin')), 'blob:' + n.blob));
+} else if (cmd === 'audit') {
+  // .audit/index.bin + .audit/<32 hex>.bin, key = HKDF-SHA256(CEK, salt empty, info 'entityc-audit-v1'); AAD 'audit-index' / 'audit:<name>'.
+  const sub = rest[0] || 'verify';
+  if (sub !== 'print' && sub !== 'verify') die('audit [print|verify]');
+  const key = Buffer.from(hkdfSync('sha256', cek, Buffer.alloc(0), 'entityc-audit-v1', 32));
+  const ad = join(dir, '.audit');
+  const fails = [], warns = [];
+  const fail = (m) => fails.push(m);
+  let idx = { batches: [] };
+  if (existsSync(join(ad, 'index.bin'))) { try { idx = JSON.parse(gcmOpen(key, readFileSync(join(ad, 'index.bin')), 'audit-index').toString('utf8')); } catch { fail('index: cannot decrypt (tampered or wrong key)'); } }
+  else warns.push('no index.bin');
+  const names = existsSync(ad) ? readdirSync(ad).filter((f) => /^[0-9a-f]{32}\.bin$/.test(f)).map((f) => f.slice(0, -4)) : [];
+  const indexed = new Set(idx.batches.map((b) => b.name));
+  for (const b of idx.batches) if (!names.includes(b.name)) fail(`batch ${b.name}: blob missing`);
+  for (const n of names) if (!indexed.has(n)) warns.push(`blob ${n} not in index (orphan; still checked)`);
+  const sessions = new Map(); // session -> Map(seq -> {s, h})
+  for (const n of names) {
+    const raw = readFileSync(join(ad, n + '.bin'));
+    const meta = idx.batches.find((b) => b.name === n);
+    if (meta && createHash('sha256').update(raw).digest('hex') !== meta.sha) fail(`blob ${n}: bytes differ from index`);
+    let entries;
+    try { entries = JSON.parse(gcmOpen(key, raw, 'audit:' + n).toString('utf8')).entries; } catch { fail(`blob ${n}: cannot decrypt (tampered)`); continue; }
+    for (const s of entries) {
+      const e = JSON.parse(s), h = createHash('sha256').update(s).digest('hex');
+      if (!sessions.has(e.session_id)) sessions.set(e.session_id, new Map());
+      const m = sessions.get(e.session_id);
+      if (m.has(e.seq) && m.get(e.seq).s !== s) fail(`session ${e.session_id} seq ${e.seq}: conflicting duplicate`);
+      m.set(e.seq, { s, h, e });
+    }
+    if (meta) { const last = entries.length ? createHash('sha256').update(entries.at(-1)).digest('hex') : ''; if (entries.length !== meta.n || last !== meta.h) fail(`blob ${n}: entry count/last hash differ from index`); }
+  }
+  const all = [];
+  let total = 0;
+  for (const [sid, m] of sessions) {
+    let prev = '0'.repeat(64), want = 0;
+    for (const seq of [...m.keys()].sort((a, b) => a - b)) {
+      const { e, h } = m.get(seq);
+      if (seq !== want) fail(`session ${sid}: gap, expected seq ${want} got ${seq}`);
+      if (e.prev_hash !== prev) fail(`session ${sid} seq ${seq}: prev_hash does not match previous entry`);
+      prev = h; want = seq + 1; total++; all.push(e);
+    }
+  }
+  if (sub === 'print') {
+    all.sort((a, b) => (a.ts_utc < b.ts_utc ? -1 : a.ts_utc > b.ts_utc ? 1 : a.seq - b.seq));
+    for (const e of all) process.stdout.write(`${e.ts_utc} ${e.session_id} #${e.seq} ${e.actor ?? '-'} ${e.action} ${e.target ? (e.target.path || e.target.name || JSON.stringify(e.target)) : '-'} ${e.result}${e.reason ? ':' + e.reason : ''}${e.size != null ? ' ' + e.size + 'B' : ''}\n`);
+  }
+  for (const w of warns) process.stderr.write('warn: ' + w + '\n');
+  if (fails.length) { for (const f of fails) process.stderr.write('FAIL: ' + f + '\n'); process.stdout.write(`audit verify FAIL: ${fails.length} problem(s), ${total} entries read\n`); process.exit(1); }
+  process.stdout.write(`audit verify OK: ${total} entries, ${sessions.size} session(s), ${names.length} batch blob(s)\n`);
 } else die('unknown command: ' + cmd);

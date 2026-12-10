@@ -51,3 +51,5 @@ input:focus, button:focus-visible { outline: 1px solid var(--acc); }
 .dlbox p { margin: 0; }
 .dlbox input { width: 100%; }
 .dlbox .err:empty { display: none; }
+.audit { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 16px 0 0; font-size: 12px; }
+.audit .gh-token { width: min(360px, 90vw); }

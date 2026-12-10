@@ -36,6 +36,7 @@ const state = {
   logKey: null,       // admin-only key for data/log.bin (memory only)
   pending: [],        // log entries not yet in the repo; kept across lock so none is lost
   logSeen: [],        // log entries last written by this session
+  auditKey: null,     // HKDF(CEK, 'entityc-audit-v1') for .audit/ (memory only)
 };
 
 // ---------- helpers ----------
@@ -134,8 +135,11 @@ function go(p, f) {
   location.hash = q.toString();
 }
 
-function lock() {
+function lock(reason = 'user') {
   closeViewer();
+  audit('lock', '', 'ok', { reason });
+  auditFlush(); // best effort: captures key and token now, they are cleared below
+  state.auditKey = null; auditState.lastDir = null;
   state.cek = null; state.admin = false; state.slotName = null; state.session = null;
   state.nodes = new Map(); state.root = null;
   state.token = null; state.local = new Map(); state.notice = '';
@@ -148,10 +152,11 @@ async function route() {
   if (!state.doc) return;
   if (!state.cek) { if (state.doc.slots.length) showLogin(); return; }
   const h = parseHash();
-  if (h.s !== state.session) { lock(); return; }
+  if (h.s !== state.session) { lock('session-mismatch'); return; }
   let dir = state.nodes.get(h.p);
   if (!dir || dir.type !== 'dir') dir = state.root;
   renderDir(dir);
+  if (auditState.lastDir !== dir.id) { auditState.lastDir = dir.id; audit('folder open', tgt(dir)); }
   const f = h.f && state.nodes.get(h.f);
   if (f && f.type === 'file') { if (!state.viewer || state.viewer.id !== f.id) openViewer(f, dir); }
   else closeViewer();
@@ -171,6 +176,7 @@ async function boot() {
   }
   if (!r.ok) { app.replaceChildren(el('p', { class: 'muted' }, `unavailable (HTTP ${r.status})`)); return; }
   state.doc = await r.json();
+  audit('page load');
   if (!Array.isArray(state.doc.slots) || state.doc.slots.length === 0) { state.doc = { slots: [] }; showSetup(); return; }
   for (const s of state.doc.slots) s.last_access = s.last_access || '-';
   showLogin();
@@ -207,7 +213,7 @@ async function unlock(pw) {
   const slots = state.doc.slots;
   const results = await Promise.allSettled(slots.map((s) => unwrapSlot(s, pw)));
   const i = results.findIndex((r) => r.status === 'fulfilled');
-  if (i < 0) return false;
+  if (i < 0) { auditState.fails++; audit('unlock failure', '', 'denied', { reason: 'bad-password', count: auditState.fails }); return false; }
   const { cek, ikm } = results[i].value;
   let manifest;
   try {
@@ -215,12 +221,16 @@ async function unlock(pw) {
     if (!r.ok) throw new Error('manifest HTTP ' + r.status);
     manifest = JSON.parse(dec.decode(await openBytes(cek, new Uint8Array(await r.arrayBuffer()), 'manifest')));
   } catch (err) {
+    audit('unlock failure', '', 'error', { reason: 'manifest-unavailable' });
     app.replaceChildren(el('p', { class: 'muted' }, 'content not published yet'));
     return false;
   }
   state.cek = cek;
   state.slotName = slots[i].name;
   state.admin = !!slots[i].admin;
+  state.auditKey = await deriveAuditKey(cek);
+  audit('unlock', '', 'ok', { reason: `slot ${slots[i].name}` });
+  auditState.fails = 0;
   slots[i].last_access = now(); // in memory; persisted only when an admin saves
   if (state.admin) {
     state.logKey = await deriveLogKey(ikm);
@@ -247,14 +257,14 @@ function renderDir(dir) {
     state.admin ? el('button', { id: 'btn-passwords', onclick: openPasswords }, 'passwords') : null,
     state.admin ? el('button', { id: 'btn-log', onclick: openLog }, 'log') : null,
     ...(adm ? adm.buttons : []),
-    el('button', { id: 'btn-lock', onclick: lock }, 'lock'),
+    el('button', { id: 'btn-lock', onclick: () => lock('user') }, 'lock'),
     el('nav', { class: 'crumbs' }, ...crumbs.flatMap((n, i) => [
       i ? el('span', {}, '/') : null,
-      el('button', { class: 'crumb', onclick: () => go(n.id) }, n.parent ? n.name : 'EntityC'),
+      el('button', { class: 'crumb', onclick: () => { audit('breadcrumb nav', tgt(n)); go(n.id); } }, n.parent ? n.name : 'EntityC'),
     ])));
   const kids = [...(dir.children || [])].sort((a, b) => (a.type === b.type ? a.name.localeCompare(b.name) : a.type === 'dir' ? -1 : 1));
   const list = el('ul', { class: 'list' },
-    dir.parent ? el('li', {}, el('button', { class: 'entry dir up', onclick: () => go(dir.parent) }, '..')) : null,
+    dir.parent ? el('li', {}, el('button', { class: 'entry dir up', onclick: () => { audit('navigate up', tgt(dir)); go(dir.parent); } }, '..')) : null,
     // the row opens the item (a click on .entry bubbles up to it); the delete button stops there
     ...kids.map((n) => el('li', { class: 'row', onclick: () => (n.type === 'dir' ? go(n.id) : go(dir.id, n.id)) },
       n.type === 'dir' ? null : el('button', { class: 'dl', 'data-id': n.id, title: 'download', onclick: (e) => { e.stopPropagation(); askDownload(n, e.currentTarget); } }, 'download'),
@@ -264,7 +274,7 @@ function renderDir(dir) {
         adm.need(() => runDelete(n.id));
       } }, 'delete') : null)));
   if (!kids.length) list.append(el('li', { class: 'muted' }, '(empty)'));
-  app.replaceChildren(bar, ...(adm ? [adm.row] : []), list);
+  app.replaceChildren(bar, ...(adm ? [adm.row] : []), list, auditRow());
 }
 
 // ---------- admin: create folder, upload, delete ----------
@@ -294,6 +304,7 @@ function adminTools(dir) {
     e.preventDefault();
     const t = tokenIn.value.trim(); tokenIn.value = '';
     if (!t) return;
+    audit('token supplied', '', 'ok', { reason: 'admin-write' });
     state.token = t; tokenIn.hidden = true; setNotice('');
     record('token entry', '').then(logResult);
     const a = pending; pending = null; if (a) a();
@@ -303,23 +314,24 @@ function adminTools(dir) {
     if (e.key !== 'Enter') return;
     e.preventDefault();
     const n = nameIn.value.trim();
-    if (!validName(n)) { setNotice('folder name: not empty, no "/", not "." or ".."'); return; }
-    if (hasName(dir, n)) { setNotice('name exists in this folder'); return; }
+    if (!validName(n)) { audit('create folder', tgt(dir), 'denied', { reason: 'invalid-name' }); setNotice('folder name: not empty, no "/", not "." or ".."'); return; }
+    if (hasName(dir, n)) { audit('create folder', { ...tgt(dir), name: n, path: pathOf(dir.id, n) }, 'denied', { reason: 'name-exists' }); setNotice('name exists in this folder'); return; }
     nameIn.value = ''; nameIn.hidden = true;
     const node = { id: hex(rand(8)), type: 'dir', name: n, children: [] };
-    runChange([], (root) => addChild(root, dir.id, node), 'mkdir', pathOf(dir.id, n));
+    runChange([], (root) => addChild(root, dir.id, node), 'mkdir', pathOf(dir.id, n), { name: n, id: node.id });
   });
   fileIn.addEventListener('change', async () => {
     const f = fileIn.files[0];
     fileIn.value = '';
     if (!f) return;
-    if (!state.token) { setNotice('GitHub token needed'); return; }
+    const dn = (reason, mime) => audit('upload', { name: f.name, path: pathOf(dir.id, f.name) }, 'denied', { reason, size: f.size, mime: mime || f.type || null });
+    if (!state.token) { dn('no-token'); setNotice('GitHub token needed'); return; }
     const ext = f.name.includes('.') ? f.name.split('.').pop().toLowerCase() : '';
     const mime = UPLOAD_MIMES[ext];
-    if (!mime) { setNotice('only .pdf .md .markdown .html .htm'); return; }
-    if (!validName(f.name)) { setNotice('invalid file name'); return; }
-    if (f.size > MAX_UPLOAD) { setNotice(`file too large: ${f.size} bytes, limit ${MAX_UPLOAD} bytes (GitHub API 100 MB incl. base64)`); return; }
-    if (hasName(dir, f.name)) { setNotice('name exists in this folder'); return; }
+    if (!mime) { dn('bad-type'); setNotice('only .pdf .md .markdown .html .htm'); return; }
+    if (!validName(f.name)) { dn('invalid-name', mime); setNotice('invalid file name'); return; }
+    if (f.size > MAX_UPLOAD) { dn('too-large', mime); setNotice(`file too large: ${f.size} bytes, limit ${MAX_UPLOAD} bytes (GitHub API 100 MB incl. base64)`); return; }
+    if (hasName(dir, f.name)) { dn('name-exists', mime); setNotice('name exists in this folder'); return; }
     let blobs = [];
     const blob = hex(rand(16));
     const node = { id: hex(rand(8)), type: 'file', name: f.name, mime, size: f.size, blob };
@@ -328,8 +340,8 @@ function adminTools(dir) {
       node.size = bytes.length;
       blobs = [[blob, await sealBytes(state.cek, bytes, 'blob:' + blob)]];
       bytes.fill(0);
-    } catch { setNotice('cannot read file'); return; }
-    runChange(blobs, (root) => addChild(root, dir.id, node), 'upload', pathOf(dir.id, f.name));
+    } catch { dn('read-error', mime); setNotice('cannot read file'); return; }
+    runChange(blobs, (root) => addChild(root, dir.id, node), 'upload', pathOf(dir.id, f.name), { name: f.name, id: node.id, size: node.size, mime });
   });
   const buttons = [
     el('button', { id: 'btn-mkdir', onclick: () => need(() => { nameIn.hidden = false; nameIn.focus(); }) }, 'create folder'),
@@ -348,8 +360,8 @@ function addChild(root, dirId, node) {
 }
 
 // GitHub Contents API. Paths and commit messages carry only random ids, never file or folder names.
-function ghReq(method, path, body, accept = 'application/vnd.github+json') {
-  const headers = { Authorization: `Bearer ${state.token}`, Accept: accept, 'X-GitHub-Api-Version': '2022-11-28' };
+function ghReq(method, path, body, accept = 'application/vnd.github+json', token = state.token) {
+  const headers = { Authorization: `Bearer ${token}`, Accept: accept, 'X-GitHub-Api-Version': '2022-11-28' };
   let url = `https://api.github.com/repos/${GH_REPO}/contents/${GH_DIR}/${path}`;
   const opt = { method, headers, cache: 'no-store', credentials: 'omit' };
   if (method === 'GET') url += `?ref=${GH_BRANCH}`;
@@ -366,9 +378,9 @@ async function putBlobs(blobs) {
 
 // Exact bytes of a git blob. The contents API can return transcoded bytes for binary files
 // (not the stored blob), so it is only ever used for the sha.
-async function ghBlob(sha) {
+async function ghBlob(sha, token = state.token) {
   const r = await fetch(`https://api.github.com/repos/${GH_REPO}/git/blobs/${sha}`, {
-    headers: { Authorization: `Bearer ${state.token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
     cache: 'no-store', credentials: 'omit' });
   if (!r.ok) throw new Error(`manifest read failed (HTTP ${r.status})`);
   const j = await r.json();
@@ -393,13 +405,14 @@ async function putManifest(apply) {
     if (apply(manifest.root) === false) return manifest;
     const sealed = await sealBytes(state.cek, enc.encode(JSON.stringify(manifest)), 'manifest');
     const p = await ghReq('PUT', 'data/manifest.bin', { content: b64(sealed), sha }).catch(step('write'));
-    if (p.ok) return manifest;
+    if (p.ok) { audit('manifest write', 'manifest', 'ok', { size: sealed.length }); return manifest; }
     if (p.status === 409 && attempt < 1) continue;
+    audit('manifest write', 'manifest', 'error', { reason: `http-${p.status}` });
     throw new Error(`manifest write failed (HTTP ${p.status})`);
   }
 }
 
-async function runChange(blobs, apply, action, path) {
+async function runChange(blobs, apply, action, path, meta = {}) {
   if (state.writing) return;
   state.writing = true; busy(true);
   setNotice('committing');
@@ -412,10 +425,14 @@ async function runChange(blobs, apply, action, path) {
     release();
     for (const [id, bytes] of blobs) state.local.set(id, bytes);
     adopt(manifest.root);
+    audit(action === 'mkdir' ? 'create folder' : action, { id: meta.id, name: meta.name, path }, 'ok', { size: meta.size, mime: meta.mime });
     const logged = await record(action, path, user);
+    auditFlush();
     setNotice('committed; deploying, reload in a minute' + (logged ? '' : '; log write failed'));
     route();
   } catch (err) {
+    audit(action === 'mkdir' ? 'create folder' : action, { id: meta.id, name: meta.name, path }, 'error', { reason: String(err.message || err).slice(0, 80), size: meta.size, mime: meta.mime });
+    auditFlush();
     setNotice('failed: ' + (err.message || err));
   } finally { release(); state.writing = false; busy(false); }
 }
@@ -451,6 +468,7 @@ async function runDelete(id) {
   const user = state.slotName;
   const action = state.nodes.get(id)?.type === 'dir' ? 'delete folder' : 'delete file';
   const path = pathOf(id); // before the node is gone
+  const dnode = state.nodes.get(id), dtgt = { id, name: dnode?.name, path };
   const release = await acquire();
   try {
     let blob = null; // set only if this run removed a file from the fresh manifest
@@ -467,10 +485,15 @@ async function runDelete(id) {
     release();
     state.local.delete(state.nodes.get(id)?.blob);
     adopt(manifest.root);
+    if (removed) audit(action, dtgt, 'ok', { size: dnode?.size, mime: dnode?.mime });
+    else audit(action, dtgt, 'denied', { reason: 'already-gone' });
     const logged = removed ? await record(action, path, user) : true;
+    auditFlush();
     setNotice(`deleted; ${warn ? `data file not removed (${warn}); ` : ''}deploying, reload in a minute${logged ? '' : '; log write failed'}`);
     route();
   } catch (err) {
+    audit(action, dtgt, 'error', { reason: String(err.message || err).slice(0, 80) });
+    auditFlush();
     setNotice('failed: ' + (err.message || err));
   } finally { release(); state.writing = false; busy(false); }
 }
@@ -551,6 +574,7 @@ async function flushLog() {
 
 async function openLog() {
   if (!state.admin || document.getElementById('log-overlay')) return;
+  audit('log open');
   const key = state.logKey;
   const lines = el('div', { class: 'log-lines' });
   const status = el('div', { class: 'err log-err' });
@@ -578,11 +602,159 @@ async function openLog() {
   } catch { status.textContent = 'log read failed'; root.dataset.loaded = '1'; }
 }
 
+// ---------- audit log (.audit/) ----------
+// Every action is recorded as a JSON entry in memory. Entries are hash-chained per page session
+// (prev_hash = SHA-256 of the previous entry string), then sealed (AES-256-GCM, key = HKDF(CEK,
+// 'entityc-audit-v1')) into one new random-named blob per flush batch plus a small sealed index.
+// The site is static and public: only a session holding a GitHub token can write. Others keep the
+// queue in memory only (lost on tab close). No token, password, key or content is ever logged.
+const AUDIT_DIR = '.audit', APP_VERSION = 'entityc-app-2026-12-10a', AUDIT_FLUSH_MS = 8000, AUDIT_RETRY_MS = 60000;
+const ZERO_HASH = '0'.repeat(64);
+const auditState = { sid: hex(rand(8)), seq: 0, last: ZERO_HASH, chain: Promise.resolve(), queue: [], inflight: null,
+  flushing: null, timer: 0, retry: 0, fails: 0, lastErr: '', lastDir: null };
+
+const sha256hex = async (v) => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', typeof v === 'string' ? enc.encode(v) : v)));
+async function deriveAuditKey(cek) {
+  const raw = new Uint8Array(await crypto.subtle.exportKey('raw', cek));
+  const ikm = await crypto.subtle.importKey('raw', raw, 'HKDF', false, ['deriveKey']);
+  raw.fill(0);
+  return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: enc.encode('entityc-audit-v1') },
+    ikm, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+const auditSeal = (key, bytes, aad) => sealBytes(key, bytes, aad);
+const sealBatch = (key, bytes, aad) => sealBytes(key, bytes, aad);
+const tgt = (n) => (n ? { id: n.id, name: n.parent ? n.name : '', path: pathOf(n.id) } : null);
+
+// audit(action, target, result, extra): never throws, never blocks.
+function audit(action, target = null, result = 'ok', extra = {}) {
+  try {
+    const A = auditState, t = new Date();
+    const h = parseHash();
+    const e = {
+      ts_utc: t.toISOString(), client_ts_offset_min: t.getTimezoneOffset(),
+      tz: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+      session_id: A.sid, seq: A.seq++, prev_hash: '',
+      actor: state.slotName || null, action,
+      target: target || null, result, reason: extra.reason || null,
+      size: extra.size ?? null, mime: extra.mime ?? null, count: extra.count ?? null,
+      user_agent: navigator.userAgent, language: navigator.language,
+      screen: `${screen.width}x${screen.height}`, viewport: `${innerWidth}x${innerHeight}`,
+      page: location.pathname + '#' + new URLSearchParams([['p', h.p || ''], ['f', h.f || '']].filter((x) => x[1])).toString(),
+      app: APP_VERSION, flush_token_holder: !!state.token, admin: state.admin,
+    };
+    const meta = action === 'audit flush';
+    A.chain = A.chain.then(async () => {
+      e.prev_hash = A.last;
+      const s = JSON.stringify(e);
+      A.last = await sha256hex(s);
+      A.queue.push({ s, h: A.last, seq: e.seq, meta });
+    }).catch(() => {});
+    if (!meta) auditSchedule();
+    auditStatus();
+  } catch { /* logging must never break the app */ }
+}
+function auditSchedule() {
+  const A = auditState;
+  if (!state.token || !state.auditKey) return;
+  clearTimeout(A.timer);
+  A.timer = setTimeout(() => { auditFlush(); }, AUDIT_FLUSH_MS);
+}
+const auditPending = () => auditState.queue.filter((e) => !e.meta).length + (auditState.inflight ? auditState.inflight.entries.filter((e) => !e.meta).length : 0);
+function auditStatus() {
+  const st = document.getElementById('audit-status');
+  if (!st) return;
+  const n = auditPending();
+  st.textContent = !state.token
+    ? `audit: ${n} event(s) queued in memory, not saved without a GitHub token (lost when this tab closes)`
+    : auditState.lastErr ? `audit: ${n} unsynced, sync failed (${auditState.lastErr}), retrying`
+    : n ? `audit: ${n} queued` : 'audit: synced';
+}
+
+async function auditFlush(ctx) {
+  const A = auditState;
+  const key = ctx?.key ?? state.auditKey, token = ctx?.token ?? state.token;
+  if (!token || !key) { auditStatus(); return false; }
+  while (A.flushing) await A.flushing;
+  A.flushing = doAuditFlush(key, token);
+  const ok = await A.flushing;
+  A.flushing = null;
+  return ok;
+}
+
+async function doAuditFlush(key, token) {
+  const A = auditState;
+  let batches = 0, total = 0;
+  clearTimeout(A.timer); clearTimeout(A.retry);
+  const release = await acquire();
+  try {
+    await A.chain;
+    while (A.inflight || A.queue.length) {
+      if (!A.inflight) {
+        const entries = A.queue.splice(0), name = hex(rand(16));
+        const bytes = await sealBatch(key, enc.encode(JSON.stringify({ format: 'EntityC-audit-1', entries: entries.map((x) => x.s) })), 'audit:' + name);
+        A.inflight = { name, bytes, entries, meta: { name, session: A.sid, first: entries[0].seq, last: entries.at(-1).seq,
+          n: entries.length, h: entries.at(-1).h, ts: now(), sha: await sha256hex(bytes) } };
+      }
+      const b = A.inflight;
+      const put = await ghReq('PUT', `${AUDIT_DIR}/${b.name}.bin`, { content: b64(b.bytes) }, undefined, token);
+      if (!put.ok && put.status !== 422) throw new Error(`blob http-${put.status}`); // 422: a retry of a write that landed
+      for (let attempt = 0; ; attempt++) {
+        const g = await ghReq('GET', `${AUDIT_DIR}/index.bin`, null, 'application/vnd.github.object+json', token);
+        let sha, idx = { format: 'EntityC-audit-index-1', batches: [] };
+        if (g.status !== 404) {
+          if (!g.ok) throw new Error(`index http-${g.status}`);
+          sha = (await g.json()).sha;
+          idx = JSON.parse(dec.decode(await openBytes(key, await ghBlob(sha, token), 'audit-index'))); // undecryptable: throw, never overwrite
+        }
+        if (!idx.batches.some((x) => x.name === b.name)) idx.batches.push(b.meta);
+        const sealed = await auditSeal(key, enc.encode(JSON.stringify(idx)), 'audit-index');
+        const p = await ghReq('PUT', `${AUDIT_DIR}/index.bin`, sha ? { content: b64(sealed), sha } : { content: b64(sealed) }, undefined, token);
+        if (p.ok) break;
+        if ((p.status === 409 || p.status === 422) && attempt < 2) continue;
+        throw new Error(`index http-${p.status}`);
+      }
+      A.inflight = null; batches++; total += b.meta.n;
+    }
+    A.lastErr = '';
+    if (batches) audit('audit flush', '', 'ok', { count: total });
+    return true;
+  } catch (err) {
+    const why = String(err?.message || err).slice(0, 60);
+    if (A.lastErr !== why) audit('audit flush', '', 'error', { reason: why });
+    A.lastErr = why;
+    A.retry = setTimeout(() => { auditFlush(); }, AUDIT_RETRY_MS);
+    return false;
+  } finally { release(); auditStatus(); }
+}
+
+function auditRow() {
+  const tokenIn = el('input', { type: 'password', id: 'audit-token', class: 'gh-token', placeholder: 'GitHub token to sync the audit log (memory only)', autocomplete: 'off', spellcheck: false, hidden: true });
+  tokenIn.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { tokenIn.value = ''; tokenIn.hidden = true; return; }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const t = tokenIn.value.trim(); tokenIn.value = '';
+    if (!t) return;
+    audit('token supplied', '', 'ok', { reason: 'audit-sync' }); // before the assignment: flush_token_holder = token held at event time
+    state.token = t; tokenIn.hidden = true;
+    auditFlush();
+  });
+  const btn = el('button', { id: 'btn-audit', onclick: () => { if (state.token) auditFlush(); else { tokenIn.hidden = false; tokenIn.focus(); } } }, 'sync audit log');
+  const row = el('div', { class: 'audit' }, btn, tokenIn, el('span', { class: 'muted', id: 'audit-status' }));
+  setTimeout(auditStatus);
+  return row;
+}
+
+window.addEventListener('error', (e) => audit('error', '', 'error', { reason: String(e.message || 'error').slice(0, 80) }));
+window.addEventListener('unhandledrejection', (e) => audit('error', '', 'error', { reason: String(e.reason?.message || e.reason || 'rejection').slice(0, 80) }));
+window.addEventListener('pagehide', () => { audit('page hide'); auditFlush(); });
+
 // ---------- viewer ----------
 function closeViewer() {
   const v = state.viewer;
   if (!v) return;
   state.viewer = null;
+  audit('file view close', tgt(v.file));
   v.unload();
   document.removeEventListener('keydown', v.onKey, true);
   window.removeEventListener('blur', v.hide);
@@ -625,7 +797,8 @@ function openViewer(file, dir) {
   panel.addEventListener('mouseleave', hide);
   window.addEventListener('blur', hide);
   document.addEventListener('keydown', onKey, true);
-  state.viewer = { id: file.id, root, unload, onKey, hide };
+  state.viewer = { id: file.id, file, root, unload, onKey, hide };
+  audit('file view open', tgt(file), 'ok', { size: file.size, mime: file.mime });
   document.body.append(root);
 
   const my = gen;
@@ -685,7 +858,7 @@ function openViewer(file, dir) {
       buffer.fill(0); buffer = null;
       root.dataset.rendered = '1';
     }
-  })().catch(() => { if (my === gen) cover.textContent = 'cannot open file'; });
+  })().catch((err) => { if (my === gen) { cover.textContent = 'cannot open file'; audit('file view open', tgt(file), 'error', { reason: String(err?.message || err).slice(0, 80), size: file.size, mime: file.mime }); } });
 }
 
 // ---------- downloads, zip, GitHub ----------
@@ -695,10 +868,11 @@ const DL_MAX_FAILS = 5, DL_LOCK_MS = 30000;
 let dlFails = 0, dlLockUntil = 0; // memory only
 function askDownload(file, opener) {
   document.getElementById('dl-overlay')?.remove();
+  audit('download overlay open', tgt(file), 'ok', { size: file.size, mime: file.mime });
   let pw = null, working = false;
   const input = el('input', { type: 'password', id: 'dl-pw', autocomplete: 'off', 'aria-label': 'your password', placeholder: 'your password, then Enter' });
   const err = el('p', { class: 'err', id: 'dl-err', role: 'alert' });
-  const cancel = el('button', { id: 'dl-cancel', onclick: () => close() }, 'cancel');
+  const cancel = el('button', { id: 'dl-cancel', onclick: () => close(true) }, 'cancel');
   const box = el('div', { class: 'panel dlbox', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'dl-title' },
     el('h2', { id: 'dl-title' }, 'Download warning'),
     el('p', { id: 'dl-warn' }, 'The downloaded document must be saved, and must reside at all times, in accordance with the requirements defined in any confidentiality / NDA agreements signed between Entity\u2019s CEO and the current user.'),
@@ -706,13 +880,14 @@ function askDownload(file, opener) {
     input, err, cancel);
   const root = el('div', { class: 'overlay', id: 'dl-overlay' }, box);
   const onKey = (e) => {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); return; }
     if (e.key === 'Tab') { // keep focus inside the dialog
       const f = [input, cancel], i = f.indexOf(document.activeElement);
       e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
     }
   };
-  function close() {
+  function close(cancelled) {
+    if (cancelled === true) audit('download cancel', tgt(file));
     input.value = ''; pw = null;
     document.removeEventListener('keydown', onKey, true);
     root.remove();
@@ -723,7 +898,7 @@ function askDownload(file, opener) {
     e.preventDefault();
     if (working || !input.value) return;
     pw = input.value; input.value = ''; err.textContent = '';
-    if (Date.now() < dlLockUntil) { pw = null; err.textContent = `too many wrong tries, wait ${Math.ceil((dlLockUntil - Date.now()) / 1000)} s`; return; }
+    if (Date.now() < dlLockUntil) { pw = null; audit('download attempt', tgt(file), 'denied', { reason: 'lockout' }); err.textContent = `too many wrong tries, wait ${Math.ceil((dlLockUntil - Date.now()) / 1000)} s`; return; }
     working = true; busy(true);
     try {
       const slot = state.doc.slots.find((s) => s.name === state.slotName);
@@ -731,7 +906,8 @@ function askDownload(file, opener) {
       try { await unwrapSlot(slot, pw); ok = true; } catch { ok = false; }
       pw = null;
       if (!ok) {
-        if (++dlFails >= DL_MAX_FAILS) { dlFails = 0; dlLockUntil = Date.now() + DL_LOCK_MS; err.textContent = 'wrong password, too many tries: locked for 30 s'; }
+        audit('wrong password attempt', tgt(file), 'denied', { reason: 'download-gate', count: dlFails + 1 });
+        if (++dlFails >= DL_MAX_FAILS) { dlFails = 0; dlLockUntil = Date.now() + DL_LOCK_MS; audit('lockout start', tgt(file), 'denied', { reason: 'download-gate', count: DL_MAX_FAILS }); err.textContent = 'wrong password, too many tries: locked for 30 s'; }
         else err.textContent = 'wrong password';
         input.focus();
         return;
@@ -745,9 +921,10 @@ function askDownload(file, opener) {
       }
       const plain = await openBytes(state.cek, ct, 'blob:' + file.blob);
       download(file.name, plain, file.mime || 'application/octet-stream');
+      audit('download success', tgt(file), 'ok', { size: plain.length, mime: file.mime });
       setTimeout(() => plain.fill(0), 6000); // after the object URL is revoked
       close();
-    } catch { pw = null; err.textContent = 'cannot download file'; input.focus(); }
+    } catch (e2) { pw = null; audit('download error', tgt(file), 'error', { reason: String(e2?.message || e2).slice(0, 80) }); err.textContent = 'cannot download file'; input.focus(); }
     finally { working = false; busy(false); }
   });
   document.addEventListener('keydown', onKey, true);
@@ -926,6 +1103,7 @@ function showSetup() {
 // ---------- passwords overlay (admin) ----------
 async function openPasswords() {
   if (!state.admin || document.getElementById('pw-overlay')) return;
+  audit('passwords open');
   const lines = el('div', { class: 'pw-lines' });
   const name = el('input', { placeholder: 'name', autocomplete: 'off', id: 'pw-name' });
   const pass = el('input', { type: 'password', placeholder: `password (min ${MIN_PW})`, autocomplete: 'off', id: 'pw-pass' });
@@ -940,22 +1118,24 @@ async function openPasswords() {
     el('button', { class: 'close', title: 'close', onclick: close }, 'x'),
     el('div', { class: 'pw-top' },
       el('button', { id: 'pw-add', onclick: () => { form.hidden = !form.hidden; if (!form.hidden) name.focus(); } }, 'add'),
-      el('button', { id: 'pw-save', onclick: () => { download('keyslots.json', enc.encode(keyslotsJson()), 'application/json'); state.dirty = false; refresh(); record('keyslots download', 'keyslots.json').then(logResult); } }, 'save keyslots.json'),
+      el('button', { id: 'pw-save', onclick: () => { download('keyslots.json', enc.encode(keyslotsJson()), 'application/json'); state.dirty = false; refresh(); audit('keyslots download', 'keyslots.json'); record('keyslots download', 'keyslots.json').then(logResult); } }, 'save keyslots.json'),
       saveState, logErr),
     el('p', { class: 'muted' }, 'Deleting a password does not revoke anyone who already has the content key.'),
     el('div', { class: 'pw-body' }, lines, form),
     ghPanel(async () => { state.dirty = false; setTimeout(refresh); return [{ path: 'keyslots.json', bytes: enc.encode(keyslotsJson()) }]; }, 'EntityC: update keyslots', (tok, t) => {
       if (!state.admin) return;
       // a token that just wrote this folder also serves the other admin writes (memory only)
-      if (t.repo === GH_REPO && t.branch === GH_BRANCH && t.dir === GH_DIR) { state.token = tok; addEntry('token entry', ''); }
+      if (t.repo === GH_REPO && t.branch === GH_BRANCH && t.dir === GH_DIR) { audit('token supplied', '', 'ok', { reason: 'keyslots-commit' }); state.token = tok; addEntry('token entry', ''); }
+      audit('keyslots commit', 'keyslots.json');
+      auditFlush();
       record('keyslots commit', 'keyslots.json').then(logResult);
     })));
   async function refresh() {
     const slots = state.doc.slots;
     const rows = await Promise.all(slots.map(async (s) => el('div', { class: 'pw-line' },
       el('button', { class: 'pw-del', title: 'delete', onclick: () => {
-        if (s.admin && slots.filter((x) => x.admin).length === 1) { msg.textContent = 'cannot delete the last admin'; form.hidden = false; return; }
-        slots.splice(slots.indexOf(s), 1); state.dirty = true; refresh(); record('account delete', s.name).then(logResult);
+        if (s.admin && slots.filter((x) => x.admin).length === 1) { audit('account delete', s.name, 'denied', { reason: 'last-admin' }); msg.textContent = 'cannot delete the last admin'; form.hidden = false; return; }
+        slots.splice(slots.indexOf(s), 1); state.dirty = true; refresh(); audit('account delete', s.name); record('account delete', s.name).then(logResult);
       } }, '-'),
       el('span', { class: 'pw-text' }, `${s.name} : ${await fingerprint(s)} : ${fmtTime(s.created)} : ${fmtTime(s.last_access)}`))));
     lines.replaceChildren(...rows);
@@ -972,6 +1152,7 @@ async function openPasswords() {
     try {
       state.doc.slots.push(await makeSlot(n, p, state.cek, false));
       name.value = ''; state.dirty = true; await refresh();
+      audit('account create', n);
       record('account create', n).then(logResult);
     } finally { create.disabled = false; busy(false); }
   });
