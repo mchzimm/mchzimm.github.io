@@ -37,7 +37,36 @@ const state = {
   auditKey: null,     // v1 fallback: HKDF(CEK, 'entityc-audit-v1') for .audit/ (memory only)
   auditPub: null,     // v2: { key, kid8 } public key of keyslots.json audit_pub (write only, may be public)
   auditPrivs: [],     // v2: [{ kid, key }] audit private keys unwrapped from this admin's slot (memory only)
+  policy: null,       // verified permissions policy (see loadPolicy); null = permissions not enforced
+  keys: {},           // { perm|'root': { kid, key } } signing private keys opened from this slot (memory only)
+  perms: new Set(),   // effective permissions of this session (see computePerms); UI only, never the enforcement
+  grants: null,       // editable copy of the grants document (passwords overlay), signed on save
+  rejected: 0,        // manifest changes this session refused (bad signature / chain / semantics)
+  bh: new Map(),      // blob id -> signed sha256 of its ciphertext (permissions on)
+  usersDirty: false, grantsDirty: false,
 };
+
+// ---------- permissions ----------
+// Hiding buttons is cosmetic; enforcement is cryptographic (a static site has no server):
+// - read side by key possession: view = content key (CEK), show log = audit private key.
+// - write side by signatures: mkdir, upload, delete, users, perms each have their own ECDSA P-256 key pair; the
+//   private key is sealed (ECDH box) ONLY into slots of users granted it. keyslots.json "perm" carries a root-signed
+//   policy (vault id + public keys), a users list (slot hashes, signed by the users key or root) and grants (signed by
+//   the perms key or root). Content changes are signed ops replayed over a root-signed base; honest clients skip ops
+//   whose signature does not verify, so a forged write (patched page, stolen token) never shows.
+// - trust root pin: a v2 slot binds the root key id into the AAD of its own password wrap; a swapped policy fails.
+// - policy only (not cryptographic): download (a viewer holds the plaintext), show users (keyslots.json is public).
+const PERMS = ['view', 'download', 'mkdir', 'upload', 'delete', 'log', 'show_users', 'users', 'perms', 'admin'];
+const PERM_LABEL = { view: 'view files', download: 'download', mkdir: 'create folder', upload: 'upload', delete: 'delete',
+  log: 'show log', show_users: 'show users', users: 'create/delete users', perms: 'manage permissions', admin: 'admin (all)' };
+const SIGN_PERMS = ['mkdir', 'upload', 'delete', 'users', 'perms']; // one signing key each (plus 'root' for admin)
+const KIND_PERM = { mkdir: 'mkdir', upload: 'upload', delete: 'delete' };
+const DEFAULT_PERMS = ['view', 'download'];
+const ECDSA = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' };
+const can = (p) => checkPerm(p);
+function checkPerm(p) {
+  return state.perms.has(p);
+}
 
 // ---------- helpers ----------
 function el(tag, props = {}, ...kids) {
@@ -85,14 +114,16 @@ async function deriveKek(password, salt, iterations) {
 }
 const deriveLogKey = (ikm) => crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: enc.encode('EntityC-log') },
   ikm, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-const slotAad = (name) => enc.encode('EntityC-slot:' + name);
+// A permissions-era slot binds the trust root (policy root key id, "pin") into the AAD of its own password wrap:
+// the pin is authentic exactly when the password opens the slot, so a swapped policy is detected at login.
+const slotAad = (name, pin) => enc.encode('EntityC-slot:' + name + (pin ? '|pin:' + pin : ''));
 
 async function unwrapSlot(slot, password) {
   const { kek, ikm } = await deriveKek(password, unb64(slot.salt), slot.iterations);
   const cek = await crypto.subtle.unwrapKey('raw', unb64(slot.wrapped), kek,
-    { name: 'AES-GCM', iv: unb64(slot.iv), additionalData: slotAad(slot.name) },
+    { name: 'AES-GCM', iv: unb64(slot.iv), additionalData: slotAad(slot.name, slot.pin) },
     { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
-  return { cek, ikm, auditPrivs: await unwrapAuditPrivs(ikm, slot) };
+  return { cek, ikm, auditPrivs: await unwrapAuditPrivs(ikm, slot), opened: await openSlotKeys(ikm, slot) };
 }
 
 // Audit private keys live ONLY inside admin slots: slot.audit = [{ kid, iv, wrapped }], AES-256-GCM under
@@ -119,14 +150,15 @@ async function unwrapAuditPrivs(ikm, slot) {
   return out;
 }
 
-async function makeSlot(name, password, cek, admin, auditPrivs = []) {
+async function makeSlot(name, password, cek, admin, auditPrivs = [], pin = '') {
   const salt = rand(16), iv = rand(12);
   const { kek, ikm } = await deriveKek(password, salt, ITER);
   const wrapped = new Uint8Array(await crypto.subtle.wrapKey('raw', cek, kek,
-    { name: 'AES-GCM', iv, additionalData: slotAad(name) }));
+    { name: 'AES-GCM', iv, additionalData: slotAad(name, pin) }));
   const slot = { name, admin, created: now(), last_access: '-', kdf: 'PBKDF2-SHA256',
     iterations: ITER, salt: b64(salt), iv: b64(iv), wrapped: b64(wrapped) };
   if (auditPrivs.length) slot.audit = await Promise.all(auditPrivs.map((p) => wrapAuditPriv(ikm, name, p.kid, p.key)));
+  if (pin) Object.assign(slot, { pin }, await makeBox(ikm, name), { keys: [] });
   return slot;
 }
 
@@ -146,11 +178,306 @@ async function fingerprint(slot) {
   return hex(d.subarray(0, 8));
 }
 
-function keyslotsJson() {
+function keyslotsJson(doc = state.doc) {
   const d = { format: 'EntityC-keyslots-1' };
-  if (state.doc.audit_pub) d.audit_pub = state.doc.audit_pub; // public key: fine in the clear; keep it on every rewrite
-  d.slots = state.doc.slots;
+  if (doc.audit_pub) d.audit_pub = doc.audit_pub; // public key: fine in the clear; keep it on every rewrite
+  if (doc.perm) d.perm = doc.perm; // signed permissions documents (public keys and signatures only)
+  d.slots = doc.slots;
   return JSON.stringify(d, null, 2) + '\n';
+}
+
+// ---------- permissions: keys, signed documents, signed manifest ----------
+// Signature input = 'EntityC-sig-v1|<type>|<body>': a signature made for one document type never verifies as another.
+const SIG_LABEL = 'EntityC-sig-v1|', MANIFEST2 = 'EntityC-manifest-2';
+const sigInput = (type, body) => enc.encode(SIG_LABEL + type + '|' + body);
+async function signDoc(type, body, key) {
+  return b64(new Uint8Array(await crypto.subtle.sign(SIG, key, sigInput(type, body))));
+}
+async function verifyDoc(type, body, sig, pub) {
+  if (typeof body !== 'string' || typeof sig !== 'string' || !pub) return false;
+  try {
+    return await crypto.subtle.verify(SIG, pub, unb64(sig), sigInput(type, body));
+  } catch { return false; }
+}
+async function importSignPub(rec) {
+  if (!rec?.spki || !rec.kid) return null;
+  const spki = unb64(rec.spki);
+  if (rec.kid !== await kidOfSpki(spki)) return null;
+  return crypto.subtle.importKey('spki', spki, ECDSA, true, ['verify']);
+}
+async function newSignPair() {
+  const p = await crypto.subtle.generateKey(ECDSA, true, ['sign', 'verify']);
+  const spki = new Uint8Array(await crypto.subtle.exportKey('spki', p.publicKey));
+  return { kid: await kidOfSpki(spki), spki: b64(spki), key: p.privateKey };
+}
+// true if `key` is the private half of `pub` (sign a random challenge, verify it)
+async function holds(pub, key) {
+  if (!pub || !key) return false;
+  const m = rand(32);
+  try { return await crypto.subtle.verify(SIG, pub, await crypto.subtle.sign(SIG, key, m), m); } catch { return false; }
+}
+
+// Box key per slot (ECDH P-256): box_pub is public, the private half is wrapped under the slot password
+// (HKDF(PBKDF2 output, 'entityc-box-wrap-v1'), AAD "EntityC-box:<name>"). Granting a permission seals its private
+// key to the box (sealPub), so a holder can hand a key to another account without knowing that account's password.
+// slot.keys = [{ k: 'root' | 'sign:<perm>' | 'audit:<kid>', b: sealed pkcs8 }]; never stored in the clear.
+const boxWrapKey = (ikm) => crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: enc.encode('entityc-box-wrap-v1') },
+  ikm, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+async function makeBox(ikm, name) {
+  const p = await crypto.subtle.generateKey(EC, true, ['deriveBits']);
+  const spki = new Uint8Array(await crypto.subtle.exportKey('spki', p.publicKey));
+  const pk8 = new Uint8Array(await crypto.subtle.exportKey('pkcs8', p.privateKey)), iv = rand(12);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode('EntityC-box:' + name) }, await boxWrapKey(ikm), pk8));
+  pk8.fill(0);
+  return { box_pub: b64(spki), box: { iv: b64(iv), wrapped: b64(ct) } };
+}
+const keyAad = (name, k) => `EntityC-key:${name}:${k}`;
+async function sealKeyTo(slot, k, key) {
+  if (!slot.box_pub) throw new Error(`${slot.name}: account predates permissions; delete and re-add it to grant this`);
+  const spki = unb64(slot.box_pub);
+  const pub = { key: await crypto.subtle.importKey('spki', spki, EC, true, []), kid8: unhex(await kidOfSpki(spki)) };
+  const pk8 = new Uint8Array(await crypto.subtle.exportKey('pkcs8', key));
+  const b = b64(await sealPub(pub, pk8, keyAad(slot.name, k)));
+  pk8.fill(0);
+  slot.keys = [...(slot.keys || []).filter((e) => e.k !== k), { k, b }];
+}
+async function openSlotKeys(ikm, slot) {
+  const out = { sign: {}, root: null, audit: [] };
+  if (!slot.box || !slot.box_pub) return out;
+  let box;
+  try {
+    const pk8 = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(slot.box.iv), additionalData: enc.encode('EntityC-box:' + slot.name) },
+      await boxWrapKey(ikm), unb64(slot.box.wrapped)));
+    box = { kid: await kidOfSpki(unb64(slot.box_pub)), key: await crypto.subtle.importKey('pkcs8', pk8, EC, false, ['deriveBits']) };
+    pk8.fill(0);
+  } catch { return out; }
+  for (const e of Array.isArray(slot.keys) ? slot.keys : []) {
+    try {
+      const pk8 = await openPub([box], unb64(e.b), keyAad(slot.name, e.k));
+      if (e.k.startsWith('audit:')) out.audit.push({ kid: e.k.slice(6), key: await crypto.subtle.importKey('pkcs8', pk8, EC, true, ['deriveBits']) });
+      else if (e.k === 'root') out.root = await crypto.subtle.importKey('pkcs8', pk8, ECDSA, true, ['sign']);
+      else if (e.k.startsWith('sign:')) out.sign[e.k.slice(5)] = await crypto.subtle.importKey('pkcs8', pk8, ECDSA, true, ['sign']);
+      pk8.fill(0);
+    } catch { /* not openable: skip */ }
+  }
+  return out;
+}
+// identity of a slot in the signed user list (fields a password change or key grant does not touch are left out)
+const slotHash = (s) => sha256hex(JSON.stringify([s.name, s.pin || '', s.salt, s.iv, s.wrapped, s.box_pub || '', s.box?.iv || '', s.box?.wrapped || '']));
+const newSlots = new WeakSet(); // slots created in this session, listed on the next signed save
+
+// keyslots.json "perm" = { policy: {body, sig}, users: {body, kid, sig}, grants: {body, kid, sig} }.
+// policy (root-signed): vault id, root and per-permission public keys, audit key id. users (users key or root):
+// [{ name, h: slotHash }]. grants (perms key or root): { name: [perm] }. Returns null when permissions are off;
+// throws (fail closed) when the policy is invalid, or missing / of another root for a pinned account.
+async function loadPolicy(doc, pin) {
+  const p = doc.perm;
+  if (!p) { if (pin) throw new Error('permissions data missing'); return null; }
+  let body;
+  try { body = JSON.parse(p.policy.body); } catch { throw new Error('permissions policy unreadable'); }
+  const root = await importSignPub(body.root).catch(() => null);
+  if (!root || !await verifyDoc('policy', p.policy.body, p.policy.sig, root)) throw new Error('permissions policy signature invalid');
+  if (pin && body.root.kid !== pin) throw new Error('permissions policy root does not match this account');
+  const pol = { vault: body.vault, rootKid: body.root.kid, root, pubs: {}, kids: {}, auditKid: body.audit_kid || '', pinned: !!pin, users: null, grants: {}, flags: [] };
+  for (const perm of SIGN_PERMS) {
+    const pub = await importSignPub(body.keys?.[perm]).catch(() => null);
+    if (pub) { pol.pubs[perm] = pub; pol.kids[perm] = body.keys[perm].kid; }
+  }
+  pol.users = await signedPart(pol, p.users, 'users', 'users');
+  if (!pol.users) pol.flags.push('user list signature invalid');
+  const g = await signedPart(pol, p.grants, 'grants', 'perms');
+  if (g) pol.grants = g.grants || {}; else pol.flags.push('permission grants signature invalid');
+  return pol;
+}
+async function signedPart(pol, part, type, perm) {
+  if (!part?.body) return null;
+  const pub = part.kid === pol.rootKid ? pol.root : part.kid === pol.kids[perm] ? pol.pubs[perm] : null;
+  if (!await verifyDoc(type, part.body, part.sig, pub)) return null;
+  try { const b = JSON.parse(part.body); return b.vault === pol.vault ? b : null; } catch { return null; }
+}
+async function slotListed(slot) {
+  if (newSlots.has(slot)) return true;
+  const h = await slotHash(slot);
+  return !!state.policy?.users?.slots?.some((u) => u.name === slot.name && u.h === h);
+}
+// UI permissions. Write permissions and admin need the verified key, show log the audit key; download and
+// show users are policy only (granted list). Off: admin flag -> everything, others view + download.
+function computePerms(pol, slot, held, auditPrivs) {
+  if (!pol) return new Set(slot.admin ? PERMS : DEFAULT_PERMS);
+  if (held.root) return new Set(PERMS);
+  const out = new Set(['view']);
+  for (const p of pol.grants[slot.name] || DEFAULT_PERMS) {
+    if (SIGN_PERMS.includes(p)) { if (held[p]) out.add(p); }
+    else if (p === 'log') { if (auditPrivs.some((k) => k.kid === pol.auditKid)) out.add(p); }
+    else if (p === 'download' || p === 'show_users') out.add(p);
+  }
+  return out;
+}
+
+// Signed manifest: { format: 'EntityC-manifest-2', base: { body, sig (root) }, ops: [{ body, sig }] }.
+// base body = { vault, root, bh: { blob: sha256(ciphertext) } }; op body = { vault, prev, perm, kid, by, ts, kind,
+// parent+node(+bh) | id }. An op counts only if signed by the registered key of its permission and chained to the
+// last accepted element (prev); every other op is skipped and counted. An unsigned or badly signed base fails closed.
+const chainHash = (type, body) => sha256hex(type + '|' + body);
+async function replay(m, pol) {
+  if (m.format !== MANIFEST2) throw new Error('manifest is not signed (permissions are on)');
+  if (!await verifyDoc('base', m.base?.body, m.base?.sig, pol.root)) throw new Error('manifest base signature invalid');
+  const base = JSON.parse(m.base.body);
+  if (base.vault !== pol.vault) throw new Error('manifest belongs to another vault');
+  const root = base.root, bh = new Map(Object.entries(base.bh || {}));
+  let head = await chainHash('base', m.base.body);
+  const ok = [], bad = [];
+  for (const op of Array.isArray(m.ops) ? m.ops : []) {
+    let reason = '';
+    try {
+      const b = JSON.parse(op.body), perm = KIND_PERM[b.kind];
+      if (!perm || b.perm !== perm) reason = 'kind';
+      else if (b.vault !== pol.vault) reason = 'vault';
+      else if (b.prev !== head) reason = 'chain';
+      else if (b.kid !== pol.kids[perm] || !await verifyDoc('op', op.body, op.sig, pol.pubs[perm])) reason = 'signature';
+      else applyOp(root, bh, b);
+    } catch (err) { reason = reason || 'invalid: ' + (err.message || err); }
+    if (reason) { bad.push(reason); continue; }
+    ok.push(op);
+    head = await chainHash('op', op.body);
+  }
+  return { root, bh, head, ok, bad };
+}
+function applyOp(root, bh, b) {
+  if (b.kind === 'delete') {
+    const n = removeChild(root, b.id);
+    if (!n) throw new Error('already gone');
+    if (n.blob) bh.delete(n.blob);
+    return;
+  }
+  const node = b.node || {}, dir = b.kind === 'mkdir';
+  const want = dir ? ['id', 'type', 'name', 'children'] : ['id', 'type', 'name', 'mime', 'size', 'blob'];
+  if (JSON.stringify(Object.keys(node)) !== JSON.stringify(want) || node.type !== (dir ? 'dir' : 'file') || !validName(node.name)) throw new Error('bad node');
+  if (dir ? node.children.length : !/^[0-9a-f]{64}$/.test(b.bh || '')) throw new Error('bad node');
+  const ids = new Set();
+  (function w(n) { ids.add(n.id); if (n.blob) ids.add(n.blob); (n.children || []).forEach(w); })(root);
+  if (ids.has(node.id) || (node.blob && ids.has(node.blob))) throw new Error('id exists');
+  addChild(root, b.parent, structuredClone(node));
+  if (!dir) bh.set(node.blob, b.bh);
+}
+async function signerKey(perm) {
+  const k = state.keys[perm];
+  if (!k) throw new Error(`permission missing: ${PERM_LABEL[perm]}`);
+  return k;
+}
+async function makeOp(fields, prev) {
+  const perm = KIND_PERM[fields.kind], k = await signerKey(perm);
+  const body = JSON.stringify({ vault: state.policy.vault, prev, perm, kid: k.kid, by: state.slotName, ts: now(), ...fields });
+  return { body, sig: await signDoc('op', body, k.key) };
+}
+// enforced: a file opens only if its ciphertext matches the hash its signed upload recorded
+async function checkBlob(file, ct) {
+  if (!state.policy) return;
+  if (state.bh.get(file.blob) !== await sha256hex(ct)) throw new Error('file does not match its signed hash');
+}
+function walkFiles(n, out = []) {
+  if (n.type === 'file') out.push(n);
+  (n.children || []).forEach((c) => walkFiles(c, out));
+  return out;
+}
+
+// Re-signs the user list (users key) and grants (perms key) after edits; throws if this account lacks the key.
+async function signPermDocs() {
+  const pol = state.policy;
+  if (!pol) return;
+  if (state.usersDirty) {
+    const k = await signerKey('users');
+    const prev = new Map((pol.users?.slots || []).map((u) => [u.name, u.h]));
+    const slots = [];
+    for (const s of state.doc.slots) { const h = await slotHash(s); if (newSlots.has(s) || prev.get(s.name) === h) slots.push({ name: s.name, h }); }
+    const body = JSON.stringify({ vault: pol.vault, slots });
+    state.doc.perm.users = { body, kid: k.kid, sig: await signDoc('users', body, k.key) };
+    pol.users = JSON.parse(body); state.usersDirty = false;
+  }
+  if (state.grantsDirty) {
+    const k = await signerKey('perms');
+    const names = new Set(state.doc.slots.map((s) => s.name));
+    const body = JSON.stringify({ vault: pol.vault, grants: Object.fromEntries(Object.entries(state.grants).filter(([n]) => names.has(n))) });
+    state.doc.perm.grants = { body, kid: k.kid, sig: await signDoc('grants', body, k.key) };
+    pol.grants = structuredClone(state.grants); state.grantsDirty = false;
+  }
+}
+
+// Grants `want` to slot: seals each needed key into it (only a holder of a key can hand it over) and withdraws the
+// rest. Returns the withdrawn key names: a withdrawn signing key is NOT rotated, its former holder may keep a copy.
+async function setGrants(slot, want) {
+  const pol = state.policy;
+  if (!await slotListed(slot)) throw new Error('account is not in the signed user list');
+  const has = (p) => want.includes('admin') || want.includes(p);
+  const need = [...SIGN_PERMS.filter(has).map((p) => 'sign:' + p), ...(has('log') ? ['audit:' + pol.auditKid] : []), ...(want.includes('admin') ? ['root'] : [])];
+  for (const k of need) {
+    if ((slot.keys || []).some((e) => e.k === k)) continue;
+    const key = k === 'root' ? state.keys.root?.key : k.startsWith('sign:') ? state.keys[k.slice(5)]?.key : state.auditPrivs.find((a) => 'audit:' + a.kid === k)?.key;
+    if (!key) throw new Error(`you do not hold the key for ${k === 'root' ? 'admin' : PERM_LABEL[k.startsWith('sign:') ? k.slice(5) : 'log']}`);
+    await sealKeyTo(slot, k, key);
+  }
+  const gone = (slot.keys || []).filter((e) => !need.includes(e.k)).map((e) => e.k);
+  slot.keys = (slot.keys || []).filter((e) => need.includes(e.k));
+  state.grants[slot.name] = want.includes('admin') ? ['admin'] : want.filter((p) => p !== 'admin');
+  state.grantsDirty = true;
+  return gone;
+}
+
+// Founder-run migration: root + one key pair per write permission, all sealed into this admin's rebuilt (pinned)
+// slot only; policy, user list and grants signed by the root; the manifest becomes a root-signed base.
+// Grants: admin-flag accounts -> admin, others -> view + download. Commits keyslots.json, then the manifest
+// (keyslots.json is put back if the manifest write fails).
+async function enablePermissions(pw, token, say) {
+  const slot = state.doc.slots.find((x) => x.name === state.slotName);
+  if (state.doc.perm || !state.admin || !slot) throw new Error('not available');
+  const ap = state.doc.audit_pub, priv = ap && state.auditPrivs.find((k) => k.kid === ap.kid);
+  if (!priv) throw new Error('enable the audit key first (this account must hold it)');
+  try { await unwrapSlot(slot, pw); } catch { throw new Error('wrong password'); }
+  say('generating keys');
+  const root = await newSignPair(), keys = {};
+  for (const p of SIGN_PERMS) keys[p] = await newSignPair();
+  const vault = hex(rand(16));
+  const policyBody = JSON.stringify({ format: 'EntityC-policy-1', vault, root: { kid: root.kid, spki: root.spki },
+    keys: Object.fromEntries(SIGN_PERMS.map((p) => [p, { kid: keys[p].kid, spki: keys[p].spki }])), audit_kid: ap.kid });
+  const fresh = await makeSlot(slot.name, pw, state.cek, true, [priv], root.kid);
+  fresh.created = slot.created; fresh.last_access = now();
+  await sealKeyTo(fresh, 'root', root.key);
+  for (const p of SIGN_PERMS) await sealKeyTo(fresh, 'sign:' + p, keys[p].key);
+  await sealKeyTo(fresh, 'audit:' + ap.kid, priv.key);
+  say('reading manifest');
+  const g = await ghReq('GET', 'data/manifest.bin', null, 'application/vnd.github.object+json', token);
+  if (!g.ok) throw new Error(`manifest read failed (HTTP ${g.status})`);
+  const msha = (await g.json()).sha;
+  const m = JSON.parse(dec.decode(await openBytes(state.cek, await ghBlob(msha, token), 'manifest')));
+  if (m.format === MANIFEST2) throw new Error('manifest already signed');
+  const bh = {};
+  for (const n of walkFiles(m.root)) {
+    const r = await fetchFresh('data/' + n.blob + '.bin');
+    if (!r.ok) throw new Error(`cannot read a file (HTTP ${r.status})`);
+    bh[n.blob] = await sha256hex(new Uint8Array(await r.arrayBuffer()));
+  }
+  const baseBody = JSON.stringify({ vault, root: m.root, bh });
+  const m2 = { format: MANIFEST2, base: { body: baseBody, sig: await signDoc('base', baseBody, root.key) }, ops: [] };
+  const slots = state.doc.slots.map((s) => (s === slot ? fresh : s));
+  const users = JSON.stringify({ vault, slots: await Promise.all(slots.map(async (s) => ({ name: s.name, h: await slotHash(s) }))) });
+  const grants = JSON.stringify({ vault, grants: Object.fromEntries(slots.map((s) => [s.name, s.admin ? ['admin'] : DEFAULT_PERMS])) });
+  const perm = { policy: { body: policyBody, sig: await signDoc('policy', policyBody, root.key) },
+    users: { body: users, kid: root.kid, sig: await signDoc('users', users, root.key) },
+    grants: { body: grants, kid: root.kid, sig: await signDoc('grants', grants, root.key) } };
+  const doc = { ...state.doc, perm, slots };
+  const ksha = async () => { const k = await ghReq('GET', 'keyslots.json', null, 'application/vnd.github.object+json', token); if (!k.ok) throw new Error(`keyslots.json read failed (HTTP ${k.status})`); return (await k.json()).sha; };
+  say('committing keyslots.json');
+  const p1 = await ghReq('PUT', 'keyslots.json', { content: b64(enc.encode(keyslotsJson(doc))), sha: await ksha() }, undefined, token);
+  if (!p1.ok) throw new Error(`keyslots.json write failed (HTTP ${p1.status})`);
+  say('committing manifest');
+  const p2 = await ghReq('PUT', 'data/manifest.bin', { content: b64(await sealBytes(state.cek, enc.encode(JSON.stringify(m2)), 'manifest')), sha: msha }, undefined, token);
+  if (!p2.ok) {
+    await ghReq('PUT', 'keyslots.json', { content: b64(enc.encode(keyslotsJson(state.doc))), sha: await ksha() }, undefined, token).catch(() => {});
+    throw new Error(`manifest write failed (HTTP ${p2.status}); keyslots.json put back`);
+  }
+  state.doc = doc;
+  audit('permissions enable', slot.name);
+  say('permissions enabled; lock, wait about a minute for Pages, log in again');
 }
 
 // ---------- hash routing ----------
@@ -173,6 +500,8 @@ function lock(reason = 'user') {
   state.nodes = new Map(); state.root = null;
   state.token = null; state.local = new Map(); state.notice = '';
   state.logKey = null;
+  state.policy = null; state.keys = {}; state.perms = new Set(); state.grants = null; state.rejected = 0; state.bh = new Map();
+  state.usersDirty = false; state.grantsDirty = false;
   history.replaceState(null, '', location.pathname);
   showLogin();
 }
@@ -243,8 +572,20 @@ async function unlock(pw) {
   const results = await Promise.allSettled(slots.map((s) => unwrapSlot(s, pw)));
   const i = results.findIndex((r) => r.status === 'fulfilled');
   if (i < 0) { auditState.fails++; audit('unlock failure', '', 'denied', { reason: 'bad-password', count: auditState.fails }); return false; }
-  const { cek, ikm, auditPrivs } = results[i].value;
-  let manifest;
+  const { cek, ikm, auditPrivs, opened } = results[i].value;
+  const slot = slots[i];
+  const refuse = (reason, text) => { audit('unlock failure', '', 'denied', { reason }); app.replaceChildren(el('p', { class: 'muted', id: 'unlock-err' }, text)); return false; };
+  let policy = null;
+  const held = {};
+  try { policy = await loadPolicy(state.doc, slot.pin || ''); } catch (err) { return refuse('policy-invalid', 'rejected: ' + err.message); }
+  if (policy) {
+    const h0 = await slotHash(slot);
+    if (await holds(policy.root, opened.root)) held.root = { kid: policy.rootKid, key: opened.root };
+    for (const p of SIGN_PERMS) if (await holds(policy.pubs[p], opened.sign[p])) held[p] = { kid: policy.kids[p], key: opened.sign[p] };
+    // an account added without the users key (not in the signed list) is refused; a root holder may still log in to repair
+    if (!held.root && !policy.users?.slots?.some((u) => u.name === slot.name && u.h === h0)) return refuse('not-listed', 'rejected: this account is not in the signed user list');
+  }
+  let manifest, view = null;
   try {
     const r = await fetchFresh('data/manifest.bin');
     if (!r.ok) throw new Error('manifest HTTP ' + r.status);
@@ -254,20 +595,29 @@ async function unlock(pw) {
     app.replaceChildren(el('p', { class: 'muted' }, 'content not published yet'));
     return false;
   }
+  if (policy) { try { view = await replay(manifest, policy); } catch (err) { return refuse('manifest-invalid', 'rejected: ' + err.message); } }
+  else if (manifest.format === MANIFEST2) return refuse('manifest-signed', 'rejected: signed manifest without permissions data');
   state.cek = cek;
-  state.slotName = slots[i].name;
-  state.admin = !!slots[i].admin;
+  state.slotName = slot.name;
+  state.policy = policy;
+  state.keys = held;
   state.auditKey = await deriveAuditKey(cek);
   state.auditPub = await importAuditPub(state.doc.audit_pub); // null until an admin enabled the audit key (v1 fallback)
-  state.auditPrivs = auditPrivs;
-  audit('unlock', '', 'ok', { reason: `slot ${slots[i].name}` });
+  state.auditPrivs = [...auditPrivs, ...opened.audit.filter((a) => !auditPrivs.some((b) => b.kid === a.kid))];
+  state.perms = computePerms(policy, slot, held, state.auditPrivs);
+  state.admin = policy ? state.perms.has('admin') : !!slot.admin;
+  state.grants = policy ? structuredClone(policy.grants) : null;
+  state.bh = view ? view.bh : new Map();
+  state.rejected = view ? view.bad.length : 0;
+  audit('unlock', '', 'ok', { reason: `slot ${slot.name}` });
+  if (state.rejected) audit('manifest verify', 'manifest', 'denied', { reason: `${state.rejected} change(s) ignored: ${[...new Set(view.bad)].join(',').slice(0, 60)}` });
   auditState.fails = 0;
-  slots[i].last_access = now(); // in memory; persisted only when an admin saves
+  slot.last_access = now(); // in memory; persisted only when an admin saves
   if (state.admin) {
     state.logKey = await deriveLogKey(ikm);
     record('login', ''); // audit(): queued in memory until a token exists
   }
-  adopt(manifest.root);
+  adopt(view ? view.root : manifest.root);
   state.session = hex(rand(16));
   go(state.root.id);
   return true;
@@ -283,12 +633,16 @@ function adopt(root) {
 function renderDir(dir) {
   const crumbs = [];
   for (let n = dir; n; n = n.parent ? state.nodes.get(n.parent) : null) crumbs.unshift(n);
-  const adm = state.admin ? adminTools(dir) : null;
+  const adm = can('mkdir') || can('upload') || can('delete') ? adminTools(dir) : null;
+  const pol = state.policy;
   const bar = el('div', { class: 'bar' },
-    state.admin ? el('button', { id: 'btn-passwords', onclick: openPasswords }, 'passwords') : null,
-    state.admin ? el('button', { id: 'btn-log', onclick: openLog }, 'log') : null,
+    can('show_users') || can('users') || can('perms') ? el('button', { id: 'btn-passwords', onclick: openPasswords }, 'passwords') : null,
+    can('log') ? el('button', { id: 'btn-log', onclick: openLog }, 'log') : null,
     ...(adm ? adm.buttons : []),
     el('button', { id: 'btn-lock', onclick: () => lock('user') }, 'lock'),
+    pol ? null : el('span', { class: 'muted perm-note', id: 'perm-note' }, 'permissions not enforced'),
+    pol && (state.rejected || pol.flags.length || !pol.pinned) ? el('span', { class: 'err perm-note', id: 'perm-flags' },
+      [state.rejected ? `${state.rejected} unsigned change(s) ignored` : '', ...pol.flags, pol.pinned ? '' : 'account not pinned: re-add it'].filter(Boolean).join('; ')) : null,
     el('nav', { class: 'crumbs' }, ...crumbs.flatMap((n, i) => [
       i ? el('span', {}, '/') : null,
       el('button', { class: 'crumb', onclick: () => { audit('breadcrumb nav', tgt(n)); go(n.id); } }, n.parent ? n.name : 'EntityC'),
@@ -298,10 +652,11 @@ function renderDir(dir) {
     dir.parent ? el('li', {}, el('button', { class: 'entry dir up', onclick: () => { audit('navigate up', tgt(dir)); go(dir.parent); } }, '..')) : null,
     // the row opens the item (a click on .entry bubbles up to it); the delete button stops there
     ...kids.map((n) => el('li', { class: 'row', onclick: () => (n.type === 'dir' ? go(n.id) : go(dir.id, n.id)) },
-      n.type === 'dir' ? null : el('button', { class: 'dl', 'data-id': n.id, title: 'download', onclick: (e) => { e.stopPropagation(); askDownload(n, e.currentTarget); } }, 'download'),
+      n.type === 'dir' || !can('download') ? null : el('button', { class: 'dl', 'data-id': n.id, title: 'download', onclick: (e) => { e.stopPropagation(); askDownload(n, e.currentTarget); } }, 'download'),
       el('button', { class: 'entry ' + n.type }, n.type === 'dir' ? n.name + '/' : n.name),
-      adm ? el('button', { class: 'del', 'data-id': n.id, onclick: (e) => {
+      adm && can('delete') ? el('button', { class: 'del', 'data-id': n.id, onclick: (e) => {
         e.stopPropagation();
+        if (!can('delete')) return;
         adm.need(() => runDelete(n.id));
       } }, 'delete') : null)));
   if (!kids.length) list.append(el('li', { class: 'muted' }, '(empty)'));
@@ -343,17 +698,18 @@ function adminTools(dir) {
     if (e.key === 'Escape') { nameIn.value = ''; nameIn.hidden = true; return; }
     if (e.key !== 'Enter') return;
     e.preventDefault();
+    if (!can('mkdir')) return;
     const n = nameIn.value.trim();
     if (!validName(n)) { audit('create folder', tgt(dir), 'denied', { reason: 'invalid-name' }); setNotice('folder name: not empty, no "/", not "." or ".."'); return; }
     if (hasName(dir, n)) { audit('create folder', { ...tgt(dir), name: n, path: pathOf(dir.id, n) }, 'denied', { reason: 'name-exists' }); setNotice('name exists in this folder'); return; }
     nameIn.value = ''; nameIn.hidden = true;
     const node = { id: hex(rand(8)), type: 'dir', name: n, children: [] };
-    runChange([], (root) => addChild(root, dir.id, node), 'mkdir', pathOf(dir.id, n), { name: n, id: node.id });
+    runChange([], (root) => addChild(root, dir.id, node), 'mkdir', pathOf(dir.id, n), { name: n, id: node.id }, { kind: 'mkdir', parent: dir.id, node });
   });
   fileIn.addEventListener('change', async () => {
     const f = fileIn.files[0];
     fileIn.value = '';
-    if (!f) return;
+    if (!f || !can('upload')) return;
     const dn = (reason, mime) => audit('upload', { name: f.name, path: pathOf(dir.id, f.name) }, 'denied', { reason, size: f.size, mime: mime || f.type || null });
     if (!state.token) { dn('no-token'); setNotice('GitHub token needed'); return; }
     const ext = f.name.includes('.') ? f.name.split('.').pop().toLowerCase() : '';
@@ -371,11 +727,12 @@ function adminTools(dir) {
       blobs = [[blob, await sealBytes(state.cek, bytes, 'blob:' + blob)]];
       bytes.fill(0);
     } catch { dn('read-error', mime); setNotice('cannot read file'); return; }
-    runChange(blobs, (root) => addChild(root, dir.id, node), 'upload', pathOf(dir.id, f.name), { name: f.name, id: node.id, size: node.size, mime });
+    const op = { kind: 'upload', parent: dir.id, node, bh: await sha256hex(blobs[0][1]) };
+    runChange(blobs, (root) => addChild(root, dir.id, node), 'upload', pathOf(dir.id, f.name), { name: f.name, id: node.id, size: node.size, mime }, op);
   });
   const buttons = [
-    el('button', { id: 'btn-mkdir', onclick: () => need(() => { nameIn.hidden = false; nameIn.focus(); }) }, 'create folder'),
-    el('button', { id: 'btn-upload', onclick: () => need(() => fileIn.click()) }, 'upload'),
+    can('mkdir') ? el('button', { id: 'btn-mkdir', onclick: () => need(() => { nameIn.hidden = false; nameIn.focus(); }) }, 'create folder') : null,
+    can('upload') ? el('button', { id: 'btn-upload', onclick: () => need(() => fileIn.click()) }, 'upload') : null,
   ];
   return { buttons, need, row: el('div', { class: 'adm' }, tokenIn, nameIn, fileIn, status) };
 }
@@ -421,7 +778,9 @@ async function ghBlob(sha, token = state.token) {
 // Reads the manifest from the GitHub API (sha from contents, bytes from git blobs), never from the
 // possibly stale Pages copy, applies the change to that fresh copy and writes it back. On 409 (changed
 // meanwhile) re-reads once. apply() returning false means there is nothing to write.
-async function putManifest(apply) {
+// Permissions on: the fresh copy is verified (replay), invalid ops are dropped, and `op` is appended signed by
+// this account's key for its permission; returns the replayed view { root, bh }.
+async function putManifest(apply, op) {
   const step = (name) => (err) => { throw new Error(err.message?.startsWith('manifest ') ? err.message : `manifest ${name} failed (${err.message || err.name})`); };
   for (let attempt = 0; ; attempt++) {
     const { sha, raw } = await (async () => {
@@ -432,17 +791,26 @@ async function putManifest(apply) {
       return { sha, raw: await ghBlob(sha) };
     })().catch(step('read'));
     const manifest = await openBytes(state.cek, raw, 'manifest').then((u) => JSON.parse(dec.decode(u))).catch(step('decrypt'));
-    if (apply(manifest.root) === false) return manifest;
+    let out = manifest;
+    if (state.policy) {
+      const r = await replay(manifest, state.policy);
+      if (apply(structuredClone(r.root)) === false) return { root: r.root, bh: r.bh };
+      manifest.ops = [...r.ok, await makeOp(op, r.head)];
+      const after = await replay(manifest, state.policy);
+      if (after.bad.length) throw new Error('change rejected: ' + after.bad[0]);
+      out = { root: after.root, bh: after.bh };
+    } else if (manifest.format === MANIFEST2) throw new Error('manifest is signed, permissions data missing');
+    else if (apply(manifest.root) === false) return manifest;
     const sealed = await sealBytes(state.cek, enc.encode(JSON.stringify(manifest)), 'manifest');
     const p = await ghReq('PUT', 'data/manifest.bin', { content: b64(sealed), sha }).catch(step('write'));
-    if (p.ok) { audit('manifest write', 'manifest', 'ok', { size: sealed.length }); return manifest; }
+    if (p.ok) { audit('manifest write', 'manifest', 'ok', { size: sealed.length }); return out; }
     if (p.status === 409 && attempt < 1) continue;
     audit('manifest write', 'manifest', 'error', { reason: `http-${p.status}` });
     throw new Error(`manifest write failed (HTTP ${p.status})`);
   }
 }
 
-async function runChange(blobs, apply, action, path, meta = {}) {
+async function runChange(blobs, apply, action, path, meta = {}, op = null) {
   if (state.writing) return;
   state.writing = true; busy(true);
   setNotice('committing');
@@ -451,9 +819,10 @@ async function runChange(blobs, apply, action, path, meta = {}) {
   try {
     // blobs first, manifest last: a published manifest never points at a missing blob
     await putBlobs(blobs);
-    const manifest = await putManifest(apply);
+    const manifest = await putManifest(apply, op);
     release();
     for (const [id, bytes] of blobs) state.local.set(id, bytes);
+    if (manifest.bh) state.bh = manifest.bh;
     adopt(manifest.root);
     audit(action === 'mkdir' ? 'create folder' : action, { id: meta.id, name: meta.name, path }, 'ok', { size: meta.size, mime: meta.mime });
     auditFlush();
@@ -509,10 +878,11 @@ async function runDelete(id) {
       return removed;
     };
     let warn = '';
-    const manifest = await putManifest(apply);
+    const manifest = await putManifest(apply, { kind: 'delete', id });
     if (blob) warn = await deleteBlob(blob);
     release();
     state.local.delete(state.nodes.get(id)?.blob);
+    if (manifest.bh) state.bh = manifest.bh;
     adopt(manifest.root);
     if (removed) audit(action, dtgt, 'ok', { size: dnode?.size, mime: dnode?.mime });
     else audit(action, dtgt, 'denied', { reason: 'already-gone' });
@@ -609,7 +979,7 @@ function auditToRow(s, unsaved) {
 }
 
 async function openLog() {
-  if (!state.admin || document.getElementById('log-overlay')) return;
+  if (!can('log') || document.getElementById('log-overlay')) return;
   audit('log open');
   const key = state.logKey;
   const lines = el('div', { class: 'log-lines' });
@@ -648,7 +1018,7 @@ async function openLog() {
   const errs = [];
   let rows = [];
   try { // legacy log.bin: read only; missing is fine
-    rows.push(...(await readLegacyLog(key)).map((e) => ({ src: 'legacy', ts: e.t, actor: e.u || '', action: e.a, target: e.i || '', result: '-' })));
+    if (key) rows.push(...(await readLegacyLog(key)).map((e) => ({ src: 'legacy', ts: e.t, actor: e.u || '', action: e.a, target: e.i || '', result: '-' })));
   } catch { errs.push('legacy log read failed'); }
   try { rows.push(...await readAuditRows()); } catch (err) { errs.push(err.message === 'no-audit-key' ? 'audit entries are sealed to the audit key, which this account does not hold' : 'audit log read failed'); }
   render(rows);
@@ -662,7 +1032,7 @@ async function openLog() {
 // 'entityc-audit-v1')) into one new random-named blob per flush batch plus a small sealed index.
 // The site is static and public: only a session holding a GitHub token can write. Others keep the
 // queue in memory only (lost on tab close). No token, password, key or content is ever logged.
-const AUDIT_DIR = '.audit', APP_VERSION = 'entityc-app-2026-12-10a', AUDIT_FLUSH_MS = 8000, AUDIT_RETRY_MS = 60000;
+const AUDIT_DIR = '.audit', APP_VERSION = 'entityc-app-2026-12-10b', AUDIT_FLUSH_MS = 8000, AUDIT_RETRY_MS = 60000;
 const ZERO_HASH = '0'.repeat(64);
 const auditState = { sid: hex(rand(8)), seq: 0, last: ZERO_HASH, chain: Promise.resolve(), queue: [], inflight: null,
   flushing: null, timer: 0, retry: 0, fails: 0, lastErr: '', lastDir: null };
@@ -924,6 +1294,7 @@ function openViewer(file, dir) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       ct = new Uint8Array(await r.arrayBuffer());
     }
+    await checkBlob(file, ct);
     const plain = await openBytes(state.cek, ct, 'blob:' + file.blob);
     if (my !== gen || state.viewer?.id !== file.id) { plain.fill(0); return; }
     buffer = plain;
@@ -982,6 +1353,7 @@ function openViewer(file, dir) {
 const DL_MAX_FAILS = 5, DL_LOCK_MS = 30000;
 let dlFails = 0, dlLockUntil = 0; // memory only
 function askDownload(file, opener) {
+  if (!can('download')) return;
   document.getElementById('dl-overlay')?.remove();
   audit('download overlay open', tgt(file), 'ok', { size: file.size, mime: file.mime });
   let pw = null, working = false;
@@ -1034,6 +1406,7 @@ function askDownload(file, opener) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         ct = new Uint8Array(await r.arrayBuffer());
       }
+      await checkBlob(file, ct);
       const plain = await openBytes(state.cek, ct, 'blob:' + file.blob);
       download(file.name, plain, file.mime || 'application/octet-stream');
       audit('download success', tgt(file), 'ok', { size: plain.length, mime: file.mime });
@@ -1217,8 +1590,9 @@ function showSetup() {
 
 // ---------- passwords overlay (admin) ----------
 async function openPasswords() {
-  if (!state.admin || document.getElementById('pw-overlay')) return;
+  if (!(can('show_users') || can('users') || can('perms')) || document.getElementById('pw-overlay')) return;
   audit('passwords open');
+  const editor = can('users') || can('perms');
   const lines = el('div', { class: 'pw-lines' });
   const name = el('input', { placeholder: 'name', autocomplete: 'off', id: 'pw-name' });
   const pass = el('input', { type: 'password', placeholder: `password (min ${MIN_PW})`, autocomplete: 'off', id: 'pw-pass' });
@@ -1235,6 +1609,21 @@ async function openPasswords() {
     akForm.hidden = !akForm.hidden; if (!akForm.hidden) akPass.focus();
   } }, 'enable audit key');
   const akNote = el('p', { class: 'muted', id: 'pw-audit-note' });
+  // enable permissions (founder, once): password re-entered, token for the two commits
+  const peStatus = el('span', { class: 'muted', id: 'pw-perm-status' });
+  const pePass = el('input', { type: 'password', placeholder: 'your password', autocomplete: 'off', id: 'pw-perm-pass' });
+  const peTok = el('input', { type: 'password', placeholder: 'fine-grained GitHub token (memory only)', autocomplete: 'off', id: 'pw-perm-token' });
+  const peGo = el('button', { id: 'pw-perm-go' }, 'enable permissions now');
+  const peForm = el('div', { class: 'pw-form', hidden: true }, pePass, peTok, peGo, peStatus);
+  const peBtn = !state.policy && state.admin ? el('button', { id: 'pw-perm-enable', onclick: () => { peForm.hidden = !peForm.hidden; if (!peForm.hidden) pePass.focus(); } }, 'enable permissions') : null;
+  peGo.addEventListener('click', async () => {
+    const p = pePass.value, t = peTok.value.trim(); pePass.value = ''; peTok.value = '';
+    if (!p || !t) { peStatus.textContent = 'password and token required'; return; }
+    peGo.disabled = true; busy(true);
+    try { await enablePermissions(p, t, (x) => { peStatus.textContent = x; }); state.dirty = false; await refresh(); }
+    catch (err) { peStatus.textContent = 'failed: ' + (err.message || err); audit('permissions enable', state.slotName, 'error', { reason: String(err.message || err).slice(0, 80) }); }
+    finally { peGo.disabled = false; busy(false); }
+  });
   akGo.addEventListener('click', async () => {
     msg.textContent = '';
     const p = akPass.value; akPass.value = '';
@@ -1260,28 +1649,37 @@ async function openPasswords() {
   const root = el('div', { class: 'overlay', id: 'pw-overlay' }, el('div', { class: 'panel' },
     el('button', { class: 'close', title: 'close', onclick: close }, 'x'),
     el('div', { class: 'pw-top' },
-      el('button', { id: 'pw-add', onclick: () => { form.hidden = !form.hidden; if (!form.hidden) name.focus(); } }, 'add'),
-      el('button', { id: 'pw-save', onclick: () => { download('keyslots.json', enc.encode(keyslotsJson()), 'application/json'); state.dirty = false; refresh(); audit('keyslots download', 'keyslots.json'); } }, 'save keyslots.json'),
-      akBtn, saveState, logErr),
-    akForm,
+      can('users') ? el('button', { id: 'pw-add', onclick: () => { if (!can('users')) return; form.hidden = !form.hidden; if (!form.hidden) name.focus(); } }, 'add') : null,
+      editor ? el('button', { id: 'pw-save', onclick: async () => {
+        try { await signPermDocs(); } catch (err) { msg.textContent = String(err.message || err); form.hidden = false; return; }
+        download('keyslots.json', enc.encode(keyslotsJson()), 'application/json'); state.dirty = false; refresh(); audit('keyslots download', 'keyslots.json');
+      } }, 'save keyslots.json') : null,
+      state.admin ? akBtn : null, peBtn, saveState, logErr),
+    akForm, peForm,
     el('p', { class: 'muted' }, 'Deleting a password does not revoke anyone who already has the content key.'),
+    el('p', { class: 'muted', id: 'pw-perm-note' }, state.policy
+      ? 'Permissions on: write permissions, admin and show log are keys sealed to an account; edits are signed with your keys when you commit. Removing a write permission withdraws its key from the account but does not rotate it: a former holder may have kept a copy (rotation not built).'
+      : 'Permissions not enforced: every admin can do everything, others can view and download. Enabling (founder, needs the audit key) creates the signing keys, seals them into your account only and signs the content list.'),
     akNote,
     el('div', { class: 'pw-body' }, lines, form),
-    ghPanel(async () => { state.dirty = false; setTimeout(refresh); return [{ path: 'keyslots.json', bytes: enc.encode(keyslotsJson()) }]; }, 'EntityC: update keyslots', (tok, t) => {
-      if (!state.admin) return;
+    editor ? ghPanel(async () => { await signPermDocs(); state.dirty = false; setTimeout(refresh); return [{ path: 'keyslots.json', bytes: enc.encode(keyslotsJson()) }]; }, 'EntityC: update keyslots', (tok, t) => {
+      if (!editor) return;
       // a token that just wrote this folder also serves the other admin writes (memory only)
       if (t.repo === GH_REPO && t.branch === GH_BRANCH && t.dir === GH_DIR) { audit('token supplied', '', 'ok', { reason: 'keyslots-commit' }); state.token = tok; }
       audit('keyslots commit', 'keyslots.json');
       auditFlush();
-    })));
+    }) : null));
   async function refresh() {
     const slots = state.doc.slots;
-    const rows = await Promise.all(slots.map(async (s) => el('div', { class: 'pw-line' },
-      el('button', { class: 'pw-del', title: 'delete', onclick: () => {
+    const rows = await Promise.all(slots.map(async (s) => el('div', { class: 'pw-line', 'data-name': s.name },
+      can('users') ? el('button', { class: 'pw-del', title: 'delete', onclick: () => {
+        if (!can('users')) return;
         if (s.admin && slots.filter((x) => x.admin).length === 1) { audit('account delete', s.name, 'denied', { reason: 'last-admin' }); msg.textContent = 'cannot delete the last admin'; form.hidden = false; return; }
-        slots.splice(slots.indexOf(s), 1); state.dirty = true; refresh(); audit('account delete', s.name);
-      } }, '-'),
-      el('span', { class: 'pw-text' }, `${s.name} : ${await fingerprint(s)} : ${fmtTime(s.created)} : ${fmtTime(s.last_access)}`))));
+        slots.splice(slots.indexOf(s), 1); state.dirty = true; if (state.policy) state.usersDirty = true; refresh(); audit('account delete', s.name);
+      } }, '-') : null,
+      state.policy && can('perms') ? el('button', { class: 'pw-perms', 'data-name': s.name, onclick: () => openPermissions(s, () => { state.dirty = true; refresh(); }) }, 'permissions') : null,
+      el('span', { class: 'pw-text' }, `${s.name} : ${await fingerprint(s)} : ${fmtTime(s.created)} : ${fmtTime(s.last_access)}`
+        + (state.policy ? ` : ${(state.grants[s.name] || DEFAULT_PERMS).join(' ')}${await slotListed(s) ? '' : ' : NOT SIGNED'}${s.box_pub ? '' : ' : legacy'}` : '')))));
     lines.replaceChildren(...rows);
     saveState.textContent = state.dirty ? 'unsaved changes' : '';
     akBtn.textContent = state.doc.audit_pub ? 'audit key on' : 'enable audit key';
@@ -1299,17 +1697,60 @@ async function openPasswords() {
     if (p.length < MIN_PW) { msg.textContent = `min ${MIN_PW} characters`; return; }
     const isAdmin = adminBox.checked;
     if (isAdmin && state.doc.audit_pub && !state.auditPrivs.some((k) => k.kid === state.doc.audit_pub.kid)) { msg.textContent = 'this admin does not hold the audit key; it cannot add an admin'; return; }
+    if (!can('users')) return;
     pass.value = '';
     create.disabled = true; busy(true);
     try {
-      state.doc.slots.push(await makeSlot(n, p, state.cek, isAdmin, isAdmin ? state.auditPrivs : []));
+      if (state.policy) { // pinned slot with a box key; listed in the user list signed on save; admin = all keys sealed to it
+        const slot = await makeSlot(n, p, state.cek, isAdmin, [], state.policy.rootKid);
+        newSlots.add(slot); state.doc.slots.push(slot); state.usersDirty = true;
+        if (isAdmin) await setGrants(slot, ['admin']);
+      } else state.doc.slots.push(await makeSlot(n, p, state.cek, isAdmin, isAdmin ? state.auditPrivs : []));
       name.value = ''; adminBox.checked = false; state.dirty = true; await refresh();
       audit('account create', n, 'ok', { reason: isAdmin ? 'admin' : 'user' });
-    } finally { create.disabled = false; busy(false); }
+    } catch (err) { msg.textContent = String(err.message || err); }
+    finally { create.disabled = false; busy(false); }
   });
   document.addEventListener('keydown', onKey, true);
   document.body.append(root);
   await refresh();
+}
+
+// ---------- permissions overlay ----------
+function openPermissions(slot, onSaved) {
+  if (!state.policy || !can('perms') || document.getElementById('perm-overlay')) return;
+  const cur = new Set(state.grants[slot.name] || DEFAULT_PERMS), boxes = {};
+  const msg = el('div', { class: 'err perm-msg' });
+  const sync = () => {
+    for (const p of PERMS) if (p !== 'admin') { if (boxes.admin.checked) boxes[p].checked = true; boxes[p].disabled = boxes.admin.checked || p === 'view'; }
+  };
+  const rows = PERMS.map((p) => {
+    boxes[p] = el('input', { type: 'checkbox', 'data-perm': p, onchange: sync });
+    boxes[p].checked = p === 'view' || cur.has('admin') || cur.has(p);
+    return el('label', { class: 'perm-row' }, boxes[p], ' ' + PERM_LABEL[p]);
+  });
+  const close = () => { root.remove(); document.removeEventListener('keydown', onKey, true); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  const apply = el('button', { id: 'perm-apply' }, 'apply');
+  apply.addEventListener('click', async () => {
+    if (!can('perms')) return;
+    msg.textContent = ''; apply.disabled = true; busy(true);
+    try {
+      const want = boxes.admin.checked ? ['admin'] : PERMS.filter((p) => boxes[p].checked);
+      const gone = await setGrants(slot, want);
+      audit('permissions change', slot.name, 'ok', { reason: want.join(' ').slice(0, 80) });
+      close(); onSaved(gone);
+    } catch (err) { msg.textContent = String(err.message || err); }
+    finally { apply.disabled = false; busy(false); }
+  });
+  const root = el('div', { class: 'overlay', id: 'perm-overlay', 'data-name': slot.name }, el('div', { class: 'panel' },
+    el('button', { class: 'close', title: 'close', onclick: close }, 'x'),
+    el('p', {}, 'permissions: ' + slot.name),
+    el('div', { class: 'perm-list' }, ...rows), apply, msg,
+    el('p', { class: 'muted' }, 'Apply, then commit keyslots.json in the passwords panel. Granting a write permission, show log or admin seals that key to this account and needs you to hold it. Download and show users are honored by the page only: whoever can view a file holds its plaintext.')));
+  document.addEventListener('keydown', onKey, true);
+  document.body.append(root);
+  sync();
 }
 
 boot();
