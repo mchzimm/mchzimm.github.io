@@ -257,6 +257,7 @@ function renderDir(dir) {
     dir.parent ? el('li', {}, el('button', { class: 'entry dir up', onclick: () => go(dir.parent) }, '..')) : null,
     // the row opens the item (a click on .entry bubbles up to it); the delete button stops there
     ...kids.map((n) => el('li', { class: 'row', onclick: () => (n.type === 'dir' ? go(n.id) : go(dir.id, n.id)) },
+      n.type === 'dir' ? null : el('button', { class: 'dl', 'data-id': n.id, title: 'download', onclick: (e) => { e.stopPropagation(); askDownload(n, e.currentTarget); } }, 'download'),
       el('button', { class: 'entry ' + n.type }, n.type === 'dir' ? n.name + '/' : n.name),
       adm ? el('button', { class: 'del', 'data-id': n.id, onclick: (e) => {
         e.stopPropagation();
@@ -688,6 +689,72 @@ function openViewer(file, dir) {
 }
 
 // ---------- downloads, zip, GitHub ----------
+// Download gate: the user re-types their own password (same PBKDF2+GCM keyslot unwrap as the login);
+// only a correct password plus Enter starts the download. The password is never stored.
+const DL_MAX_FAILS = 5, DL_LOCK_MS = 30000;
+let dlFails = 0, dlLockUntil = 0; // memory only
+function askDownload(file, opener) {
+  document.getElementById('dl-overlay')?.remove();
+  let pw = null, working = false;
+  const input = el('input', { type: 'password', id: 'dl-pw', autocomplete: 'off', 'aria-label': 'your password', placeholder: 'your password, then Enter' });
+  const err = el('p', { class: 'err', id: 'dl-err', role: 'alert' });
+  const cancel = el('button', { id: 'dl-cancel', onclick: () => close() }, 'cancel');
+  const box = el('div', { class: 'panel dlbox', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'dl-title' },
+    el('h2', { id: 'dl-title' }, 'Download warning'),
+    el('p', { id: 'dl-warn' }, 'The downloaded document must be saved, and must reside at all times, in accordance with the requirements defined in any confidentiality / NDA agreements signed between Entity\u2019s CEO and the current user.'),
+    el('p', { class: 'muted' }, 'Type your own password and press Enter to download.'),
+    input, err, cancel);
+  const root = el('div', { class: 'overlay', id: 'dl-overlay' }, box);
+  const onKey = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+    if (e.key === 'Tab') { // keep focus inside the dialog
+      const f = [input, cancel], i = f.indexOf(document.activeElement);
+      e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    }
+  };
+  function close() {
+    input.value = ''; pw = null;
+    document.removeEventListener('keydown', onKey, true);
+    root.remove();
+    if (opener?.isConnected) opener.focus();
+  }
+  input.addEventListener('keydown', async (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (working || !input.value) return;
+    pw = input.value; input.value = ''; err.textContent = '';
+    if (Date.now() < dlLockUntil) { pw = null; err.textContent = `too many wrong tries, wait ${Math.ceil((dlLockUntil - Date.now()) / 1000)} s`; return; }
+    working = true; busy(true);
+    try {
+      const slot = state.doc.slots.find((s) => s.name === state.slotName);
+      let ok = false;
+      try { await unwrapSlot(slot, pw); ok = true; } catch { ok = false; }
+      pw = null;
+      if (!ok) {
+        if (++dlFails >= DL_MAX_FAILS) { dlFails = 0; dlLockUntil = Date.now() + DL_LOCK_MS; err.textContent = 'wrong password, too many tries: locked for 30 s'; }
+        else err.textContent = 'wrong password';
+        input.focus();
+        return;
+      }
+      dlFails = 0;
+      let ct = state.local.get(file.blob);
+      if (!ct) {
+        const r = await fetchFresh('data/' + file.blob + '.bin');
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        ct = new Uint8Array(await r.arrayBuffer());
+      }
+      const plain = await openBytes(state.cek, ct, 'blob:' + file.blob);
+      download(file.name, plain, file.mime || 'application/octet-stream');
+      setTimeout(() => plain.fill(0), 6000); // after the object URL is revoked
+      close();
+    } catch { pw = null; err.textContent = 'cannot download file'; input.focus(); }
+    finally { working = false; busy(false); }
+  });
+  document.addEventListener('keydown', onKey, true);
+  document.body.append(root);
+  input.focus();
+}
+
 function download(name, bytes, type = 'application/octet-stream') {
   const url = URL.createObjectURL(new Blob([bytes], { type }));
   const a = el('a', { href: url, download: name });

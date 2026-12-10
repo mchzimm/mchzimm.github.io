@@ -45,3 +45,9 @@ input:focus, button:focus-visible { outline: 1px solid var(--acc); }
 .log-lines { font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
 .log-line { padding: 4px 0; border-bottom: 1px solid var(--line); white-space: pre-wrap; word-break: break-all; }
 .stage iframe { display: block; width: 100%; height: calc(min(88vh, 1200px) - 76px); border: 0; background: #fff; border-radius: 4px; }
+.dl { flex: none; padding: 2px 8px; font-size: 13px; color: var(--acc); margin-left: 6px; }
+.dlbox { width: min(460px, 94vw); height: auto; max-height: 88vh; padding: 20px 16px 16px; display: grid; gap: 10px; }
+.dlbox h2 { margin: 0; font-size: 18px; }
+.dlbox p { margin: 0; }
+.dlbox input { width: 100%; }
+.dlbox .err:empty { display: none; }
