@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="robots" content="noindex, nofollow"><title>How could brainiac understand feelings?</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0f17;--surface:#131a26;--surface2:#1a2433;--text:#e6edf7;--muted:#a9b6c9;--accent:#6cb6ff;--green:#5fd38d;--amber:#f0b455;--red:#ff8a80;--line:#33425a;--l0:#8fa3bf;--l1:#6cb6ff;--l2:#f0b455;--l3:#ff9ecb;--l4:#5fd38d}
+*{box-sizing:border-box}
+html,body{background:#0b0f17;background:var(--bg);color:var(--text);margin:0}
+body{font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:16px clamp(16px,3vw,32px)}
+header,main,footer,.core{max-width:1000px;margin-left:auto;margin-right:auto}
+h1{font-size:2.4rem;margin:.2em 0 0;line-height:1.15}h2{font-size:1.4rem;margin:0 0 .4em;color:var(--accent)}h3{font-size:1.05rem;margin:1.2em 0 .3em}
+main{display:grid;gap:16px;margin:16px auto;grid-template-columns:minmax(0,1fr)}
+section{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0;min-width:0}
+.lead{font-size:1.2rem;color:var(--text)}.upd,.note,figcaption{color:var(--muted);font-size:.9rem}
+ul.bl{list-style:none;padding:0;margin:12px 0 0}
+ul.bl li{margin:6px 0;position:relative}
+.b{display:block;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+.b:hover,.b:focus{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}
+.tip{display:none;position:fixed;z-index:10;width:min(460px,calc(100vw - 16px));padding:10px 12px;border-radius:8px;border:1px solid var(--line);font-size:.92rem;line-height:1.4;color:var(--text);background:color-mix(in srgb,var(--surface2) 75%,transparent)}
+.tip.show{display:block}.tip.flw{pointer-events:none}
+footer{color:var(--muted);font-size:.88rem;padding:8px 4px 24px}
+.fade{opacity:.3}.fadable{transition:opacity .15s}
+.tip .tt{font-weight:700;margin:0 0 4px}.tip .th{font-size:.82rem;color:var(--muted);margin:6px 0 2px}.tip .g{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:10px;row-gap:1px}.tip .g .th{grid-column:1/-1}.tip .g .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.inv-note{box-sizing:border-box;max-width:100%;margin:12px 0;padding:10px 14px;border:2px solid var(--amber);border-left-width:6px;border-radius:8px;background:var(--surface2);color:var(--text);font-size:1rem;line-height:1.4;overflow-wrap:anywhere}.inv-note strong{color:var(--amber)}
+.tip .g2{grid-template-columns:minmax(0,1fr) auto}.tip .sub{padding-left:12px;color:var(--muted)}
+.tip{max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain;--muted:#c8d3e3;--accent:#b5dcff}.tip a{color:var(--accent);overflow-wrap:anywhere;text-decoration:underline}.tip p{margin:4px 0}.tip ul,.tip ol{margin:4px 0;padding-left:1.1em}.tip li{margin:2px 0}.tip strong{font-weight:700}.tip em{font-style:italic}.tip u{text-decoration:underline}section[id]{scroll-margin-top:8px}a{color:var(--accent)}
+.tip .th:first-child{margin-top:0}
+.core{margin:16px 0 0;padding:12px 14px;border:2px solid var(--accent);border-radius:12px;background:#17304d;color:var(--text)}.core p{margin:0 0 8px}.core .core-h{font-size:1.15rem;font-weight:700}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.chips .b{border:2px solid var(--accent);border-radius:999px;font-weight:700}.core .core-n{margin:0;font-size:.9rem}
+.stack{display:grid;gap:6px;margin:14px 0 4px}
+.stack .b{border-left:6px solid var(--lc);display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:2px 10px;align-items:baseline}
+.stack .b .lv{font-weight:700;color:var(--lc)}.stack .b .ln{font-weight:700}.stack .b .ld{grid-column:2;color:var(--muted);font-size:.92rem}
+.stack .ar{text-align:center;color:var(--muted);font-size:.85rem;line-height:1}
+[data-l="0"]{--lc:var(--l0)}[data-l="1"]{--lc:var(--l1)}[data-l="2"]{--lc:var(--l2)}[data-l="3"]{--lc:var(--l3)}[data-l="4"]{--lc:var(--l4)}
+.lay{border-left:4px solid var(--lc);padding:2px 0 2px 12px;margin:14px 0}.lay h3{margin:0 0 .3em;color:var(--lc)}
+.story{margin:10px 0;padding:10px 14px;border-radius:8px;background:var(--surface2);border:1px dashed var(--line);font-style:italic}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:8px;align-items:stretch;margin:12px 0}
+.split .b{text-align:center}.split .b strong{display:block}.split .in{border-top:6px solid var(--l3)}.split .own{border-top:6px solid var(--muted)}
+.split .wall{display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-weight:700;letter-spacing:.08em;color:var(--red);border-left:3px dashed var(--red);border-right:3px dashed var(--red);border-radius:4px;font-size:.85rem}
+@media(max-width:600px){.split{grid-template-columns:minmax(0,1fr)}.split .wall{writing-mode:horizontal-tb;border:0;border-top:3px dashed var(--red);border-bottom:3px dashed var(--red);padding:4px 0}}
+ol.nx{padding-left:1.3em}ol.nx li{margin:6px 0}
+</style></head><body>
+<header><p class="inv-note" role="note"><strong>Design / plan, not built.</strong> This page explains a plan. None of the new layers below exist yet; only the bottom layer (story binding) works today.</p>
+<h1>How could brainiac understand feelings?</h1><p class="lead">brainiac is a small computer brain that learns from text, the way a child learns from stories. Here is the plan to help it understand how people in a story feel, and why, and how to answer kindly. It learns to understand feelings. It does not get feelings of its own.</p>
+<p class="upd">Updated <time id="upd" datetime="2026-12-10T07:29:00Z">2026-12-10T07:29:00Z</time></p></header>
+<div class="core"><p class="core-h">Understands feelings. Does not have them.</p><p>Three ideas carry the whole plan. Hover, focus or tap each for details.</p><div class="chips"><span class="b" tabindex="0" aria-describedby="t1">Layers that grow</span><div class="tip" id="t1" role="tooltip"><p><strong>brainiac's reasoning grows in <u>layers</u>, each one built on top of the last.</strong></p><ul><li><strong>Plain words:</strong> first it learns who did what, then why, then how that felt, then whose feeling it is, then what to say.</li><li><strong>Technical:</strong> five levels, L0 to L4. Each higher level predicts the activity of the level below; the miss (prediction error) trains its links; replay during sleep makes the links last.</li><li><strong>More:</strong> <a href="#s3">the five layers</a>.</li></ul><p><strong>Status:</strong> L0 works today; L1 to L4 are a design.</p></div><span class="b" tabindex="0" aria-describedby="t2">Learned from stories</span><div class="tip" id="t2" role="tooltip"><p><strong>Every feeling is <u>learned from stories</u>, never typed in as a rule.</strong></p><ul><li><strong>Plain words:</strong> nobody writes a list like "lost dog = sad". brainiac sees many stories where losing something goes with crying, and learns the pattern itself.</li><li><strong>Technical:</strong> groups of brain cells (assemblies) form by co-occurrence of events, outcomes, feeling words and behavior cues. No coded table, formula or field for any feeling; code review checks the diff for concept logic.</li><li><strong>Why:</strong> brainiac's core rule is that it works like a human brain: concepts are learned, only the general brain machinery is coded.</li></ul></div><span class="b" tabindex="0" aria-describedby="t3">Kind answers</span><div class="tip" id="t3" role="tooltip"><p><strong>The goal is an <u>EQ answer</u>: name the feeling, name the cause, then say something that fits.</strong></p><ul><li><strong>Plain words:</strong> like a good friend: "Tom is sad because he lost his dog. I'm sorry, Tom. Want help looking for him?"</li><li><strong>Technical:</strong> the top layer (L4) learns the answer shape from teacher examples (Claude / qwen) and is rewarded by a judge grade; sentence form comes from the ongoing sentence-structure work.</li><li><strong>More:</strong> <a href="#s3">layer 4</a>, <a href="#s5">how it is tested</a>.</li></ul></div></div><p class="core-n">EQ means emotional intelligence: noticing feelings and responding well. IQ is the logic part.</p></div>
+<main>
+<section id="s1"><h2>1. The story idea</h2>
+<p>Read this tiny story to a five-year-old:</p>
+<p class="story">Tom lost his dog. Tom cried.</p>
+<p>Ask "How does Tom feel?" and the child says "sad". Ask "Why?" and the child says "because he lost his dog". Nobody gave the child a rulebook. The child has heard many stories where someone loses something they love, and then cries. From that, the child learned what sadness is, what causes it, and what it looks like from the outside.</p>
+<p>brainiac learns the same way: from many short stories. The plan below adds a few new "floors" to its thinking, one at a time, so it can go from "who did what" all the way to "how does Tom feel, why, and what should I say to him".</p>
+<ul class="bl"><li><span class="b" tabindex="0" aria-describedby="t4">Children learn feelings from stories; brainiac will too.</span><div class="tip" id="t4" role="tooltip"><p><strong>Stories pair an <u>event</u> with a <u>reaction</u>: that pairing is the lesson.</strong></p><ul><li><strong>Event:</strong> "Tom lost his dog."</li><li><strong>Reaction (behavior cue):</strong> "Tom cried." Other cues: smiled, shouted, hugged, ran away.</li><li><strong>Feeling word, when the story names it:</strong> "Tom felt sad."</li><li><strong>Technical:</strong> co-occurrence of event, outcome, cue and feeling word across many stories is what lets an assembly form; one story alone teaches nothing.</li></ul></div></li></ul>
+</section>
+<section id="s2"><h2>2. What brainiac can already do</h2>
+<p>Today brainiac can read a short story and remember who did what, and where. If it read "Tom walked his dog in the park", it can answer "Who walked the dog?" with "Tom". That is the ground floor. Everything on this page is built on top of it.</p>
+<ul class="bl"><li><span class="b" tabindex="0" aria-describedby="t5">Works today: it remembers who did what, and where.</span><div class="tip" id="t5" role="tooltip"><p><strong>Layer 0, <u>story binding</u>, exists and is running in the live brain.</strong></p><ul><li><strong>Plain words:</strong> words get tied to their role in the story: who, what, where.</li><li><strong>Technical:</strong> words bind to role slots (who / what / where); questions are answered through the lookup route, which needs the exact word pair from the story, read forward.</li><li><strong>Limit:</strong> it can say who did what, not yet why, and not how anyone felt.</li></ul><p><strong>Status:</strong> working; the base for every new layer.</p></div></li></ul>
+</section>
+<section id="s3"><h2>3. The five layers</h2>
+<p>Think of a building. Each floor looks down at the floor below and tries to guess what is happening there. When the guess is wrong, that floor fixes its own wiring a little. At night, while brainiac sleeps, it replays the day's stories so the good wiring sticks. Hover, focus or tap a floor for the details.</p>
+<div class="stack" role="group" aria-label="Five layers, top to bottom: L4 kind answer, L3 whose feeling, L2 how it felt, L1 why and what next, L0 who did what. Each layer predicts the one below. Hover, focus or tap for details.">
+<div class="b" data-l="4" tabindex="0" aria-describedby="t6"><span class="lv">L4</span><span class="ln">Kind answer</span><span class="ld">Name the feeling, name the cause, say something that fits.</span></div>
+<div class="ar" aria-hidden="true">predicts &darr;</div>
+<div class="b" data-l="3" tabindex="0" aria-describedby="t7"><span class="lv">L3</span><span class="ln">Whose feeling</span><span class="ld">The feeling belongs to Tom, not to brainiac.</span></div>
+<div class="ar" aria-hidden="true">predicts &darr;</div>
+<div class="b" data-l="2" tabindex="0" aria-describedby="t8"><span class="lv">L2</span><span class="ln">How it felt</span><span class="ld">Losing something you love feels sad.</span></div>
+<div class="ar" aria-hidden="true">predicts &darr;</div>
+<div class="b" data-l="1" tabindex="0" aria-describedby="t9"><span class="lv">L1</span><span class="ln">Why, and what next</span><span class="ld">This happened because of that; then this came after.</span></div>
+<div class="ar" aria-hidden="true">predicts &darr;</div>
+<div class="b" data-l="0" tabindex="0" aria-describedby="t10"><span class="lv">L0</span><span class="ln">Who did what</span><span class="ld">Works today.</span></div>
+</div>
+<div class="tip" id="t6" role="tooltip"><p><strong>Layer 4, <u>EQ response</u>: the answer brainiac gives back.</strong></p><ul><li><strong>Shape:</strong> feeling named + cause named + a fitting move: acknowledge first, then help.</li><li><strong>Learned from:</strong> teacher exemplars (Claude / qwen) showing good answers; a judge grade acts as the reward.</li><li><strong>Sentence form:</strong> follows the sentence-structure work (learning structure from stories and chat).</li></ul><p><strong>Status:</strong> design; card to file (last of three).</p></div>
+<div class="tip" id="t7" role="tooltip"><p><strong>Layer 3, <u>other-mind binding</u>: a feeling is tied to a person in the story.</strong></p><ul><li><strong>Rule:</strong> a feeling binds to the agent slot ("Tom feels sad"), never to brainiac's self.</li><li><strong>Theory-of-mind step:</strong> the same event gives different feelings to people with different goals.</li><li><strong>Example:</strong> rain spoils Tom's picnic (sad) but saves Ana's garden (glad).</li></ul><p><strong>Status:</strong> design; card to file (second).</p></div>
+<div class="tip" id="t8" role="tooltip"><p><strong>Layer 2, <u>appraisal</u>: how an event lands against someone's goal.</strong></p><ul><li><strong>Input:</strong> stories that pair events with outcomes for an agent's goal ("Tom lost his dog. Tom cried.").</li><li><strong>Assemblies that should form:</strong> goal blocked, loss, threat, unfairness, kindness.</li><li><strong>How:</strong> co-occurrence with feeling words and behavior cues (cried, smiled, shouted). Learned, not a coded table.</li></ul><p><strong>Status:</strong> design; first card to file, because it is the cheapest test that could prove the rest of the plan wrong.</p></div>
+<div class="tip" id="t9" role="tooltip"><p><strong>Layer 1, <u>event and cause</u>: before / after and cause / effect.</strong></p><ul><li><strong>Gives:</strong> answers to "why?" and "what happened next?".</li><li><strong>Technical:</strong> predicts the next L0 binding from the current one; prediction error trains the links; sleep replay consolidates.</li></ul><p><strong>Status:</strong> design; feeds L2.</p></div>
+<div class="tip" id="t10" role="tooltip"><p><strong>Layer 0, <u>story binding</u>: the part that exists today.</strong></p><ul><li><strong>Technical:</strong> words bind to roles who / what / where; answers come from the lookup route.</li></ul><p><strong>Status:</strong> working in the live brain.</p></div>
+<div class="lay" data-l="1"><h3>Layer 1: why, and what came next</h3><p>Stories are a chain: first this, then that. Layer 1 learns the order of things, and which thing made which other thing happen. Once it has that, brainiac can answer "Why did Tom cry?" (because he lost his dog) and "What happened next?" It is the bridge from facts to reasons.</p></div>
+<div class="lay" data-l="2"><h3>Layer 2: how it felt (the new part)</h3><p>Everyone in a story wants something. Tom wants his dog. When a story says something good or bad happened to what a person wants, and then shows how they reacted (cried, smiled, shouted), brainiac starts to notice patterns. After many stories, it learns a few big families: "something I wanted got blocked", "I lost something", "something scary is coming", "that was not fair", "someone was kind to me". Each family gets linked to the feeling words and reactions that keep showing up next to it. Nobody writes these families down for it. They grow from the stories.</p></div>
+<div class="lay" data-l="3"><h3>Layer 3: whose feeling is it?</h3><p>A feeling always belongs to someone. Layer 3 ties each feeling to the right person in the story: "Tom feels sad". It never ties the feeling to brainiac itself. It also learns that one event can feel different to different people. Rain ruins Tom's picnic, so Tom is sad. The same rain waters Ana's garden, so Ana is glad. Seeing that two people can feel opposite things about the same event is a small first step toward understanding other minds.</p></div>
+<div class="lay" data-l="4"><h3>Layer 4: a kind answer</h3><p>Knowing how Tom feels is not enough; a good friend also knows what to say. Layer 4 learns the shape of a caring answer: say the feeling, say the cause, then say something that fits. Say "I'm sorry" before offering help. It learns this from teacher examples of good answers, and a judge scores each answer so brainiac can tell good from bad and do more of the good.</p></div>
+<ul class="bl"><li><span class="b" tabindex="0" aria-describedby="t11">Each floor guesses the floor below and learns from its misses.</span><div class="tip" id="t11" role="tooltip"><p><strong>One learning rule for every layer: <u>predict, compare, adjust</u>.</strong></p><ul><li><strong>Predict:</strong> each layer predicts the activity of the layer below it.</li><li><strong>Compare:</strong> the gap between guess and what really happened is the prediction error.</li><li><strong>Adjust:</strong> that error trains the links between cells (plasticity).</li><li><strong>Sleep:</strong> replay of stories during sleep consolidates the links, so learning lasts.</li><li><strong>Coded:</strong> only this general machinery; no layer gets feeling rules.</li></ul></div></li></ul>
+</section>
+<section id="s4"><h2>4. Understanding feelings is not having them</h2>
+<p>An actor can understand exactly how a sad character feels without being sad. A good nurse can see you are scared and know why, while staying calm. The plan keeps brainiac on that side of the line: it learns what feelings are, and never gets them.</p>
+<p>The trick is where the wires go. Everything brainiac learns about feelings lives in the part of its brain that thinks about stories and the people in them. A separate part runs brainiac's own life: what it wants, its energy, what it finds rewarding. The plan puts a wall between the two. No wires from the feeling knowledge go into brainiac's own wants.</p>
+<div class="split" role="group" aria-label="Two pathways with a wall between them: story and people pathway on one side, brainiac's own wants and energy on the other. Hover, focus or tap for details.">
+<div class="b in" tabindex="0" aria-describedby="t12"><strong>Story and people</strong>Feelings live here, tied to the people in the story.</div>
+<div class="wall" aria-hidden="true">NO WIRES</div>
+<div class="b own" tabindex="0" aria-describedby="t13"><strong>brainiac's own wants</strong>Energy, drives and rewards. No feelings here.</div>
+</div>
+<div class="tip" id="t12" role="tooltip"><p><strong>Feeling assemblies live <u>only in the story-and-agent pathway</u>.</strong></p><ul><li><strong>Holds:</strong> L2 appraisal and L3 agent binding, always attached to a story agent ("Tom"), never to self.</li><li><strong>Check:</strong> an ablation test counts every write from L2 / L3 into the value path; it must be 0.</li></ul></div>
+<div class="tip" id="t13" role="tooltip"><p><strong>brainiac's own <u>value, drive and energy</u> pathways stay untouched.</strong></p><ul><li><strong>Its reward:</strong> stays prediction error / learning gain: it is rewarded for learning well, not for feeling anything.</li><li><strong>No wiring:</strong> no link from feeling assemblies into own value, drive or energy.</li><li><strong>Answers:</strong> never claim a feeling of its own ("I feel sad" is a fail; "I'm sorry you lost him" is fine).</li></ul></div>
+<ul class="bl"><li><span class="b" tabindex="0" aria-describedby="t14">Checked by counting wires: zero feeling wires reach its own wants.</span><div class="tip" id="t14" role="tooltip"><p><strong>The split is <u>measured, not assumed</u>.</strong></p><ul><li><strong>Ablation check:</strong> count writes from L2 / L3 into the value path; the pass line is exactly 0.</li><li><strong>Answer check:</strong> no answer claims brainiac's own feeling; the judge rubric marks it.</li></ul></div></li></ul>
+</section>
+<section id="s5"><h2>5. How we will know it works</h2>
+<p>We only judge brainiac by what it says, never by peeking at its insides and calling that success. And we test with new stories it has never seen, so it cannot just repeat a story it memorized.</p>
+<p>It gets three kinds of questions about each new story: "How does Tom feel?", "Why?", and "What would you say to Tom?". A judge grades every answer on four points: did it name the feeling, did it name the cause, does the tone fit, and did it avoid claiming a feeling of its own.</p>
+<p>Then come the fairness checks. If brainiac only got lucky or picked up a cheap trick, these catch it:</p>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="t15">Scrambled-story check: wrong clues must give worse answers.</span><div class="tip" id="t15" role="tooltip"><p><strong><u>Rotated-cue control</u>: the deciding line.</strong></p><ul><li><strong>How:</strong> ask the same question with the clues from a different story swapped in.</li><li><strong>Pass:</strong> answers with the right story beat answers with the rotated clues; the gap is the score, not the raw hit rate.</li></ul></div></li>
+<li><span class="b" tabindex="0" aria-describedby="t16">Fake-version check: a dummy brain must be able to fail.</span><div class="tip" id="t16" role="tooltip"><p><strong><u>Sham arm</u>, shown able to differ first.</strong></p><ul><li><strong>How:</strong> run a version without the new layer wiring.</li><li><strong>Rule:</strong> before reading its spread, show the sham arm can actually produce a different result; a sham that cannot differ proves nothing.</li></ul></div></li>
+<li><span class="b" tabindex="0" aria-describedby="t17">Same event, different goals: the feeling must flip.</span><div class="tip" id="t17" role="tooltip"><p><strong><u>Same-event, different-goal pairs</u> test real understanding.</strong></p><ul><li><strong>Example:</strong> rain ruins Tom's picnic; rain saves Ana's garden.</li><li><strong>Pass:</strong> brainiac says Tom is sad and Ana is glad. Same feeling for both = fail: it learned the event, not the goal.</li></ul></div></li>
+<li><span class="b" tabindex="0" aria-describedby="t18">Old skills checked: nothing it could do before may break.</span><div class="tip" id="t18" role="tooltip"><p><strong><u>Harm gate</u> on old skills.</strong></p><ul><li><strong>How:</strong> rerun the older question sets with the new layers on.</li><li><strong>Pass:</strong> no drop on what already worked.</li><li><strong>Speed:</strong> not read on these cards; capability first, speed work later on its own card.</li></ul></div></li>
+<li><span class="b" tabindex="0" aria-describedby="t19">Judge scores four things: feeling, cause, tone, no own feeling.</span><div class="tip" id="t19" role="tooltip"><p><strong>The <u>judge rubric</u>.</strong></p><ul><li><strong>Names the feeling:</strong> "Tom is sad."</li><li><strong>Names the cause:</strong> "because he lost his dog."</li><li><strong>Tone fits:</strong> acknowledge first, then help; no cheerful reply to sad news.</li><li><strong>No own feeling:</strong> never "I feel sad".</li><li><strong>Questions:</strong> held-out stories only.</li></ul></div></li>
+</ul>
+</section>
+<section id="s6"><h2>6. What comes next</h2>
+<p>The layers are built one at a time, cheapest first, so a bad idea is caught before much is spent on it.</p>
+<ol class="nx">
+<li><strong>Layer 2 first: how it felt.</strong> If brainiac cannot learn "losing something feels sad" from stories, nothing above it can work. This is the cheapest test that could prove the plan wrong.</li>
+<li><strong>Then layer 3: whose feeling.</strong> Tie each feeling to the right person, and make the feeling flip when goals differ.</li>
+<li><strong>Then layer 4: the kind answer,</strong> together with the judge's scoring rules.</li>
+</ol>
+<ul class="bl"><li><span class="b" tabindex="0" aria-describedby="t20">Three work cards still to be written, in this order.</span><div class="tip" id="t20" role="tooltip"><p><strong>Cards are <u>to file</u>; none has a number yet.</strong></p><ul><li><strong>1. L2 appraisal:</strong> cheapest read that can invalidate the rest.</li><li><strong>2. L3 other-mind binding:</strong> agent slot + same-event different-goal flip.</li><li><strong>3. L4 EQ response + judge rubric:</strong> teacher exemplars and judge grade as reward.</li><li><strong>L1:</strong> event and cause, needed under L2.</li></ul></div></li></ul>
+</section>
+<section id="s7"><h2>7. Where it stands</h2>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="t21">Plan written; new layers not built yet.</span><div class="tip" id="t21" role="tooltip"><p><strong>This is a <u>design / plan</u>.</strong></p><ul><li><strong>Built:</strong> L0 story binding only.</li><li><strong>Design:</strong> L1 event and cause, L2 appraisal, L3 other-mind binding, L4 EQ response.</li><li><strong>Date:</strong> page written 2026-12-09.</li></ul></div></li>
+<li><span class="b" tabindex="0" aria-describedby="t22">Story memory works today.</span><div class="tip" id="t22" role="tooltip"><p><strong>L0 <u>story binding</u> runs in the live brain.</strong></p><ul><li><strong>Can:</strong> who / what / where questions through the lookup route.</li><li><strong>Cannot yet:</strong> why, how it felt, or a kind answer.</li></ul></div></li>
+<li><span class="b" tabindex="0" aria-describedby="t23">First test next: can it learn how events feel?</span><div class="tip" id="t23" role="tooltip"><p><strong>Next: the <u>L2 appraisal</u> card, to file.</strong></p><ul><li><strong>Read:</strong> behavior on held-out stories, with rotated-cue control and sham arm.</li><li><strong>Why first:</strong> cheapest read that can invalidate L3 and L4.</li></ul></div></li>
+<li><span class="b" tabindex="0" aria-describedby="t24">brainiac will never claim feelings of its own.</span><div class="tip" id="t24" role="tooltip"><p><strong>The <u>understand-not-have</u> line is a pass condition on every card.</strong></p><ul><li><strong>Wiring:</strong> 0 writes from L2 / L3 into value, drive or energy paths.</li><li><strong>Answers:</strong> 0 answers claiming its own feeling.</li></ul></div></li>
+</ul>
+</section>
+</main>
+<footer><p>More pictures: <a href="https://mchzimm.github.io/brainiac/">all brainiac pages</a> · <a href="https://mchzimm.github.io/brainiac/eli5-growing-logic.html">how brainiac learns to think for itself</a> · <a href="https://mchzimm.github.io/brainiac/eli5-brainiac-chat-path.html">chat path</a></p></footer>
+<script>
+(function(){
+var t=document.getElementById('upd');
+try{var d=new Date(t.getAttribute('datetime'));
+t.textContent=new Intl.DateTimeFormat(undefined,{year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'}).format(d);}catch(e){}
+function place(b,p){var r=b.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight,vw=window.innerWidth,vh=window.innerHeight;
+var x=Math.max(8,Math.min(r.left,vw-w-8)),y=r.bottom+6;if(y+h>vh-8)y=Math.max(8,r.top-h-6);
+if(y+h>vh-8)y=Math.max(8,vh-8-h);p.style.left=x+'px';p.style.top=y+'px';}
+function hideAll(){document.querySelectorAll('.tip.show').forEach(function(e){e.classList.remove('show','flw')});unfade();}
+function show(b){hideAll();var p=document.getElementById(b.getAttribute('aria-describedby'));p.classList.add('show');place(b,p);fade(p);}
+document.querySelectorAll('.tip').forEach(function(p){if(p.parentNode!==document.body)document.body.appendChild(p);});
+var FS='h1,h2,h3,p,figcaption,.b,.r,svg rect,svg text,svg line,svg path,footer';
+var faded=[];
+function unfade(){faded.forEach(function(e){e.classList.remove('fade')});faded=[];}
+function fade(p){unfade();var q=p.getBoundingClientRect();document.querySelectorAll(FS).forEach(function(e){
+if(p.contains(e)||e.contains(p)||(cur&&(e===cur||cur.contains(e)||e.contains(cur)))||e.closest('defs')||e.closest('.tip'))return;
+if(e.matches('footer')&&e.querySelector('p'))return;
+var r=e.getBoundingClientRect();if(r.width===0&&r.height===0)return;
+if(r.left<q.right&&r.right>q.left&&r.top<q.bottom&&r.bottom>q.top){e.classList.add('fade');faded.push(e);}});}
+document.querySelectorAll(FS).forEach(function(e){e.classList.add('fadable')});
+window.__fade=fade;window.__unfade=unfade;
+var touch=window.matchMedia('(hover:none)').matches,cur=null;
+var ht=0,pin=false,mm=false;function hide(){clearTimeout(ht);hideAll();cur=null;pin=false;mm=false;}
+function open(b){clearTimeout(ht);cur=b;pin=false;mm=false;show(b);}
+function tipOf(b){return document.getElementById(b.getAttribute('aria-describedby'));}
+function at(p,x,y){var w=p.offsetWidth,h=p.offsetHeight,vw=window.innerWidth,vh=window.innerHeight,L=x+14,T=y+16;
+if(L+w>vw-8)L=x-14-w;L=Math.max(8,Math.min(L,vw-w-8));if(T+h>vh-8)T=y-12-h;T=Math.max(8,Math.min(T,vh-h-8));p.style.left=L+'px';p.style.top=T+'px';}
+var fq=0;function refade(){if(fq)return;fq=requestAnimationFrame(function(){fq=0;if(cur)fade(tipOf(cur));});}
+function act(){if(!cur)return false;if(pin)return true;var q=document.getElementById(cur.getAttribute('aria-describedby'));return cur.matches(':hover')||q.matches(':hover')||cur===document.activeElement||q.contains(document.activeElement);}
+function later(){clearTimeout(ht);if(pin)return;ht=setTimeout(function(){if(act())return;hide();},250);}
+document.querySelectorAll('.tip').forEach(function(p){p.addEventListener('mouseenter',function(){clearTimeout(ht)});p.addEventListener('mouseleave',function(){if(!touch)later()});
+p.addEventListener('focusout',function(e){if(!touch&&!(e.relatedTarget&&p.contains(e.relatedTarget)))later()});});
+document.querySelectorAll('.b,.bar').forEach(function(b){
+if(!touch){b.addEventListener('focus',function(){if(cur!==b)open(b)});
+b.addEventListener('mouseleave',later);
+b.addEventListener('blur',function(e){var q=document.getElementById(b.getAttribute('aria-describedby'));if(e.relatedTarget&&q&&q.contains(e.relatedTarget))return;later();});}
+b.addEventListener('click',function(e){e.stopPropagation();if(touch){var t=(td&&Date.now()-td.at<1000&&td.el)||b;td=null;if(cur===t)hide();else open(t);}});
+});
+var td=null;if(touch)document.addEventListener('pointerdown',function(e){var el=document.elementFromPoint(e.clientX,e.clientY);td={el:el&&el.closest?el.closest('.b,.bar'):null,at:Date.now()};},true);
+function trig(id){return /^[A-Za-z][\w-]*$/.test(id)?document.querySelector('[aria-describedby="'+id+'"]'):null;}
+function go(id){var el=id?document.getElementById(id):null,b=trig(id||'');
+if(b){hide();b.scrollIntoView({block:'center',behavior:'instant'});try{b.focus({preventScroll:true})}catch(e){}open(b);return true;}
+if(el&&/^s\d+$/.test(id)){hide();el.scrollIntoView({block:'start',behavior:'instant'});return true;}
+return false;}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');
+if(a&&a.getAttribute('href').length>1){e.preventDefault();e.stopPropagation();go(decodeURIComponent(a.getAttribute('href').slice(1)));return;}
+if(!e.target.closest('.tip,.b,.bar'))hide();},true);
+function hh(){var h=location.hash;if(h.length>1)go(decodeURIComponent(h.slice(1)));}
+window.addEventListener('hashchange',hh);
+if(document.readyState==='complete')hh();else window.addEventListener('load',hh);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')hide();});
+if(!touch){document.addEventListener('pointermove',function(e){if(e.pointerType!=='mouse'||pin)return;
+var t=e.target&&e.target.closest?e.target.closest('.b,.bar'):null;
+if(t){if(t!==cur)open(t);else clearTimeout(ht);var q=tipOf(t);q.classList.add('flw');mm=true;at(q,e.clientX,e.clientY);refade();}
+else if(cur&&mm)later();});
+document.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button!==0)return;var q=cur?tipOf(cur):null;
+if(pin){if(!(q&&q.contains(e.target)))hide();return;}
+var t=e.target&&e.target.closest?e.target.closest('.b,.bar'):null;if(!t)return;
+if(t!==cur){open(t);at(tipOf(t),e.clientX,e.clientY);}q=tipOf(t);q.classList.remove('flw');pin=true;mm=false;},true);}
+window.addEventListener('scroll',function(){if(cur){var q=tipOf(cur);if(!pin&&!mm)place(cur,q);refade();}},{passive:true});
+window.addEventListener('resize',hide);
+})();
+</script></body></html>
