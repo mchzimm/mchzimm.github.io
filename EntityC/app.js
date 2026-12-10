@@ -34,7 +34,9 @@ const state = {
   notice: '',
   writing: false,
   logKey: null,       // admin-only key for data/log.bin (memory only)
-  auditKey: null,     // HKDF(CEK, 'entityc-audit-v1') for .audit/ (memory only)
+  auditKey: null,     // v1 fallback: HKDF(CEK, 'entityc-audit-v1') for .audit/ (memory only)
+  auditPub: null,     // v2: { key, kid8 } public key of keyslots.json audit_pub (write only, may be public)
+  auditPrivs: [],     // v2: [{ kid, key }] audit private keys unwrapped from this admin's slot (memory only)
 };
 
 // ---------- helpers ----------
@@ -90,16 +92,42 @@ async function unwrapSlot(slot, password) {
   const cek = await crypto.subtle.unwrapKey('raw', unb64(slot.wrapped), kek,
     { name: 'AES-GCM', iv: unb64(slot.iv), additionalData: slotAad(slot.name) },
     { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
-  return { cek, ikm };
+  return { cek, ikm, auditPrivs: await unwrapAuditPrivs(ikm, slot) };
 }
 
-async function makeSlot(name, password, cek, admin) {
+// Audit private keys live ONLY inside admin slots: slot.audit = [{ kid, iv, wrapped }], AES-256-GCM under
+// HKDF(PBKDF2 output, 'entityc-audit-wrap-v1'), AAD "EntityC-auditkey:<slot>:<kid>". Never in the clear.
+const auditWrapKey = (ikm) => crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: enc.encode('entityc-audit-wrap-v1') },
+  ikm, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+const auditKeyAad = (slotName, kid) => enc.encode(`EntityC-auditkey:${slotName}:${kid}`);
+async function wrapAuditPriv(ikm, slotName, kid, priv) {
+  const iv = rand(12), pk8 = new Uint8Array(await crypto.subtle.exportKey('pkcs8', priv));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: auditKeyAad(slotName, kid) }, await auditWrapKey(ikm), pk8));
+  pk8.fill(0);
+  return { kid, iv: b64(iv), wrapped: b64(ct) };
+}
+// Whatever unwraps is usable, whatever the slot's admin flag says: the slot content is the only authority.
+async function unwrapAuditPrivs(ikm, slot) {
+  const out = [];
+  for (const a of Array.isArray(slot.audit) ? slot.audit : []) {
+    try {
+      const pk8 = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(a.iv), additionalData: auditKeyAad(slot.name, a.kid) }, await auditWrapKey(ikm), unb64(a.wrapped)));
+      out.push({ kid: a.kid, key: await crypto.subtle.importKey('pkcs8', pk8, { name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']) });
+      pk8.fill(0);
+    } catch { /* not unwrappable: skip */ }
+  }
+  return out;
+}
+
+async function makeSlot(name, password, cek, admin, auditPrivs = []) {
   const salt = rand(16), iv = rand(12);
-  const { kek } = await deriveKek(password, salt, ITER);
+  const { kek, ikm } = await deriveKek(password, salt, ITER);
   const wrapped = new Uint8Array(await crypto.subtle.wrapKey('raw', cek, kek,
     { name: 'AES-GCM', iv, additionalData: slotAad(name) }));
-  return { name, admin, created: now(), last_access: '-', kdf: 'PBKDF2-SHA256',
+  const slot = { name, admin, created: now(), last_access: '-', kdf: 'PBKDF2-SHA256',
     iterations: ITER, salt: b64(salt), iv: b64(iv), wrapped: b64(wrapped) };
+  if (auditPrivs.length) slot.audit = await Promise.all(auditPrivs.map((p) => wrapAuditPriv(ikm, name, p.kid, p.key)));
+  return slot;
 }
 
 async function sealBytes(cek, bytes, aad) {
@@ -119,7 +147,10 @@ async function fingerprint(slot) {
 }
 
 function keyslotsJson() {
-  return JSON.stringify({ format: 'EntityC-keyslots-1', slots: state.doc.slots }, null, 2) + '\n';
+  const d = { format: 'EntityC-keyslots-1' };
+  if (state.doc.audit_pub) d.audit_pub = state.doc.audit_pub; // public key: fine in the clear; keep it on every rewrite
+  d.slots = state.doc.slots;
+  return JSON.stringify(d, null, 2) + '\n';
 }
 
 // ---------- hash routing ----------
@@ -137,7 +168,7 @@ function lock(reason = 'user') {
   closeViewer();
   audit('lock', '', 'ok', { reason });
   auditFlush(); // best effort: captures key and token now, they are cleared below
-  state.auditKey = null; auditState.lastDir = null;
+  state.auditKey = null; state.auditPub = null; state.auditPrivs = []; auditState.lastDir = null;
   state.cek = null; state.admin = false; state.slotName = null; state.session = null;
   state.nodes = new Map(); state.root = null;
   state.token = null; state.local = new Map(); state.notice = '';
@@ -212,7 +243,7 @@ async function unlock(pw) {
   const results = await Promise.allSettled(slots.map((s) => unwrapSlot(s, pw)));
   const i = results.findIndex((r) => r.status === 'fulfilled');
   if (i < 0) { auditState.fails++; audit('unlock failure', '', 'denied', { reason: 'bad-password', count: auditState.fails }); return false; }
-  const { cek, ikm } = results[i].value;
+  const { cek, ikm, auditPrivs } = results[i].value;
   let manifest;
   try {
     const r = await fetchFresh('data/manifest.bin');
@@ -227,6 +258,8 @@ async function unlock(pw) {
   state.slotName = slots[i].name;
   state.admin = !!slots[i].admin;
   state.auditKey = await deriveAuditKey(cek);
+  state.auditPub = await importAuditPub(state.doc.audit_pub); // null until an admin enabled the audit key (v1 fallback)
+  state.auditPrivs = auditPrivs;
   audit('unlock', '', 'ok', { reason: `slot ${slots[i].name}` });
   auditState.fails = 0;
   slots[i].last_access = now(); // in memory; persisted only when an admin saves
@@ -530,31 +563,41 @@ async function readLegacyLog(key) {
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return openLogBytes(key, new Uint8Array(await r.arrayBuffer()));
 }
-// A sealed .audit/ file (token: GitHub API, else the Pages copy). null if missing.
-async function readAuditFile(path, key, aad) {
-  let raw;
+// Raw bytes of a .audit/ file (token: GitHub API, else the Pages copy). null if missing.
+async function readAuditRaw(path) {
   if (state.token) {
     const g = await ghReq('GET', path, null, 'application/vnd.github.object+json');
     if (g.status === 404) return null;
     if (!g.ok) throw new Error('HTTP ' + g.status);
-    raw = await ghBlob((await g.json()).sha);
-  } else {
-    const r = await fetchFresh(path);
-    if (r.status === 404) return null;
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    raw = new Uint8Array(await r.arrayBuffer());
+    return ghBlob((await g.json()).sha);
   }
-  return JSON.parse(dec.decode(await openBytes(key, raw, aad)));
+  const r = await fetchFresh(path);
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return new Uint8Array(await r.arrayBuffer());
+}
+// v1 blobs open with the CEK-derived key; v2 blobs (magic header) only with an audit private key.
+async function openAuditAny(raw, aad) {
+  if (hasMagic(raw, AUDIT2_MAGIC)) return JSON.parse(dec.decode(await openPub(state.auditPrivs, raw, aad)));
+  return JSON.parse(dec.decode(await openBytes(state.auditKey, raw, aad)));
+}
+// Batches listed by index.bin (v1, sealed with the CEK key) and index2.bin (v2, append-only sealed records).
+async function readAuditIndex() {
+  const batches = [];
+  const v1 = await readAuditRaw(`${AUDIT_DIR}/index.bin`);
+  if (v1) batches.push(...((await openAuditAny(v1, 'audit-index')).batches || []));
+  const v2 = await readAuditRaw(`${AUDIT_DIR}/index2.bin`);
+  if (v2) for (const rec of idx2Frames(v2)) batches.push((JSON.parse(dec.decode(await openPub(state.auditPrivs, rec, 'audit-index')))).batch);
+  return [...new Map(batches.map((b) => [b.name, b])).values()];
 }
 // Rows for the admin panel from .audit/. A bad batch gives one error row, never an exception.
-async function readAuditRows(key) {
-  const rows = [], idx = await readAuditFile(`${AUDIT_DIR}/index.bin`, key, 'audit-index');
-  if (!idx) return rows;
-  for (const b of idx.batches || []) {
+async function readAuditRows() {
+  const rows = [], batches = await readAuditIndex();
+  for (const b of batches) {
     try {
-      const d = await readAuditFile(`${AUDIT_DIR}/${b.name}.bin`, key, 'audit:' + b.name);
-      if (!d) throw new Error('missing');
-      for (const s of d.entries) rows.push({ ...auditToRow(s), h: null, hs: s });
+      const raw = await readAuditRaw(`${AUDIT_DIR}/${b.name}.bin`);
+      if (!raw) throw new Error('missing');
+      for (const s of (await openAuditAny(raw, 'audit:' + b.name)).entries) rows.push({ ...auditToRow(s), h: null, hs: s });
     } catch (err) { rows.push({ src: 'audit', error: true, ts: b.ts || '', actor: '', action: 'unreadable batch', target: b.name, result: 'error', msg: String(err.message || err).slice(0, 40) }); }
   }
   return rows;
@@ -570,12 +613,18 @@ async function openLog() {
   audit('log open');
   const key = state.logKey;
   const lines = el('div', { class: 'log-lines' });
+  const auditNote = !state.doc.audit_pub
+    ? 'Audit key not enabled: new entries are sealed with the content key and every password holder can read or forge them. Enable the audit key under passwords.'
+    : state.auditPrivs.length
+      ? 'Entries are sealed to the audit public key; only admins holding the audit key can read them. If every such admin loses their password, the log is unreadable.'
+      : 'This admin has no audit key: v2 entries cannot be read. An admin who holds the audit key must re-add this admin.';
   const status = el('div', { class: 'err log-err' });
   const close = () => { root.remove(); document.removeEventListener('keydown', onKey, true); };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
   const root = el('div', { class: 'overlay', id: 'log-overlay' }, el('div', { class: 'panel' },
     el('button', { class: 'close', title: 'close', onclick: close }, 'x'),
     el('p', { class: 'muted' }, 'Viewer (non-admin) activity cannot be recorded without a server.'),
+    el('p', { class: 'muted', id: 'log-audit-note' }, auditNote),
     status, lines));
   const queued = () => [...auditState.queue, ...(auditState.inflight ? auditState.inflight.entries : [])].filter((x) => !x.meta)
     .map((x) => ({ ...auditToRow(x.s, true), hs: x.s }));
@@ -601,7 +650,7 @@ async function openLog() {
   try { // legacy log.bin: read only; missing is fine
     rows.push(...(await readLegacyLog(key)).map((e) => ({ src: 'legacy', ts: e.t, actor: e.u || '', action: e.a, target: e.i || '', result: '-' })));
   } catch { errs.push('legacy log read failed'); }
-  try { rows.push(...await readAuditRows(state.auditKey)); } catch { errs.push('audit log read failed'); }
+  try { rows.push(...await readAuditRows()); } catch (err) { errs.push(err.message === 'no-audit-key' ? 'audit entries are sealed to the audit key, which this account does not hold' : 'audit log read failed'); }
   render(rows);
   status.textContent = errs.join('; ');
   root.dataset.loaded = '1';
@@ -628,6 +677,55 @@ async function deriveAuditKey(cek) {
 }
 const auditSeal = (key, bytes, aad) => sealBytes(key, bytes, aad);
 const sealBatch = (key, bytes, aad) => sealBytes(key, bytes, aad);
+const sealPubBatch = (pub, bytes, aad) => sealPub(pub, bytes, aad);
+
+// ----- v2: sealed box to the audit public key (ECDH P-256 + HKDF-SHA256 + AES-256-GCM) -----
+// blob = 'EAB2' | kid8 | ephemeral SPKI (91) | IV (12) | ciphertext | tag. A fresh ephemeral key per blob;
+// HKDF salt = ephemeral SPKI | kid8, info 'entityc-audit-v2'; AAD = label | kid8 | ephemeral SPKI.
+const AUDIT2_MAGIC = enc.encode('EAB2'), IDX2_MAGIC = enc.encode('EAI2'), EC = { name: 'ECDH', namedCurve: 'P-256' };
+const hasMagic = (raw, m) => raw.length > m.length && m.every((b, i) => raw[i] === b);
+const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let p = 0; for (const x of a) { o.set(x, p); p += x.length; } return o; };
+const kidOfSpki = async (spki) => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', spki))).slice(0, 16);
+const unhex = (h) => Uint8Array.from(h.match(/../g) || [], (x) => parseInt(x, 16));
+async function importAuditPub(p) {
+  if (!p?.spki) return null;
+  const spki = unb64(p.spki);
+  if (p.kid !== await kidOfSpki(spki)) return null; // inconsistent pub record: do not use it
+  return { key: await crypto.subtle.importKey('spki', spki, EC, true, []), kid8: unhex(p.kid) };
+}
+async function auditV2Key(secret, eph, kid8) {
+  const ikm = await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: cat(eph, kid8), info: enc.encode('entityc-audit-v2') },
+    ikm, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function sealPub(pub, bytes, aad) {
+  const e = await crypto.subtle.generateKey(EC, false, ['deriveBits']);
+  const eph = new Uint8Array(await crypto.subtle.exportKey('spki', e.publicKey));
+  const key = await auditV2Key(new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: pub.key }, e.privateKey, 256)), eph, pub.kid8);
+  const iv = rand(12);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: cat(enc.encode(aad), pub.kid8, eph) }, key, bytes));
+  return cat(AUDIT2_MAGIC, pub.kid8, eph, iv, ct);
+}
+async function openPub(privs, raw, aad) {
+  const kid8 = raw.subarray(4, 12), eph = raw.subarray(12, 103), kid = hex(kid8);
+  const priv = privs.find((p) => p.kid === kid);
+  if (!priv) throw new Error('no-audit-key');
+  const peer = await crypto.subtle.importKey('spki', eph, EC, false, []);
+  const key = await auditV2Key(new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: peer }, priv.key, 256)), eph, kid8);
+  return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.subarray(103, 115), additionalData: cat(enc.encode(aad), kid8, eph) }, key, raw.subarray(115)));
+}
+// index2.bin = 'EAI2' then records [u32 BE length | sealed record]; a writer appends one record without reading any.
+function idx2Frames(raw) {
+  if (!hasMagic(raw, IDX2_MAGIC)) throw new Error('index2: bad header');
+  const out = [], dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+  for (let p = 4; p < raw.length;) {
+    const n = dv.getUint32(p); p += 4;
+    if (p + n > raw.length) throw new Error('index2: truncated');
+    out.push(raw.subarray(p, p + n)); p += n;
+  }
+  return out;
+}
+const idx2Frame = (rec) => { const h = new Uint8Array(4); new DataView(h.buffer).setUint32(0, rec.length); return cat(h, rec); };
 const tgt = (n) => (n ? { id: n.id, name: n.parent ? n.name : '', path: pathOf(n.id) } : null);
 
 // audit(action, target, result, extra): never throws, never blocks.
@@ -658,9 +756,11 @@ function audit(action, target = null, result = 'ok', extra = {}) {
     auditStatus();
   } catch { /* logging must never break the app */ }
 }
+// What seals new batches, captured at flush time: the v2 public key once an admin enabled it, else the v1 CEK key.
+const auditSealer = () => (state.auditPub ? { pub: state.auditPub } : state.auditKey ? { key: state.auditKey } : null);
 function auditSchedule() {
   const A = auditState;
-  if (!state.token || !state.auditKey) return;
+  if (!state.token || !auditSealer()) return;
   clearTimeout(A.timer);
   A.timer = setTimeout(() => { auditFlush(); }, AUDIT_FLUSH_MS);
 }
@@ -677,16 +777,16 @@ function auditStatus() {
 
 async function auditFlush(ctx) {
   const A = auditState;
-  const key = ctx?.key ?? state.auditKey, token = ctx?.token ?? state.token;
-  if (!token || !key) { auditStatus(); return false; }
+  const sealer = ctx?.sealer ?? auditSealer(), token = ctx?.token ?? state.token;
+  if (!token || !sealer) { auditStatus(); return false; }
   while (A.flushing) await A.flushing;
-  A.flushing = doAuditFlush(key, token);
+  A.flushing = doAuditFlush(sealer, token);
   const ok = await A.flushing;
   A.flushing = null;
   return ok;
 }
 
-async function doAuditFlush(key, token) {
+async function doAuditFlush(sealer, token) {
   const A = auditState;
   let batches = 0, total = 0;
   clearTimeout(A.timer); clearTimeout(A.retry);
@@ -696,7 +796,8 @@ async function doAuditFlush(key, token) {
     while (A.inflight || A.queue.length) {
       if (!A.inflight) {
         const entries = A.queue.splice(0), name = hex(rand(16));
-        const bytes = await sealBatch(key, enc.encode(JSON.stringify({ format: 'EntityC-audit-1', entries: entries.map((x) => x.s) })), 'audit:' + name);
+        const plain = enc.encode(JSON.stringify({ format: 'EntityC-audit-1', entries: entries.map((x) => x.s) }));
+        const bytes = sealer.pub ? await sealPubBatch(sealer.pub, plain, 'audit:' + name) : await sealBatch(sealer.key, plain, 'audit:' + name);
         A.inflight = { name, bytes, entries, meta: { name, session: A.sid, first: entries[0].seq, last: entries.at(-1).seq,
           n: entries.length, h: entries.at(-1).h, ts: now(), sha: await sha256hex(bytes) } };
       }
@@ -704,16 +805,25 @@ async function doAuditFlush(key, token) {
       const put = await ghReq('PUT', `${AUDIT_DIR}/${b.name}.bin`, { content: b64(b.bytes) }, undefined, token);
       if (!put.ok && put.status !== 422) throw new Error(`blob http-${put.status}`); // 422: a retry of a write that landed
       for (let attempt = 0; ; attempt++) {
-        const g = await ghReq('GET', `${AUDIT_DIR}/index.bin`, null, 'application/vnd.github.object+json', token);
-        let sha, idx = { format: 'EntityC-audit-index-1', batches: [] };
+        const file = sealer.pub ? 'index2.bin' : 'index.bin';
+        const g = await ghReq('GET', `${AUDIT_DIR}/${file}`, null, 'application/vnd.github.object+json', token);
+        let sha, raw = null, idx = { format: 'EntityC-audit-index-1', batches: [] };
         if (g.status !== 404) {
           if (!g.ok) throw new Error(`index http-${g.status}`);
           sha = (await g.json()).sha;
-          idx = JSON.parse(dec.decode(await openBytes(key, await ghBlob(sha, token), 'audit-index'))); // undecryptable: throw, never overwrite
+          raw = await ghBlob(sha, token);
+          if (!sealer.pub) idx = JSON.parse(dec.decode(await openBytes(sealer.key, raw, 'audit-index'))); // undecryptable: throw, never overwrite
         }
-        if (!idx.batches.some((x) => x.name === b.name)) idx.batches.push(b.meta);
-        const sealed = await auditSeal(key, enc.encode(JSON.stringify(idx)), 'audit-index');
-        const p = await ghReq('PUT', `${AUDIT_DIR}/index.bin`, sha ? { content: b64(sealed), sha } : { content: b64(sealed) }, undefined, token);
+        let sealed;
+        if (sealer.pub) { // v2: append one sealed record; the old records are never read or decrypted here
+          if (raw) idx2Frames(raw); // framing check only: refuse to extend a damaged file
+          const rec = await sealPubBatch(sealer.pub, enc.encode(JSON.stringify({ format: 'EntityC-audit-index-2', batch: b.meta })), 'audit-index');
+          sealed = cat(raw || IDX2_MAGIC, idx2Frame(rec));
+        } else {
+          if (!idx.batches.some((x) => x.name === b.name)) idx.batches.push(b.meta);
+          sealed = await auditSeal(sealer.key, enc.encode(JSON.stringify(idx)), 'audit-index');
+        }
+        const p = await ghReq('PUT', `${AUDIT_DIR}/${file}`, sha ? { content: b64(sealed), sha } : { content: b64(sealed) }, undefined, token);
         if (p.ok) break;
         if ((p.status === 409 || p.status === 422) && attempt < 2) continue;
         throw new Error(`index http-${p.status}`);
@@ -1114,7 +1224,35 @@ async function openPasswords() {
   const pass = el('input', { type: 'password', placeholder: `password (min ${MIN_PW})`, autocomplete: 'off', id: 'pw-pass' });
   const msg = el('div', { class: 'err pw-msg' });
   const create = el('button', { id: 'pw-create' }, 'create');
-  const form = el('div', { class: 'pw-form', hidden: true }, name, pass, create, msg);
+  const adminBox = el('input', { type: 'checkbox', id: 'pw-admin' });
+  const form = el('div', { class: 'pw-form', hidden: true }, name, pass, el('label', { class: 'muted' }, adminBox, ' admin'), create, msg);
+  // enable audit key: generate the pair here, wrap the private key into THIS admin's slot only (password re-entered)
+  const akPass = el('input', { type: 'password', placeholder: 'your password to wrap the audit key', autocomplete: 'off', id: 'pw-audit-pass' });
+  const akGo = el('button', { id: 'pw-audit-go' }, 'create audit key');
+  const akForm = el('div', { class: 'pw-form', hidden: true }, akPass, akGo);
+  const akBtn = el('button', { id: 'pw-audit-key', onclick: () => {
+    if (state.doc.audit_pub) { msg.textContent = 'audit key already enabled'; form.hidden = false; return; }
+    akForm.hidden = !akForm.hidden; if (!akForm.hidden) akPass.focus();
+  } }, 'enable audit key');
+  const akNote = el('p', { class: 'muted', id: 'pw-audit-note' });
+  akGo.addEventListener('click', async () => {
+    msg.textContent = '';
+    const p = akPass.value; akPass.value = '';
+    const slot = state.doc.slots.find((x) => x.name === state.slotName);
+    if (!p || !slot || state.doc.audit_pub) return;
+    akGo.disabled = true; busy(true);
+    try {
+      const { ikm } = await unwrapSlot(slot, p); // wrong password throws
+      const pair = await crypto.subtle.generateKey(EC, true, ['deriveBits']);
+      const spki = new Uint8Array(await crypto.subtle.exportKey('spki', pair.publicKey)), kid = await kidOfSpki(spki);
+      slot.audit = [...(slot.audit || []), await wrapAuditPriv(ikm, slot.name, kid, pair.privateKey)];
+      state.doc.audit_pub = { alg: 'ECDH-P-256', kid, spki: b64(spki) };
+      state.auditPrivs = [{ kid, key: pair.privateKey }]; // so this session can add admins; v2 writing starts after the commit and a reload
+      state.dirty = true; akForm.hidden = true; await refresh();
+      audit('audit key enable', slot.name);
+    } catch { msg.textContent = 'wrong password'; form.hidden = false; }
+    finally { akGo.disabled = false; busy(false); }
+  });
   const saveState = el('span', { class: 'muted pw-dirty' });
   const logErr = el('span', { class: 'err log-err' });
   const close = () => { root.remove(); document.removeEventListener('keydown', onKey, true); };
@@ -1124,8 +1262,10 @@ async function openPasswords() {
     el('div', { class: 'pw-top' },
       el('button', { id: 'pw-add', onclick: () => { form.hidden = !form.hidden; if (!form.hidden) name.focus(); } }, 'add'),
       el('button', { id: 'pw-save', onclick: () => { download('keyslots.json', enc.encode(keyslotsJson()), 'application/json'); state.dirty = false; refresh(); audit('keyslots download', 'keyslots.json'); } }, 'save keyslots.json'),
-      saveState, logErr),
+      akBtn, saveState, logErr),
+    akForm,
     el('p', { class: 'muted' }, 'Deleting a password does not revoke anyone who already has the content key.'),
+    akNote,
     el('div', { class: 'pw-body' }, lines, form),
     ghPanel(async () => { state.dirty = false; setTimeout(refresh); return [{ path: 'keyslots.json', bytes: enc.encode(keyslotsJson()) }]; }, 'EntityC: update keyslots', (tok, t) => {
       if (!state.admin) return;
@@ -1144,6 +1284,12 @@ async function openPasswords() {
       el('span', { class: 'pw-text' }, `${s.name} : ${await fingerprint(s)} : ${fmtTime(s.created)} : ${fmtTime(s.last_access)}`))));
     lines.replaceChildren(...rows);
     saveState.textContent = state.dirty ? 'unsaved changes' : '';
+    akBtn.textContent = state.doc.audit_pub ? 'audit key on' : 'enable audit key';
+    akNote.textContent = !state.doc.audit_pub
+      ? 'Audit key off: audit entries are sealed with the content key, so every password holder can read or forge them. Enabling creates a key pair, wraps the private key into your admin slot only, and needs a keyslots.json commit. Other existing admins must then be re-added by an admin who holds the audit key. If every such admin loses their password, the log becomes unreadable.'
+      : state.auditPrivs.length
+        ? 'Audit key on: entries are sealed to the public key; only admins whose slot holds the audit key can read them. New admins you add receive it; non-admin accounts never do. Rotation: not built; a new pair would be added beside the old one.'
+        : 'Audit key on, but your slot does not hold it: you cannot read audit entries or add admins. An enrolled admin must re-add you.';
   }
   create.addEventListener('click', async () => {
     msg.textContent = '';
@@ -1151,12 +1297,14 @@ async function openPasswords() {
     if (!/^[\w.-]{1,64}$/.test(n)) { msg.textContent = 'name: letters, digits, _ . - (max 64)'; return; }
     if (state.doc.slots.some((s) => s.name === n)) { msg.textContent = 'name exists'; return; }
     if (p.length < MIN_PW) { msg.textContent = `min ${MIN_PW} characters`; return; }
+    const isAdmin = adminBox.checked;
+    if (isAdmin && state.doc.audit_pub && !state.auditPrivs.some((k) => k.kid === state.doc.audit_pub.kid)) { msg.textContent = 'this admin does not hold the audit key; it cannot add an admin'; return; }
     pass.value = '';
     create.disabled = true; busy(true);
     try {
-      state.doc.slots.push(await makeSlot(n, p, state.cek, false));
-      name.value = ''; state.dirty = true; await refresh();
-      audit('account create', n);
+      state.doc.slots.push(await makeSlot(n, p, state.cek, isAdmin, isAdmin ? state.auditPrivs : []));
+      name.value = ''; adminBox.checked = false; state.dirty = true; await refresh();
+      audit('account create', n, 'ok', { reason: isAdmin ? 'admin' : 'user' });
     } finally { create.disabled = false; busy(false); }
   });
   document.addEventListener('keydown', onKey, true);
