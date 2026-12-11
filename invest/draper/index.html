@@ -59,7 +59,7 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 <header>
 <h1>Entity: a brain for robots of any shape</h1>
 <p class="meta">A 1-minute spoken pitch for Tim Draper (Draper Associates). 146 words.</p>
-<p class="upd">Updated <time datetime="2026-12-11T01:58:00-08:00">2026-12-11 01:58 PST</time></p>
+<p class="upd">Updated <time datetime="2026-12-11T05:40:00-08:00">2026-12-11 05:40 PST</time></p>
 </header>
 
 <section>
@@ -111,7 +111,7 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 </g>
 </svg>
 <ol class="rungs">
-<li><strong>Make sense of signals and move.</strong> Entity is meant to make sense of any input signal, and work out which output signals move each part. Today it feels two body meters (energy, rest). Any number of signals is the goal. It would learn by trying and getting a reward (direct reinforcement learning). It already has a reward signal. The missing step: that reward must change which move it picks.
+<li><strong>Make sense of signals and move.</strong> Entity is meant to make sense of any input signal, and work out which output signals move each part. Today it feels two body meters (energy, rest). Any number of signals is the goal. It would learn by trying and getting a reward (direct reinforcement learning). It already has a reward signal. In a lab test, reward now changes which move it picks; that is not yet connected to a body.
 <br><span class="eg">Eg: it would try moves until the arm presses the button.</span></li>
 <li><strong>Simple reasoning.</strong> Entity is meant to build its own ideas (abstract concepts) at different levels, starting simple: do this, get that.
 <br><span class="eg">Eg: it would learn "press button, get power". A word-only version of this ("eat when energy is low") has been tried and has not passed yet.</span></li>
@@ -138,7 +138,7 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 <ul>
 <li>So Entity has to understand what "be alive" means, and what time is.</li>
 <li>Those two together say what "staying alive" means.</li>
-<li>Entity already remembers what it hears, for a short time and for a long time (only words so far). It already has a reward signal. Still missing: a reward that changes what it does next, a "that went badly" signal, and memory of its own moves.</li>
+<li>Entity already remembers what it hears, for a short time and for a long time (only words so far). It already has a reward signal. Still missing: a reward that changes what a body does next (so far only in a lab test), a "that went badly" signal, and memory of its own moves.</li>
 </ul>
 </div>
 
@@ -287,9 +287,9 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 <tbody>
 <tr class="grp"><th colspan="2">Needed for demo 1</th></tr>
 <tr><td>Feel numbers from the body</td><td><span class="chip st-part" tabindex="0" aria-describedby="ct1">partly</span><div class="tip" id="ct1" role="tooltip">Today it feels two body meters: energy and rest. Feeling any number of signals is the goal.</div></td></tr>
-<tr><td>Send power to joints, with a direction</td><td><span class="chip st-no" tabindex="0" aria-describedby="ct2">not yet</span><div class="tip" id="ct2" role="tooltip">Nothing yet turns a joint. Today Entity acts by saying words, like &quot;eat&quot; or &quot;sleep&quot;.</div></td></tr>
+<tr><td>Send power to joints, with a direction</td><td><span class="chip st-part" tabindex="0" aria-describedby="ct2">partly</span><div class="tip" id="ct2" role="tooltip">In a lab test it moves on its own and learns which move pays. Not yet connected to a body. Test setting only: switched off by default, one fixed signal, instant reward.</div></td></tr>
 <tr><td>Reward signal</td><td><span class="chip st-have" tabindex="0" aria-describedby="ct3">have</span><div class="tip" id="ct3" role="tooltip">Entity has a reward signal. When its energy goes up after its own act, it gets a reward.</div></td></tr>
-<tr><td>Reward changes its next move</td><td><span class="chip st-no" tabindex="0" aria-describedby="ct4">not yet</span><div class="tip" id="ct4" role="tooltip">Tried on a word-only version (&quot;eat when energy is low&quot;). Not passed yet.</div></td></tr>
+<tr><td>Reward changes its next move</td><td><span class="chip st-no" tabindex="0" aria-describedby="ct4">not yet</span><div class="tip" id="ct4" role="tooltip">In a lab test, rewarded moves now get picked more, and the pick switches when the reward moves. Not yet connected to a body. Test setting only: switched off by default, one fixed signal, instant reward.</div></td></tr>
 <tr><td>A &quot;that went badly&quot; signal</td><td><span class="chip st-part" tabindex="0" aria-describedby="ct5">partly</span><div class="tip" id="ct5" role="tooltip">Its learning can push choices down as well as up. A live &quot;that went badly&quot; signal, like damage or energy loss, is missing.</div></td></tr>
 <tr><td>Short-term memory</td><td><span class="chip st-part" tabindex="0" aria-describedby="ct6">partly</span><div class="tip" id="ct6" role="tooltip">Remembers what it hears for a short time, words only. Memory of its own moves and body states is missing.</div></td></tr>
 <tr><td>Long-term memory</td><td><span class="chip st-have" tabindex="0" aria-describedby="ct7">have</span><div class="tip" id="ct7" role="tooltip">Keeps what it learns over time, and sleep helps it recall. Words only so far; no memory of skills or places yet.</div></td></tr>
@@ -331,7 +331,7 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 </ol>
 <p><strong>Succeed:</strong> it presses for power more than a random arm, presses more when the battery is low, and stays alive longer than random.</p>
 <p><strong>Excel:</strong> it dies fewer times before it first charges itself, gets close to a perfect scripted arm, and improves in every run.</p>
-<p><strong>Main risk:</strong> the reward does not change which move it picks.</p>
+<p><strong>Main risk:</strong> in a body, the reward does not change which move it picks (so far shown only in a lab test).</p>
 </div>
 
 <div class="step">
