@@ -25,6 +25,14 @@ svg{display:block;width:100%;height:auto;margin:10px 0}
 table{border-collapse:collapse;width:100%;min-width:420px;font-size:.95rem}
 th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 th{background:var(--surface2)}
+.badge{display:inline-block;background:var(--surface2);border:1px solid var(--amber);color:var(--amber);border-radius:999px;padding:2px 10px;font-size:.9rem;margin:0 0 .7em}
+.demo h3{font-size:1.05rem;margin:.2em 0 .5em;color:var(--green)}
+.demo h4{font-size:1rem;margin:1.1em 0 .3em}
+.demo ul{margin:.2em 0;padding-left:1.3em}
+.split{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.split>div{flex:1 1 160px}
+.split figure{flex:1 1 240px;margin:0;max-width:320px}
+figcaption{color:var(--muted);font-size:.85rem}
 footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:.8em}
 </style>
 </head>
@@ -33,7 +41,7 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 <header>
 <h1>Entity: a brain for robots of any shape</h1>
 <p class="meta">A 1-minute spoken pitch for Tim Draper (Draper Associates). 146 words.</p>
-<p class="upd">Updated <time datetime="2026-12-10T23:37:00-08:00">2026-12-10 23:37 PST</time></p>
+<p class="upd">Updated <time datetime="2026-12-11T00:24:00-08:00">2026-12-11 00:24 PST</time></p>
 </header>
 
 <section>
@@ -65,6 +73,97 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 </g>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a9b6c9"/></marker></defs>
 </svg>
+</div>
+</section>
+
+<section class="demo">
+<h2>demo1 idea</h2>
+<p class="badge">Idea, not built yet.</p>
+<div class="card">
+<h3>Entity n-robot demo: entity learns to control a robot of any shape</h3>
+<p>A web page you can play with. You build a robot, and Entity learns how to move it.</p>
+
+<h4>What you would see</h4>
+<ul>
+<li>The robot is drawn as connected lines, like a stick figure.</li>
+<li>Each line or dot is one part of the robot.</li>
+</ul>
+
+<div class="split">
+<div>
+<h4>Parts you could use</h4>
+<ul>
+<li>Head</li>
+<li>Eyes</li>
+<li>Straight connector</li>
+<li>Curved connector</li>
+<li>Joints</li>
+<li>Gripper</li>
+<li>Foot</li>
+<li>Wheels</li>
+<li>Treads</li>
+<li>And more</li>
+</ul>
+</div>
+<figure>
+<svg viewBox="0 0 300 260" role="img" aria-label="Sketch: stick-figure robot with head, eyes, straight and curved connectors, joints, gripper, foot and wheel">
+<g fill="none" stroke="#e6edf7" stroke-width="3" stroke-linecap="round">
+<circle cx="150" cy="40" r="20"/>
+<line x1="150" y1="60" x2="150" y2="140"/>
+<line x1="150" y1="85" x2="100" y2="110"/>
+<path d="M150 85 Q210 80 225 125"/>
+<line x1="150" y1="140" x2="120" y2="200"/>
+<line x1="150" y1="140" x2="185" y2="200"/>
+<line x1="108" y1="210" x2="135" y2="210"/>
+<circle cx="185" cy="215" r="14"/>
+<path d="M100 110 l-12 -10 M100 110 l-14 6"/>
+</g>
+<g fill="#6cb6ff"><circle cx="143" cy="37" r="3"/><circle cx="157" cy="37" r="3"/></g>
+<g fill="#f0b455"><circle cx="150" cy="85" r="5"/><circle cx="150" cy="140" r="5"/><circle cx="120" cy="200" r="5"/></g>
+<g font-family="system-ui,sans-serif" font-size="13" fill="#a9b6c9">
+<text x="178" y="30">head</text>
+<text x="178" y="48">eyes</text>
+<text x="160" y="118">straight</text>
+<text x="232" y="122">curved</text>
+<text x="20" y="80">joint</text>
+<line x1="55" y1="78" x2="145" y2="85" stroke="#33425a"/>
+<text x="20" y="128">gripper</text>
+<text x="40" y="230">foot</text>
+<text x="210" y="240">wheel</text>
+</g>
+</svg>
+<figcaption>Sketch only: a stick-figure robot with labeled parts.</figcaption>
+</figure>
+</div>
+
+<h4>Build or change a robot</h4>
+<ul>
+<li>Start a new robot, or change one that is already there.</li>
+<li>Add, remove or swap parts.</li>
+</ul>
+
+<h4>Settings for each part</h4>
+<ul>
+<li>Size and weight.</li>
+<li>How much it can bend.</li>
+<li>How far each joint can turn, around the x, y and z axis.</li>
+<li>Top speed along each axis.</li>
+<li>What it can see (vision).</li>
+<li>And more.</li>
+</ul>
+
+<h4>The robot's shape changes how it moves</h4>
+<ul>
+<li>Version 1: the robot learns to walk or crawl.</li>
+<li>Version 2: the robot learns to handle objects.</li>
+</ul>
+
+<h4>What we would show Tim Draper</h4>
+<ul>
+<li>We would build a robot, or change one part.</li>
+<li>Entity would then relearn how to move it.</li>
+<li>We would show the robot before and after it learns.</li>
+</ul>
 </div>
 </section>
 
