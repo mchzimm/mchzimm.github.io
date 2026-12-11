@@ -32,6 +32,8 @@ th{background:var(--surface2)}
 .split{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
 .split>div{flex:1 1 160px}
 .split figure{flex:1 1 240px;margin:0;max-width:320px}
+.tag{display:inline-block;background:var(--surface2);border:1px solid var(--line);color:var(--accent);border-radius:6px;padding:0 6px;font-size:.8rem;margin-left:4px}
+.loop{margin:10px 0 0;max-width:420px}
 figcaption{color:var(--muted);font-size:.85rem}
 footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:.8em}
 </style>
@@ -41,7 +43,7 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 <header>
 <h1>Entity: a brain for robots of any shape</h1>
 <p class="meta">A 1-minute spoken pitch for Tim Draper (Draper Associates). 146 words.</p>
-<p class="upd">Updated <time datetime="2026-12-11T00:24:00-08:00">2026-12-11 00:24 PST</time></p>
+<p class="upd">Updated <time datetime="2026-12-11T01:06:00-08:00">2026-12-11 01:06 PST</time></p>
 </header>
 
 <section>
@@ -85,7 +87,7 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 
 <h4>What you would see</h4>
 <ul>
-<li>The robot is drawn as connected lines, like a stick figure.</li>
+<li>The robot is drawn as connected lines, like a stick figure, in a 3D world.</li>
 <li>Each line or dot is one part of the robot.</li>
 </ul>
 
@@ -132,7 +134,7 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 <text x="210" y="240">wheel</text>
 </g>
 </svg>
-<figcaption>Sketch only: a stick-figure robot with labeled parts.</figcaption>
+<figcaption>Sketch of the robot only, drawn flat here. The demo world would be 3D.</figcaption>
 </figure>
 </div>
 
@@ -157,6 +159,58 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 <li>Version 1: the robot learns to walk or crawl.</li>
 <li>Version 2: the robot learns to handle objects.</li>
 </ul>
+
+<h4>Parts send and get signals</h4>
+<ul>
+<li>Each part sends out signals. Example: how fast a joint turns, and which way.</li>
+<li>Each part takes in signals. Example: a number sets the power to a joint's motor.</li>
+<li>A plus or minus sign on that number sets which way the joint turns.</li>
+</ul>
+
+<h4>Senses</h4>
+<ul>
+<li>Sensors send out their own kinds of signals.</li>
+<li>Vision <span class="tag">v1</span></li>
+<li>Touch <span class="tag">v1</span></li>
+<li>Hearing (audio) <span class="tag">v2</span></li>
+<li>Smell <span class="tag">v2</span></li>
+</ul>
+
+<h4>Energy</h4>
+<ul>
+<li>A battery stores energy and powers the parts.</li>
+<li>The battery goes down based on the number each part gets.</li>
+<li>A joint may need bigger numbers when it carries more weight, sits at a harder angle, or must turn faster.</li>
+</ul>
+
+<h4>3D world and power</h4>
+<ul>
+<li>The world would be 3D, because real robots live in 3D. A flat 2D world would make the demo worth less.</li>
+<li>The world has a power source. The robot must work it to make power:
+<ul>
+<li>Press a button <span class="tag">v1</span></li>
+<li>Walk on a treadmill, push or pull levers, or turn a wheel <span class="tag">v2</span></li>
+<li>Or a chain of steps: gather fuel, carry it to a furnace, burn it, and that runs a generator.</li>
+</ul></li>
+<li>Then the robot plugs into a power outlet to charge its battery:
+<ul>
+<li>Outlet in the same place <span class="tag">v1</span></li>
+<li>Outlet in another place <span class="tag">v2</span></li>
+</ul></li>
+</ul>
+<figure class="loop">
+<svg viewBox="0 0 340 70" role="img" aria-label="Sketch: button, then power, then outlet, then battery">
+<g font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">
+<rect x="2" y="18" width="70" height="34" rx="8" fill="#1a2433" stroke="#f0b455"/><text x="37" y="40" fill="#e6edf7">button</text>
+<rect x="92" y="18" width="70" height="34" rx="8" fill="#1a2433" stroke="#f0b455"/><text x="127" y="40" fill="#e6edf7">power</text>
+<rect x="182" y="18" width="70" height="34" rx="8" fill="#1a2433" stroke="#6cb6ff"/><text x="217" y="40" fill="#e6edf7">outlet</text>
+<rect x="268" y="18" width="70" height="34" rx="8" fill="#1a2433" stroke="#5fd38d"/><text x="303" y="40" fill="#e6edf7">battery</text>
+<path d="M72 35h16M162 35h16M252 35h12" stroke="#a9b6c9" stroke-width="2" marker-end="url(#b)"/>
+</g>
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a9b6c9"/></marker></defs>
+</svg>
+<figcaption>Sketch only: the robot presses a button, which makes power; it plugs into an outlet, which charges its battery.</figcaption>
+</figure>
 
 <h4>What we would show Tim Draper</h4>
 <ul>
