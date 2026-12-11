@@ -41,6 +41,15 @@ th{background:var(--surface2)}
 .callout{background:var(--surface2);border-left:4px solid var(--amber);border-radius:8px;padding:8px 14px;margin:1.2em 0}
 .callout h4{color:var(--amber);margin-top:.3em}
 .callout blockquote{margin:.5em 0;padding:6px 10px;border-left:3px solid var(--accent);background:var(--bg);font-style:italic}
+.plan h3{font-size:1.05rem;color:var(--green);margin:1.3em 0 .5em}
+.plan h4{font-size:1rem;margin:.2em 0 .4em;color:var(--accent)}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0}
+.step p{margin:.4em 0}.why{color:var(--amber)}
+.caps{min-width:0}.caps .grp th{background:var(--bg);color:var(--amber)}
+.chip{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.85rem;cursor:pointer;border:1px solid;background:var(--surface2);white-space:nowrap}
+.st-have{color:var(--green)}.st-part{color:var(--amber)}.st-no{color:#ff8a80}
+.tip{display:none;position:fixed;z-index:10;max-width:300px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface2) 75%,transparent);color:var(--text);font-size:.9rem;line-height:1.4;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.tip.on{display:block}
 figcaption{color:var(--muted);font-size:.85rem}
 footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:.8em}
 </style>
@@ -50,7 +59,7 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 <header>
 <h1>Entity: a brain for robots of any shape</h1>
 <p class="meta">A 1-minute spoken pitch for Tim Draper (Draper Associates). 146 words.</p>
-<p class="upd">Updated <time datetime="2026-12-11T01:38:00-08:00">2026-12-11 01:38 PST</time></p>
+<p class="upd">Updated <time datetime="2026-12-11T01:58:00-08:00">2026-12-11 01:58 PST</time></p>
 </header>
 
 <section>
@@ -87,7 +96,7 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 
 <section class="demo">
 <h2>demo1 idea</h2>
-<p class="badge">Idea, not built yet.</p>
+<p class="badge">Idea, not built yet. No robot parts, 3D world or body signals exist yet; Entity learns from text today.</p>
 <div class="card">
 <h3>Entity n-robot demo: entity learns to control a robot of any shape</h3>
 <p>A web page you can play with. You build a robot, and Entity learns how to move it.</p>
@@ -102,10 +111,10 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 </g>
 </svg>
 <ol class="rungs">
-<li><strong>Make sense of signals and move.</strong> Entity is meant to make sense of any input signal, and work out which output signals move each part. It would learn by trying and getting a reward (direct reinforcement learning). For that it needs reward and punishment (see below).
+<li><strong>Make sense of signals and move.</strong> Entity is meant to make sense of any input signal, and work out which output signals move each part. Today it feels two body meters (energy, rest). Any number of signals is the goal. It would learn by trying and getting a reward (direct reinforcement learning). It already has a reward signal. The missing step: that reward must change which move it picks.
 <br><span class="eg">Eg: it would try moves until the arm presses the button.</span></li>
 <li><strong>Simple reasoning.</strong> Entity is meant to build its own ideas (abstract concepts) at different levels, starting simple: do this, get that.
-<br><span class="eg">Eg: it would learn "press button, get power".</span></li>
+<br><span class="eg">Eg: it would learn "press button, get power". A word-only version of this ("eat when energy is low") has been tried and has not passed yet.</span></li>
 <li><strong>Deep reasoning, over many steps and layers.</strong> Entity is meant to:
 <ul>
 <li>see that it needs goals: right now, soon, and later;</li>
@@ -120,7 +129,7 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 <div class="callout">
 <h4>Entity is told almost nothing</h4>
 <ul>
-<li>Entity would get only a short story of the scene (a scenario). How deep it goes would match how well Entity can reason at that time.</li>
+<li>Entity would get only a short story of the scene (a scenario). How deep it goes would match how well Entity can reason at that time. Entity reads stories today, but no test has shown a story changing how it acts.</li>
 <li>Everything else it would have to work out and learn by itself: how things work, and what they are for.</li>
 <li>It would learn from its failures and build on its successes.</li>
 </ul>
@@ -129,7 +138,7 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 <ul>
 <li>So Entity has to understand what "be alive" means, and what time is.</li>
 <li>Those two together say what "staying alive" means.</li>
-<li>Entity already has short-term and long-term memory. To reason, it would also need reward and punishment.</li>
+<li>Entity already remembers what it hears, for a short time and for a long time (only words so far). It already has a reward signal. Still missing: a reward that changes what it does next, a "that went badly" signal, and memory of its own moves.</li>
 </ul>
 </div>
 
@@ -233,7 +242,7 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 
 <h4>3D world and power</h4>
 <ul>
-<li>The world would be 3D, because real robots live in 3D. A flat 2D world would make the demo worth less.</li>
+<li>The world would be 3D, because real robots live in 3D. A flat 2D world would make the demo worth less. The 3D world is not built yet.</li>
 <li>The world has a power source. The robot must work it to make power:
 <ul>
 <li>Press a button <span class="tag">v1</span></li>
@@ -262,11 +271,120 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 
 <h4>What we would show Tim Draper</h4>
 <ul>
-<li>We would build a robot, or change one part.</li>
-<li>Entity would then relearn how to move it.</li>
+<li>First: one small fixed robot (an arm and a button). Later: build your own, or change one part.</li>
+<li>Entity would learn to use it better than chance, and after a change relearn faster than starting from nothing.</li>
 <li>We would show the robot before and after it learns.</li>
 </ul>
 </div>
+</section>
+
+<section class="plan">
+<h2>Capabilities and plan</h2>
+<p>What Entity has today, and what the demo would need. Tap or hover a status for details.</p>
+<h3>What Entity can do today</h3>
+<div class="tw"><table class="caps">
+<thead><tr><th>Capability</th><th>Status</th></tr></thead>
+<tbody>
+<tr class="grp"><th colspan="2">Needed for demo 1</th></tr>
+<tr><td>Feel numbers from the body</td><td><span class="chip st-part" tabindex="0" aria-describedby="ct1">partly</span><div class="tip" id="ct1" role="tooltip">Today it feels two body meters: energy and rest. Feeling any number of signals is the goal.</div></td></tr>
+<tr><td>Send power to joints, with a direction</td><td><span class="chip st-no" tabindex="0" aria-describedby="ct2">not yet</span><div class="tip" id="ct2" role="tooltip">Nothing yet turns a joint. Today Entity acts by saying words, like &quot;eat&quot; or &quot;sleep&quot;.</div></td></tr>
+<tr><td>Reward signal</td><td><span class="chip st-have" tabindex="0" aria-describedby="ct3">have</span><div class="tip" id="ct3" role="tooltip">Entity has a reward signal. When its energy goes up after its own act, it gets a reward.</div></td></tr>
+<tr><td>Reward changes its next move</td><td><span class="chip st-no" tabindex="0" aria-describedby="ct4">not yet</span><div class="tip" id="ct4" role="tooltip">Tried on a word-only version (&quot;eat when energy is low&quot;). Not passed yet.</div></td></tr>
+<tr><td>A &quot;that went badly&quot; signal</td><td><span class="chip st-part" tabindex="0" aria-describedby="ct5">partly</span><div class="tip" id="ct5" role="tooltip">Its learning can push choices down as well as up. A live &quot;that went badly&quot; signal, like damage or energy loss, is missing.</div></td></tr>
+<tr><td>Short-term memory</td><td><span class="chip st-part" tabindex="0" aria-describedby="ct6">partly</span><div class="tip" id="ct6" role="tooltip">Remembers what it hears for a short time, words only. Memory of its own moves and body states is missing.</div></td></tr>
+<tr><td>Long-term memory</td><td><span class="chip st-have" tabindex="0" aria-describedby="ct7">have</span><div class="tip" id="ct7" role="tooltip">Keeps what it learns over time, and sleep helps it recall. Words only so far; no memory of skills or places yet.</div></td></tr>
+<tr><td>Energy level inside</td><td><span class="chip st-have" tabindex="0" aria-describedby="ct8">have</span><div class="tip" id="ct8" role="tooltip">Has an energy level that drains and refills (food, sleep, rest). Drain from moving parts is missing.</div></td></tr>
+<tr><td>Being alive, and dying</td><td><span class="chip st-no" tabindex="0" aria-describedby="ct9">not yet</span><div class="tip" id="ct9" role="tooltip">No death or restart yet. Needed: the world restarts the body, and the brain keeps what it learned.</div></td></tr>
+<tr><td>Sense of time</td><td><span class="chip st-part" tabindex="0" aria-describedby="ct10">partly</span><div class="tip" id="ct10" role="tooltip">Has a sense of order and short delays. Not yet shown on durations, like &quot;battery runs out soon&quot;.</div></td></tr>
+<tr><td>Touch</td><td><span class="chip st-no" tabindex="0" aria-describedby="ct11">not yet</span><div class="tip" id="ct11" role="tooltip">Not in Entity yet.</div></td></tr>
+<tr><td>Vision</td><td><span class="chip st-part" tabindex="0" aria-describedby="ct12">partly</span><div class="tip" id="ct12" role="tooltip">Learned to name simple shapes in tiny test pictures. No 3D view or camera yet, and not used in the live brain.</div></td></tr>
+<tr><td>Adapt to a changed body</td><td><span class="chip st-part" tabindex="0" aria-describedby="ct13">partly</span><div class="tip" id="ct13" role="tooltip">In a test it learned a new shape and kept the old ones. Learning a brand-new signal channel has not passed yet.</div></td></tr>
+<tr><td>3D world</td><td><span class="chip st-no" tabindex="0" aria-describedby="ct14">not yet</span><div class="tip" id="ct14" role="tooltip">Not built yet.</div></td></tr>
+<tr><td>Robot builder</td><td><span class="chip st-no" tabindex="0" aria-describedby="ct15">not yet</span><div class="tip" id="ct15" role="tooltip">Not built yet.</div></td></tr>
+<tr><td>Number bridge between world and brain</td><td><span class="chip st-part" tabindex="0" aria-describedby="ct16">partly</span><div class="tip" id="ct16" role="tooltip">Today the brain talks with the world in text. A bridge for numbers (angles, speeds, battery) is missing.</div></td></tr>
+<tr><td>Web demo page</td><td><span class="chip st-part" tabindex="0" aria-describedby="ct17">partly</span><div class="tip" id="ct17" role="tooltip">A web chat with the brain exists. No 3D view yet.</div></td></tr>
+<tr class="grp"><th colspan="2">Needed for demo 2</th></tr>
+<tr><td>Hearing (sound)</td><td><span class="chip st-no" tabindex="0" aria-describedby="ct18">not yet</span><div class="tip" id="ct18" role="tooltip">Today &quot;hearing&quot; means reading text. No sound channel yet.</div></td></tr>
+<tr><td>Smell</td><td><span class="chip st-no" tabindex="0" aria-describedby="ct19">not yet</span><div class="tip" id="ct19" role="tooltip">Not in Entity yet.</div></td></tr>
+<tr><td>Cause and effect</td><td><span class="chip st-part" tabindex="0" aria-describedby="ct20">partly</span><div class="tip" id="ct20" role="tooltip">Works in words, for example &quot;what if X goes to Y&quot;. Not yet learned from its own acts.</div></td></tr>
+<tr><td>Goals: now, soon, later</td><td><span class="chip st-no" tabindex="0" aria-describedby="ct21">not yet</span><div class="tip" id="ct21" role="tooltip">Designed only.</div></td></tr>
+<tr><td>Learn from a scene story</td><td><span class="chip st-part" tabindex="0" aria-describedby="ct22">partly</span><div class="tip" id="ct22" role="tooltip">Entity reads stories today, but no test has shown a story changing how it acts.</div></td></tr>
+<tr class="grp"><th colspan="2">Needed for demo 3</th></tr>
+<tr><td>Tasks, loops and processes</td><td><span class="chip st-no" tabindex="0" aria-describedby="ct23">not yet</span><div class="tip" id="ct23" role="tooltip">Not started. A first try at &quot;imagine before acting&quot; did not pass.</div></td></tr>
+<tr><td>Make a process better, and automatic</td><td><span class="chip st-no" tabindex="0" aria-describedby="ct24">not yet</span><div class="tip" id="ct24" role="tooltip">Not started.</div></td></tr>
+</tbody></table></div>
+
+<h3>Plan: Demo 0 to Demo 3</h3>
+<p>Each step only starts if the one before it worked. How to build the moving parts, which senses to reuse and which saved brain to test with are decided at Demo 0 start.</p>
+
+<div class="step">
+<h4>Demo 0: go or no-go</h4>
+<p>A small fixed arm with 2 joints, in a simple 3D motion model, with a button and a battery. No robot builder.</p>
+<p class="why">Why first: it is the cheapest test that can sink the whole idea.</p>
+<ol>
+<li>Make runs repeatable: the same start gives the same run.</li>
+<li>Check on paper why the word-only version failed, and what Demo 0 does differently.</li>
+<li>Build the number bridge: joint angles, speeds and battery in; power to each joint out.</li>
+<li>Build the tiny world: arm, button, battery that drains as the arm works, restart when empty.</li>
+<li>Give the scene sentence as heard text (only a brain that knows words can use it).</li>
+<li>Build the speed bench now, so every later build reruns it.</li>
+</ol>
+<p><strong>Succeed:</strong> it presses for power more than a random arm, presses more when the battery is low, and stays alive longer than random.</p>
+<p><strong>Excel:</strong> it dies fewer times before it first charges itself, gets close to a perfect scripted arm, and improves in every run.</p>
+<p><strong>Main risk:</strong> the reward does not change which move it picks.</p>
+</div>
+
+<div class="step">
+<h4>Demo 1: walk, touch, see</h4>
+<ol>
+<li>Charge loop: press the button, then plug in at a fixed outlet.</li>
+<li>Touch.</li>
+<li>Simple vision from the robot's eye.</li>
+<li>A body that walks or crawls to the button and outlet.</li>
+<li>Robot builder: first a body file, then a builder on the page.</li>
+<li>3D world on the web page.</li>
+<li>Swap a part, and relearn.</li>
+</ol>
+<p><strong>Succeed:</strong> it finishes the charge loop more than random; each new sense clearly helps; after a part swap, an experienced brain relearns faster than a blank one.</p>
+<p><strong>Excel:</strong> relearning is much faster than first learning.</p>
+<p><strong>Main risk:</strong> learning to use a new signal has not passed yet, and walking is much harder than pressing.</p>
+</div>
+
+<div class="step">
+<h4>Demo 2: find, choose, handle</h4>
+<ol>
+<li>Outlet in another place: find it and remember where it is.</li>
+<li>Treadmill, lever or wheel: choose a power source.</li>
+<li>Handle objects with a gripper.</li>
+<li>Hearing and smell.</li>
+</ol>
+<p><strong>Succeed:</strong> it finds the moved outlet, prefers the cheaper power source, and charges before the battery runs out.</p>
+<p><strong>Excel:</strong> it gets close to a perfect scripted robot on Demos 0 to 2, starting blank.</p>
+<p><strong>Main risk:</strong> planning ahead has not passed yet.</p>
+</div>
+
+<div class="step">
+<h4>Demo 3: the fuel chain</h4>
+<ol>
+<li>World objects: fuel, furnace, generator.</li>
+<li>Carry fuel and deliver it.</li>
+<li>Learn which early step led to the reward much later.</li>
+</ol>
+<p><strong>Succeed:</strong> it finishes the whole chain more than random, without being told how.</p>
+<p><strong>Excel:</strong> each cycle gets cheaper, close to a perfect scripted robot.</p>
+<p><strong>Main risk:</strong> learning over long chains of steps; nothing passes this today.</p>
+</div>
+
+<h3>Speed bench</h3>
+<ul>
+<li>The same fixed scenes rerun on every new build of Entity.</li>
+<li>Both are measured: how fast it learns, and how fast it acts once learned.</li>
+<li>Each new ability is tested on and off, so only its own effect is credited.</li>
+<li>A random robot is the floor, a perfect scripted robot the ceiling; results show percent of the ceiling, in two columns: blank brain and experienced brain.</li>
+<li>Slower builds are shown honestly. Getting faster with each version is a hope being tested, not a promise.</li>
+</ul>
+<p>The long-lived brain is never wiped; tests use copies.</p>
+<p>A blank brain knows no words, so the scene story and the "stay alive" sentence only reach an experienced brain; blank runs measure the basic brain.</p>
 </section>
 
 <section class="input">
@@ -296,5 +414,17 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 <p>Page and pitch draft created by Claude (AI), model Claude Opus 5.5 (claude-opus-5-5), reasoning effort medium.</p>
 </footer>
 </main>
+<script>
+(()=>{let cur=null,pin=false;
+const hide=()=>{if(cur){cur.classList.remove('on');cur=null;pin=false}};
+const show=c=>{const t=document.getElementById(c.getAttribute('aria-describedby'));if(cur&&cur!==t)hide();cur=t;t.classList.add('on');
+const r=c.getBoundingClientRect(),w=Math.min(300,innerWidth-16);t.style.maxWidth=w+'px';const b=t.getBoundingClientRect();
+let x=Math.max(8,Math.min(r.left,innerWidth-b.width-8)),y=r.bottom+6;if(y+b.height>innerHeight-8)y=Math.max(8,r.top-b.height-6);t.style.left=x+'px';t.style.top=y+'px'};
+document.querySelectorAll('.chip').forEach(c=>{c.addEventListener('mouseenter',()=>show(c));c.addEventListener('mouseleave',()=>{if(!pin)hide()});
+c.addEventListener('focus',()=>show(c));c.addEventListener('blur',()=>{if(!pin)hide()});
+c.addEventListener('click',e=>{e.stopPropagation();const t=document.getElementById(c.getAttribute('aria-describedby'));if(cur===t&&pin)hide();else{show(c);pin=true}})});
+document.addEventListener('click',hide);document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+addEventListener('scroll',()=>{if(!pin)hide()},{passive:true});})();
+</script>
 </body>
 </html>
