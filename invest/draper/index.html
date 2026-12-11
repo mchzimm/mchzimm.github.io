@@ -38,6 +38,9 @@ th{background:var(--surface2)}
 .rungs{padding-left:1.4em}
 .rungs>li{margin:.5em 0}
 .eg{color:var(--muted);font-size:.92rem}
+.callout{background:var(--surface2);border-left:4px solid var(--amber);border-radius:8px;padding:8px 14px;margin:1.2em 0}
+.callout h4{color:var(--amber);margin-top:.3em}
+.callout blockquote{margin:.5em 0;padding:6px 10px;border-left:3px solid var(--accent);background:var(--bg);font-style:italic}
 figcaption{color:var(--muted);font-size:.85rem}
 footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:.8em}
 </style>
@@ -47,7 +50,7 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 <header>
 <h1>Entity: a brain for robots of any shape</h1>
 <p class="meta">A 1-minute spoken pitch for Tim Draper (Draper Associates). 146 words.</p>
-<p class="upd">Updated <time datetime="2026-12-11T01:20:00-08:00">2026-12-11 01:20 PST</time></p>
+<p class="upd">Updated <time datetime="2026-12-11T01:38:00-08:00">2026-12-11 01:38 PST</time></p>
 </header>
 
 <section>
@@ -99,7 +102,7 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 </g>
 </svg>
 <ol class="rungs">
-<li><strong>Make sense of signals and move.</strong> Entity is meant to make sense of any input signal, and work out which output signals move each part. It would learn by trying and getting a reward (direct reinforcement learning).
+<li><strong>Make sense of signals and move.</strong> Entity is meant to make sense of any input signal, and work out which output signals move each part. It would learn by trying and getting a reward (direct reinforcement learning). For that it needs reward and punishment (see below).
 <br><span class="eg">Eg: it would try moves until the arm presses the button.</span></li>
 <li><strong>Simple reasoning.</strong> Entity is meant to build its own ideas (abstract concepts) at different levels, starting simple: do this, get that.
 <br><span class="eg">Eg: it would learn "press button, get power".</span></li>
@@ -113,6 +116,22 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 </ul>
 <span class="eg">Eg: it would plan "battery low soon, so make power, then charge", and turn that into a routine.</span></li>
 </ol>
+
+<div class="callout">
+<h4>Entity is told almost nothing</h4>
+<ul>
+<li>Entity would get only a short story of the scene (a scenario). How deep it goes would match how well Entity can reason at that time.</li>
+<li>Everything else it would have to work out and learn by itself: how things work, and what they are for.</li>
+<li>It would learn from its failures and build on its successes.</li>
+</ul>
+<p>The most basic thing it would be told:</p>
+<blockquote>"you are controlling a physical body, your goal is to stay alive as long as possible, if you fail to stay alive then you die"</blockquote>
+<ul>
+<li>So Entity has to understand what "be alive" means, and what time is.</li>
+<li>Those two together say what "staying alive" means.</li>
+<li>Entity already has short-term and long-term memory. To reason, it would also need reward and punishment.</li>
+</ul>
+</div>
 
 <h4>What you would see</h4>
 <ul>
