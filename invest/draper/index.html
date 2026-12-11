@@ -34,6 +34,10 @@ th{background:var(--surface2)}
 .split figure{flex:1 1 240px;margin:0;max-width:320px}
 .tag{display:inline-block;background:var(--surface2);border:1px solid var(--line);color:var(--accent);border-radius:6px;padding:0 6px;font-size:.8rem;margin-left:4px}
 .loop{margin:10px 0 0;max-width:420px}
+.ladder{max-width:320px;margin:6px 0}
+.rungs{padding-left:1.4em}
+.rungs>li{margin:.5em 0}
+.eg{color:var(--muted);font-size:.92rem}
 figcaption{color:var(--muted);font-size:.85rem}
 footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:.8em}
 </style>
@@ -43,7 +47,7 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 <header>
 <h1>Entity: a brain for robots of any shape</h1>
 <p class="meta">A 1-minute spoken pitch for Tim Draper (Draper Associates). 146 words.</p>
-<p class="upd">Updated <time datetime="2026-12-11T01:06:00-08:00">2026-12-11 01:06 PST</time></p>
+<p class="upd">Updated <time datetime="2026-12-11T01:20:00-08:00">2026-12-11 01:20 PST</time></p>
 </header>
 
 <section>
@@ -84,6 +88,31 @@ footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid
 <div class="card">
 <h3>Entity n-robot demo: entity learns to control a robot of any shape</h3>
 <p>A web page you can play with. You build a robot, and Entity learns how to move it.</p>
+
+<h4>Aim of the demo</h4>
+<p>The demo is meant to show what Entity can learn, one step at a time, like climbing a ladder.</p>
+<svg class="ladder" viewBox="0 0 300 110" role="img" aria-label="Sketch: three steps going up, labeled 1 move, 2 simple reasoning, 3 deep reasoning">
+<g font-family="system-ui,sans-serif" font-size="13" fill="#e6edf7">
+<rect x="4" y="74" width="96" height="30" rx="6" fill="#1a2433" stroke="#5fd38d"/><text x="52" y="94" text-anchor="middle">1 move</text>
+<rect x="102" y="40" width="96" height="64" rx="6" fill="#1a2433" stroke="#6cb6ff"/><text x="150" y="60" text-anchor="middle">2 simple</text><text x="150" y="76" text-anchor="middle">reasoning</text>
+<rect x="200" y="6" width="96" height="98" rx="6" fill="#1a2433" stroke="#f0b455"/><text x="248" y="26" text-anchor="middle">3 deep</text><text x="248" y="42" text-anchor="middle">reasoning</text>
+</g>
+</svg>
+<ol class="rungs">
+<li><strong>Make sense of signals and move.</strong> Entity is meant to make sense of any input signal, and work out which output signals move each part. It would learn by trying and getting a reward (direct reinforcement learning).
+<br><span class="eg">Eg: it would try moves until the arm presses the button.</span></li>
+<li><strong>Simple reasoning.</strong> Entity is meant to build its own ideas (abstract concepts) at different levels, starting simple: do this, get that.
+<br><span class="eg">Eg: it would learn "press button, get power".</span></li>
+<li><strong>Deep reasoning, over many steps and layers.</strong> Entity is meant to:
+<ul>
+<li>see that it needs goals: right now, soon, and later;</li>
+<li>set tasks and task loops, and change them;</li>
+<li>set up processes;</li>
+<li>see when a process needs to get better, and how;</li>
+<li>make a process run by itself (automate it).</li>
+</ul>
+<span class="eg">Eg: it would plan "battery low soon, so make power, then charge", and turn that into a routine.</span></li>
+</ol>
 
 <h4>What you would see</h4>
 <ul>
