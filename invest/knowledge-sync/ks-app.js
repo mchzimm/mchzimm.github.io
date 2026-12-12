@@ -11,6 +11,8 @@ function stopped(s){return s==='postponed'||s==='canceled'}
 var ASG={hasib:'Hasib',johnny:'Johnny',markus:'Markus'};
 // label layer only: data, exports and log lines keep the column keys
 var labels={},claimFn=null,asked='';
+// who acts now (set by ks-sync.js) and the column-claim names by user id, both in memory
+var actorFn=null,userNames=new Map();
 function lab(p){return labels[p]||p}
 function short(s){var a=Array.from(s);return a.length>24?a.slice(0,23).join('')+'…':s}
 function named(tag,cls,p){var n=el(tag,cls,lab(p));n.title=lab(p);return n}
@@ -28,9 +30,12 @@ function saveOvr(o){store.set(OK,JSON.stringify(o))}
 function map(k){try{var o=JSON.parse(store.get(k)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return {}}}
 function saveMap(k,o){store.set(k,JSON.stringify(o))}
 function validLog(x){return x&&typeof x.t==='number'&&isFinite(x.t)&&typeof x.a==='string'&&typeof x.title==='string'}
-function logList(){try{var a=JSON.parse(store.get(LK)||'[]');return Array.isArray(a)?a.filter(validLog):[]}catch(e){return []}}
+// user id and name of a stored or imported line, within type and length limits (an older cached core has none)
+function cleanUser(x){return KSCore.cleanUser?KSCore.cleanUser(x):{}}
+function withUser(x){var y=Object.assign({},x);delete y.u;delete y.un;return Object.assign(y,cleanUser(x))}
+function logList(){try{var a=JSON.parse(store.get(LK)||'[]');return Array.isArray(a)?a.filter(validLog).map(withUser):[]}catch(e){return []}}
 function saveLog(a){store.set(LK,JSON.stringify(a.slice(-LOGMAX)))}
-function logIt(a,title){var l=logList();l.push({t:Date.now(),n:Math.random().toString(36).slice(2,8),a:a,title:title});saveLog(l);touched()}
+function logIt(a,title){var l=logList();l.push(Object.assign({t:Date.now(),n:Math.random().toString(36).slice(2,8),a:a,title:title},cleanUser(actorFn&&actorFn())));saveLog(l);touched()}
 // per-item change times (ks.ts.v1), used to merge with the team copy; items without one count as oldest
 function times(){var t=map(TK);['e','o','c'].forEach(function(k){if(!t[k]||typeof t[k]!=='object')t[k]={}});if(typeof t.ord!=='number')t.ord=0;return t}
 function stamp(kind,id){var t=times();if(kind==='ord')t.ord=Math.max(Date.now(),t.ord+1);else t[kind][id]=Math.max(Date.now(),(t[kind][id]||0)+1);saveMap(TK,t)}
@@ -232,8 +237,8 @@ function fillArchive(){
 function fillLog(){
  note('Newest first, local time; the team shares the newest '+KSCore.SHARED_LOG+' actions, this browser keeps '+LOGMAX+'.');
  var l=KSCore.mergeLog?KSCore.mergeLog(logList(),[]):logList();if(!l.length){note('No actions yet.');return}
- var tb=document.createElement('table');tb.className='lt';var hr=tb.createTHead().insertRow();['time','action','item'].forEach(function(x){var th=document.createElement('th');th.scope='col';th.textContent=x;hr.appendChild(th)});
- var bd=tb.createTBody();for(var i=l.length-1;i>=0;i--){var tr=bd.insertRow();[local(l[i].t),l[i].a,l[i].title].forEach(function(x){tr.insertCell().textContent=x})}
+ var tb=document.createElement('table');tb.className='lt';var hr=tb.createTHead().insertRow();['time','user','action','item'].forEach(function(x){var th=document.createElement('th');th.scope='col';th.textContent=x;hr.appendChild(th)});
+ var bd=tb.createTBody();for(var i=l.length-1;i>=0;i--){var tr=bd.insertRow();[local(l[i].t),userNames.get(l[i].u)||l[i].un||l[i].u||'—',l[i].a,l[i].title].forEach(function(x){tr.insertCell().textContent=x})}
  ovb.appendChild(tb)}
 document.getElementById('arcb').addEventListener('click',function(){openOv('Archive',this,fillArchive)});
 document.getElementById('logb').addEventListener('click',function(){openOv('log',this,fillLog,true)});
@@ -252,9 +257,9 @@ fi.addEventListener('change',function(){var fl=fi.files[0];if(!fl||fl.size>5e6)r
  var ov=ovr();if(o.overrides&&typeof o.overrides==='object')Object.keys(o.overrides).forEach(function(k){if(SEED.some(function(s){return s.id===k})){var c=cleanOv(o.overrides[k]);if(c&&newer('o',k,at('e|'+c.title)))ov[k]=c}});saveOvr(ov);
  saveUser(u);Object.keys(o.checks||{}).forEach(function(k){var m=/^([A-Za-z0-9-]+)\.(Markus|Johnny|Hasib)$/.exec(k);if(!m)return;var e=all().filter(function(x){return x.id===m[1]})[0];if(newer('c',k,at('c|'+m[2]+'|'+(e?e.title:''))))store.set(CK+k,'1')});
  var arc=map(AK),known={};all().forEach(function(e){known[e.id]=1});Object.keys(o.archive||{}).forEach(function(k){if(known[k])arc[k]=Number(o.archive[k])||Date.now()});Object.keys(gone).forEach(function(k){delete arc[k]});saveMap(AK,arc);
- var l=logList(),had={};function lk(x){return [x.t,x.n,x.a,x.title].join('|')}l.forEach(function(x){had[lk(x)]=1});(Array.isArray(o.log)?o.log:[]).forEach(function(x){if(validLog(x)&&!had[lk(x)]){had[lk(x)]=1;l.push({t:x.t,n:String(x.n||''),a:x.a.slice(0,40),title:x.title.slice(0,120)})}});
+ // one merge for the file and what is here: a line in both keeps the user fields of either copy
+ var l=KSCore.mergeLog(logList(),(Array.isArray(o.log)?o.log:[]).filter(validLog).map(function(x){return withUser({t:x.t,n:String(x.n||''),a:x.a.slice(0,40),title:x.title.slice(0,120),u:x.u,un:x.un})}));saveLog(l);logIt('import',fl.name.slice(0,120));
  var od=cleanOrd(o.order);if(od.length&&newer('ord','',at('ord')))store.set(OD,JSON.stringify(od))
- l.sort(function(a,b){return a.t-b.t});saveLog(l);logIt('import',fl.name.slice(0,120));
  render();msg.textContent='Imported.'}catch(e){msg.textContent='Import failed: not a knowledge-sync export.'}fi.value=''};r.readAsText(fl)});
 document.getElementById('upd').textContent=local(LAST_UPDATE_UTC);
 // names: only the text of labels changes, never a value
@@ -302,6 +307,7 @@ function refresh(){
  if(id&&cls){var n=document.querySelector('#list .row[data-id="'+id+'"] '+cls);if(n){n.focus({preventScroll:true});hide()}}
  window.scrollTo(0,y);
  if(!ov.hidden){armed={};if(ovh.textContent==='Archive')fillArchive();else{ovb.textContent='';fillLog()}}}
-window.KSApp={setLabels:setLabels,askColumn:askColumn,onClaim:function(fn){claimFn=fn},touched:touched,getDoc:getDoc,applyDoc:applyDoc,onChange:function(fn){listener=fn},pending:function(){return store.get(PK)},clearPending:function(m){if(store.get(PK)===m)store.del(PK)}};
+function setUserNames(m){if(KSCore.stable(Array.from(m))===KSCore.stable(Array.from(userNames)))return;userNames=m;if(!ov.hidden&&ovh.textContent==='log'){var y=ovb.scrollTop;ovb.textContent='';fillLog();ovb.scrollTop=y}}
+window.KSApp={setUserNames:setUserNames,logUsers:function(){return Array.from(new Set(logList().map(function(x){return x.u}).filter(Boolean)))},onActor:function(fn){actorFn=fn},setLabels:setLabels,askColumn:askColumn,onClaim:function(fn){claimFn=fn},touched:touched,getDoc:getDoc,applyDoc:applyDoc,onChange:function(fn){listener=fn},pending:function(){return store.get(PK)},clearPending:function(m){if(store.get(PK)===m)store.del(PK)}};
 render();
 })();

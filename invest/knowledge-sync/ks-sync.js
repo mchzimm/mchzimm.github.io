@@ -108,7 +108,7 @@ async function prove(base,id){
  const proven=await call(base,'GET','/api/self',{token,fp:id.fpHex});
  if(!proven||proven.participant_id!==id.pid)throw new Local('gateway '+GW_NAME+' resolved another participant');
  return {base,token,fpHex:id.fpHex,pid:id.pid}}
-// the display name itself is never stored: only this digest, to notice a rename
+// the rename marker stores only this digest; the name itself is stored only on log lines (who did what)
 const nameMark=async rec=>hex((await sha256(enc.encode(C.nameText(rec.display_name)))).slice(0,8));
 let syncedAs='';
 async function connect(){
@@ -284,12 +284,21 @@ function replaceable(remote,kind,newVer,now){
   if(good.has(s.key)||(!s.complete&&now-s.at>PARTIAL_AGE))ids.push(...s.ids)}
  return ids}
 
-// ---- people: which column is whose. Names stay in memory; stored here: the choice, and this login's last sent name
+// ---- people: which column is whose. Claim names stay in memory; stored here: the choice, and this login's last sent name
 const CLAIM='ks.claim.v1', SKIP='ks.claimskip.v1', SENT='ks.name.v1';
 const lsSet=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const pair=k=>{try{const a=JSON.parse(ls(k));return Array.isArray(a)&&a[0]===session.userid?a[1]:null}catch(e){return null}};
 function claimOnly(){try{const a=JSON.parse(ls(CLAIM));return a[0]===session.userid&&a[2]||''}catch(e){return ''}}
 const toSend=(mark,changed)=>forced||(mark&&mark!==claimOnly())?changed:[];
+// log lines carry a user id (the key fingerprint); a claim is keyed by the participant id derived from it
+const pids=new Map();
+async function nameUsers(columns){
+ const names=new Map();
+ for(const u of App.logUsers()){
+  if(!/^[0-9a-f]{64}$/.test(u))continue;
+  let pid=pids.get(u);if(!pid){pid=await participantId(u);pids.set(u,pid)}
+  const c=Object.values(columns).find(x=>x.author===pid);if(c&&c.name)names.set(u,c.name)}
+ App.setUserNames(names)}
 // shows the labels and the choice; returns the own entry that has to be posted, or null
 function people(columns){
  const labels={};for(const c of C.PEOPLE)if(columns[c]&&columns[c].name)labels[c]=columns[c].name;
@@ -306,6 +315,8 @@ function people(columns){
  const free=C.PEOPLE.filter(c=>!columns[c]);
  App.askColumn(!own&&!choice&&ls(SKIP)!==session.userid&&free.length?free:null);
  return post}
+// the picked "Sync as:" identity is the one acting, never the webclient's active one
+App.onActor(()=>{const r=chosenRecord(candidates());return r?{u:r.userid,un:r.display_name}:null});
 App.onClaim(column=>{
  if(!session)return;
  App.askColumn(null);
@@ -338,6 +349,7 @@ async function once(){
  let remote=await readRemote();
  await sweepLocks();
  let {mark,merged,changed}=take(remote),data=toSend(mark,changed),person=people(remote.columns);
+ await nameUsers(remote.columns);
  const idle=()=>{
   App.clearPending(mark); // nothing marked is left to send
   if(changed.length)return status('connected; this browser has changes the team does not',{publish:true});
@@ -362,7 +374,7 @@ async function once(){
     await beat(h);
     await drop(id) // the new set is verified; a leftover old copy is retried by the next write
    }
-   if(kind==='people'){lsSet(SENT,JSON.stringify([session.userid,session.nameMark]));people(after.columns)}
+   if(kind==='people'){lsSet(SENT,JSON.stringify([session.userid,session.nameMark]));people(after.columns);await nameUsers(after.columns)}
   }};
  try{await publish()}finally{holding=null;await leave()}
  if(held_back)return;

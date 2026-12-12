@@ -4,7 +4,7 @@
 var KINDS=['main','archived','log'],PEOPLE=['Markus','Johnny','Hasib'],STATUS=['done','working','planned','postponed','canceled'],ASG=['hasib','johnny','markus','none'];
 // the log is shared whole (as many lines as a browser keeps); its caps sit above the largest valid log, so posting it never fails on size
 var CHUNK_MAX=5900,MAX_ITEMS=3000,SHARED_LOG=2100,SKEW=864e5;
-var MAX_PARTS={main:20,archived:20,log:600,people:1},MAX_BYTES={main:1048576,archived:1048576,log:2621440,people:2048};
+var MAX_PARTS={main:20,archived:20,log:600,people:1},MAX_BYTES={main:1048576,archived:1048576,log:3145728,people:2048};
 var own=Object.prototype.hasOwnProperty;
 function safeId(k){return typeof k==='string'&&/^[A-Za-z0-9-]{1,64}$/.test(k)&&k!=='constructor'&&k!=='prototype'}
 function safeCell(k){if(typeof k!=='string')return false;var p=k.split('.');return p.length===2&&safeId(p[0])&&PEOPLE.indexOf(p[1])>=0}
@@ -23,7 +23,9 @@ function cleanEntry(id,d){var r=cleanFields(d);if(!r||r.title===undefined||r.lin
 function empty(){return {main:{e:{},o:{},c:{},ord:{u:0,v:[]}},archived:{arc:{},del:{}},log:{l:[]}}}
 function each(o,ok,fn){if(!isObj(o))return;Object.keys(o).slice(0,MAX_ITEMS).forEach(function(k){if(ok(k))fn(k,o[k])})}
 function cleanOrder(a){var seen=Object.create(null);return (Array.isArray(a)?a:[]).filter(function(i){if(!safeId(i)||seen[i])return false;seen[i]=1;return true}).slice(0,MAX_ITEMS)}
-function cleanLog(a){return (Array.isArray(a)?a:[]).filter(function(x){return isObj(x)&&ts(x.t)&&typeof x.a==='string'&&typeof x.title==='string'}).map(function(x){return {t:x.t,n:String(x.n||'').slice(0,12),a:x.a.slice(0,40),title:x.title.slice(0,120)}})}
+function cleanLog(a){return (Array.isArray(a)?a:[]).filter(function(x){return isObj(x)&&ts(x.t)&&typeof x.a==='string'&&typeof x.title==='string'}).map(function(x){return Object.assign({t:x.t,n:String(x.n||'').slice(0,12),a:x.a.slice(0,40),title:x.title.slice(0,120)},cleanUser(x))})}
+// who did a log line: user id and display name as the writing client says (a label, not proof)
+function cleanUser(x){var r={};if(!isObj(x)||!safeId(x.u))return r;r.u=x.u;var n=typeof x.un==='string'?nameText(x.un):'';if(n)r.un=n;return r}
 // `people`: one message per author saying which column that author is; not part of the merged document
 function nameText(s){return Array.from(String(s==null?'':s).replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').trim()).slice(0,40).join('')}
 function cleanClaim(s){
@@ -57,7 +59,10 @@ function pick(a,b,ua,ub){if(!a)return b;if(!b)return a;if(ua!==ub)return ua>ub?a
 function union(a,b,fn){var r={};[a,b].forEach(function(s){Object.keys(s).forEach(function(k){r[k]=own.call(r,k)?fn(r[k],s[k]):s[k]})});return r}
 function byU(x,y){return pick(x,y,x.u,y.u)}
 function logKey(x){return [x.t,x.n,x.a,x.title].join('|')}
-function mergeLog(a,b){var had=Object.create(null),l=[];a.concat(b).forEach(function(x){var k=logKey(x);if(!had[k]){had[k]=1;l.push(x)}});return l.sort(function(x,y){return x.t-y.t||(logKey(x)<logKey(y)?-1:logKey(x)>logKey(y)?1:0)})}
+// copies of one line: the user fields of whichever copy has them; two different users: by content, so order never matters
+function userRank(x){return x.u?(x.un?'2':'1')+stable([x.u,x.un]):''}
+function mergeLog(a,b){var at=Object.create(null),l=[];a.concat(b).forEach(function(x){var k=logKey(x),i=at[k];if(i===undefined){at[k]=l.push(x)-1;return}
+ if(userRank(x)>userRank(l[i])){var y=Object.assign({},l[i]);delete y.un;y.u=x.u;if(x.un)y.un=x.un;l[i]=y}});return l.sort(function(x,y){return x.t-y.t||(logKey(x)<logKey(y)?-1:logKey(x)>logKey(y)?1:0)})}
 // a deletion tombstone is permanent: it beats any edit, tick, override or archive flag of the same id
 function dropDeleted(doc){Object.keys(doc.archived.del).forEach(function(id){delete doc.main.e[id];delete doc.main.o[id];delete doc.archived.arc[id];PEOPLE.forEach(function(p){delete doc.main.c[id+'.'+p]})});return doc}
 function merge(a,b){
@@ -95,5 +100,5 @@ async function decode(set){
  if(!set.complete)return null;
  try{var s='';for(var i=1;i<=set.n;i++)s+=set.parts.get(i);var gz=unb64(s);if(await sha8(gz)!==set.sha)return null;
   var plain=await pipe(gz,new DecompressionStream('gzip'),MAX_BYTES[set.kind]);return clean(set.kind,JSON.parse(new TextDecoder().decode(plain)))}catch(e){return null}}
-g.KSCore={KINDS:KINDS,PEOPLE:PEOPLE,nameText:nameText,claims:claims,mergeLog:mergeLog,CHUNK_MAX:CHUNK_MAX,SHARED_LOG:SHARED_LOG,safeId:safeId,empty:empty,clean:clean,merge:merge,snapshot:snapshot,differs:differs,stable:stable,escapedLen:escapedLen,encode:encode,parseChunk:parseChunk,assemble:assemble,decode:decode};
+g.KSCore={KINDS:KINDS,PEOPLE:PEOPLE,nameText:nameText,cleanUser:cleanUser,claims:claims,mergeLog:mergeLog,CHUNK_MAX:CHUNK_MAX,SHARED_LOG:SHARED_LOG,safeId:safeId,empty:empty,clean:clean,merge:merge,snapshot:snapshot,differs:differs,stable:stable,escapedLen:escapedLen,encode:encode,parseChunk:parseChunk,assemble:assemble,decode:decode};
 })(globalThis);
