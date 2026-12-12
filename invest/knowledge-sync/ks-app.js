@@ -4,7 +4,7 @@
 var PEOPLE=['Markus','Johnny','Hasib'];
 var LAST_UPDATE_UTC=document.getElementById('upd').getAttribute('data-utc');
 var SEED=JSON.parse(document.getElementById('seed').textContent);
-var UK='ks.entries.v1',CK='ks.chk.',OK='ks.ovr.v1',AK='ks.arc.v1',DK='ks.del.v1',LK='ks.log.v1',OD='ks.ord.v1',TK='ks.ts.v1',PK='ks.pending.v1',LOGMAX=2000;
+var UK='ks.entries.v1',CK='ks.chk.',OK='ks.ovr.v1',AK='ks.arc.v1',DK='ks.del.v1',LK='ks.log.v1',OD='ks.ord.v1',TK='ks.ts.v1',PK='ks.pending.v1',LOGMAX=2100;
 var STATUS=['done','working','planned','postponed','canceled'];
 function label(s){return s==='working'?'WIP':s}
 function stopped(s){return s==='postponed'||s==='canceled'}
@@ -29,6 +29,10 @@ function logIt(a,title){var l=logList();l.push({t:Date.now(),n:Math.random().toS
 // per-item change times (ks.ts.v1), used to merge with the team copy; items without one count as oldest
 function times(){var t=map(TK);['e','o','c'].forEach(function(k){if(!t[k]||typeof t[k]!=='object')t[k]={}});if(typeof t.ord!=='number')t.ord=0;return t}
 function stamp(kind,id){var t=times();if(kind==='ord')t.ord=Math.max(Date.now(),t.ord+1);else t[kind][id]=Math.max(Date.now(),(t[kind][id]||0)+1);saveMap(TK,t)}
+// import: a value is as old as the newest line of the file's own log about it (1 = unknown, loses to any stamped team value)
+function fileTimes(log){var m=Object.create(null),now=Date.now();(Array.isArray(log)?log:[]).forEach(function(x){if(!validLog(x))return;var c=/^(un)?check (Markus|Johnny|Hasib)$/.exec(x.a),k=c?'c|'+c[2]+'|'+x.title:x.a==='move'||x.a==='reset order'?'ord':x.a==='add'||x.a==='edit'||x.a==='reset to original'?'e|'+x.title:'';if(k)m[k]=Math.max(m[k]||1,Math.min(x.t,now))});return function(k){return m[k]||1}}
+// takes over an imported value's time unless the value already here is as new or newer
+function newer(kind,id,at){var t=times();if(at<=(kind==='ord'?t.ord:t[kind][id]||0))return false;if(kind==='ord')t.ord=at;else t[kind][id]=at;saveMap(TK,t);return true}
 var listener=null,seq=0;
 function touched(){store.set(PK,Date.now()+'.'+(++seq));if(listener)listener()}
 function cleanOv(o){var r={};if(!o||typeof o!=='object')return null;if(typeof o.title==='string')r.title=o.title.slice(0,120);if(typeof o.line==='string')r.line=o.line.slice(0,240);if(typeof o.detail==='string')r.detail=o.detail.slice(0,1500);if(STATUS.indexOf(o.status)>=0)r.status=o.status;if(typeof o.reason==='string')r.reason=o.reason.slice(0,240);if(typeof o.date==='string'&&!isNaN(Date.parse(o.date))){r.date=o.date;r.dateOnly=!!o.dateOnly}if(o.assignee&&ASG[o.assignee])r.assignee=o.assignee;if(typeof o.assignee==='string'&&o.assignee==='none')r.assignee='none';return r}
@@ -222,7 +226,7 @@ function fillArchive(){
   r.appendChild(b);ovb.appendChild(r)})}
 function fillLog(){
  note('Newest first, local time; the team shares the newest '+KSCore.SHARED_LOG+' actions, this browser keeps '+LOGMAX+'.');
- var l=logList();if(!l.length){note('No actions yet.');return}
+ var l=KSCore.mergeLog?KSCore.mergeLog(logList(),[]):logList();if(!l.length){note('No actions yet.');return}
  var ol=el('ol','');for(var i=l.length-1;i>=0;i--)ol.appendChild(el('li','',local(l[i].t)+' '+l[i].a+' '+l[i].title));ovb.appendChild(ol)}
 document.getElementById('arcb').addEventListener('click',function(){openOv('Archive',this,fillArchive)});
 document.getElementById('logb').addEventListener('click',function(){openOv('log',this,fillLog)});
@@ -236,12 +240,13 @@ document.getElementById('imp').addEventListener('click',function(){fi.click()});
 fi.addEventListener('change',function(){var fl=fi.files[0];if(!fl||fl.size>5e6)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||o.kind!=='knowledge-sync')throw 0;
  var u=userList(),ids={};u.forEach(function(e){ids[e.id]=1});
  var gone=map(DK);Object.keys(o.deleted||{}).forEach(function(k){if(KSCore.safeId(k))gone[k]=Number(o.deleted[k])||Date.now()});saveMap(DK,gone);
- (o.entries||[]).forEach(function(e){if(valid(e)&&!ids[e.id]&&/^u-[a-z0-9]+$/.test(e.id)){u.push({id:e.id,title:String(e.title).slice(0,120),status:e.status,date:e.date,dateOnly:!!e.dateOnly,line:String(e.line).slice(0,240),detail:String(e.detail||'').slice(0,1500),start:e.start,reason:String(e.reason||'').slice(0,240),assignee:ASG[e.assignee]?e.assignee:'none'});ids[e.id]=1;stamp('e',e.id)}});
- var ov=ovr();if(o.overrides&&typeof o.overrides==='object')Object.keys(o.overrides).forEach(function(k){if(SEED.some(function(s){return s.id===k})){var c=cleanOv(o.overrides[k]);if(c){ov[k]=c;stamp('o',k)}}});saveOvr(ov);
- saveUser(u);Object.keys(o.checks||{}).forEach(function(k){if(/^[A-Za-z0-9-]+\.(Markus|Johnny|Hasib)$/.test(k)){store.set(CK+k,'1');stamp('c',k)}});
+ var at=fileTimes(o.log);
+ (o.entries||[]).forEach(function(e){if(valid(e)&&/^u-[a-z0-9]+$/.test(e.id)&&newer('e',e.id,at('e|'+e.title))){if(ids[e.id])u=u.filter(function(x){return x.id!==e.id});u.push({id:e.id,title:String(e.title).slice(0,120),status:e.status,date:e.date,dateOnly:!!e.dateOnly,line:String(e.line).slice(0,240),detail:String(e.detail||'').slice(0,1500),start:e.start,reason:String(e.reason||'').slice(0,240),assignee:ASG[e.assignee]?e.assignee:'none'});ids[e.id]=1}});
+ var ov=ovr();if(o.overrides&&typeof o.overrides==='object')Object.keys(o.overrides).forEach(function(k){if(SEED.some(function(s){return s.id===k})){var c=cleanOv(o.overrides[k]);if(c&&newer('o',k,at('e|'+c.title)))ov[k]=c}});saveOvr(ov);
+ saveUser(u);Object.keys(o.checks||{}).forEach(function(k){var m=/^([A-Za-z0-9-]+)\.(Markus|Johnny|Hasib)$/.exec(k);if(!m)return;var e=all().filter(function(x){return x.id===m[1]})[0];if(newer('c',k,at('c|'+m[2]+'|'+(e?e.title:''))))store.set(CK+k,'1')});
  var arc=map(AK),known={};all().forEach(function(e){known[e.id]=1});Object.keys(o.archive||{}).forEach(function(k){if(known[k])arc[k]=Number(o.archive[k])||Date.now()});Object.keys(gone).forEach(function(k){delete arc[k]});saveMap(AK,arc);
  var l=logList(),had={};function lk(x){return [x.t,x.n,x.a,x.title].join('|')}l.forEach(function(x){had[lk(x)]=1});(Array.isArray(o.log)?o.log:[]).forEach(function(x){if(validLog(x)&&!had[lk(x)]){had[lk(x)]=1;l.push({t:x.t,n:String(x.n||''),a:x.a.slice(0,40),title:x.title.slice(0,120)})}});
- var od=cleanOrd(o.order);if(od.length){store.set(OD,JSON.stringify(od));stamp('ord')}
+ var od=cleanOrd(o.order);if(od.length&&newer('ord','',at('ord')))store.set(OD,JSON.stringify(od))
  l.sort(function(a,b){return a.t-b.t});saveLog(l);logIt('import',fl.name.slice(0,120));
  render();msg.textContent='Imported.'}catch(e){msg.textContent='Import failed: not a knowledge-sync export.'}fi.value=''};r.readAsText(fl)});
 document.getElementById('upd').textContent=local(LAST_UPDATE_UTC);

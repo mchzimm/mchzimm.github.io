@@ -2,7 +2,9 @@
 (function(g){
 'use strict';
 var KINDS=['main','archived','log'],PEOPLE=['Markus','Johnny','Hasib'],STATUS=['done','working','planned','postponed','canceled'],ASG=['hasib','johnny','markus','none'];
-var CHUNK_MAX=5900,MAX_PARTS=20,MAX_BYTES=1048576,MAX_ITEMS=3000,SHARED_LOG=200,SKEW=864e5;
+// the log is shared whole (as many lines as a browser keeps); its caps sit above the largest valid log, so posting it never fails on size
+var CHUNK_MAX=5900,MAX_ITEMS=3000,SHARED_LOG=2100,SKEW=864e5;
+var MAX_PARTS={main:20,archived:20,log:600},MAX_BYTES={main:1048576,archived:1048576,log:2621440};
 var own=Object.prototype.hasOwnProperty;
 function safeId(k){return typeof k==='string'&&/^[A-Za-z0-9-]{1,64}$/.test(k)&&k!=='constructor'&&k!=='prototype'}
 function safeCell(k){if(typeof k!=='string')return false;var p=k.split('.');return p.length===2&&safeId(p[0])&&PEOPLE.indexOf(p[1])>=0}
@@ -60,13 +62,13 @@ async function pipe(bytes,stream,cap){
 function b64(bytes){var s='';for(var i=0;i<bytes.length;i+=32768)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));return btoa(s)}
 function unb64(s){var b=atob(s),r=new Uint8Array(b.length);for(var i=0;i<b.length;i++)r[i]=b.charCodeAt(i);return r}
 async function encode(kind,ver,snap){
- var plain=new TextEncoder().encode(JSON.stringify(snap));if(plain.length>MAX_BYTES)throw new Error('too large');
- var gz=await pipe(plain,new CompressionStream('gzip'),MAX_BYTES+65536),h=await sha8(gz),s=b64(gz),room=CHUNK_MAX-64,n=Math.max(1,Math.ceil(s.length/room));
- if(n>MAX_PARTS)throw new Error('too large');
+ var plain=new TextEncoder().encode(JSON.stringify(snap));if(plain.length>MAX_BYTES[kind])throw new Error('too large');
+ var gz=await pipe(plain,new CompressionStream('gzip'),MAX_BYTES[kind]+65536),h=await sha8(gz),s=b64(gz),room=CHUNK_MAX-64,n=Math.max(1,Math.ceil(s.length/room));
+ if(n>MAX_PARTS[kind])throw new Error('too large');
  var r=[];for(var i=0;i<n;i++)r.push('KS1|'+kind+'|'+ver+'|'+(i+1)+'/'+n+'|'+h+'|'+s.slice(i*room,(i+1)*room));
  return r}
-var RE=/^KS1\|(main|archived|log)\|(\d{1,15})\|(\d{1,2})\/(\d{1,2})\|([0-9a-f]{8})\|([A-Za-z0-9+\/=]+)$/;
-function parseChunk(s){if(typeof s!=='string'||s.length>CHUNK_MAX)return null;var m=RE.exec(s);if(!m)return null;var i=+m[3],n=+m[4];if(i<1||i>n||n>MAX_PARTS)return null;return {kind:m[1],ver:+m[2],i:i,n:n,sha:m[5],data:m[6]}}
+var RE=/^KS1\|(main|archived|log)\|(\d{1,15})\|(\d{1,3})\/(\d{1,3})\|([0-9a-f]{8})\|([A-Za-z0-9+\/=]+)$/;
+function parseChunk(s){if(typeof s!=='string'||s.length>CHUNK_MAX)return null;var m=RE.exec(s);if(!m)return null;var i=+m[3],n=+m[4];if(i<1||i>n||n>MAX_PARTS[m[1]])return null;return {kind:m[1],ver:+m[2],i:i,n:n,sha:m[5],data:m[6]}}
 // group chat messages [{id,author_id,content,deleted,created_at}] into chunk sets (per author)
 function assemble(msgs){
  var sets=new Map();msgs.forEach(function(m){if(m.deleted)return;var c=parseChunk(m.content);if(!c)return;
@@ -77,6 +79,6 @@ function assemble(msgs){
 async function decode(set){
  if(!set.complete)return null;
  try{var s='';for(var i=1;i<=set.n;i++)s+=set.parts.get(i);var gz=unb64(s);if(await sha8(gz)!==set.sha)return null;
-  var plain=await pipe(gz,new DecompressionStream('gzip'),MAX_BYTES);return clean(set.kind,JSON.parse(new TextDecoder().decode(plain)))}catch(e){return null}}
-g.KSCore={KINDS:KINDS,CHUNK_MAX:CHUNK_MAX,SHARED_LOG:SHARED_LOG,safeId:safeId,empty:empty,clean:clean,merge:merge,snapshot:snapshot,differs:differs,stable:stable,escapedLen:escapedLen,encode:encode,parseChunk:parseChunk,assemble:assemble,decode:decode};
+  var plain=await pipe(gz,new DecompressionStream('gzip'),MAX_BYTES[set.kind]);return clean(set.kind,JSON.parse(new TextDecoder().decode(plain)))}catch(e){return null}}
+g.KSCore={KINDS:KINDS,mergeLog:mergeLog,CHUNK_MAX:CHUNK_MAX,SHARED_LOG:SHARED_LOG,safeId:safeId,empty:empty,clean:clean,merge:merge,snapshot:snapshot,differs:differs,stable:stable,escapedLen:escapedLen,encode:encode,parseChunk:parseChunk,assemble:assemble,decode:decode};
 })(globalThis);

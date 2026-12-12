@@ -6,7 +6,7 @@ import {chacha20poly1305} from './vendor/noble-ciphers/chacha.js';
 
 const C=globalThis.KSCore, App=globalThis.KSApp;
 const CHANNEL='knowledge-sync', WEB='/harmonia-webclient/';
-const DEBOUNCE=3000, REFRESH=30000, MAX_PAGES=200, PARTIAL_AGE=60000;
+const DEBOUNCE=3000, REFRESH=30000, MAX_PAGES=5000, PARTIAL_AGE=60000;
 const enc=new TextEncoder();
 const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
 const unhex=s=>Uint8Array.from(s.match(/../g)||[],x=>parseInt(x,16));
@@ -104,18 +104,23 @@ async function findChannel(){
  seen.clear();fullScan=false;return channel=m.id}
 // pages newest -> oldest; once one full scan succeeded, stops at the first page with nothing new
 async function readMessages(){
- let before=null,done=false;
+ const inc=fullScan;let before=null,done=false;
+ fullScan=false; // a scan that fails half way must be repeated in full
  for(let p=0;p<MAX_PAGES&&!done;p++){
   const w=await api('GET','/api/channels/'+channel+'/messages?limit=50'+(before?'&before='+encodeURIComponent(before):''));
   const list=Array.isArray(w)?w:(w&&Array.isArray(w.messages)?w.messages:[]);let fresh=0;
   for(const m of list){if(!m||typeof m.id!=='string'||!/^[0-9a-f-]{36}$/.test(m.id))continue;if(!seen.has(m.id))fresh++;
    seen.set(m.id,{id:m.id,author_id:String(m.author_id),content:m.deleted?'':String(m.content),deleted:!!m.deleted,created_at:Number(m.created_at)||0})}
-  done=Array.isArray(w)||!w.has_older||!w.older_cursor||(fullScan&&list.length>0&&fresh===0);
+  done=Array.isArray(w)||!w.has_older||!w.older_cursor||(inc&&list.length>0&&fresh===0);
   before=w&&w.older_cursor}
  fullScan=true;return Array.from(seen.values())}
-const decoded=new Map();
+const decoded=new Map(),chased=new Set();
 async function readRemote(){
- const sets=C.assemble(await readMessages());let doc=C.empty();const good=[];
+ const inc=fullScan;let sets=C.assemble(await readMessages());
+ // an incremental scan that leaves a set incomplete reads to the bottom, once per set
+ const odd=inc?sets.filter(s=>!s.complete&&!chased.has(s.key)):[];
+ if(odd.length){fullScan=false;sets=C.assemble(await readMessages());odd.forEach(s=>chased.add(s.key))}
+ let doc=C.empty();const good=[];
  for(const s of sets){
   if(!s.complete)continue;
   let d=decoded.get(s.key);if(d===undefined){d=await C.decode(s);decoded.set(s.key,d)}
@@ -128,8 +133,9 @@ const opIds=new Map();
 async function postSet(kind,snap){
  const body=JSON.stringify(snap),h=hex(await sha256(enc.encode(body))).slice(0,16),k=kind+' '+session.pid+' '+h;
  let p=opIds.get(k);if(!p){const ver=Date.now(),chunks=await C.encode(kind,ver,snap);p={ver,chunks,ops:chunks.map(()=>crypto.randomUUID())};opIds.set(k,p)}
- for(let i=0;i<p.chunks.length;i++)
-  await api('POST','/api/channels/'+channel+'/messages',{body:{author_id:session.pid,content:p.chunks[i],op_id:p.ops[i]}});
+ for(let i=0;i<p.chunks.length;i++){
+  if(p.chunks.length>3)status('saving to the team… '+(i+1)+'/'+p.chunks.length);
+  await api('POST','/api/channels/'+channel+'/messages',{body:{author_id:session.pid,content:p.chunks[i],op_id:p.ops[i]}})}
  // re-list and verify before anything older is deleted
  const after=await readRemote(),ok=after.good.some(s=>s.author===session.pid&&s.kind===kind&&s.ver===p.ver&&s.parts.size===s.n);
  opIds.delete(k);
@@ -148,7 +154,8 @@ function replaceable(remote,kind,newVer){
 const bar=document.getElementById('sync'),txt=document.getElementById('synct'),link=document.getElementById('syncl'),pub=document.getElementById('pub');
 function status(s,{login=false,publish=false}={}){txt.textContent=s;link.hidden=!login;pub.hidden=!publish;bar.hidden=false}
 const clock=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-let running=null,again=false,forced=false,timer=0,retried=false;
+const synced=()=>status('synced with the team '+clock()+(published?' (your changes published '+published+')':''));
+let published='',running=null,again=false,forced=false,timer=0,retried=false;
 async function once(){
  await connect();await findChannel();
  let remote=await readRemote();
@@ -163,9 +170,9 @@ async function once(){
     try{await api('DELETE','/api/channels/'+channel+'/messages/'+id,{body:{requester_id:session.pid}})}catch(e){continue} // the new set is verified; a leftover old copy is retried by the next write
     const m=seen.get(id);if(m){m.deleted=true;m.content=''}}
   }
-  App.clearPending(mark);forced=false;status('synced with the team '+clock())}
+  App.clearPending(mark);forced=false;published=clock();synced()}
  else if(changed.length){status('connected; this browser has changes the team does not',{publish:true})}
- else{App.clearPending(mark);forced=false;status('synced with the team '+clock())}
+ else{App.clearPending(mark);forced=false;synced()}
 }
 function describe(e){
  if(e.local)return status('local only: '+e.local,{login:e.login});
