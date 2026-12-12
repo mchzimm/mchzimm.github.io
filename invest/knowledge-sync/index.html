@@ -108,7 +108,7 @@ form#f h2{font-size:1.05rem;margin:0}
 (function(){
 'use strict';
 var PEOPLE=['Markus','Johnny','Hasib'];
-var LAST_UPDATE_UTC='2026-12-12T07:33:03Z';
+var LAST_UPDATE_UTC='2026-12-12T07:37:57Z';
 var SEED=JSON.parse(document.getElementById('seed').textContent);
 var UK='ks.entries.v1',CK='ks.chk.',OK='ks.ovr.v1',AK='ks.arc.v1',DK='ks.del.v1',LK='ks.log.v1',OD='ks.ord.v1',LOGMAX=2000;
 var STATUS=['done','working','planned','postponed','canceled'];
@@ -138,6 +138,9 @@ function valid(e){return e&&typeof e.id==='string'&&typeof e.title==='string'&&t
 function seeds(){var o=ovr();return SEED.map(function(e){var x=Object.assign({},e),v=o[e.id];if(v){Object.keys(v).forEach(function(k){x[k]=v[k]});if('detail' in v)x.tech=v.detail;x.edited=true}return x})}
 function all(){var u=userList().map(function(e){e.mine=true;return e});var seen={},gone=map(DK);var r=[];seeds().concat(u).forEach(function(e){if(!seen[e.id]&&!gone[e.id]){seen[e.id]=1;r.push(e)}});r.sort(function(a,b){return ms(b)-ms(a)||(a.id<b.id?-1:1)});return r}
 var cur=[],editId=null,drag=null;
+// after a move the rows are rebuilt under a resting mouse: ignore that hover until the mouse really moves
+var ptr={x:0,y:0},quiet=null;
+document.addEventListener('pointermove',function(ev){ptr={x:ev.clientX,y:ev.clientY};if(quiet&&Math.abs(ptr.x-quiet.x)+Math.abs(ptr.y-quiet.y)>8)quiet=null},true);
 function cleanOrd(a){var seen=Object.create(null);return (Array.isArray(a)?a:[]).filter(function(i){if(typeof i!=='string'||!/^[A-Za-z0-9-]{1,64}$/.test(i)||seen[i])return false;seen[i]=1;return true}).slice(0,5000)}
 function ordList(){try{return cleanOrd(JSON.parse(store.get(OD)||'[]'))}catch(e){return []}}
 // all() in display order: the manual order if one exists, unknown ids placed at their date position
@@ -172,7 +175,7 @@ function render(){
   addGrip(m,row,e);row.appendChild(m);
   PEOPLE.forEach(function(p){var c=checkCell(e,p,as);if(!c.querySelector('input').checked)cnt[p]++;row.appendChild(c)});
   var on=function(){if(!drag)openTip(m,e)};
-  m.addEventListener('mouseenter',on);m.addEventListener('focus',on);m.addEventListener('click',function(ev){if(ev.target.closest('a,button,input'))return;openEdit(e)});
+  m.addEventListener('mouseenter',function(){if(!quiet)on()});m.addEventListener('focus',on);m.addEventListener('click',function(ev){if(ev.target.closest('a,button,input'))return;openEdit(e)});
   m.addEventListener('mouseleave',function(){if(!pinned)hide()});m.addEventListener('blur',function(){hide()});
   m.addEventListener('keydown',function(ev){if((ev.key==='Enter'||ev.key===' ')&&ev.target===m){ev.preventDefault();openEdit(e)}});
   if(fv!=='all'&&fv!==as)row.style.display='none';
@@ -191,7 +194,7 @@ function moveTo(id,k,after){
  var list=ordered(),ids=list.map(function(x){return x.id}),title=list[ids.indexOf(id)].title;
  ids.splice(ids.indexOf(id),1);
  var at=k<v.length&&!after?ids.indexOf(v[k]):ids.indexOf(v[k-1])+1;
- ids.splice(at,0,id);store.set(OD,JSON.stringify(ids));logIt('move',title);render();return true}
+ ids.splice(at,0,id);quiet={x:ptr.x,y:ptr.y};store.set(OD,JSON.stringify(ids));logIt('move',title);render();return true}
 function slotAt(y){var r=visRows(),i=0;for(;i<r.length;i++){var b=r[i].getBoundingClientRect();if(y<b.top+b.height/2)break}return i}
 function mark(){
  var r=visRows(),k=slotAt(drag.y);if(!r.length)return;
