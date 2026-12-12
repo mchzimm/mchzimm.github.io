@@ -105,7 +105,9 @@ async function findChannel(){
  const all=Array.isArray(l)?l:[];
  const m=all.filter(c=>c&&!c.is_dm&&typeof c.name==='string'&&c.name.trim().replace(/^#/,'').trim().toLowerCase()===CHANNEL&&/^[0-9a-f-]{36}$/.test(c.id))
   .sort((a,b)=>a.created_at-b.created_at||(a.id<b.id?-1:1))[0];
- if(!m)throw new Local('channel knowledge-sync not found or not permitted on gateway '+GW_NAME+' ('+all.length+' channels visible)');
+ if(!m){ // names go to the status line only: never stored or logged; DMs only as a count
+  const names=all.filter(c=>c&&!c.is_dm&&typeof c.name==='string').map(c=>Array.from(c.name).slice(0,40).join(''));
+  throw new Local('channel knowledge-sync not found or not permitted on gateway '+GW_NAME+' ('+all.length+' channels visible: '+names.slice(0,30).join(', ')+(names.length>30?', …':'')+'; '+all.filter(c=>c&&c.is_dm).length+' DMs)')}
  seen.clear();fullScan=false;return channel=m.id}
 // pages newest -> oldest; once one full scan succeeded, stops at the first page with nothing new
 async function readMessages(){
