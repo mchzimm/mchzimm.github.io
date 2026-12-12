@@ -19,18 +19,39 @@ const bytes=(a,n)=>Array.isArray(a)&&(n===undefined||a.length===n)&&a.every(x=>N
 
 class Local extends Error{constructor(why,login){super(why);this.local=why;this.login=!!login}}
 const noLogin=()=>new Local('log into harmonia webclient first',true);
+class Choose extends Error{}
 
 // ---- identity
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function activeRecord(){
- let id=null;try{id=sessionStorage.getItem('harmonia.active_userid.tab')}catch(e){}
- id=id||ls('harmonia.active_userid');
- let users,anchors;try{users=JSON.parse(ls('harmonia.users')||'[]')}catch(e){return null}
+// who to sync as is picked on this page: the webclient's active identity can be any local one (an agent account)
+const PICK='ks.user.v1';
+let picked=ls(PICK);
+function candidates(){
+ let users,anchors;try{users=JSON.parse(ls('harmonia.users')||'[]')}catch(e){return []}
  // hidden anchor identities are never a person's login; an unreadable marker list counts as empty, as in the webclient
  try{anchors=JSON.parse(ls('harmonia.anchor_userids')||'[]')}catch(e){}
- if(!id||!Array.isArray(users))return null;
- const u=users.find(u=>u&&u.userid===id);
- return u&&!(Array.isArray(anchors)&&(anchors.includes(u.userid)||anchors.includes(u.fingerprint_hex)))?u:null}
+ if(!Array.isArray(users))return [];
+ return users.filter(u=>u&&typeof u.userid==='string'&&!(Array.isArray(anchors)&&(anchors.includes(u.userid)||anchors.includes(u.fingerprint_hex))))}
+// the saved pick, else the only identity, else none: never a guess
+function chosenRecord(users){
+ return users.find(u=>u.userid===picked)||(users.length===1?users[0]:null)}
+const labels=new Map();
+async function label(u){
+ const k=u.userid+' '+u.display_name+' '+u.fingerprint_hex;let l=labels.get(k);
+ if(!l){l=Array.from(String(u.display_name||'unnamed')).slice(0,40).join('');
+  if(typeof u.fingerprint_hex==='string'){const t=(await participantId(u.fingerprint_hex)).slice(-6);l+='.'+t.slice(0,3)+'-'+t.slice(3)}
+  labels.set(k,l)}
+ return l}
+let shown='';
+async function renderWho(){
+ const users=candidates(),names=await Promise.all(users.map(label)),cur=chosenRecord(users),val=cur?cur.userid:'';
+ who.parentElement.hidden=!users.length;
+ const sig=JSON.stringify([users.map(u=>u.userid),names,val]);
+ if(sig===shown)return; // rebuilding would close an open list
+ shown=sig;
+ const opt=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;return o};
+ who.replaceChildren(...(cur?[]:[opt('','choose…')]),...users.map((u,i)=>opt(u.userid,names[i])));
+ who.value=val}
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 // opened without a version; a missing database is left missing (the upgrade is aborted)
 function openKeystore(){return new Promise(ok=>{let r;try{r=indexedDB.open('harmonia-keystore')}catch(e){ok(null);return}
@@ -87,14 +108,19 @@ async function prove(base,id){
  const proven=await call(base,'GET','/api/self',{token,fp:id.fpHex});
  if(!proven||proven.participant_id!==id.pid)throw new Local('gateway '+GW_NAME+' resolved another participant');
  return {base,token,fpHex:id.fpHex,pid:id.pid}}
+let syncedAs='';
 async function connect(){
- const rec=activeRecord();if(!rec){session=null;throw noLogin()}
+ const users=candidates(),rec=chosenRecord(users);
+ if(!rec){session=null;if(users.length)throw new Choose();throw noLogin()}
+ // another identity: nothing read or prepared for the previous one is reused (pending local changes stay)
+ if(syncedAs&&syncedAs!==rec.userid){session=null;channel=null;seen.clear();fullScan=false;decoded.clear();chased.clear();opIds.clear();published=''}
+ syncedAs=rec.userid;
  // the tunnel file is read on every sync: a moved gateway means a new session
  let base;try{base=await gatewayBase()}catch(e){session=null;throw e}
  if(session&&session.userid===rec.userid&&session.base===base)return session;
  session=null;channel=null;
- const id=await loadIdentity(rec);
- try{session=await prove(base,id);session.userid=rec.userid;return session}finally{id.seed.fill(0)}}
+ const id=await loadIdentity(rec),as=await label(rec);
+ try{session=await prove(base,id);session.userid=rec.userid;session.label=as;return session}finally{id.seed.fill(0)}}
 async function api(method,path,opts){return call(session.base,method,path,{...opts,token:session.token,fp:session.fpHex})}
 
 // ---- channel
@@ -107,7 +133,7 @@ async function findChannel(){
   .sort((a,b)=>a.created_at-b.created_at||(a.id<b.id?-1:1))[0];
  if(!m){ // names go to the status line only: never stored or logged; DMs only as a count
   const names=all.filter(c=>c&&!c.is_dm&&typeof c.name==='string').map(c=>Array.from(c.name).slice(0,40).join(''));
-  throw new Local('channel knowledge-sync not found or not permitted on gateway '+GW_NAME+' ('+all.length+' channels visible: '+names.slice(0,30).join(', ')+(names.length>30?', …':'')+'; '+all.filter(c=>c&&c.is_dm).length+' DMs)')}
+  throw new Local('channel knowledge-sync not found or not permitted on gateway '+GW_NAME+' ('+all.length+' channels visible: '+names.slice(0,30).join(', ')+(names.length>30?', …':'')+'; '+all.filter(c=>c&&c.is_dm).length+' DMs; syncing as '+session.label+')')}
  seen.clear();fullScan=false;return channel=m.id}
 // pages newest -> oldest; once one full scan succeeded, stops at the first page with nothing new
 async function readMessages(){
@@ -158,7 +184,7 @@ function replaceable(remote,kind,newVer){
  return ids}
 
 // ---- loop
-const bar=document.getElementById('sync'),txt=document.getElementById('synct'),link=document.getElementById('syncl'),pub=document.getElementById('pub');
+const bar=document.getElementById('sync'),txt=document.getElementById('synct'),link=document.getElementById('syncl'),pub=document.getElementById('pub'),who=document.getElementById('who');
 function status(s,{login=false,publish=false}={}){txt.textContent=s;link.hidden=!login;pub.hidden=!publish;bar.hidden=false}
 const clock=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const synced=()=>status('synced with the team '+clock()+(published?' (your changes published '+published+')':''));
@@ -182,12 +208,13 @@ async function once(){
  else{App.clearPending(mark);forced=false;synced()}
 }
 function describe(e){
+ if(e instanceof Choose)return status('choose who to sync as');
  const lead=App.pending()?'not saved to the team yet: ':'local only: ';
  if(e.local)return status('local only: '+e.local,{login:e.login});
  if(e.status===401)return status('local only: gateway '+GW_NAME+' requires a token');
  if(e.status===413||e.message==='too large')return status('not saved to the team: the list is too large');
  if(isBound(e)){const g=e.body.gateway_id;return status(lead+'your account is bound to '+(typeof g==='string'&&GW_ID.test(g)?'gateway '+g:'another gateway')+', this page uses '+GW_NAME+' only')}
- if(e.status===403)return status('local only: channel knowledge-sync not found or not permitted on gateway '+GW_NAME);
+ if(e.status===403)return status('local only: channel knowledge-sync not found or not permitted on gateway '+GW_NAME+(session?' (syncing as '+session.label+')':''));
  status(lead+'gateway '+GW_NAME+' could not be reached, will retry')}
 function recover(e){
  if(!(e instanceof Http))return false;
@@ -199,9 +226,12 @@ function recover(e){
 export function sync(){
  if(running){again=true;return running}
  return running=(async()=>{
-  try{await once();retried=false}
+  try{await renderWho();await once();retried=false}
   catch(e){if(!retried&&recover(e)){retried=true;again=true}else{retried=false;describe(e)}}
  })().finally(()=>{running=null;if(again){again=false;return sync()}})}
+function pick(v){picked=v;shown='';sync()}
+who.addEventListener('change',()=>{try{localStorage.setItem(PICK,who.value)}catch(e){} pick(who.value)});
+window.addEventListener('storage',e=>{if(e.key===PICK)pick(e.newValue)});
 App.onChange(()=>{clearTimeout(timer);timer=setTimeout(sync,DEBOUNCE)});
 pub.addEventListener('click',()=>{forced=true;pub.hidden=true;sync()});
 setInterval(()=>{if(document.visibilityState==='visible')sync()},REFRESH);
