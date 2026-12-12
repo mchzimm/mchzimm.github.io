@@ -144,6 +144,7 @@ async function readMessages(){
   const list=Array.isArray(w)?w:(w&&Array.isArray(w.messages)?w.messages:[]);let fresh=0;
   for(const m of list){if(!m||typeof m.id!=='string'||!/^[0-9a-f-]{36}$/.test(m.id))continue;if(!seen.has(m.id))fresh++;
    seen.set(m.id,{id:m.id,author_id:String(m.author_id),content:m.deleted?'':String(m.content),deleted:!!m.deleted,created_at:Number(m.created_at)||0})}
+  if(holding)await beat(holding);
   done=Array.isArray(w)||!w.has_older||!w.older_cursor||(inc&&list.length>0&&fresh===0);
   before=w&&w.older_cursor}
  fullScan=true;return Array.from(seen.values())}
@@ -161,26 +162,110 @@ async function readRemote(){
   const one=C.empty();one[s.kind]=d;doc=C.merge(doc,one)}
  return {doc,sets,good}}
 
+// ---- write lock: one publisher at a time, the others queue
+// Lock messages: KSL1|<token>|0, renewed as KSL1|<token>|<first created_at>|<first id> (keeps its place in the queue).
+// The ticket (first created_at, then id) orders the queue: the earliest live ticket is the head and may publish.
+// An entry is live while its newest message is younger than `stale`; every age is measured on the gateway clock.
+const LOCK=/^KSL1\|([0-9a-f]{32})\|(?:0|(\d{1,15})\|([0-9a-f-]{36}))$/, MSG_ID=/^[0-9a-f-]{36}$/;
+const TIMING={stale:60000,retry:15000,refresh:20000};
+export function setTiming(t){Object.assign(TIMING,t)} // headless tests only
+const mine=new Set(); // this page's lock tokens
+let held=null, holding=null; // this tab's queue entry; holding is set while publishing, so that long reads renew it
+class Busy extends Error{}
+const messages=()=>'/api/channels/'+channel+'/messages';
+const rank=(a,b)=>a.since-b.since||(a.sid<b.sid?-1:a.sid>b.sid?1:0); // earliest wins: created_at, then id
+// its own listing, back over one full stale window (a lock can sit under many data chunks); leaves `seen` alone
+async function listLocks(){
+ let before=null,newest=0;const locks=[];
+ for(let p=0;p<MAX_PAGES;p++){
+  const w=await api('GET',messages()+'?limit=50'+(before?'&before='+encodeURIComponent(before):''));
+  const list=Array.isArray(w)?w:(w&&Array.isArray(w.messages)?w.messages:[]);let oldest=Infinity;
+  for(const m of list){if(!m||typeof m.id!=='string'||!MSG_ID.test(m.id))continue;
+   const at=Number(m.created_at)||0;newest=Math.max(newest,at);oldest=Math.min(oldest,at);
+   const x=!m.deleted&&LOCK.exec(String(m.content));
+   if(x)locks.push({id:m.id,token:x[1],at,since:x[2]?Math.min(Number(x[2]),at):at,sid:x[2]?x[3]:m.id})}
+  if(!w||Array.isArray(w)||!w.has_older||!w.older_cursor||oldest<newest-TIMING.stale)break;
+  before=w.older_cursor}
+ return {locks,newest}}
+// the gateway's "now": its newest message, or our last lock's created_at plus the time passed since
+const gatewayNow=(h,l)=>Math.max(l.newest,h.at+(performance.now()-h.perf));
+// entries of other tabs that are live and before ours
+function ahead(h,l){
+ const now=gatewayNow(h,l);
+ return new Set(l.locks.filter(x=>!mine.has(x.token)&&now-x.at<=TIMING.stale&&rank(x,h)<0).map(x=>x.token)).size}
+const lapsed=(h,l)=>!l.locks.some(x=>x.token===h.token)||gatewayNow(h,l)-h.at>TIMING.stale;
+async function drop(id){
+ try{await api('DELETE',messages()+'/'+id,{body:{requester_id:session.pid}})}catch(e){return false} // left over: a later sync retries
+ const m=seen.get(id);if(m){m.deleted=true;m.content=''}
+ return true}
+async function release(h){for(const id of h.ids)await drop(id)}
+async function leave(){const h=held;held=null;if(h)await release(h)}
+// post a lock message (the first one, or a heartbeat with the same ticket), verify it, delete the previous one
+async function stamp(h){
+ const t=performance.now();
+ const r=await api('POST',messages(),{body:{author_id:session.pid,content:'KSL1|'+h.token+'|'+(h.sid?h.since+'|'+h.sid:'0'),op_id:crypto.randomUUID()}});
+ if(r&&typeof r.id==='string'&&MSG_ID.test(r.id))h.ids.add(r.id);
+ const l=await listLocks();
+ const own=l.locks.filter(x=>x.token===h.token).sort((a,b)=>b.at-a.at)[0];
+ if(!own||(r&&r.id&&own.id!==r.id))throw new Http(0);
+ h.ids.add(own.id);
+ // a heartbeat that came too late (throttled or sleeping tab): others may have gone past, the ticket is void
+ if(h.sid&&own.at-h.at>TIMING.stale)return null;
+ if(!h.sid){h.since=own.since;h.sid=own.sid}
+ h.at=own.at;h.perf=t;
+ for(const id of h.ids)if(id!==own.id&&await drop(id))h.ids.delete(id);
+ return l}
+const due=h=>performance.now()-h.perf>TIMING.refresh;
+// join the queue or keep our place in it; returns {h} when we are the head, else {place}
+async function acquire(){
+ if(held&&(held.pid!==session.pid||held.channel!==channel))held=null; // identity switch: the old entry lapses
+ let h=held,l=null;
+ if(h){
+  l=await listLocks();
+  if(lapsed(h,l))l=null;else if(due(h))l=await stamp(h);
+  if(!l)await leave()}
+ if(!l){
+  h=held={token:hex(crypto.getRandomValues(new Uint8Array(16))),ids:new Set(),pid:session.pid,channel,at:0,since:0,sid:'',perf:0};
+  mine.add(h.token);
+  l=await stamp(h)}
+ const n=ahead(h,l);
+ return n?{place:n+1}:{h}}
+// still the head, on a fresh listing
+async function confirm(h){const l=await listLocks();if(lapsed(h,l)||ahead(h,l))throw new Busy()}
+// heartbeat while publishing
+async function beat(h){
+ if(!due(h))return;
+ const l=await stamp(h);
+ if(!l||ahead(h,l))throw new Busy()}
+// own lock messages that outlived their entry (failed delete, closed tab); never another open tab's live one
+async function sweepLocks(){
+ let newest=0;for(const m of seen.values())newest=Math.max(newest,m.created_at);
+ for(const m of Array.from(seen.values())){
+  const x=!m.deleted&&m.author_id===session.pid&&LOCK.exec(m.content);
+  if(x&&x[1]!==(held&&held.token)&&(mine.has(x[1])||newest-m.created_at>TIMING.stale))await drop(m.id)}}
+
 // ---- write
 const opIds=new Map();
-async function postSet(kind,snap){
+async function postSet(kind,snap,lock){
  const body=JSON.stringify(snap),h=hex(await sha256(enc.encode(body))).slice(0,16),k=kind+' '+session.pid+' '+h;
  let p=opIds.get(k);if(!p){const ver=Date.now(),chunks=await C.encode(kind,ver,snap);p={ver,chunks,ops:chunks.map(()=>crypto.randomUUID())};opIds.set(k,p)}
  for(let i=0;i<p.chunks.length;i++){
   if(p.chunks.length>3)status('saving to the team… '+(i+1)+'/'+p.chunks.length);
-  await api('POST','/api/channels/'+channel+'/messages',{body:{author_id:session.pid,content:p.chunks[i],op_id:p.ops[i]}})}
+  await beat(lock);
+  const r=await api('POST',messages(),{body:{author_id:session.pid,content:p.chunks[i],op_id:p.ops[i]}});
+  if(r&&Number(r.created_at)-lock.at>TIMING.stale)throw new Busy()} // the lock lapsed under us (sleeping tab)
  // re-list and verify before anything older is deleted
  const after=await readRemote(),ok=after.good.some(s=>s.author===session.pid&&s.kind===kind&&s.ver===p.ver&&s.parts.size===s.n);
  opIds.delete(k);
  if(!ok)throw new Http(0);
  return p.ver}
 // only messages of the current user, only of this kind, only ones read (and merged) before posting
-function replaceable(remote,kind,newVer){
+function replaceable(remote,kind,newVer,now){
  const good=new Set(remote.good.map(s=>s.key)),ids=[];
  for(const s of remote.sets){
   if(s.author!==session.pid)continue;
   if(s.kind!==kind||s.ver===newVer)continue;
-  if(good.has(s.key)||(!s.complete&&Date.now()-s.at>PARTIAL_AGE))ids.push(...s.ids)}
+  if(good.has(s.key)||(!s.complete&&now-s.at>PARTIAL_AGE))ids.push(...s.ids)}
  return ids}
 
 // ---- loop
@@ -188,24 +273,38 @@ const bar=document.getElementById('sync'),txt=document.getElementById('synct'),l
 function status(s,{login=false,publish=false}={}){txt.textContent=s;link.hidden=!login;pub.hidden=!publish;bar.hidden=false}
 const clock=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const synced=()=>status('synced with the team '+clock()+(published?' (your changes published '+published+')':''));
-let published='',running=null,again=false,forced=false,timer=0,retried=false;
+let published='',running=null,again=false,forced=false,timer=0,retried=false,waiter=0;
+const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+function wait(place){status('waiting to save'+(place?' ('+nth(place)+' in line)':'…'));clearTimeout(waiter);waiter=setTimeout(sync,TIMING.retry)}
+// local state merged with what the team has, applied here; what the team still lacks
+function take(remote){
+ const mark=App.pending(),local=App.getDoc(),merged=C.merge(local,remote.doc);
+ if(C.stable(merged)!==C.stable(local))App.applyDoc(merged);
+ return {mark,merged,changed:C.KINDS.filter(k=>C.differs(merged,remote.doc,k))}}
 async function once(){
  await connect();await findChannel();
  let remote=await readRemote();
- const mark=App.pending(),local=App.getDoc(),merged=C.merge(local,remote.doc);
- if(C.stable(merged)!==C.stable(local))App.applyDoc(merged);
- const changed=C.KINDS.filter(k=>C.differs(merged,remote.doc,k));
- if(changed.length&&(mark||forced)){
-  status('saving to the team…');
+ await sweepLocks();
+ let {mark,merged,changed}=take(remote);
+ if(!changed.length){await leave();App.clearPending(mark);forced=false;return synced()}
+ if(!(mark||forced)){await leave();return status('connected; this browser has changes the team does not',{publish:true})}
+ status('saving to the team…');
+ const turn=await acquire(),h=turn.h;
+ if(!h)return wait(turn.place);
+ const publish=async()=>{
+  holding=h;
+  remote=await readRemote();({mark,merged,changed}=take(remote)); // re-merge inside the lock
+  await confirm(h); // head right before data goes out
   for(const kind of changed){
-   const ver=await postSet(kind,C.snapshot(merged,kind));
-   for(const id of replaceable(remote,kind,ver)){
-    try{await api('DELETE','/api/channels/'+channel+'/messages/'+id,{body:{requester_id:session.pid}})}catch(e){continue} // the new set is verified; a leftover old copy is retried by the next write
-    const m=seen.get(id);if(m){m.deleted=true;m.content=''}}
-  }
-  App.clearPending(mark);forced=false;published=clock();synced()}
- else if(changed.length){status('connected; this browser has changes the team does not',{publish:true})}
- else{App.clearPending(mark);forced=false;synced()}
+   const ver=await postSet(kind,C.snapshot(merged,kind),h);
+   await confirm(h); // lost: delete nothing
+   for(const id of replaceable(remote,kind,ver,h.at)){
+    await beat(h);
+    await drop(id) // the new set is verified; a leftover old copy is retried by the next write
+   }
+  }};
+ try{await publish()}finally{holding=null;await leave()}
+ App.clearPending(mark);forced=false;published=clock();synced()
 }
 function describe(e){
  if(e instanceof Choose)return status('choose who to sync as');
@@ -227,7 +326,7 @@ export function sync(){
  if(running){again=true;return running}
  return running=(async()=>{
   try{await renderWho();await once();retried=false}
-  catch(e){if(!retried&&recover(e)){retried=true;again=true}else{retried=false;describe(e)}}
+  catch(e){if(e instanceof Busy){retried=false;wait()}else if(!retried&&recover(e)){retried=true;again=true}else{retried=false;describe(e)}}
  })().finally(()=>{running=null;if(again){again=false;return sync()}})}
 function pick(v){picked=v;shown='';sync()}
 who.addEventListener('change',()=>{try{localStorage.setItem(PICK,who.value)}catch(e){} pick(who.value)});
