@@ -94,10 +94,20 @@ async function gatewayBase(){
  if(c.gateway_pubkey_hex!==GW_PUB)throw new Local('gateway '+GW_NAME+' key does not match, nothing sent');
  return base}
 class Http extends Error{constructor(status,body){super('http '+status);this.status=status;this.body=body||{}}}
+// what a request is, for the timing line: never an id, cursor, token or content
+function kindOf(method,path,body){
+ if(path.startsWith('/api/self/p0-nonce'))return 'nonce';if(path.startsWith('/api/self/p0-verify'))return 'verify';if(path.startsWith('/api/self'))return 'self';
+ if(path==='/api/channels')return 'channels';
+ if(method==='GET')return /[?&]after=/.test(path)?'list-after':/[?&]before=/.test(path)?'list-before':/[?&]limit=1(&|$)/.test(path)?'list-check':'list-newest';
+ if(method==='POST')return body&&String(body.content).startsWith('KSL1|')?'post-lock':'post-data';
+ return method==='DELETE'?'delete':'other'}
+export const calls={n:0}; // requests sent by this page, for the per-save timing line
 async function call(base,method,path,{token,fp,body}={}){
  const h={};if(token)h['x-harmonia-session']=token;if(fp)h['x-harmonia-identity-fp']=fp;if(body)h['content-type']='application/json';
- let r;try{r=await fetch(base+path,{method,headers:h,body:body&&JSON.stringify(body),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'})}catch(e){throw new Http(0)}
+ const t0=performance.now(),kind=kindOf(method,path,body);calls.n++;
+ let r;try{r=await fetch(base+path,{method,headers:h,body:body&&JSON.stringify(body),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'})}catch(e){console.debug('ks-sync call',method,kind,'failed',Math.round(performance.now()-t0)+' ms');throw new Http(0)}
  const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
+ console.debug('ks-sync call',method,kind,r.status,Math.round(performance.now()-t0)+' ms',t.length+' B');
  if(!r.ok)throw new Http(r.status,j);return j}
 async function prove(base,id){
  const me=await call(base,'GET','/api/self',{fp:id.fpHex}),token=me&&me.session_token;if(!token)throw new Http(0);
@@ -358,6 +368,7 @@ async function once(){
  const hold=async()=>{const ms=forced?0:quietIn(App.pending());if(!ms)return false;await leave();status(holdText());later(ms+20);return true};
  if(await hold())return;
  status('saving to the team…');
+ const t0=performance.now(),n0=calls.n,took=what=>console.debug('ks-sync save',what,Math.round(performance.now()-t0)+' ms',(calls.n-n0)+' requests');
  const turn=await acquire(),h=turn.h;
  if(!h)return wait(turn.place);
  let held_back=false;
@@ -378,6 +389,7 @@ async function once(){
   }};
  try{await publish()}finally{holding=null;await leave()}
  if(held_back)return;
+ took('synced');
  if(!data.length)return idle();
  App.clearPending(mark);forced=false;published=clock();synced()
 }
