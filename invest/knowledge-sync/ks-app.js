@@ -320,7 +320,8 @@ function gate(text){
  var g=document.getElementById('gate'),on=text!=null;
  if(on)g.textContent=text;g.hidden=!on;
  if(on===gated)return;gated=on;document.body.classList.toggle('gated',on);
- if(on){if(!ov.hidden)closeOv();closeF()}
+ // nothing of the list stays in the hidden page: overlay content, form values, tooltip text
+ if(on){if(!ov.hidden)closeOv();ovb.textContent='';closeF();f.reset();setMode(false);hide();tipEl.textContent=''}
  refresh()}
 // bridge for ks-sync.js: the whole local state as one shared-state document, and back
 function getDoc(){

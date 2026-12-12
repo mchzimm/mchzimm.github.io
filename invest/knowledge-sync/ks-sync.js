@@ -136,7 +136,7 @@ async function connect(){
 async function api(method,path,opts){return call(session.base,method,path,{...opts,token:session.token,fp:session.fpHex})}
 
 // ---- channel
-const seen=new Map();let fullScan=false;
+const seen=new Map();let fullScan=false,scanAt=0;
 async function findChannel(){
  if(channel)return channel;
  const l=await api('GET','/api/channels');
@@ -173,9 +173,10 @@ async function readMessages(){
   if(holding)await beat(holding);
   done=Array.isArray(w)||!w.has_older||!w.older_cursor;
   before=w&&w.older_cursor}
- fullScan=true;newest();return Array.from(seen.values())}
+ fullScan=true;scanAt=performance.now();newest();return Array.from(seen.values())}
 // idle poll: one request. Usually the newest message only; every DEEP-th poll the newest page, which also sees
 // messages that arrived with an older time (another gateway) and deletions among the newest ones.
+// Once every TIMING.rescan an idle poll is a full read instead: a late message below 50 newer ones is found there.
 let ticks=0;
 async function unchanged(){
  const w=await api('GET','/api/channels/'+channel+'/messages?limit='+(++ticks%DEEP?1:50));
@@ -216,7 +217,8 @@ async function readRemote(claimsOnly=false){
 // An entry is live while its newest message is younger than `stale`; every age is measured on the gateway clock.
 const LOCK=/^KSL1\|([0-9a-f]{32})\|(?:0|(\d{1,15})\|([0-9a-f-]{36}))$/, MSG_ID=/^[0-9a-f-]{36}$/;
 // debounce: nothing is sent until this long after the last change; timer: wake-up after a change (default: the debounce)
-const TIMING={stale:60000,retry:15000,refresh:20000,debounce:5000,poll:5000,...globalThis.KS_TEST_TIMING};
+// queued: retry while waiting in line (also in a hidden tab, which does not poll); rescan: a full read in place of an idle poll
+const TIMING={stale:60000,retry:15000,queued:5000,refresh:20000,debounce:5000,poll:5000,rescan:60000,...globalThis.KS_TEST_TIMING};
 export function setTiming(t){Object.assign(TIMING,t)} // headless tests only
 const mine=new Set(); // this page's lock tokens
 let held=null, holding=null; // this tab's queue entry; holding is set while publishing, so that long reads renew it
@@ -413,7 +415,7 @@ function quietIn(mark){
 function later(ms){clearTimeout(timer);timer=setTimeout(sync,ms)}
 let published='',running=null,again=false,forced=false,timer=0,retried=false,waiter=0;
 const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
-function wait(place){status('waiting to save'+(place?' ('+nth(place)+' in line)':'…'));clearTimeout(waiter);waiter=setTimeout(sync,TIMING.retry)}
+function wait(place){status('waiting to save'+(place?' ('+nth(place)+' in line)':'…'));clearTimeout(waiter);waiter=setTimeout(sync,Math.min(TIMING.retry,TIMING.queued))}
 // local state merged with what the team has, applied here; what the team still lacks
 function take(remote){
  const mark=App.pending(),local=App.getDoc(),merged=C.merge(local,remote.doc);
@@ -429,7 +431,7 @@ async function once(){
  if(claimed&&claimed!==session.pid)shut('The list shows once the gateway confirms your column claim.'); // another identity
  await findChannel();
  if(claimed!==session.pid&&!await gate())return;
- if(quiet()&&await unchanged()){if(txt.textContent.startsWith('synced'))synced();return}
+ if(quiet()){if(performance.now()-scanAt>TIMING.rescan)fullScan=false;else if(await unchanged()){if(txt.textContent.startsWith('synced'))synced();return}}
  let remote=await readRemote();
  await sweepLocks();
  if(!ownOf(remote.columns)){shut('The list shows once the gateway confirms your column claim.');await gate();return} // claim gone: ask again
@@ -465,6 +467,8 @@ async function once(){
   cleanup.push(...replaceable(remote,posted,h.at,data.length>0)); // verified newer copies exist
   if(person){lsSet(SENT,JSON.stringify([session.userid,session.nameMark]));people(after.columns);await nameUsers(after.columns)}
  };
+ // "synced" stays after the release: a tab closed at "synced" must not leave its lock behind (nothing releases on close),
+ // and the second confirm keeps the change pending when the lock lapsed while posting
  let cleanup=[];
  try{await publish()}finally{holding=null;await leave()}
  if(held_back)return;
