@@ -4,7 +4,7 @@
 var PEOPLE=['Markus','Johnny','Hasib'];
 var LAST_UPDATE_UTC=document.getElementById('upd').getAttribute('data-utc');
 var SEED=JSON.parse(document.getElementById('seed').textContent);
-var UK='ks.entries.v1',CK='ks.chk.',OK='ks.ovr.v1',AK='ks.arc.v1',DK='ks.del.v1',LK='ks.log.v1',OD='ks.ord.v1',TK='ks.ts.v1',PK='ks.pending.v1',LOGMAX=2100;
+var UK='ks.entries.v1',CK='ks.chk.',OK='ks.ovr.v1',AK='ks.arc.v1',DK='ks.del.v1',LK='ks.log.v1',OD='ks.ord.v1',TK='ks.ts.v1',PK='ks.pending.v1',PN='ks.pin.v1',LOGMAX=2100;
 var STATUS=['done','working','planned','postponed','canceled'];
 function label(s){return s==='working'?'WIP':s}
 function stopped(s){return s==='postponed'||s==='canceled'}
@@ -54,7 +54,7 @@ function view(e){return {title:e.title,assignee:ASG[e.assignee]?e.assignee:'none
 function diff(a,b){return FIELDS.map(function(k){return change(k,a[k],b[k])}).filter(Boolean).join('; ')||'no changes'}
 function byId(id){return all().filter(function(e){return e.id===id})[0]}
 // position among the listed (not archived) entries, 1-based
-function positions(){var arc=map(AK);return ordered().filter(function(e){return !arc[e.id]}).map(function(e){return e.id})}
+function positions(){var arc=map(AK);return shown().filter(function(e){return !arc[e.id]}).map(function(e){return e.id})}
 // per-item change times (ks.ts.v1), used to merge with the team copy; items without one count as oldest
 function times(){var t=map(TK);['e','o','c'].forEach(function(k){if(!t[k]||typeof t[k]!=='object')t[k]={}});if(typeof t.ord!=='number')t.ord=0;return t}
 function stamp(kind,id){var t=times();if(kind==='ord')t.ord=Math.max(Date.now(),t.ord+1);else t[kind][id]=Math.max(Date.now(),(t[kind][id]||0)+1);saveMap(TK,t)}
@@ -83,15 +83,21 @@ function ordered(){
  a.forEach(function(e){if(have[e.id])return;var i=r.findIndex(function(x){return ms(x)<ms(e)});if(i<0)r.push(e);else r.splice(i,0,e)});
  var ids=JSON.stringify(r.map(function(x){return x.id}));if(ids!==JSON.stringify(o))store.set(OD,ids);
  return r}
+// pins (KB-155): {id:[time, 1 pinned | 0 unpinned]}, shared with the team; an unpin keeps its time so it spreads too
+function pins(){var m=map(PN),r={};Object.keys(m).forEach(function(k){var v=m[k];if(KSCore.safeId(k)&&Array.isArray(v)&&typeof v[0]==='number'&&isFinite(v[0]))r[k]=[v[0],v[1]?1:0]});return r}
+function isPin(id,m){var v=(m||pins())[id];return !!(v&&v[1])}
+// pinned ids first, then the rest, each group in stored order; partitioned on display only (the stored order may come from an older version)
+function group(ids){var m=pins();return ids.filter(function(id){return isPin(id,m)}).concat(ids.filter(function(id){return !isPin(id,m)}))}
+function shown(){var a=ordered(),by=Object.create(null);a.forEach(function(e){by[e.id]=e});return group(a.map(function(e){return e.id})).map(function(id){return by[id]})}
 function ck(id,p){return store.get(CK+id+'.'+p)==='1'}
 function render(){
  if(gated){document.getElementById('list').textContent='';return}
- var arc=map(AK);cur=ordered().filter(function(e){return !arc[e.id]});document.getElementById('ordr').hidden=!ordList().length;var list=document.getElementById('list');list.textContent='';
+ var arc=map(AK),pm=pins();cur=shown().filter(function(e){return !arc[e.id]});document.getElementById('ordr').hidden=!ordList().length;var list=document.getElementById('list');list.textContent='';
  var cnt={};PEOPLE.forEach(function(p){cnt[p]=0});
  var fv=document.getElementById('flt').value;
  cur.forEach(function(e){
   var as=ASG[e.assignee]?e.assignee:'none';
-  var row=document.createElement('div');row.className='row';row.setAttribute('data-id',e.id);
+  var pin=isPin(e.id,pm),row=document.createElement('div');row.className=pin?'row pinned':'row';row.setAttribute('data-id',e.id);
   var m=document.createElement('div');m.className='main';m.tabIndex=0;m.setAttribute('role','button');m.setAttribute('aria-describedby','tip');
   var t=document.createElement('div');t.className='t';t.textContent=e.title;m.appendChild(t);
   var l=document.createElement('div');l.className='l';l.textContent=e.line;m.appendChild(l);
@@ -105,6 +111,7 @@ function render(){
   if(stopped(e.status)&&e.reason){var rs=document.createElement('div');rs.className='rs';rs.textContent='reason why '+e.status+': '+e.reason;m.appendChild(rs)}
   m.appendChild(mt);
   var x=document.createElement('button');x.type='button';x.className='arc';x.textContent='📔';x.title='archive';x.setAttribute('aria-label','archive: '+e.title);x.addEventListener('click',function(ev){ev.stopPropagation();archiveEntry(e)});m.appendChild(x);
+  var pb=document.createElement('button');pb.type='button';pb.className='pin';pb.textContent=pin?'📍':'📌';pb.title=pin?'unpin':'pin to the top';pb.setAttribute('aria-pressed',pin?'true':'false');pb.setAttribute('aria-label',(pin?'unpin: ':'pin: ')+e.title);pb.addEventListener('click',function(ev){ev.stopPropagation();togglePin(e)});m.appendChild(pb);
   addGrip(m,row,e);row.appendChild(m);
   PEOPLE.forEach(function(p){var c=checkCell(e,p,as);if(!c.querySelector('input').checked)cnt[p]++;row.appendChild(c)});
   var on=function(){if(!drag)openTip(m,e)};
@@ -124,14 +131,19 @@ function gripOf(id){return document.querySelector('#list .row[data-id="'+id+'"] 
 function moveTo(id,k,after){
  var v=visRows().map(function(r){return r.getAttribute('data-id')}),i=v.indexOf(id);
  if(i<0||k<0||k>v.length||k===i||k===i+1)return false;
- var list=ordered(),ids=list.map(function(x){return x.id});if(ids.indexOf(id)<0)return false;var title=list[ids.indexOf(id)].title;
+ // pinned rows move only among pinned rows, the others only below them
+ var pv=pinnedVis(v);if(isPin(id)?k>pv:k<pv)return false;
+ var list=shown(),ids=list.map(function(x){return x.id});if(ids.indexOf(id)<0)return false;var title=list[ids.indexOf(id)].title;
  ids.splice(ids.indexOf(id),1);
  var from=positions().indexOf(id)+1;
  var at=k<v.length&&!after?ids.indexOf(v[k]):ids.indexOf(v[k-1])+1;
- ids.splice(at,0,id);quiet={x:ptr.x,y:ptr.y};store.set(OD,JSON.stringify(ids));stamp('ord');logIt('move',title,'position: '+from+' -> '+(positions().indexOf(id)+1));render();return true}
+ ids.splice(at,0,id);ids=group(ids);quiet={x:ptr.x,y:ptr.y};store.set(OD,JSON.stringify(ids));stamp('ord');logIt('move',title,'position: '+from+' -> '+(positions().indexOf(id)+1));render();return true}
 function slotAt(y){var r=visRows(),i=0;for(;i<r.length;i++){var b=r[i].getBoundingClientRect();if(y<b.top+b.height/2)break}return i}
+function pinnedVis(v){var m=pins();return v.filter(function(id){return isPin(id,m)}).length}
+// a drag never leaves its group: the slot is held at the group's edge
+function slotFor(id,y){var k=slotAt(y),pv=pinnedVis(visRows().map(function(r){return r.getAttribute('data-id')}));return isPin(id)?Math.min(k,pv):Math.max(k,pv)}
 function mark(){
- var r=visRows(),k=slotAt(drag.y);if(!r.length)return;
+ var r=visRows(),k=slotFor(drag.id,drag.y);if(!r.length)return;
  var b=(k<r.length?r[k]:r[r.length-1]).getBoundingClientRect();
  dropEl.style.left=b.left+'px';dropEl.style.width=b.width+'px';dropEl.style.top=(k<r.length?b.top-6:b.bottom+2)+'px';dropEl.hidden=false}
 function tick(){
@@ -144,7 +156,7 @@ function endDrag(commit){
  var d=drag;if(!d)return;drag=null;
  cancelAnimationFrame(d.raf);dropEl.hidden=true;d.row.classList.remove('dragging');document.body.classList.remove('drag');
  try{d.grip.releasePointerCapture(d.pid)}catch(e){}
- hide();if(commit&&d.on)moveTo(d.id,slotAt(d.y))}
+ hide();if(commit&&d.on)moveTo(d.id,slotFor(d.id,d.y))}
 function addGrip(m,row,e){
  var g=document.createElement('button');g.type='button';g.className='grip';g.textContent='⠿';g.title='drag to reorder, or use the Up and Down arrow keys';g.setAttribute('aria-label','move: '+e.title);
  g.addEventListener('mouseenter',hide);
@@ -227,12 +239,17 @@ f.addEventListener('submit',function(ev){ev.preventDefault();
  var u=userList(),nid='u-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);u.push({id:nid,title:title,status:st,reason:why,date:d.toISOString(),dateOnly:false,line:line,detail:detail,assignee:as,start:st==='working'?d.toISOString():undefined});
  saveUser(u);stamp('e',nid);var first={title:title,assignee:as,status:st,reason:why,line:line,detail:detail,date:local(d)};logIt('add',title,FIELDS.map(function(k){return txt(first[k])?k+': '+clip(txt(first[k]),0):''}).filter(Boolean).join('; '));f.reset();closeF();render()});
 function dropForm(id){if(editId===id){closeF();f.reset();setMode(false)}hide()}
+// pin: bottom of the pinned group; unpin: top of the unpinned group (right below the pins)
+function togglePin(e){var m=pins(),on=!isPin(e.id,m),from=positions().indexOf(e.id)+1;
+ var ids=shown().map(function(x){return x.id}).filter(function(id){return id!==e.id}),pv=ids.filter(function(id){return isPin(id,m)}).length;ids.splice(pv,0,e.id);
+ m[e.id]=[Math.max(Date.now(),(m[e.id]?m[e.id][0]:0)+1),on?1:0];saveMap(PN,m);store.set(OD,JSON.stringify(group(ids)));stamp('ord');
+ logIt(on?'pin':'unpin',e.title,(on?'unpinned -> pinned':'pinned -> unpinned')+'; position: '+from+' -> '+(positions().indexOf(e.id)+1));render()}
 function archiveEntry(e){var a=map(AK);a[e.id]=Date.now();saveMap(AK,a);logIt('archive',e.title,'list -> archive');dropForm(e.id);render()}
 function isSeed(id){return SEED.some(function(e){return e.id===id})}
 function delEntry(id){var hit=all().filter(function(e){return e.id===id})[0];if(!hit)return;
  saveUser(userList().filter(function(e){return e.id!==id}));
  var o=ovr();delete o[id];saveOvr(o);var a=map(AK);delete a[id];saveMap(AK,a);
- var g=map(DK);g[id]=Date.now();saveMap(DK,g);
+ var g=map(DK);g[id]=Date.now();saveMap(DK,g);var pm=map(PN);delete pm[id];saveMap(PN,pm);
  PEOPLE.forEach(function(p){store.del(CK+id+'.'+p)});logIt('delete',hit.title,'archive -> deleted permanently; status: '+hit.status+'; assignee: '+(ASG[hit.assignee]?hit.assignee:'none'));dropForm(id);render()}
 // overlays: archive list and log
 var ov=document.getElementById('ov'),ovh=document.getElementById('ovh'),ovb=document.getElementById('ovb'),opener=null,armed={};
@@ -268,7 +285,7 @@ document.getElementById('logb').addEventListener('click',function(){openOv('log'
 // export / import
 document.getElementById('exp').addEventListener('click',function(){
  var chk={};all().forEach(function(e){PEOPLE.forEach(function(p){if(ck(e.id,p))chk[e.id+'.'+p]=1})});
- var b=new Blob([JSON.stringify({kind:'knowledge-sync',version:4,order:ordList(),entries:userList(),overrides:ovr(),checks:chk,archive:map(AK),deleted:map(DK),log:logList()},null,1)],{type:'application/json'});
+ var b=new Blob([JSON.stringify({kind:'knowledge-sync',version:5,order:ordList(),entries:userList(),overrides:ovr(),checks:chk,pinned:pins(),archive:map(AK),deleted:map(DK),log:logList()},null,1)],{type:'application/json'});
  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='knowledge-sync-export.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)});
 var fi=document.getElementById('file');
 document.getElementById('imp').addEventListener('click',function(){fi.click()});
@@ -284,7 +301,9 @@ fi.addEventListener('change',function(){var fl=fi.files[0];if(!fl||fl.size>5e6)r
  // one merge for the file and what is here: a line in both keeps the user fields of either copy
  var mine=logList(),l=KSCore.mergeLog(mine,(Array.isArray(o.log)?o.log:[]).filter(validLog).map(function(x){return cleanLine(x)}));saveLog(l);
  var od=cleanOrd(o.order),order=od.length&&newer('ord','',at('ord'));if(order)store.set(OD,JSON.stringify(od));
- logIt('import',fl.name.slice(0,120),'entries: '+got.entries+'; overrides: '+got.overrides+'; checks: '+got.checks+'; archived: '+got.archived+'; deleted: '+got.deleted+'; log lines: '+(l.length-mine.length)+'; order: '+(order?'taken':'kept'));
+ // pins carry their own time: the newer of file and here wins, per item
+ var pm=pins(),pn=0,ok={};all().forEach(function(e){ok[e.id]=1});if(o.pinned&&typeof o.pinned==='object'&&!Array.isArray(o.pinned))Object.keys(o.pinned).forEach(function(k){var v=o.pinned[k];if(!ok[k]||!Array.isArray(v)||typeof v[0]!=='number'||!isFinite(v[0])||v[0]<=0)return;var t=Math.min(v[0],Date.now());if(pm[k]&&pm[k][0]>=t)return;pm[k]=[t,v[1]?1:0];pn++});saveMap(PN,pm);
+ logIt('import',fl.name.slice(0,120),'entries: '+got.entries+'; overrides: '+got.overrides+'; checks: '+got.checks+'; archived: '+got.archived+'; deleted: '+got.deleted+'; pins: '+pn+'; log lines: '+(l.length-mine.length)+'; order: '+(order?'taken':'kept'));
  render();msg.textContent='Imported.'}catch(e){msg.textContent='Import failed: not a knowledge-sync export.'}fi.value=''};r.readAsText(fl)});
 document.getElementById('upd').textContent=local(LAST_UPDATE_UTC);
 // names: only the text of labels changes, never a value
@@ -311,7 +330,7 @@ function getDoc(){
  Object.keys(t.o).forEach(function(id){if(!o[id])d.main.o[id]={u:t.o[id],d:null}});
  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(CK)===0&&store.get(k)==='1')d.main.c[k.slice(CK.length)]=[t.c[k.slice(CK.length)]||0,1]}}catch(e){}
  Object.keys(t.c).forEach(function(c){if(!d.main.c[c])d.main.c[c]=[t.c[c],0]});
- d.main.ord={u:t.ord,v:ordList()};
+ d.main.ord={u:t.ord,v:ordList()};d.main.p=pins();
  d.archived={arc:map(AK),del:map(DK)};d.log={l:logList()};
  var r=KSCore.empty();KSCore.KINDS.forEach(function(k){r[k]=KSCore.clean(k,d[k])});r.log.l=logList();
  return KSCore.merge(r,KSCore.empty())}
@@ -326,7 +345,7 @@ function applyDoc(d){
  Object.keys(d.main.c).forEach(function(c){var x=d.main.c[c];if(x[1])store.set(CK+c,'1');else store.del(CK+c);if(x[0])t.c[c]=x[0]});
  // never drop a local entry the shared shape cannot hold
  userList().forEach(function(e){if(!d.main.e[e.id]&&!d.archived.del[e.id])u.push(e)});
- saveUser(u);saveOvr(o);saveMap(TK,t);saveMap(AK,d.archived.arc);saveMap(DK,d.archived.del);
+ saveUser(u);saveOvr(o);saveMap(TK,t);saveMap(PN,d.main.p||{});saveMap(AK,d.archived.arc);saveMap(DK,d.archived.del);
  if(d.main.ord.v.length)store.set(OD,JSON.stringify(d.main.ord.v));else store.del(OD);
  saveLog(d.log.l);
  refresh()}

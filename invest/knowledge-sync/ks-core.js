@@ -22,7 +22,7 @@ function cleanFields(d){var r={};if(!isObj(d))return null;
  if(typeof d.start==='string'&&d.start.length<=40)r.start=d.start;
  return r}
 function cleanEntry(id,d){var r=cleanFields(d);if(!r||r.title===undefined||r.line===undefined||r.status===undefined||r.date===undefined)return null;r.id=id;return r}
-function empty(){return {main:{e:{},o:{},c:{},ord:{u:0,v:[]}},archived:{arc:{},del:{}},log:{l:[]}}}
+function empty(){return {main:{e:{},o:{},c:{},p:{},ord:{u:0,v:[]}},archived:{arc:{},del:{}},log:{l:[]}}}
 function each(o,ok,fn){if(!isObj(o))return;Object.keys(o).slice(0,MAX_ITEMS).forEach(function(k){if(ok(k))fn(k,o[k])})}
 function cleanOrder(a){var seen=Object.create(null);return (Array.isArray(a)?a:[]).filter(function(i){if(!safeId(i)||seen[i])return false;seen[i]=1;return true}).slice(0,MAX_ITEMS)}
 function cleanLog(a){return (Array.isArray(a)?a:[]).filter(function(x){return isObj(x)&&ts(x.t)&&typeof x.a==='string'&&typeof x.title==='string'}).map(function(x){return cleanLine(x)})}
@@ -62,24 +62,27 @@ function clean(kind,s){
   each(s.e,safeId,function(k,v){var d=isObj(v)&&ts(v.u)&&cleanEntry(k,v.d);if(d)r.e[k]={u:v.u,d:d}});
   each(s.o,safeId,function(k,v){if(!isObj(v)||!ts(v.u))return;var d=v.d===null?null:cleanFields(v.d);if(d!==null||v.d===null)r.o[k]={u:v.u,d:d}});
   each(s.c,safeCell,function(k,v){if(Array.isArray(v)&&ts(v[0]))r.c[k]=[v[0],v[1]?1:0]});
+  // pinned: [time, 1 pinned | 0 unpinned] per item (KB-155); older versions drop the field
+  each(s.p,safeId,function(k,v){if(Array.isArray(v)&&ts(v[0]))r.p[k]=[v[0],v[1]?1:0]});
   if(isObj(s.ord)&&ts(s.ord.u))r.ord={u:s.ord.u,v:cleanOrder(s.ord.v)};
  }else if(kind==='archived'){
   each(s.arc,safeId,function(k,v){if(ts(v))r.arc[k]=v});each(s.del,safeId,function(k,v){if(ts(v))r.del[k]=v});
  }else r.l=cleanLog(s.l).slice(-SHARED_LOG);
  return r}
-// one item: {i:id, e:entry, o:override, c:{person:[t,ticked]}, a:archived at, x:deleted at}; a tombstone carries x only
+// one item: {i:id, e:entry, o:override, c:{person:[t,ticked]}, p:[t,pinned], a:archived at, x:deleted at}; a tombstone carries x only
 function one(id,v){var o={};if(v!==undefined)o[id]=v;return o}
 function cleanItem(s){if(!safeId(s.i))return null;var id=s.i,c={};
  if(isObj(s.c))PEOPLE.forEach(function(p){if(own.call(s.c,p))c[id+'.'+p]=s.c[p]});
- var m=clean('main',{e:one(id,s.e),o:one(id,s.o),c:c}),a=clean('archived',{arc:one(id,s.a),del:one(id,s.x)});
+ var m=clean('main',{e:one(id,s.e),o:one(id,s.o),c:c,p:one(id,s.p)}),a=clean('archived',{arc:one(id,s.a),del:one(id,s.x)});
  return {i:id,main:m,archived:a}}
 function itemOf(doc,id){var r={i:id},m=doc.main,a=doc.archived,c={},n=0;
  if(own.call(a.del,id)){r.x=a.del[id];return r}
  if(own.call(m.e,id))r.e=m.e[id];if(own.call(m.o,id))r.o=m.o[id];
  PEOPLE.forEach(function(p){var k=id+'.'+p;if(own.call(m.c,k)){c[p]=m.c[k];n++}});if(n)r.c=c;
+ if(own.call(m.p,id))r.p=m.p[id];
  if(own.call(a.arc,id))r.a=a.arc[id];return r}
 function itemIds(doc){var r=Object.create(null),m=doc.main,a=doc.archived;
- [m.e,m.o,a.arc,a.del].forEach(function(o){Object.keys(o).forEach(function(k){r[k]=1})});
+ [m.e,m.o,m.p,a.arc,a.del].forEach(function(o){Object.keys(o).forEach(function(k){r[k]=1})});
  Object.keys(m.c).forEach(function(k){r[k.split('.')[0]]=1});return Object.keys(r).sort()}
 // a decoded set of any kind as a document part (people: none)
 function part(kind,d){var r=empty();
@@ -114,10 +117,10 @@ function mergeLog(a,b){var at=Object.create(null),l=[];a.concat(b).forEach(funct
  if(userRank(x)>userRank(l[i])){var y=Object.assign({},l[i]);delete y.un;y.u=x.u;if(x.un)y.un=x.un;l[i]=y}
  l[i]=mergeExtra(l[i],x)});return l.sort(function(x,y){return x.t-y.t||(logKey(x)<logKey(y)?-1:logKey(x)>logKey(y)?1:0)})}
 // a deletion tombstone is permanent: it beats any edit, tick, override or archive flag of the same id
-function dropDeleted(doc){Object.keys(doc.archived.del).forEach(function(id){delete doc.main.e[id];delete doc.main.o[id];delete doc.archived.arc[id];PEOPLE.forEach(function(p){delete doc.main.c[id+'.'+p]})});return doc}
+function dropDeleted(doc){Object.keys(doc.archived.del).forEach(function(id){delete doc.main.e[id];delete doc.main.o[id];delete doc.main.p[id];delete doc.archived.arc[id];PEOPLE.forEach(function(p){delete doc.main.c[id+'.'+p]})});return doc}
 function merge(a,b){
  return dropDeleted({main:{e:union(a.main.e,b.main.e,byU),o:union(a.main.o,b.main.o,byU),
-   c:union(a.main.c,b.main.c,function(x,y){return pick(x,y,x[0],y[0])}),ord:byU(a.main.ord,b.main.ord)},
+   c:union(a.main.c,b.main.c,function(x,y){return pick(x,y,x[0],y[0])}),p:union(a.main.p||{},b.main.p||{},function(x,y){return pick(x,y,x[0],y[0])}),ord:byU(a.main.ord,b.main.ord)},
   archived:{arc:union(a.archived.arc,b.archived.arc,Math.max),del:union(a.archived.del,b.archived.del,Math.max)},
   log:{l:mergeLog(a.log.l,b.log.l)}})}
 // what a posted snapshot of a kind holds
