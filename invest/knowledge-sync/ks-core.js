@@ -1,0 +1,82 @@
+// knowledge-sync shared-state core: pure functions (no DOM, no storage, no network).
+(function(g){
+'use strict';
+var KINDS=['main','archived','log'],PEOPLE=['Markus','Johnny','Hasib'],STATUS=['done','working','planned','postponed','canceled'],ASG=['hasib','johnny','markus','none'];
+var CHUNK_MAX=5900,MAX_PARTS=20,MAX_BYTES=1048576,MAX_ITEMS=3000,SHARED_LOG=200,SKEW=864e5;
+var own=Object.prototype.hasOwnProperty;
+function safeId(k){return typeof k==='string'&&/^[A-Za-z0-9-]{1,64}$/.test(k)&&k!=='constructor'&&k!=='prototype'}
+function safeCell(k){if(typeof k!=='string')return false;var p=k.split('.');return p.length===2&&safeId(p[0])&&PEOPLE.indexOf(p[1])>=0}
+function isObj(o){return !!o&&typeof o==='object'&&!Array.isArray(o)}
+function ts(n){return typeof n==='number'&&isFinite(n)&&n>=0&&n<=Date.now()+SKEW}
+function str(s,n){return typeof s==='string'?s.slice(0,n):undefined}
+function put(o,k,v){if(v!==undefined)o[k]=v}
+function cleanFields(d){var r={};if(!isObj(d))return null;
+ put(r,'title',str(d.title,120));put(r,'line',str(d.line,240));put(r,'detail',str(d.detail,1500));put(r,'reason',str(d.reason,240));
+ if(STATUS.indexOf(d.status)>=0)r.status=d.status;
+ if(typeof d.date==='string'&&d.date.length<=40&&!isNaN(Date.parse(d.date))){r.date=d.date;r.dateOnly=!!d.dateOnly}
+ if(ASG.indexOf(d.assignee)>=0)r.assignee=d.assignee;
+ if(typeof d.start==='string'&&d.start.length<=40)r.start=d.start;
+ return r}
+function cleanEntry(id,d){var r=cleanFields(d);if(!r||r.title===undefined||r.line===undefined||r.status===undefined||r.date===undefined)return null;r.id=id;return r}
+function empty(){return {main:{e:{},o:{},c:{},ord:{u:0,v:[]}},archived:{arc:{},del:{}},log:{l:[]}}}
+function each(o,ok,fn){if(!isObj(o))return;Object.keys(o).slice(0,MAX_ITEMS).forEach(function(k){if(ok(k))fn(k,o[k])})}
+function cleanOrder(a){var seen=Object.create(null);return (Array.isArray(a)?a:[]).filter(function(i){if(!safeId(i)||seen[i])return false;seen[i]=1;return true}).slice(0,MAX_ITEMS)}
+function cleanLog(a){return (Array.isArray(a)?a:[]).filter(function(x){return isObj(x)&&ts(x.t)&&typeof x.a==='string'&&typeof x.title==='string'}).map(function(x){return {t:x.t,n:String(x.n||'').slice(0,12),a:x.a.slice(0,40),title:x.title.slice(0,120)}})}
+// shape check of one untrusted snapshot of a kind; returns a clean copy or null
+function clean(kind,s){
+ if(!isObj(s))return null;var r=empty()[kind];
+ if(kind==='main'){
+  each(s.e,safeId,function(k,v){var d=isObj(v)&&ts(v.u)&&cleanEntry(k,v.d);if(d)r.e[k]={u:v.u,d:d}});
+  each(s.o,safeId,function(k,v){if(!isObj(v)||!ts(v.u))return;var d=v.d===null?null:cleanFields(v.d);if(d!==null||v.d===null)r.o[k]={u:v.u,d:d}});
+  each(s.c,safeCell,function(k,v){if(Array.isArray(v)&&ts(v[0]))r.c[k]=[v[0],v[1]?1:0]});
+  if(isObj(s.ord)&&ts(s.ord.u))r.ord={u:s.ord.u,v:cleanOrder(s.ord.v)};
+ }else if(kind==='archived'){
+  each(s.arc,safeId,function(k,v){if(ts(v))r.arc[k]=v});each(s.del,safeId,function(k,v){if(ts(v))r.del[k]=v});
+ }else r.l=cleanLog(s.l).slice(-SHARED_LOG);
+ return r}
+function stable(v){if(Array.isArray(v))return '['+v.map(stable).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).filter(function(k){return v[k]!==undefined}).sort().map(function(k){return JSON.stringify(k)+':'+stable(v[k])}).join(',')+'}';return JSON.stringify(v)}
+// newer timestamp wins; a tie is broken by content so that merge order never matters
+function pick(a,b,ua,ub){if(!a)return b;if(!b)return a;if(ua!==ub)return ua>ub?a:b;return stable(a)>=stable(b)?a:b}
+function union(a,b,fn){var r={};[a,b].forEach(function(s){Object.keys(s).forEach(function(k){r[k]=own.call(r,k)?fn(r[k],s[k]):s[k]})});return r}
+function byU(x,y){return pick(x,y,x.u,y.u)}
+function logKey(x){return [x.t,x.n,x.a,x.title].join('|')}
+function mergeLog(a,b){var had=Object.create(null),l=[];a.concat(b).forEach(function(x){var k=logKey(x);if(!had[k]){had[k]=1;l.push(x)}});return l.sort(function(x,y){return x.t-y.t||(logKey(x)<logKey(y)?-1:logKey(x)>logKey(y)?1:0)})}
+// a deletion tombstone is permanent: it beats any edit, tick, override or archive flag of the same id
+function dropDeleted(doc){Object.keys(doc.archived.del).forEach(function(id){delete doc.main.e[id];delete doc.main.o[id];delete doc.archived.arc[id];PEOPLE.forEach(function(p){delete doc.main.c[id+'.'+p]})});return doc}
+function merge(a,b){
+ return dropDeleted({main:{e:union(a.main.e,b.main.e,byU),o:union(a.main.o,b.main.o,byU),
+   c:union(a.main.c,b.main.c,function(x,y){return pick(x,y,x[0],y[0])}),ord:byU(a.main.ord,b.main.ord)},
+  archived:{arc:union(a.archived.arc,b.archived.arc,Math.max),del:union(a.archived.del,b.archived.del,Math.max)},
+  log:{l:mergeLog(a.log.l,b.log.l)}})}
+// what a posted snapshot of a kind holds
+function snapshot(doc,kind){return kind==='log'?{l:doc.log.l.slice(-SHARED_LOG)}:doc[kind]}
+function differs(a,b,kind){return stable(snapshot(a,kind))!==stable(snapshot(b,kind))}
+function escapedLen(s){return new TextEncoder().encode(JSON.stringify(s)).length-2}
+async function sha8(bytes){var d=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));return Array.from(d.slice(0,4),function(b){return b.toString(16).padStart(2,'0')}).join('')}
+async function pipe(bytes,stream,cap){
+ var rd=new Blob([bytes]).stream().pipeThrough(stream).getReader(),parts=[],n=0;
+ for(;;){var x=await rd.read();if(x.done)break;n+=x.value.length;if(n>cap){rd.cancel().catch(function(){});throw new Error('too large')}parts.push(x.value)}
+ var out=new Uint8Array(n),o=0;parts.forEach(function(p){out.set(p,o);o+=p.length});return out}
+function b64(bytes){var s='';for(var i=0;i<bytes.length;i+=32768)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));return btoa(s)}
+function unb64(s){var b=atob(s),r=new Uint8Array(b.length);for(var i=0;i<b.length;i++)r[i]=b.charCodeAt(i);return r}
+async function encode(kind,ver,snap){
+ var plain=new TextEncoder().encode(JSON.stringify(snap));if(plain.length>MAX_BYTES)throw new Error('too large');
+ var gz=await pipe(plain,new CompressionStream('gzip'),MAX_BYTES+65536),h=await sha8(gz),s=b64(gz),room=CHUNK_MAX-64,n=Math.max(1,Math.ceil(s.length/room));
+ if(n>MAX_PARTS)throw new Error('too large');
+ var r=[];for(var i=0;i<n;i++)r.push('KS1|'+kind+'|'+ver+'|'+(i+1)+'/'+n+'|'+h+'|'+s.slice(i*room,(i+1)*room));
+ return r}
+var RE=/^KS1\|(main|archived|log)\|(\d{1,15})\|(\d{1,2})\/(\d{1,2})\|([0-9a-f]{8})\|([A-Za-z0-9+\/=]+)$/;
+function parseChunk(s){if(typeof s!=='string'||s.length>CHUNK_MAX)return null;var m=RE.exec(s);if(!m)return null;var i=+m[3],n=+m[4];if(i<1||i>n||n>MAX_PARTS)return null;return {kind:m[1],ver:+m[2],i:i,n:n,sha:m[5],data:m[6]}}
+// group chat messages [{id,author_id,content,deleted,created_at}] into chunk sets (per author)
+function assemble(msgs){
+ var sets=new Map();msgs.forEach(function(m){if(m.deleted)return;var c=parseChunk(m.content);if(!c)return;
+  var k=[m.author_id,c.kind,c.ver,c.sha,c.n].join(' '),s=sets.get(k);
+  if(!s){s={key:k,author:m.author_id,kind:c.kind,ver:c.ver,sha:c.sha,n:c.n,parts:new Map(),ids:[],at:m.created_at};sets.set(k,s)}
+  s.parts.set(c.i,c.data);s.ids.push(m.id);s.at=Math.max(s.at,m.created_at)});
+ return Array.from(sets.values()).map(function(s){s.complete=s.parts.size===s.n;return s})}
+async function decode(set){
+ if(!set.complete)return null;
+ try{var s='';for(var i=1;i<=set.n;i++)s+=set.parts.get(i);var gz=unb64(s);if(await sha8(gz)!==set.sha)return null;
+  var plain=await pipe(gz,new DecompressionStream('gzip'),MAX_BYTES);return clean(set.kind,JSON.parse(new TextDecoder().decode(plain)))}catch(e){return null}}
+g.KSCore={KINDS:KINDS,CHUNK_MAX:CHUNK_MAX,SHARED_LOG:SHARED_LOG,safeId:safeId,empty:empty,clean:clean,merge:merge,snapshot:snapshot,differs:differs,stable:stable,escapedLen:escapedLen,encode:encode,parseChunk:parseChunk,assemble:assemble,decode:decode};
+})(globalThis);

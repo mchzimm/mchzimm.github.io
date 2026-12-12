@@ -1,0 +1,6 @@
+# @noble/ciphers 1.3.0 (npm, esm) and @noble/ed25519 2.3.0, unmodified. sha256:
+d4c0112267f8b6f7d4de238edf87b19e60e373aa438c5400ebf189ed1e42f95c  noble-ciphers/_arx.js
+9c7e5aaa972f03d8ca7fe3aa41340b6d4d1ee1228d414634e25e1beb539ac69f  noble-ciphers/_poly1305.js
+ad0a9595ab6c083500fbb81c5ea14af4b79f57aa9b1a56b2d3ad738918865a9e  noble-ciphers/chacha.js
+306e36d8c59519a289756f5775e2fc2faed9b02b6b60029a7c8e3e943522e441  noble-ciphers/utils.js
+70cebecaaa6a126ced702198706c49d03f2d6f70317342b75e50e8d2d4951fe5  noble-ed25519/index.js
