@@ -7,6 +7,10 @@ import {chacha20poly1305} from './vendor/noble-ciphers/chacha.js';
 const C=globalThis.KSCore, App=globalThis.KSApp;
 const CHANNEL='knowledge-sync', WEB='/harmonia-webclient/';
 const DEBOUNCE=3000, REFRESH=30000, MAX_PAGES=5000, PARTIAL_AGE=60000;
+// the team's gateway, and the only one this page talks to. Its address rotates, its key does not.
+// The key check covers the published tunnel file (same origin), not the TLS peer.
+const GW_NAME='gw-c', GW_FILE='gateway-tunnel-gw-c.json';
+const GW_PUB='f0ca3d1060cc4109a4879cb808f1c05b26555f2dd047614e17fe09d2629c736b';
 const enc=new TextEncoder();
 const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
 const unhex=s=>Uint8Array.from(s.match(/../g)||[],x=>parseInt(x,16));
@@ -57,22 +61,17 @@ export async function signP0(seed,fp,nonce){
  return ed.signAsync(m,seed)}
 
 // ---- transport
-let session=null,channel=null,preferred=null;
+let session=null,channel=null;
 const GW_ID=/^[A-Za-z0-9-]{1,32}$/; // gateway ids come from the server: checked before use in a path or message
 const isBound=e=>e.status===403&&e.body.error==='gateway_bound_elsewhere';
 async function getJson(url){try{const r=await fetch(url+'?_='+Date.now(),{cache:'no-store',credentials:'omit'});return r.ok?await r.json():null}catch(e){return null}}
 function httpBase(cfg){
  try{const u=new URL(cfg.gateway_wss_url);if(u.protocol!=='wss:'||!u.hostname.endsWith('.trycloudflare.com'))return null;return 'https://'+u.host}catch(e){return null}}
-async function candidates(){
- const files=preferred?[preferred]:['gateway-tunnel.json','gateway-tunnel-b.json'],out=[];
- for(const f of files){const c=await getJson(WEB+f),b=c&&httpBase(c);if(b&&!out.includes(b))out.push(b)}
- return out}
-async function fileOfGateway(id){
- if(typeof id!=='string'||!GW_ID.test(id))return null;
- const l=await getJson(WEB+'gateway-tunnels.json'),g=l&&Array.isArray(l.gateways)&&l.gateways.find(x=>x&&x.id===id);
- if(g)return /^gateway-tunnel[A-Za-z0-9-]*\.json$/.test(g.tunnel_path)?g.tunnel_path:null;
- // not listed: the tunnel file is named after the gateway; it must exist and hold a usable address
- const f='gateway-tunnel-'+id+'.json',c=await getJson(WEB+f);return c&&httpBase(c)?f:null}
+async function gatewayBase(){
+ const c=await getJson(WEB+GW_FILE),base=c&&httpBase(c);
+ if(!base)throw new Local('gateway '+GW_NAME+' unreachable, will retry');
+ if(c.gateway_pubkey_hex!==GW_PUB)throw new Local('gateway '+GW_NAME+' key does not match, nothing sent');
+ return base}
 class Http extends Error{constructor(status,body){super('http '+status);this.status=status;this.body=body||{}}}
 async function call(base,method,path,{token,fp,body}={}){
  const h={};if(token)h['x-harmonia-session']=token;if(fp)h['x-harmonia-identity-fp']=fp;if(body)h['content-type']='application/json';
@@ -84,19 +83,18 @@ async function prove(base,id){
  const n=await call(base,'GET','/api/self/p0-nonce',{token}),nonce=unhex(String(n&&n.nonce_hex));if(nonce.length!==32)throw new Http(0);
  const sig=await signP0(id.seed,id.fp,nonce);
  const v=await call(base,'POST','/api/self/p0-verify',{token,body:{nonce_hex:n.nonce_hex,identity_pubkey_hex:hex(id.pk),sig_hex:hex(sig)}});
- if(!v||v.verified!==true)throw new Local('the gateway did not accept your identity');
+ if(!v||v.verified!==true)throw new Local('gateway '+GW_NAME+' did not accept your identity');
  const proven=await call(base,'GET','/api/self',{token,fp:id.fpHex});
- if(!proven||proven.participant_id!==id.pid)throw new Local('the gateway resolved another participant');
+ if(!proven||proven.participant_id!==id.pid)throw new Local('gateway '+GW_NAME+' resolved another participant');
  return {base,token,fpHex:id.fpHex,pid:id.pid}}
 async function connect(){
  const rec=activeRecord();if(!rec){session=null;throw noLogin()}
- if(session&&session.userid===rec.userid)return session;
+ // the tunnel file is read on every sync: a moved gateway means a new session
+ let base;try{base=await gatewayBase()}catch(e){session=null;throw e}
+ if(session&&session.userid===rec.userid&&session.base===base)return session;
  session=null;channel=null;
- const bases=await candidates();if(!bases.length){preferred=null;throw new Local('gateway unreachable, will retry')}
- const id=await loadIdentity(rec);let last,bound;
- try{for(const b of bases){try{session=await prove(b,id);session.userid=rec.userid;return session}catch(e){last=e;if(e.local)throw e;if(!bound&&isBound(e))bound=e}}
-  // "your account is on gateway X" outweighs another gateway being unreachable
-  throw bound||last}finally{id.seed.fill(0)}}
+ const id=await loadIdentity(rec);
+ try{session=await prove(base,id);session.userid=rec.userid;return session}finally{id.seed.fill(0)}}
 async function api(method,path,opts){return call(session.base,method,path,{...opts,token:session.token,fp:session.fpHex})}
 
 // ---- channel
@@ -104,9 +102,10 @@ const seen=new Map();let fullScan=false;
 async function findChannel(){
  if(channel)return channel;
  const l=await api('GET','/api/channels');
- const m=(Array.isArray(l)?l:[]).filter(c=>c&&!c.is_dm&&typeof c.name==='string'&&c.name.replace(/^#/,'').toLowerCase()===CHANNEL&&/^[0-9a-f-]{36}$/.test(c.id))
+ const all=Array.isArray(l)?l:[];
+ const m=all.filter(c=>c&&!c.is_dm&&typeof c.name==='string'&&c.name.trim().replace(/^#/,'').trim().toLowerCase()===CHANNEL&&/^[0-9a-f-]{36}$/.test(c.id))
   .sort((a,b)=>a.created_at-b.created_at||(a.id<b.id?-1:1))[0];
- if(!m)throw new Local('channel knowledge-sync not found or not permitted');
+ if(!m)throw new Local('channel knowledge-sync not found or not permitted on gateway '+GW_NAME+' ('+all.length+' channels visible)');
  seen.clear();fullScan=false;return channel=m.id}
 // pages newest -> oldest; once one full scan succeeded, stops at the first page with nothing new
 async function readMessages(){
@@ -180,28 +179,26 @@ async function once(){
  else if(changed.length){status('connected; this browser has changes the team does not',{publish:true})}
  else{App.clearPending(mark);forced=false;synced()}
 }
-let boundTo=null; // gateway the account is bound to, as last reported
 function describe(e){
- const gw=boundTo&&(e.status===0||e.status>=500||isBound(e))?'your gateway '+boundTo+' could not be reached':'';
+ const lead=App.pending()?'not saved to the team yet: ':'local only: ';
  if(e.local)return status('local only: '+e.local,{login:e.login});
- if(e.status===401)return status('local only: this gateway requires a token');
+ if(e.status===401)return status('local only: gateway '+GW_NAME+' requires a token');
  if(e.status===413||e.message==='too large')return status('not saved to the team: the list is too large');
- if(gw)return status((App.pending()?'not saved to the team yet: ':'local only: ')+gw+', will retry');
- if(e.status===403)return status('local only: channel knowledge-sync not found or not permitted');
- status(App.pending()?'not saved to the team yet, will retry':'local only: gateway unreachable, will retry')}
-async function recover(e){
+ if(isBound(e)){const g=e.body.gateway_id;return status(lead+'your account is bound to '+(typeof g==='string'&&GW_ID.test(g)?'gateway '+g:'another gateway')+', this page uses '+GW_NAME+' only')}
+ if(e.status===403)return status('local only: channel knowledge-sync not found or not permitted on gateway '+GW_NAME);
+ status(lead+'gateway '+GW_NAME+' could not be reached, will retry')}
+function recover(e){
  if(!(e instanceof Http))return false;
- const why=e.body.error;
- if(isBound(e)){const g=e.body.gateway_id;boundTo=typeof g==='string'&&GW_ID.test(g)?g:null;const f=await fileOfGateway(g);if(!f||f===preferred)return false;preferred=f;session=null;channel=null;return true}
- if(e.status===403&&why==='p0_unverified'){session=null;return true}
- // gateway gone or refusing: forget it, so the next try fetches the tunnel files again
- if(e.status===0||e.status>=500||why==='gateway_private'){session=null;preferred=null}
+ if(e.status===403&&e.body.error==='p0_unverified'){session=null;return true}
+ if(e.status===403)channel=null;
+ // gateway gone or refusing: the next try starts a new session
+ if(e.status===0||e.status>=500||e.body.error==='gateway_private')session=null;
  return false}
 export function sync(){
  if(running){again=true;return running}
  return running=(async()=>{
-  try{await once();retried=false;boundTo=null}
-  catch(e){if(!retried&&await recover(e)){retried=true;again=true}else{retried=false;describe(e)}}
+  try{await once();retried=false}
+  catch(e){if(!retried&&recover(e)){retried=true;again=true}else{retried=false;describe(e)}}
  })().finally(()=>{running=null;if(again){again=false;return sync()}})}
 App.onChange(()=>{clearTimeout(timer);timer=setTimeout(sync,DEBOUNCE)});
 pub.addEventListener('click',()=>{forced=true;pub.hidden=true;sync()});
