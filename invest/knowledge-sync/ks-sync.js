@@ -280,11 +280,25 @@ async function postSet(kind,snap,lock){
   await beat(lock);
   const r=await api('POST',messages(),{body:{author_id:session.pid,content:p.chunks[i],op_id:p.ops[i]}});
   if(r&&Number(r.created_at)-lock.at>TIMING.stale)throw new Busy()} // the lock lapsed under us (sleeping tab)
- // re-list and verify before anything older is deleted
- const after=await readRemote(),ok=after.good.some(s=>s.author===session.pid&&s.kind===kind&&s.ver===p.ver&&s.parts.size===s.n);
- opIds.delete(k);
- if(!ok)throw new Http(0);
- return {ver:p.ver,after}}
+ return {kind,ver:p.ver,k}}
+// one re-list after all posts: every new set must be there and complete before anything older is deleted
+async function verify(posted){
+ const after=await readRemote();
+ for(const x of posted){
+  const ok=after.good.some(s=>s.author===session.pid&&s.kind===x.kind&&s.ver===x.ver&&s.parts.size===s.n);
+  opIds.delete(x.k);
+  if(!ok)throw new Http(0);
+ }
+ return after}
+// superseded copies whose delete failed or was cut short: retried after the next save (kept in memory only)
+const leftover=new Set();
+// deletes run after the lock is released and "synced" is shown; a new sync request stops them (the rest waits for the next save)
+async function tidy(ids){
+ for(const id of ids)leftover.add(id);
+ for(const id of Array.from(leftover)){
+  if(again)break;
+  const m=seen.get(id);
+  if((m&&m.deleted)||await drop(id))leftover.delete(id)}}
 // only messages of the current user, only of this kind, only ones read (and merged) before posting
 function replaceable(remote,kind,newVer,now){
  const good=new Set(remote.good.map(s=>s.key)),ids=[];
@@ -378,20 +392,19 @@ async function once(){
   data=toSend(mark,changed);person=people(remote.columns);
   if(await hold()){held_back=true;return} // changed again while queued
   await confirm(h); // head right before data goes out
-  for(const kind of person?[...data,'people']:data){
-   const {ver,after}=await postSet(kind,kind==='people'?person:C.snapshot(merged,kind),h);
-   await confirm(h); // lost: delete nothing
-   for(const id of replaceable(remote,kind,ver,h.at)){
-    await beat(h);
-    await drop(id) // the new set is verified; a leftover old copy is retried by the next write
-   }
-   if(kind==='people'){lsSet(SENT,JSON.stringify([session.userid,session.nameMark]));people(after.columns);await nameUsers(after.columns)}
-  }};
+  const posted=[];
+  for(const kind of person?[...data,'people']:data)posted.push(await postSet(kind,kind==='people'?person:C.snapshot(merged,kind),h));
+  const after=await verify(posted);
+  await confirm(h); // lost: delete nothing
+  for(const x of posted)cleanup.push(...replaceable(remote,x.kind,x.ver,h.at)); // verified newer copies exist
+  if(person){lsSet(SENT,JSON.stringify([session.userid,session.nameMark]));people(after.columns);await nameUsers(after.columns)}
+ };
+ let cleanup=[];
  try{await publish()}finally{holding=null;await leave()}
  if(held_back)return;
  took('synced');
- if(!data.length)return idle();
- App.clearPending(mark);forced=false;published=clock();synced()
+ if(!data.length)idle();else{App.clearPending(mark);forced=false;published=clock();synced()}
+ await tidy(cleanup);took('cleaned')
 }
 function describe(e){
  App.askColumn(null);
