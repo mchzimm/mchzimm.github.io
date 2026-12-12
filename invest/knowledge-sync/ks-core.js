@@ -4,7 +4,7 @@
 var KINDS=['main','archived','log'],PEOPLE=['Markus','Johnny','Hasib'],STATUS=['done','working','planned','postponed','canceled'],ASG=['hasib','johnny','markus','none'];
 // the log is shared whole (as many lines as a browser keeps); its caps sit above the largest valid log, so posting it never fails on size
 var CHUNK_MAX=5900,MAX_ITEMS=3000,SHARED_LOG=2100,SKEW=864e5;
-var MAX_PARTS={main:20,archived:20,log:600},MAX_BYTES={main:1048576,archived:1048576,log:2621440};
+var MAX_PARTS={main:20,archived:20,log:600,people:1},MAX_BYTES={main:1048576,archived:1048576,log:2621440,people:2048};
 var own=Object.prototype.hasOwnProperty;
 function safeId(k){return typeof k==='string'&&/^[A-Za-z0-9-]{1,64}$/.test(k)&&k!=='constructor'&&k!=='prototype'}
 function safeCell(k){if(typeof k!=='string')return false;var p=k.split('.');return p.length===2&&safeId(p[0])&&PEOPLE.indexOf(p[1])>=0}
@@ -24,9 +24,23 @@ function empty(){return {main:{e:{},o:{},c:{},ord:{u:0,v:[]}},archived:{arc:{},d
 function each(o,ok,fn){if(!isObj(o))return;Object.keys(o).slice(0,MAX_ITEMS).forEach(function(k){if(ok(k))fn(k,o[k])})}
 function cleanOrder(a){var seen=Object.create(null);return (Array.isArray(a)?a:[]).filter(function(i){if(!safeId(i)||seen[i])return false;seen[i]=1;return true}).slice(0,MAX_ITEMS)}
 function cleanLog(a){return (Array.isArray(a)?a:[]).filter(function(x){return isObj(x)&&ts(x.t)&&typeof x.a==='string'&&typeof x.title==='string'}).map(function(x){return {t:x.t,n:String(x.n||'').slice(0,12),a:x.a.slice(0,40),title:x.title.slice(0,120)}})}
+// `people`: one message per author saying which column that author is; not part of the merged document
+function nameText(s){return Array.from(String(s==null?'':s).replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').trim()).slice(0,40).join('')}
+function cleanClaim(s){
+ if(PEOPLE.indexOf(s.c)<0||typeof s.n!=='string')return null;
+ return {c:s.c,n:nameText(s.n),s:ts(s.s)?s.s:0,i:typeof s.i==='string'&&/^[0-9a-f-]{36}$/.test(s.i)?s.i:''}}
+// list: {author,ver,at,id,d} of decoded people sets. Each author's newest set counts; per column the first claim wins
+// (gateway time, then message id). A re-post carries its first time and id, which can only move a claim earlier.
+function claims(list){
+ var by=new Map();list.forEach(function(x){var o=by.get(x.author);if(!o||x.ver>o.ver)by.set(x.author,x)});
+ var all=Array.from(by.values(),function(x){var first=x.d.s&&x.d.s<x.at;return {author:x.author,column:x.d.c,name:x.d.n,since:first?x.d.s:x.at,sid:first&&x.d.i?x.d.i:x.id}});
+ all.sort(function(a,b){return a.since-b.since||(a.sid<b.sid?-1:a.sid>b.sid?1:0)});
+ var r={};all.forEach(function(x){if(!r[x.column])r[x.column]=x});return r}
 // shape check of one untrusted snapshot of a kind; returns a clean copy or null
 function clean(kind,s){
- if(!isObj(s))return null;var r=empty()[kind];
+ if(!isObj(s))return null;
+ if(kind==='people')return cleanClaim(s);
+ var r=empty()[kind];
  if(kind==='main'){
   each(s.e,safeId,function(k,v){var d=isObj(v)&&ts(v.u)&&cleanEntry(k,v.d);if(d)r.e[k]={u:v.u,d:d}});
   each(s.o,safeId,function(k,v){if(!isObj(v)||!ts(v.u))return;var d=v.d===null?null:cleanFields(v.d);if(d!==null||v.d===null)r.o[k]={u:v.u,d:d}});
@@ -67,7 +81,7 @@ async function encode(kind,ver,snap){
  if(n>MAX_PARTS[kind])throw new Error('too large');
  var r=[];for(var i=0;i<n;i++)r.push('KS1|'+kind+'|'+ver+'|'+(i+1)+'/'+n+'|'+h+'|'+s.slice(i*room,(i+1)*room));
  return r}
-var RE=/^KS1\|(main|archived|log)\|(\d{1,15})\|(\d{1,3})\/(\d{1,3})\|([0-9a-f]{8})\|([A-Za-z0-9+\/=]+)$/;
+var RE=/^KS1\|(main|archived|log|people)\|(\d{1,15})\|(\d{1,3})\/(\d{1,3})\|([0-9a-f]{8})\|([A-Za-z0-9+\/=]+)$/;
 function parseChunk(s){if(typeof s!=='string'||s.length>CHUNK_MAX)return null;var m=RE.exec(s);if(!m)return null;var i=+m[3],n=+m[4];if(i<1||i>n||n>MAX_PARTS[m[1]])return null;return {kind:m[1],ver:+m[2],i:i,n:n,sha:m[5],data:m[6]}}
 // group chat messages [{id,author_id,content,deleted,created_at}] into chunk sets (per author)
 function assemble(msgs){
@@ -80,5 +94,5 @@ async function decode(set){
  if(!set.complete)return null;
  try{var s='';for(var i=1;i<=set.n;i++)s+=set.parts.get(i);var gz=unb64(s);if(await sha8(gz)!==set.sha)return null;
   var plain=await pipe(gz,new DecompressionStream('gzip'),MAX_BYTES[set.kind]);return clean(set.kind,JSON.parse(new TextDecoder().decode(plain)))}catch(e){return null}}
-g.KSCore={KINDS:KINDS,mergeLog:mergeLog,CHUNK_MAX:CHUNK_MAX,SHARED_LOG:SHARED_LOG,safeId:safeId,empty:empty,clean:clean,merge:merge,snapshot:snapshot,differs:differs,stable:stable,escapedLen:escapedLen,encode:encode,parseChunk:parseChunk,assemble:assemble,decode:decode};
+g.KSCore={KINDS:KINDS,PEOPLE:PEOPLE,nameText:nameText,claims:claims,mergeLog:mergeLog,CHUNK_MAX:CHUNK_MAX,SHARED_LOG:SHARED_LOG,safeId:safeId,empty:empty,clean:clean,merge:merge,snapshot:snapshot,differs:differs,stable:stable,escapedLen:escapedLen,encode:encode,parseChunk:parseChunk,assemble:assemble,decode:decode};
 })(globalThis);

@@ -6,7 +6,7 @@ import {chacha20poly1305} from './vendor/noble-ciphers/chacha.js';
 
 const C=globalThis.KSCore, App=globalThis.KSApp;
 const CHANNEL='knowledge-sync', WEB='/harmonia-webclient/';
-const DEBOUNCE=3000, REFRESH=30000, MAX_PAGES=5000, PARTIAL_AGE=60000;
+const REFRESH=30000, MAX_PAGES=5000, PARTIAL_AGE=60000;
 // the team's gateway, and the only one this page talks to. Its address rotates, its key does not.
 // The key check covers the published tunnel file (same origin), not the TLS peer.
 const GW_NAME='gw-c', GW_FILE='gateway-tunnel-gw-c.json';
@@ -108,6 +108,8 @@ async function prove(base,id){
  const proven=await call(base,'GET','/api/self',{token,fp:id.fpHex});
  if(!proven||proven.participant_id!==id.pid)throw new Local('gateway '+GW_NAME+' resolved another participant');
  return {base,token,fpHex:id.fpHex,pid:id.pid}}
+// the display name itself is never stored: only this digest, to notice a rename
+const nameMark=async rec=>hex((await sha256(enc.encode(C.nameText(rec.display_name)))).slice(0,8));
 let syncedAs='';
 async function connect(){
  const users=candidates(),rec=chosenRecord(users);
@@ -117,10 +119,10 @@ async function connect(){
  syncedAs=rec.userid;
  // the tunnel file is read on every sync: a moved gateway means a new session
  let base;try{base=await gatewayBase()}catch(e){session=null;throw e}
- if(session&&session.userid===rec.userid&&session.base===base)return session;
+ if(session&&session.userid===rec.userid&&session.base===base){session.name=rec.display_name;session.nameMark=await nameMark(rec);return session}
  session=null;channel=null;
- const id=await loadIdentity(rec),as=await label(rec);
- try{session=await prove(base,id);session.userid=rec.userid;session.label=as;return session}finally{id.seed.fill(0)}}
+ const id=await loadIdentity(rec),as=await label(rec),mark=await nameMark(rec);
+ try{session=await prove(base,id);session.userid=rec.userid;session.name=rec.display_name;session.nameMark=mark;session.label=as;return session}finally{id.seed.fill(0)}}
 async function api(method,path,opts){return call(session.base,method,path,{...opts,token:session.token,fp:session.fpHex})}
 
 // ---- channel
@@ -154,20 +156,22 @@ async function readRemote(){
  // an incremental scan that leaves a set incomplete reads to the bottom, once per set
  const odd=inc?sets.filter(s=>!s.complete&&!chased.has(s.key)):[];
  if(odd.length){fullScan=false;sets=C.assemble(await readMessages());odd.forEach(s=>chased.add(s.key))}
- let doc=C.empty();const good=[];
+ let doc=C.empty();const good=[],ppl=[];
  for(const s of sets){
   if(!s.complete)continue;
   let d=decoded.get(s.key);if(d===undefined){d=await C.decode(s);decoded.set(s.key,d)}
   if(!d)continue;good.push(s);
+  if(s.kind==='people'){ppl.push({author:s.author,ver:s.ver,at:s.at,id:s.ids[0],d});continue}
   const one=C.empty();one[s.kind]=d;doc=C.merge(doc,one)}
- return {doc,sets,good}}
+ return {doc,sets,good,columns:C.claims(ppl)}}
 
 // ---- write lock: one publisher at a time, the others queue
 // Lock messages: KSL1|<token>|0, renewed as KSL1|<token>|<first created_at>|<first id> (keeps its place in the queue).
 // The ticket (first created_at, then id) orders the queue: the earliest live ticket is the head and may publish.
 // An entry is live while its newest message is younger than `stale`; every age is measured on the gateway clock.
 const LOCK=/^KSL1\|([0-9a-f]{32})\|(?:0|(\d{1,15})\|([0-9a-f-]{36}))$/, MSG_ID=/^[0-9a-f-]{36}$/;
-const TIMING={stale:60000,retry:15000,refresh:20000};
+// debounce: nothing is sent until this long after the last change; timer: wake-up after a change (default: the debounce)
+const TIMING={stale:60000,retry:15000,refresh:20000,debounce:5000,...globalThis.KS_TEST_TIMING};
 export function setTiming(t){Object.assign(TIMING,t)} // headless tests only
 const mine=new Set(); // this page's lock tokens
 let held=null, holding=null; // this tab's queue entry; holding is set while publishing, so that long reads renew it
@@ -258,7 +262,7 @@ async function postSet(kind,snap,lock){
  const after=await readRemote(),ok=after.good.some(s=>s.author===session.pid&&s.kind===kind&&s.ver===p.ver&&s.parts.size===s.n);
  opIds.delete(k);
  if(!ok)throw new Http(0);
- return p.ver}
+ return {ver:p.ver,after}}
 // only messages of the current user, only of this kind, only ones read (and merged) before posting
 function replaceable(remote,kind,newVer,now){
  const good=new Set(remote.good.map(s=>s.key)),ids=[];
@@ -268,11 +272,47 @@ function replaceable(remote,kind,newVer,now){
   if(good.has(s.key)||(!s.complete&&now-s.at>PARTIAL_AGE))ids.push(...s.ids)}
  return ids}
 
+// ---- people: which column is whose. Names stay in memory; stored here: the choice, and this login's last sent name
+const CLAIM='ks.claim.v1', SKIP='ks.claimskip.v1', SENT='ks.name.v1';
+const lsSet=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const pair=k=>{try{const a=JSON.parse(ls(k));return Array.isArray(a)&&a[0]===session.userid?a[1]:null}catch(e){return null}};
+function claimOnly(){try{const a=JSON.parse(ls(CLAIM));return a[0]===session.userid&&a[2]||''}catch(e){return ''}}
+const toSend=(mark,changed)=>forced||(mark&&mark!==claimOnly())?changed:[];
+// shows the labels and the choice; returns the own entry that has to be posted, or null
+function people(columns){
+ const labels={};for(const c of C.PEOPLE)if(columns[c]&&columns[c].name)labels[c]=columns[c].name;
+ App.setLabels(labels);
+ const own=Object.values(columns).find(x=>x.author===session.pid),name=C.nameText(session.name);
+ let choice=pair(CLAIM),post=null;
+ if(own){
+  if(choice){lsSet(CLAIM,null);choice=null}
+  const sent=pair(SENT);
+  if(name===own.name||sent===null)lsSet(SENT,JSON.stringify([session.userid,session.nameMark]));
+  else if(sent!==session.nameMark)post={c:own.column,n:name,s:own.since,i:own.sid}; // renamed in this browser
+ }else if(choice){
+  if(!C.PEOPLE.includes(choice)||columns[choice]){lsSet(CLAIM,null);choice=null}else post={c:choice,n:name,s:0,i:''}}
+ const free=C.PEOPLE.filter(c=>!columns[c]);
+ App.askColumn(!own&&!choice&&ls(SKIP)!==session.userid&&free.length?free:null);
+ return post}
+App.onClaim(column=>{
+ if(!session)return;
+ App.askColumn(null);
+ if(!column){lsSet(SKIP,session.userid);return}
+ const had=App.pending();App.touched();
+ // third field: the pending mark that stands for the claim alone, so a claim never publishes other local state
+ lsSet(CLAIM,JSON.stringify([session.userid,column,had?'':App.pending()]))});
+
 // ---- loop
 const bar=document.getElementById('sync'),txt=document.getElementById('synct'),link=document.getElementById('syncl'),pub=document.getElementById('pub'),who=document.getElementById('who');
 function status(s,{login=false,publish=false}={}){txt.textContent=s;link.hidden=!login;pub.hidden=!publish;bar.hidden=false}
 const clock=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-const synced=()=>status('synced with the team '+clock()+(published?' (your changes published '+published+')':''));
+const holdText=()=>'waiting to send ('+TIMING.debounce/1000+' s after the last change)';
+const synced=()=>status(App.pending()?holdText():'synced with the team '+clock()+(published?' (your changes published '+published+')':''));
+// ms still to wait: a change others should see restarts the wait; the time of the last one is stored with the pending mark
+function quietIn(mark){
+ const left=mark?TIMING.debounce-(Date.now()-Number(mark.split('.')[0])):0;
+ return left>0&&left<=TIMING.debounce?left:0}
+function later(ms){clearTimeout(timer);timer=setTimeout(sync,ms)}
 let published='',running=null,again=false,forced=false,timer=0,retried=false,waiter=0;
 const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 function wait(place){status('waiting to save'+(place?' ('+nth(place)+' in line)':'…'));clearTimeout(waiter);waiter=setTimeout(sync,TIMING.retry)}
@@ -285,28 +325,40 @@ async function once(){
  await connect();await findChannel();
  let remote=await readRemote();
  await sweepLocks();
- let {mark,merged,changed}=take(remote);
- if(!changed.length){await leave();App.clearPending(mark);forced=false;return synced()}
- if(!(mark||forced)){await leave();return status('connected; this browser has changes the team does not',{publish:true})}
+ let {mark,merged,changed}=take(remote),data=toSend(mark,changed),person=people(remote.columns);
+ const idle=()=>{
+  App.clearPending(mark); // nothing marked is left to send
+  if(changed.length)return status('connected; this browser has changes the team does not',{publish:true});
+  forced=false;synced()};
+ if(!data.length&&!person){await leave();return idle()}
+ const hold=async()=>{const ms=forced?0:quietIn(App.pending());if(!ms)return false;await leave();status(holdText());later(ms+20);return true};
+ if(await hold())return;
  status('saving to the team…');
  const turn=await acquire(),h=turn.h;
  if(!h)return wait(turn.place);
+ let held_back=false;
  const publish=async()=>{
   holding=h;
   remote=await readRemote();({mark,merged,changed}=take(remote)); // re-merge inside the lock
+  data=toSend(mark,changed);person=people(remote.columns);
+  if(await hold()){held_back=true;return} // changed again while queued
   await confirm(h); // head right before data goes out
-  for(const kind of changed){
-   const ver=await postSet(kind,C.snapshot(merged,kind),h);
+  for(const kind of person?[...data,'people']:data){
+   const {ver,after}=await postSet(kind,kind==='people'?person:C.snapshot(merged,kind),h);
    await confirm(h); // lost: delete nothing
    for(const id of replaceable(remote,kind,ver,h.at)){
     await beat(h);
     await drop(id) // the new set is verified; a leftover old copy is retried by the next write
    }
+   if(kind==='people'){lsSet(SENT,JSON.stringify([session.userid,session.nameMark]));people(after.columns)}
   }};
  try{await publish()}finally{holding=null;await leave()}
+ if(held_back)return;
+ if(!data.length)return idle();
  App.clearPending(mark);forced=false;published=clock();synced()
 }
 function describe(e){
+ App.askColumn(null);
  if(e instanceof Choose)return status('choose who to sync as');
  const lead=App.pending()?'not saved to the team yet: ':'local only: ';
  if(e.local)return status('local only: '+e.local,{login:e.login});
@@ -331,7 +383,7 @@ export function sync(){
 function pick(v){picked=v;shown='';sync()}
 who.addEventListener('change',()=>{try{localStorage.setItem(PICK,who.value)}catch(e){} pick(who.value)});
 window.addEventListener('storage',e=>{if(e.key===PICK)pick(e.newValue)});
-App.onChange(()=>{clearTimeout(timer);timer=setTimeout(sync,DEBOUNCE)});
+App.onChange(()=>{if(session)status(holdText());later(TIMING.timer??TIMING.debounce)});
 pub.addEventListener('click',()=>{forced=true;pub.hidden=true;sync()});
 setInterval(()=>{if(document.visibilityState==='visible')sync()},REFRESH);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
