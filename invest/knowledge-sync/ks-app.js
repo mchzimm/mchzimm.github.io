@@ -42,8 +42,10 @@ function logIt(a,title,details){var l=logList();l.push(Object.assign({t:Date.now
 var CLIP=50;
 function clip(s,from){var a=Array.from(s);return (from?'…':'')+a.slice(from,from+CLIP).join('')+(a.length>from+CLIP?'…':'')}
 function txt(v){return String(v==null?'':v).replace(/\s+/g,' ').trim()}
-// `field: old -> new`, or nothing when equal; long values are cut around the first difference
-function change(name,a,b){a=txt(a);b=txt(b);if(a===b)return '';var x=Array.from(a),y=Array.from(b),i=0;while(i<x.length&&x[i]===y[i])i++;var from=i<CLIP-10?0:i-10;return name+': '+(a?clip(a,from):'(empty)')+' -> '+(b?clip(b,from):'(empty)')}
+// whitespace a table cell or the line cleaner would hide, as visible marks: line breaks, tabs, runs and edge spaces
+function visible(v){return v.replace(/\r\n?|\n/g,'↵').replace(/\t/g,'→').replace(/ {2,}|^ | $/g,function(m){return '·'.repeat(m.length)}).replace(/[^\S ]/g,'·')}
+// `field: old -> new`, or nothing when the raw values are equal; long values are cut around the first difference
+function change(name,a,b){a=String(a==null?'':a);b=String(b==null?'':b);if(a===b)return '';var bare=a.replace(/\s/g,'')===b.replace(/\s/g,'');a=visible(a);b=visible(b);if(a===b)return name+(bare?': whitespace changed':': changed (looks the same here)');var x=Array.from(a),y=Array.from(b),i=0;while(i<x.length&&x[i]===y[i])i++;var from=i<CLIP-10?0:i-10;return name+': '+(a?clip(a,from):'(empty)')+' -> '+(b?clip(b,from):'(empty)')}
 var FIELDS=['title','assignee','status','reason','line','detail','date'];
 // an entry as the edit form shows it
 function view(e){return {title:e.title,assignee:ASG[e.assignee]?e.assignee:'none',status:e.status,reason:e.reason,line:e.line,detail:e.mine?e.detail:(e.tech||e.detail),date:show(e)}}
