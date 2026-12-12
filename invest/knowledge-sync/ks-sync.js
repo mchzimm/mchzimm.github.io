@@ -6,7 +6,7 @@ import {chacha20poly1305} from './vendor/noble-ciphers/chacha.js';
 
 const C=globalThis.KSCore, App=globalThis.KSApp;
 const CHANNEL='knowledge-sync', WEB='/harmonia-webclient/';
-const REFRESH=30000, MAX_PAGES=5000, PARTIAL_AGE=60000;
+const MAX_PAGES=5000, PARTIAL_AGE=60000, OVERLAP=2000, DEEP=6;
 // the team's gateway, and the only one this page talks to. Its address rotates, its key does not.
 // The key check covers the published tunnel file (same origin), not the TLS peer.
 const GW_NAME='gw-c', GW_FILE='gateway-tunnel-gw-c.json';
@@ -147,22 +147,48 @@ async function findChannel(){
   const names=all.filter(c=>c&&!c.is_dm&&typeof c.name==='string').map(c=>Array.from(c.name).slice(0,40).join(''));
   throw new Local('channel knowledge-sync not found or not permitted on gateway '+GW_NAME+' ('+all.length+' channels visible: '+names.slice(0,30).join(', ')+(names.length>30?', …':'')+'; '+all.filter(c=>c&&c.is_dm).length+' DMs; syncing as '+session.label+')')}
  seen.clear();fullScan=false;return channel=m.id}
-// pages newest -> oldest; once one full scan succeeded, stops at the first page with nothing new
+const rowsOf=w=>(Array.isArray(w)?w:(w&&Array.isArray(w.messages)?w.messages:[])).filter(m=>m&&typeof m.id==='string'&&/^[0-9a-f-]{36}$/.test(m.id));
+const keep=m=>seen.set(m.id,{id:m.id,author_id:String(m.author_id),content:String(m.content),deleted:!!m.deleted,created_at:Number(m.created_at)||0});
+// the newest (created_at, id) read so far: the next read asks only for what came after it
+let top=null;
+const later_=(a,b)=>a.created_at>b.created_at||(a.created_at===b.created_at&&a.id>b.id);
+function newest(){top=null;for(const m of seen.values())if(!top||later_(m,top))top=m}
+// first read (and after a failed one): every page, newest -> oldest; then only messages after the newest one read
+// (a little overlap; seen drops the repeats). A gateway without windows answers its newest list either way.
 async function readMessages(){
- const inc=fullScan;let before=null,done=false;
+ if(fullScan&&top){
+  let after=(top.created_at-OVERLAP)+'_00000000-0000-0000-0000-000000000000';
+  for(let p=0;p<MAX_PAGES;p++){
+   const w=await api('GET','/api/channels/'+channel+'/messages?limit=50&after='+encodeURIComponent(after));
+   rowsOf(w).forEach(keep);
+   if(holding)await beat(holding);
+   if(Array.isArray(w)||!w.has_newer||!w.newer_cursor)break;
+   after=w.newer_cursor}
+  newest();return Array.from(seen.values())}
+ let before=null,done=false;
  fullScan=false; // a scan that fails half way must be repeated in full
  for(let p=0;p<MAX_PAGES&&!done;p++){
   const w=await api('GET','/api/channels/'+channel+'/messages?limit=50'+(before?'&before='+encodeURIComponent(before):''));
-  const list=Array.isArray(w)?w:(w&&Array.isArray(w.messages)?w.messages:[]);let fresh=0;
-  for(const m of list){if(!m||typeof m.id!=='string'||!/^[0-9a-f-]{36}$/.test(m.id))continue;if(!seen.has(m.id))fresh++;
-   seen.set(m.id,{id:m.id,author_id:String(m.author_id),content:String(m.content),deleted:!!m.deleted,created_at:Number(m.created_at)||0})}
+  rowsOf(w).forEach(keep);
   if(holding)await beat(holding);
-  done=Array.isArray(w)||!w.has_older||!w.older_cursor||(inc&&list.length>0&&fresh===0);
+  done=Array.isArray(w)||!w.has_older||!w.older_cursor;
   before=w&&w.older_cursor}
- fullScan=true;return Array.from(seen.values())}
+ fullScan=true;newest();return Array.from(seen.values())}
+// idle poll: one request. Usually the newest message only; every DEEP-th poll the newest page, which also sees
+// messages that arrived with an older time (another gateway) and deletions among the newest ones.
+let ticks=0;
+async function unchanged(){
+ const w=await api('GET','/api/channels/'+channel+'/messages?limit='+(++ticks%DEEP?1:50));
+ let changed=false;
+ for(const m of rowsOf(w)){
+  const o=seen.get(m.id);
+  if(o&&o.deleted===!!m.deleted)continue;
+  changed=true;
+  if(top&&!later_(m,top))keep(m)} // older than what the next read asks for: taken from here
+ return !changed}
 const decoded=new Map(),chased=new Set();
 async function readRemote(){
- const inc=fullScan;let sets=C.assemble(await readMessages());
+ const inc=fullScan&&top;let sets=C.assemble(await readMessages());
  // an incremental scan that leaves a set incomplete reads to the bottom, once per set
  const odd=inc?sets.filter(s=>!s.complete&&!chased.has(s.key)):[];
  if(odd.length){fullScan=false;sets=C.assemble(await readMessages());odd.forEach(s=>chased.add(s.key))}
@@ -187,7 +213,7 @@ async function readRemote(){
 // An entry is live while its newest message is younger than `stale`; every age is measured on the gateway clock.
 const LOCK=/^KSL1\|([0-9a-f]{32})\|(?:0|(\d{1,15})\|([0-9a-f-]{36}))$/, MSG_ID=/^[0-9a-f-]{36}$/;
 // debounce: nothing is sent until this long after the last change; timer: wake-up after a change (default: the debounce)
-const TIMING={stale:60000,retry:15000,refresh:20000,debounce:5000,...globalThis.KS_TEST_TIMING};
+const TIMING={stale:60000,retry:15000,refresh:20000,debounce:5000,poll:5000,...globalThis.KS_TEST_TIMING};
 export function setTiming(t){Object.assign(TIMING,t)} // headless tests only
 const mine=new Set(); // this page's lock tokens
 let held=null, holding=null; // this tab's queue entry; holding is set while publishing, so that long reads renew it
@@ -368,8 +394,14 @@ function take(remote){
  const mark=App.pending(),local=App.getDoc(),merged=C.merge(local,remote.doc);
  if(C.stable(merged)!==C.stable(local))App.applyDoc(merged);
  return {mark,merged,changed:C.KINDS.filter(k=>C.differs(merged,remote.doc,k))}}
+// nothing to send, nothing held, nothing queued: a poll may stop after one request
+// (also not quiet: an own lock message still listed, a rename not sent yet)
+const ownLock=()=>{for(const m of seen.values())if(!m.deleted&&m.author_id===session.pid&&LOCK.test(m.content))return true;return false};
+const renamed=()=>{const sent=pair(SENT);return sent!==null&&sent!==session.nameMark};
+const quiet=()=>fullScan&&!App.pending()&&!held&&!forced&&!leftover.size&&!pair(CLAIM)&&!renamed()&&!ownLock();
 async function once(){
  await connect();await findChannel();
+ if(quiet()&&await unchanged()){if(txt.textContent.startsWith('synced'))synced();return}
  let remote=await readRemote();
  await sweepLocks();
  let {mark,merged,changed}=take(remote),data=toSend(mark,changed),person=people(remote.columns);
@@ -423,18 +455,21 @@ function recover(e){
  // gateway gone or refusing: the next try starts a new session
  if(e.status===0||e.status>=500||e.body.error==='gateway_private')session=null;
  return false}
+// polling: one chain of timeouts, restarted when a read is done; only while the tab is visible
+let poll=0;
+function schedule(){clearTimeout(poll);poll=0;if(document.visibilityState==='visible'&&TIMING.poll)poll=setTimeout(sync,TIMING.poll)}
 export function sync(){
  if(running){again=true;return running}
+ clearTimeout(poll);
  return running=(async()=>{
   try{await renderWho();await once();retried=false}
   catch(e){if(e instanceof Busy){retried=false;wait()}else if(!retried&&recover(e)){retried=true;again=true}else{retried=false;describe(e)}}
- })().finally(()=>{running=null;if(again){again=false;return sync()}})}
+ })().finally(()=>{running=null;if(again){again=false;return sync()}schedule()})}
 function pick(v){picked=v;shown='';sync()}
 who.addEventListener('change',()=>{try{localStorage.setItem(PICK,who.value)}catch(e){} pick(who.value)});
 window.addEventListener('storage',e=>{if(e.key===PICK)pick(e.newValue)});
 App.onChange(()=>{if(session)status(holdText());later(TIMING.timer??TIMING.debounce)});
 pub.addEventListener('click',()=>{forced=true;pub.hidden=true;sync()});
-setInterval(()=>{if(document.visibilityState==='visible')sync()},REFRESH);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();else{clearTimeout(poll);poll=0}});
 window.addEventListener('focus',()=>sync());
 sync();
