@@ -32,10 +32,24 @@ function saveMap(k,o){store.set(k,JSON.stringify(o))}
 function validLog(x){return x&&typeof x.t==='number'&&isFinite(x.t)&&typeof x.a==='string'&&typeof x.title==='string'}
 // user id and name of a stored or imported line, within type and length limits (an older cached core has none)
 function cleanUser(x){return KSCore.cleanUser?KSCore.cleanUser(x):{}}
-function withUser(x){var y=Object.assign({},x);delete y.u;delete y.un;return Object.assign(y,cleanUser(x))}
-function logList(){try{var a=JSON.parse(store.get(LK)||'[]');return Array.isArray(a)?a.filter(validLog).map(withUser):[]}catch(e){return []}}
+// stored and imported lines go through the core's line cleaner (an older cached core has none)
+function cleanLine(x){if(KSCore.cleanLine)return KSCore.cleanLine(x);var y=Object.assign({},x);delete y.u;delete y.un;return Object.assign(y,cleanUser(x))}
+function logList(){try{var a=JSON.parse(store.get(LK)||'[]');return Array.isArray(a)?a.filter(validLog).map(cleanLine):[]}catch(e){return []}}
 function saveLog(a){store.set(LK,JSON.stringify(a.slice(-LOGMAX)))}
-function logIt(a,title){var l=logList();l.push(Object.assign({t:Date.now(),n:Math.random().toString(36).slice(2,8),a:a,title:title},cleanUser(actorFn&&actorFn())));saveLog(l);touched()}
+function logIt(a,title,details){var l=logList();l.push(Object.assign({t:Date.now(),n:Math.random().toString(36).slice(2,8),a:a,title:title},details?{d:details}:{},cleanUser(actorFn&&actorFn())));saveLog(l);touched()}
+// log details: real old and new values only
+var CLIP=50;
+function clip(s,from){var a=Array.from(s);return (from?'…':'')+a.slice(from,from+CLIP).join('')+(a.length>from+CLIP?'…':'')}
+function txt(v){return String(v==null?'':v).replace(/\s+/g,' ').trim()}
+// `field: old -> new`, or nothing when equal; long values are cut around the first difference
+function change(name,a,b){a=txt(a);b=txt(b);if(a===b)return '';var x=Array.from(a),y=Array.from(b),i=0;while(i<x.length&&x[i]===y[i])i++;var from=i<CLIP-10?0:i-10;return name+': '+(a?clip(a,from):'(empty)')+' -> '+(b?clip(b,from):'(empty)')}
+var FIELDS=['title','assignee','status','reason','line','detail','date'];
+// an entry as the edit form shows it
+function view(e){return {title:e.title,assignee:ASG[e.assignee]?e.assignee:'none',status:e.status,reason:e.reason,line:e.line,detail:e.mine?e.detail:(e.tech||e.detail),date:show(e)}}
+function diff(a,b){return FIELDS.map(function(k){return change(k,a[k],b[k])}).filter(Boolean).join('; ')||'no changes'}
+function byId(id){return all().filter(function(e){return e.id===id})[0]}
+// position among the listed (not archived) entries, 1-based
+function positions(){var arc=map(AK);return ordered().filter(function(e){return !arc[e.id]}).map(function(e){return e.id})}
 // per-item change times (ks.ts.v1), used to merge with the team copy; items without one count as oldest
 function times(){var t=map(TK);['e','o','c'].forEach(function(k){if(!t[k]||typeof t[k]!=='object')t[k]={}});if(typeof t.ord!=='number')t.ord=0;return t}
 function stamp(kind,id){var t=times();if(kind==='ord')t.ord=Math.max(Date.now(),t.ord+1);else t[kind][id]=Math.max(Date.now(),(t[kind][id]||0)+1);saveMap(TK,t)}
@@ -106,8 +120,9 @@ function moveTo(id,k,after){
  if(i<0||k<0||k>v.length||k===i||k===i+1)return false;
  var list=ordered(),ids=list.map(function(x){return x.id});if(ids.indexOf(id)<0)return false;var title=list[ids.indexOf(id)].title;
  ids.splice(ids.indexOf(id),1);
+ var from=positions().indexOf(id)+1;
  var at=k<v.length&&!after?ids.indexOf(v[k]):ids.indexOf(v[k-1])+1;
- ids.splice(at,0,id);quiet={x:ptr.x,y:ptr.y};store.set(OD,JSON.stringify(ids));stamp('ord');logIt('move',title);render();return true}
+ ids.splice(at,0,id);quiet={x:ptr.x,y:ptr.y};store.set(OD,JSON.stringify(ids));stamp('ord');logIt('move',title,'position: '+from+' -> '+(positions().indexOf(id)+1));render();return true}
 function slotAt(y){var r=visRows(),i=0;for(;i<r.length;i++){var b=r[i].getBoundingClientRect();if(y<b.top+b.height/2)break}return i}
 function mark(){
  var r=visRows(),k=slotAt(drag.y);if(!r.length)return;
@@ -140,11 +155,11 @@ function addGrip(m,row,e){
   var n=gripOf(e.id);n.focus({preventScroll:true});var b=n.closest('.row').getBoundingClientRect(),top=document.getElementById('bar').getBoundingClientRect().bottom,H=document.documentElement.clientHeight;
   if(b.top<top+8)window.scrollBy(0,b.top-top-8);else if(b.bottom>H-8)window.scrollBy(0,b.bottom-H+8)});
  m.appendChild(g)}
-document.getElementById('ordr').addEventListener('click',function(){store.del(OD);stamp('ord');logIt('reset order','');render()});
+document.getElementById('ordr').addEventListener('click',function(){var was=positions();store.del(OD);stamp('ord');var now=positions(),n=now.filter(function(id,i){return was[i]!==id}).length;logIt('reset order','','manual order -> date order; positions changed: '+n+' of '+now.length);render()});
 function checkCell(e,p,as){
  var c=document.createElement('div');c.className='ck'+(as!=='none'&&ASG[as]===p?' asg':'');var lb=document.createElement('label');
  var i=document.createElement('input');i.type='checkbox';i.checked=ck(e.id,p);i.setAttribute('data-p',p);i.setAttribute('aria-label',lab(p)+' has read: '+e.title);
- i.addEventListener('change',function(){if(i.checked)store.set(CK+e.id+'.'+p,'1');else store.del(CK+e.id+'.'+p);stamp('c',e.id+'.'+p);logIt((i.checked?'check ':'uncheck ')+p,e.title);badges()});
+ i.addEventListener('change',function(){if(i.checked)store.set(CK+e.id+'.'+p,'1');else store.del(CK+e.id+'.'+p);stamp('c',e.id+'.'+p);logIt((i.checked?'check ':'uncheck ')+p,e.title,p+' box: '+(i.checked?'unchecked -> checked':'checked -> unchecked'));badges()});
  var n=named('span','nm',p);lb.appendChild(i);lb.appendChild(n);c.appendChild(lb);return c}
 function badges(){
  var h=document.getElementById('heads');var keep=h.firstChild;h.textContent='';h.appendChild(keep);
@@ -191,26 +206,28 @@ var origDate='';
 function openEdit(e){hide();editId=e.id;f.reset();var q=f.elements;q.title.value=e.title;q.status.value=e.status;q.reason.value=e.reason||'';origDate=e.dateOnly?e.date+'T00:00':local(e.date).replace(' ','T');q.date.value=origDate;q.assignee.value=ASG[e.assignee]?e.assignee:'none';q.line.value=e.line;q.detail.value=(e.mine?e.detail:(e.tech||e.detail))||'';
  setMode(true,!e.mine&&e.edited);f.classList.add('open');addB.setAttribute('aria-expanded','true');msg.textContent='';window.scrollTo(0,Math.max(0,f.getBoundingClientRect().top+window.scrollY-document.getElementById('bar').offsetHeight-8));q.title.focus()}
 document.getElementById('flt').addEventListener('change',render);
-document.getElementById('rst').addEventListener('click',function(){if(!editId)return;var o=ovr(),t=(o[editId]&&o[editId].title)||(SEED.filter(function(e){return e.id===editId})[0]||{}).title||'';delete o[editId];saveOvr(o);stamp('o',editId);logIt('reset to original',t);closeF();f.reset();setMode(false);render()});
+document.getElementById('rst').addEventListener('click',function(){if(!editId)return;var o=ovr(),t=(o[editId]&&o[editId].title)||(SEED.filter(function(e){return e.id===editId})[0]||{}).title||'';var was=byId(editId);delete o[editId];saveOvr(o);stamp('o',editId);var now=byId(editId);logIt('reset to original',t,was&&now?diff(view(was),view(now)):'');closeF();f.reset();setMode(false);render()});
 f.addEventListener('submit',function(ev){ev.preventDefault();
  var q=f.elements,d=new Date(q.date.value);if(isNaN(d)){msg.textContent='Pick a valid date.';return}
  var title=q.title.value.trim().slice(0,120),line=q.line.value.trim().slice(0,240),detail=q.detail.value.trim().slice(0,1500),st=q.status.value,as=q.assignee.value,why=stopped(st)?q.reason.value.trim().slice(0,240):'';
  if(!ASG[as])as='none';
  if(editId){var id=editId,dateChanged=q.date.value!==origDate;
+  var was=byId(id),before=was&&view(was);
+  var changed=function(){return before?diff(before,{title:title,assignee:as,status:st,reason:why,line:line,detail:detail,date:dateChanged?local(d):before.date}):''};
   var us=userList(),i=us.findIndex(function(e){return e.id===id});
-  if(i>=0){var e=us[i];e.title=title;e.line=line;e.detail=detail;e.status=st;e.reason=why;e.assignee=as;if(dateChanged){e.date=d.toISOString();e.dateOnly=false}if(st==='working'&&!e.start)e.start=e.date;saveUser(us);stamp('e',id);logIt('edit',title)}
-  else if(SEED.some(function(e){return e.id===id})){var o=ovr(),v={title:title,line:line,detail:detail,status:st,reason:why,assignee:as};if(dateChanged){v.date=d.toISOString();v.dateOnly=false}if(o[id]&&o[id].date&&!dateChanged){v.date=o[id].date;v.dateOnly=o[id].dateOnly}o[id]=v;saveOvr(o);stamp('o',id);logIt('edit',title)}
+  if(i>=0){var e=us[i];e.title=title;e.line=line;e.detail=detail;e.status=st;e.reason=why;e.assignee=as;if(dateChanged){e.date=d.toISOString();e.dateOnly=false}if(st==='working'&&!e.start)e.start=e.date;saveUser(us);stamp('e',id);logIt('edit',title,changed())}
+  else if(SEED.some(function(e){return e.id===id})){var o=ovr(),v={title:title,line:line,detail:detail,status:st,reason:why,assignee:as};if(dateChanged){v.date=d.toISOString();v.dateOnly=false}if(o[id]&&o[id].date&&!dateChanged){v.date=o[id].date;v.dateOnly=o[id].dateOnly}o[id]=v;saveOvr(o);stamp('o',id);logIt('edit',title,changed())}
   closeF();f.reset();setMode(false);render();return}
  var u=userList(),nid='u-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);u.push({id:nid,title:title,status:st,reason:why,date:d.toISOString(),dateOnly:false,line:line,detail:detail,assignee:as,start:st==='working'?d.toISOString():undefined});
- saveUser(u);stamp('e',nid);logIt('add',title);f.reset();closeF();render()});
+ saveUser(u);stamp('e',nid);var first={title:title,assignee:as,status:st,reason:why,line:line,detail:detail,date:local(d)};logIt('add',title,FIELDS.map(function(k){return txt(first[k])?k+': '+clip(txt(first[k]),0):''}).filter(Boolean).join('; '));f.reset();closeF();render()});
 function dropForm(id){if(editId===id){closeF();f.reset();setMode(false)}hide()}
-function archiveEntry(e){var a=map(AK);a[e.id]=Date.now();saveMap(AK,a);logIt('archive',e.title);dropForm(e.id);render()}
+function archiveEntry(e){var a=map(AK);a[e.id]=Date.now();saveMap(AK,a);logIt('archive',e.title,'list -> archive');dropForm(e.id);render()}
 function isSeed(id){return SEED.some(function(e){return e.id===id})}
 function delEntry(id){var hit=all().filter(function(e){return e.id===id})[0];if(!hit)return;
  saveUser(userList().filter(function(e){return e.id!==id}));
  var o=ovr();delete o[id];saveOvr(o);var a=map(AK);delete a[id];saveMap(AK,a);
  var g=map(DK);g[id]=Date.now();saveMap(DK,g);
- PEOPLE.forEach(function(p){store.del(CK+id+'.'+p)});logIt('delete',hit.title);dropForm(id);render()}
+ PEOPLE.forEach(function(p){store.del(CK+id+'.'+p)});logIt('delete',hit.title,'archive -> deleted permanently; status: '+hit.status+'; assignee: '+(ASG[hit.assignee]?hit.assignee:'none'));dropForm(id);render()}
 // overlays: archive list and log
 var ov=document.getElementById('ov'),ovh=document.getElementById('ovh'),ovb=document.getElementById('ovb'),opener=null,armed={};
 var BEHIND=['hd','bar','f','list'];
@@ -237,8 +254,8 @@ function fillArchive(){
 function fillLog(){
  note('Newest first, local time; the team shares the newest '+KSCore.SHARED_LOG+' actions, this browser keeps '+LOGMAX+'.');
  var l=KSCore.mergeLog?KSCore.mergeLog(logList(),[]):logList();if(!l.length){note('No actions yet.');return}
- var tb=document.createElement('table');tb.className='lt';var hr=tb.createTHead().insertRow();['time','user','action','item'].forEach(function(x){var th=document.createElement('th');th.scope='col';th.textContent=x;hr.appendChild(th)});
- var bd=tb.createTBody();for(var i=l.length-1;i>=0;i--){var tr=bd.insertRow();[local(l[i].t),userNames.get(l[i].u)||l[i].un||l[i].u||'—',l[i].a,l[i].title].forEach(function(x){tr.insertCell().textContent=x})}
+ var tb=document.createElement('table');tb.className='lt';var hr=tb.createTHead().insertRow();['time','user','action','details','item'].forEach(function(x){var th=document.createElement('th');th.scope='col';th.textContent=x;hr.appendChild(th)});
+ var bd=tb.createTBody();for(var i=l.length-1;i>=0;i--){var tr=bd.insertRow();[local(l[i].t),userNames.get(l[i].u)||l[i].un||l[i].u||'—',l[i].a,l[i].d||'—',l[i].title].forEach(function(x){tr.insertCell().textContent=x})}
  ovb.appendChild(tb)}
 document.getElementById('arcb').addEventListener('click',function(){openOv('Archive',this,fillArchive)});
 document.getElementById('logb').addEventListener('click',function(){openOv('log',this,fillLog,true)});
@@ -251,15 +268,17 @@ var fi=document.getElementById('file');
 document.getElementById('imp').addEventListener('click',function(){fi.click()});
 fi.addEventListener('change',function(){var fl=fi.files[0];if(!fl||fl.size>5e6)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||o.kind!=='knowledge-sync')throw 0;
  var u=userList(),ids={};u.forEach(function(e){ids[e.id]=1});
- var gone=map(DK);Object.keys(o.deleted||{}).forEach(function(k){if(KSCore.safeId(k))gone[k]=Number(o.deleted[k])||Date.now()});saveMap(DK,gone);
+ var got={entries:0,overrides:0,checks:0,archived:0,deleted:0};
+ var gone=map(DK),goneWas=Object.keys(gone).length;Object.keys(o.deleted||{}).forEach(function(k){if(KSCore.safeId(k))gone[k]=Number(o.deleted[k])||Date.now()});saveMap(DK,gone);got.deleted=Object.keys(gone).length-goneWas;
  var at=fileTimes(o.log);
- (o.entries||[]).forEach(function(e){if(valid(e)&&/^u-[a-z0-9]+$/.test(e.id)&&newer('e',e.id,at('e|'+e.title))){if(ids[e.id])u=u.filter(function(x){return x.id!==e.id});u.push({id:e.id,title:String(e.title).slice(0,120),status:e.status,date:e.date,dateOnly:!!e.dateOnly,line:String(e.line).slice(0,240),detail:String(e.detail||'').slice(0,1500),start:e.start,reason:String(e.reason||'').slice(0,240),assignee:ASG[e.assignee]?e.assignee:'none'});ids[e.id]=1}});
- var ov=ovr();if(o.overrides&&typeof o.overrides==='object')Object.keys(o.overrides).forEach(function(k){if(SEED.some(function(s){return s.id===k})){var c=cleanOv(o.overrides[k]);if(c&&newer('o',k,at('e|'+c.title)))ov[k]=c}});saveOvr(ov);
- saveUser(u);Object.keys(o.checks||{}).forEach(function(k){var m=/^([A-Za-z0-9-]+)\.(Markus|Johnny|Hasib)$/.exec(k);if(!m)return;var e=all().filter(function(x){return x.id===m[1]})[0];if(newer('c',k,at('c|'+m[2]+'|'+(e?e.title:''))))store.set(CK+k,'1')});
- var arc=map(AK),known={};all().forEach(function(e){known[e.id]=1});Object.keys(o.archive||{}).forEach(function(k){if(known[k])arc[k]=Number(o.archive[k])||Date.now()});Object.keys(gone).forEach(function(k){delete arc[k]});saveMap(AK,arc);
+ (o.entries||[]).forEach(function(e){if(valid(e)&&/^u-[a-z0-9]+$/.test(e.id)&&newer('e',e.id,at('e|'+e.title))){if(ids[e.id])u=u.filter(function(x){return x.id!==e.id});u.push({id:e.id,title:String(e.title).slice(0,120),status:e.status,date:e.date,dateOnly:!!e.dateOnly,line:String(e.line).slice(0,240),detail:String(e.detail||'').slice(0,1500),start:e.start,reason:String(e.reason||'').slice(0,240),assignee:ASG[e.assignee]?e.assignee:'none'});ids[e.id]=1;got.entries++}});
+ var ov=ovr();if(o.overrides&&typeof o.overrides==='object')Object.keys(o.overrides).forEach(function(k){if(SEED.some(function(s){return s.id===k})){var c=cleanOv(o.overrides[k]);if(c&&newer('o',k,at('e|'+c.title))){ov[k]=c;got.overrides++}}});saveOvr(ov);
+ saveUser(u);Object.keys(o.checks||{}).forEach(function(k){var m=/^([A-Za-z0-9-]+)\.(Markus|Johnny|Hasib)$/.exec(k);if(!m)return;var e=all().filter(function(x){return x.id===m[1]})[0];if(newer('c',k,at('c|'+m[2]+'|'+(e?e.title:'')))){store.set(CK+k,'1');got.checks++}});
+ var arc=map(AK),known={};all().forEach(function(e){known[e.id]=1});Object.keys(o.archive||{}).forEach(function(k){if(known[k]){if(!arc[k])got.archived++;arc[k]=Number(o.archive[k])||Date.now()}});Object.keys(gone).forEach(function(k){delete arc[k]});saveMap(AK,arc);
  // one merge for the file and what is here: a line in both keeps the user fields of either copy
- var l=KSCore.mergeLog(logList(),(Array.isArray(o.log)?o.log:[]).filter(validLog).map(function(x){return withUser({t:x.t,n:String(x.n||''),a:x.a.slice(0,40),title:x.title.slice(0,120),u:x.u,un:x.un})}));saveLog(l);logIt('import',fl.name.slice(0,120));
- var od=cleanOrd(o.order);if(od.length&&newer('ord','',at('ord')))store.set(OD,JSON.stringify(od))
+ var mine=logList(),l=KSCore.mergeLog(mine,(Array.isArray(o.log)?o.log:[]).filter(validLog).map(function(x){return cleanLine(x)}));saveLog(l);
+ var od=cleanOrd(o.order),order=od.length&&newer('ord','',at('ord'));if(order)store.set(OD,JSON.stringify(od));
+ logIt('import',fl.name.slice(0,120),'entries: '+got.entries+'; overrides: '+got.overrides+'; checks: '+got.checks+'; archived: '+got.archived+'; deleted: '+got.deleted+'; log lines: '+(l.length-mine.length)+'; order: '+(order?'taken':'kept'));
  render();msg.textContent='Imported.'}catch(e){msg.textContent='Import failed: not a knowledge-sync export.'}fi.value=''};r.readAsText(fl)});
 document.getElementById('upd').textContent=local(LAST_UPDATE_UTC);
 // names: only the text of labels changes, never a value

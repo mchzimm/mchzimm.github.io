@@ -23,7 +23,16 @@ function cleanEntry(id,d){var r=cleanFields(d);if(!r||r.title===undefined||r.lin
 function empty(){return {main:{e:{},o:{},c:{},ord:{u:0,v:[]}},archived:{arc:{},del:{}},log:{l:[]}}}
 function each(o,ok,fn){if(!isObj(o))return;Object.keys(o).slice(0,MAX_ITEMS).forEach(function(k){if(ok(k))fn(k,o[k])})}
 function cleanOrder(a){var seen=Object.create(null);return (Array.isArray(a)?a:[]).filter(function(i){if(!safeId(i)||seen[i])return false;seen[i]=1;return true}).slice(0,MAX_ITEMS)}
-function cleanLog(a){return (Array.isArray(a)?a:[]).filter(function(x){return isObj(x)&&ts(x.t)&&typeof x.a==='string'&&typeof x.title==='string'}).map(function(x){return Object.assign({t:x.t,n:String(x.n||'').slice(0,12),a:x.a.slice(0,40),title:x.title.slice(0,120)},cleanUser(x))})}
+function cleanLog(a){return (Array.isArray(a)?a:[]).filter(function(x){return isObj(x)&&ts(x.t)&&typeof x.a==='string'&&typeof x.title==='string'}).map(function(x){return cleanLine(x)})}
+// one log line from anywhere (team, storage, import): known fields capped, `d` = what changed, plus a few short
+// unknown string fields so that a newer version's fields survive this version
+var DETAILS_MAX=900,EXTRA_MAX=4,EXTRA_LEN=120,KNOWN=['t','n','a','title','u','un','d','constructor','prototype'];
+function plain(s,n){return Array.from(s.slice(0,2*n).replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,' ').replace(/\p{Cs}/gu,'')).slice(0,n).join('')}
+function extraKeys(x,max){return Object.keys(x).filter(function(k){return /^[a-z][a-z0-9_]{0,15}$/.test(k)&&KNOWN.indexOf(k)<0&&typeof x[k]==='string'}).sort().slice(0,max||EXTRA_MAX)}
+function cleanLine(x){var r={t:x.t,n:String(x.n||'').slice(0,12),a:x.a.slice(0,40),title:x.title.slice(0,120)};Object.assign(r,cleanUser(x));
+ if(typeof x.d==='string'&&x.d)r.d=plain(x.d,DETAILS_MAX);
+ extraKeys(x).forEach(function(k){r[k]=plain(x[k],EXTRA_LEN)});
+ return r}
 // who did a log line: user id and display name as the writing client says (a label, not proof)
 function cleanUser(x){var r={};if(!isObj(x)||!safeId(x.u))return r;r.u=x.u;var n=typeof x.un==='string'?nameText(x.un):'';if(n)r.un=n;return r}
 // `people`: one message per author saying which column that author is; not part of the merged document
@@ -61,8 +70,13 @@ function byU(x,y){return pick(x,y,x.u,y.u)}
 function logKey(x){return [x.t,x.n,x.a,x.title].join('|')}
 // copies of one line: the user fields of whichever copy has them; two different users: by content, so order never matters
 function userRank(x){return x.u?(x.un?'2':'1')+stable([x.u,x.un]):''}
+// details and unknown fields: present beats absent, two values: the greater string, so order never matters
+function mergeExtra(a,b){var y=Object.assign({},a);['d'].concat(extraKeys(b)).forEach(function(k){if(typeof b[k]==='string'&&(typeof y[k]!=='string'||b[k]>y[k]))y[k]=b[k]});
+ // same key cap as the cleaner, or two copies could grow a line that never matches what gets posted
+ extraKeys(y,99).slice(EXTRA_MAX).forEach(function(k){delete y[k]});return y}
 function mergeLog(a,b){var at=Object.create(null),l=[];a.concat(b).forEach(function(x){var k=logKey(x),i=at[k];if(i===undefined){at[k]=l.push(x)-1;return}
- if(userRank(x)>userRank(l[i])){var y=Object.assign({},l[i]);delete y.un;y.u=x.u;if(x.un)y.un=x.un;l[i]=y}});return l.sort(function(x,y){return x.t-y.t||(logKey(x)<logKey(y)?-1:logKey(x)>logKey(y)?1:0)})}
+ if(userRank(x)>userRank(l[i])){var y=Object.assign({},l[i]);delete y.un;y.u=x.u;if(x.un)y.un=x.un;l[i]=y}
+ l[i]=mergeExtra(l[i],x)});return l.sort(function(x,y){return x.t-y.t||(logKey(x)<logKey(y)?-1:logKey(x)>logKey(y)?1:0)})}
 // a deletion tombstone is permanent: it beats any edit, tick, override or archive flag of the same id
 function dropDeleted(doc){Object.keys(doc.archived.del).forEach(function(id){delete doc.main.e[id];delete doc.main.o[id];delete doc.archived.arc[id];PEOPLE.forEach(function(p){delete doc.main.c[id+'.'+p]})});return doc}
 function merge(a,b){
@@ -71,7 +85,14 @@ function merge(a,b){
   archived:{arc:union(a.archived.arc,b.archived.arc,Math.max),del:union(a.archived.del,b.archived.del,Math.max)},
   log:{l:mergeLog(a.log.l,b.log.l)}})}
 // what a posted snapshot of a kind holds
-function snapshot(doc,kind){return kind==='log'?{l:doc.log.l.slice(-SHARED_LOG)}:doc[kind]}
+function snapshot(doc,kind){return kind==='log'?{l:fitLog(doc.log.l.slice(-SHARED_LOG))}:doc[kind]}
+// keep a shared log under its byte cap: the oldest lines lose details and unknown fields first
+function bytes(v){return new TextEncoder().encode(JSON.stringify(v)).length}
+function fitLog(l){if(bytes({l:l})<=MAX_BYTES.log)return l;
+ var base=l.map(function(x){var y={t:x.t,n:x.n,a:x.a,title:x.title};if(x.u)y.u=x.u;if(x.un)y.un=x.un;return y});
+ var total=bytes({l:base}),out=base.slice();
+ for(var i=l.length-1;i>=0;i--){total+=bytes(l[i])-bytes(base[i]);if(total>MAX_BYTES.log)break;out[i]=l[i]}
+ return out}
 function differs(a,b,kind){return stable(snapshot(a,kind))!==stable(snapshot(b,kind))}
 function escapedLen(s){return new TextEncoder().encode(JSON.stringify(s)).length-2}
 async function sha8(bytes){var d=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));return Array.from(d.slice(0,4),function(b){return b.toString(16).padStart(2,'0')}).join('')}
@@ -100,5 +121,5 @@ async function decode(set){
  if(!set.complete)return null;
  try{var s='';for(var i=1;i<=set.n;i++)s+=set.parts.get(i);var gz=unb64(s);if(await sha8(gz)!==set.sha)return null;
   var plain=await pipe(gz,new DecompressionStream('gzip'),MAX_BYTES[set.kind]);return clean(set.kind,JSON.parse(new TextDecoder().decode(plain)))}catch(e){return null}}
-g.KSCore={KINDS:KINDS,PEOPLE:PEOPLE,nameText:nameText,cleanUser:cleanUser,claims:claims,mergeLog:mergeLog,CHUNK_MAX:CHUNK_MAX,SHARED_LOG:SHARED_LOG,safeId:safeId,empty:empty,clean:clean,merge:merge,snapshot:snapshot,differs:differs,stable:stable,escapedLen:escapedLen,encode:encode,parseChunk:parseChunk,assemble:assemble,decode:decode};
+g.KSCore={KINDS:KINDS,PEOPLE:PEOPLE,nameText:nameText,cleanUser:cleanUser,cleanLine:cleanLine,DETAILS_MAX:DETAILS_MAX,claims:claims,mergeLog:mergeLog,CHUNK_MAX:CHUNK_MAX,SHARED_LOG:SHARED_LOG,safeId:safeId,empty:empty,clean:clean,merge:merge,snapshot:snapshot,differs:differs,stable:stable,escapedLen:escapedLen,encode:encode,parseChunk:parseChunk,assemble:assemble,decode:decode};
 })(globalThis);
