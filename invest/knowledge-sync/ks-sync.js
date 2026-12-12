@@ -58,6 +58,8 @@ export async function signP0(seed,fp,nonce){
 
 // ---- transport
 let session=null,channel=null,preferred=null;
+const GW_ID=/^[A-Za-z0-9-]{1,32}$/; // gateway ids come from the server: checked before use in a path or message
+const isBound=e=>e.status===403&&e.body.error==='gateway_bound_elsewhere';
 async function getJson(url){try{const r=await fetch(url+'?_='+Date.now(),{cache:'no-store',credentials:'omit'});return r.ok?await r.json():null}catch(e){return null}}
 function httpBase(cfg){
  try{const u=new URL(cfg.gateway_wss_url);if(u.protocol!=='wss:'||!u.hostname.endsWith('.trycloudflare.com'))return null;return 'https://'+u.host}catch(e){return null}}
@@ -66,8 +68,11 @@ async function candidates(){
  for(const f of files){const c=await getJson(WEB+f),b=c&&httpBase(c);if(b&&!out.includes(b))out.push(b)}
  return out}
 async function fileOfGateway(id){
+ if(typeof id!=='string'||!GW_ID.test(id))return null;
  const l=await getJson(WEB+'gateway-tunnels.json'),g=l&&Array.isArray(l.gateways)&&l.gateways.find(x=>x&&x.id===id);
- return g&&/^gateway-tunnel[A-Za-z0-9-]*\.json$/.test(g.tunnel_path)?g.tunnel_path:null}
+ if(g)return /^gateway-tunnel[A-Za-z0-9-]*\.json$/.test(g.tunnel_path)?g.tunnel_path:null;
+ // not listed: the tunnel file is named after the gateway; it must exist and hold a usable address
+ const f='gateway-tunnel-'+id+'.json',c=await getJson(WEB+f);return c&&httpBase(c)?f:null}
 class Http extends Error{constructor(status,body){super('http '+status);this.status=status;this.body=body||{}}}
 async function call(base,method,path,{token,fp,body}={}){
  const h={};if(token)h['x-harmonia-session']=token;if(fp)h['x-harmonia-identity-fp']=fp;if(body)h['content-type']='application/json';
@@ -87,10 +92,11 @@ async function connect(){
  const rec=activeRecord();if(!rec){session=null;throw noLogin()}
  if(session&&session.userid===rec.userid)return session;
  session=null;channel=null;
- const bases=await candidates();if(!bases.length)throw new Local('gateway unreachable, will retry');
- const id=await loadIdentity(rec);let last;
- try{for(const b of bases){try{session=await prove(b,id);session.userid=rec.userid;return session}catch(e){last=e;if(e.local)throw e}}
-  throw last}finally{id.seed.fill(0)}}
+ const bases=await candidates();if(!bases.length){preferred=null;throw new Local('gateway unreachable, will retry')}
+ const id=await loadIdentity(rec);let last,bound;
+ try{for(const b of bases){try{session=await prove(b,id);session.userid=rec.userid;return session}catch(e){last=e;if(e.local)throw e;if(!bound&&isBound(e))bound=e}}
+  // "your account is on gateway X" outweighs another gateway being unreachable
+  throw bound||last}finally{id.seed.fill(0)}}
 async function api(method,path,opts){return call(session.base,method,path,{...opts,token:session.token,fp:session.fpHex})}
 
 // ---- channel
@@ -174,16 +180,19 @@ async function once(){
  else if(changed.length){status('connected; this browser has changes the team does not',{publish:true})}
  else{App.clearPending(mark);forced=false;synced()}
 }
+let boundTo=null; // gateway the account is bound to, as last reported
 function describe(e){
+ const gw=boundTo&&(e.status===0||e.status>=500||isBound(e))?'your gateway '+boundTo+' could not be reached':'';
  if(e.local)return status('local only: '+e.local,{login:e.login});
  if(e.status===401)return status('local only: this gateway requires a token');
  if(e.status===413||e.message==='too large')return status('not saved to the team: the list is too large');
+ if(gw)return status((App.pending()?'not saved to the team yet: ':'local only: ')+gw+', will retry');
  if(e.status===403)return status('local only: channel knowledge-sync not found or not permitted');
  status(App.pending()?'not saved to the team yet, will retry':'local only: gateway unreachable, will retry')}
 async function recover(e){
  if(!(e instanceof Http))return false;
  const why=e.body.error;
- if(e.status===403&&why==='gateway_bound_elsewhere'){const f=await fileOfGateway(e.body.gateway_id);if(!f||f===preferred)return false;preferred=f;session=null;channel=null;return true}
+ if(isBound(e)){const g=e.body.gateway_id;boundTo=typeof g==='string'&&GW_ID.test(g)?g:null;const f=await fileOfGateway(g);if(!f||f===preferred)return false;preferred=f;session=null;channel=null;return true}
  if(e.status===403&&why==='p0_unverified'){session=null;return true}
  // gateway gone or refusing: forget it, so the next try fetches the tunnel files again
  if(e.status===0||e.status>=500||why==='gateway_private'){session=null;preferred=null}
@@ -191,7 +200,7 @@ async function recover(e){
 export function sync(){
  if(running){again=true;return running}
  return running=(async()=>{
-  try{await once();retried=false}
+  try{await once();retried=false;boundTo=null}
   catch(e){if(!retried&&await recover(e)){retried=true;again=true}else{retried=false;describe(e)}}
  })().finally(()=>{running=null;if(again){again=false;return sync()}})}
 App.onChange(()=>{clearTimeout(timer);timer=setTimeout(sync,DEBOUNCE)});
