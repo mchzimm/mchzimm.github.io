@@ -218,7 +218,7 @@ async function readRemote(claimsOnly=false){
 const LOCK=/^KSL1\|([0-9a-f]{32})\|(?:0|(\d{1,15})\|([0-9a-f-]{36}))$/, MSG_ID=/^[0-9a-f-]{36}$/;
 // debounce: nothing is sent until this long after the last change; timer: wake-up after a change (default: the debounce)
 // queued: retry while waiting in line (also in a hidden tab, which does not poll); rescan: a full read in place of an idle poll
-const TIMING={stale:60000,retry:15000,queued:5000,refresh:20000,debounce:5000,poll:5000,rescan:60000,...globalThis.KS_TEST_TIMING};
+const TIMING={stale:60000,retry:15000,queued:5000,refresh:20000,debounce:5000,poll:5000,rescan:600000,...globalThis.KS_TEST_TIMING};
 export function setTiming(t){Object.assign(TIMING,t)} // headless tests only
 const mine=new Set(); // this page's lock tokens
 let held=null, holding=null; // this tab's queue entry; holding is set while publishing, so that long reads renew it
