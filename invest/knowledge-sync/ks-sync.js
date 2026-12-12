@@ -187,14 +187,14 @@ async function unchanged(){
   if(top&&!later_(m,top))keep(m)} // older than what the next read asks for: taken from here
  return !changed}
 const decoded=new Map(),chased=new Set();
-async function readRemote(){
+async function readRemote(claimsOnly=false){
  const inc=fullScan&&top;let sets=C.assemble(await readMessages());
  // an incremental scan that leaves a set incomplete reads to the bottom, once per set
  const odd=inc?sets.filter(s=>!s.complete&&!chased.has(s.key)):[];
  if(odd.length){fullScan=false;sets=C.assemble(await readMessages());odd.forEach(s=>chased.add(s.key))}
  let doc=C.empty();const good=[],ppl=[];
  for(const s of sets){
-  if(!s.complete)continue;
+  if(!s.complete||(claimsOnly&&s.kind!=='people'))continue;
   let d=decoded.get(s.key);if(d===undefined){d=await C.decode(s);decoded.set(s.key,d)}
   if(!d)continue;good.push(s);
   if(s.kind==='people'){ppl.push({author:s.author,ver:s.ver,at:s.at,id:s.ids[0],d});continue}
@@ -303,13 +303,13 @@ async function postSet(kind,snap,lock){
  let p=opIds.get(k);if(!p){const ver=Date.now(),chunks=await C.encode(kind,ver,snap);p={ver,chunks,ops:chunks.map(()=>crypto.randomUUID())};opIds.set(k,p)}
  for(let i=0;i<p.chunks.length;i++){
   if(p.chunks.length>3)status('saving to the team… '+(i+1)+'/'+p.chunks.length);
-  await beat(lock);
+  if(lock)await beat(lock);
   const r=await api('POST',messages(),{body:{author_id:session.pid,content:p.chunks[i],op_id:p.ops[i]}});
-  if(r&&Number(r.created_at)-lock.at>TIMING.stale)throw new Busy()} // the lock lapsed under us (sleeping tab)
+  if(lock&&r&&Number(r.created_at)-lock.at>TIMING.stale)throw new Busy()} // the lock lapsed under us (sleeping tab)
  return {kind,ver:p.ver,k}}
 // one re-list after all posts: every new set must be there and complete before anything older is deleted
-async function verify(posted){
- const after=await readRemote();
+async function verify(posted,claimsOnly=false){
+ const after=await readRemote(claimsOnly);
  for(const x of posted){
   const ok=after.good.some(s=>s.author===session.pid&&s.kind===x.kind&&s.ver===x.ver&&s.parts.size===s.n);
   opIds.delete(x.k);
@@ -335,11 +335,10 @@ function replaceable(remote,kind,newVer,now){
  return ids}
 
 // ---- people: which column is whose. Claim names stay in memory; stored here: the choice, and this login's last sent name
-const CLAIM='ks.claim.v1', SKIP='ks.claimskip.v1', SENT='ks.name.v1';
+const CLAIM='ks.claim.v1', SENT='ks.name.v1';
 const lsSet=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const pair=k=>{try{const a=JSON.parse(ls(k));return Array.isArray(a)&&a[0]===session.userid?a[1]:null}catch(e){return null}};
-function claimOnly(){try{const a=JSON.parse(ls(CLAIM));return a[0]===session.userid&&a[2]||''}catch(e){return ''}}
-const toSend=(mark,changed)=>forced||(mark&&mark!==claimOnly())?changed:[];
+const toSend=(mark,changed)=>forced||mark?changed:[];
 // log lines carry a user id (the key fingerprint); a claim is keyed by the participant id derived from it
 const pids=new Map();
 async function nameUsers(columns){
@@ -349,31 +348,47 @@ async function nameUsers(columns){
   let pid=pids.get(u);if(!pid){pid=await participantId(u);pids.set(u,pid)}
   const c=Object.values(columns).find(x=>x.author===pid);if(c&&c.name)names.set(u,c.name)}
  App.setUserNames(names)}
-// shows the labels and the choice; returns the own entry that has to be posted, or null
+const ownOf=columns=>Object.values(columns).find(x=>x.author===session.pid);
+// shows the labels; returns the own entry that has to be posted again (renamed), or null
 function people(columns){
  const labels={};for(const c of C.PEOPLE)if(columns[c]&&columns[c].name)labels[c]=columns[c].name;
  App.setLabels(labels);
  const own=Object.values(columns).find(x=>x.author===session.pid),name=C.nameText(session.name);
- let choice=pair(CLAIM),post=null;
+ let post=null;
  if(own){
-  if(choice){lsSet(CLAIM,null);choice=null}
   const sent=pair(SENT);
   if(name===own.name||sent===null)lsSet(SENT,JSON.stringify([session.userid,session.nameMark]));
   else if(sent!==session.nameMark)post={c:own.column,n:name,s:own.since,i:own.sid}; // renamed in this browser
- }else if(choice){
-  if(!C.PEOPLE.includes(choice)||columns[choice]){lsSet(CLAIM,null);choice=null}else post={c:choice,n:name,s:0,i:''}}
- const free=C.PEOPLE.filter(c=>!columns[c]);
- App.askColumn(!own&&!choice&&ls(SKIP)!==session.userid&&free.length?free:null);
+ }
  return post}
 // the picked "Sync as:" identity is the one acting, never the webclient's active one
 App.onActor(()=>{const r=chosenRecord(candidates());return r?{u:r.userid,un:r.display_name}:null});
 App.onClaim(column=>{
- if(!session)return;
+ if(!session||!C.PEOPLE.includes(column))return;
  App.askColumn(null);
- if(!column){lsSet(SKIP,session.userid);return}
- const had=App.pending();App.touched();
- // third field: the pending mark that stands for the claim alone, so a claim never publishes other local state
- lsSet(CLAIM,JSON.stringify([session.userid,column,had?'':App.pending()]))});
+ lsSet(CLAIM,JSON.stringify([session.userid,column]));sync()});
+// ---- the claim gate: until the gateway lists this login's own column claim, only claims are read and only the claim is sent
+let claimed=null,taken=false; // the participant id whose own claim was last seen on the gateway; the team's list applied since
+const shut=text=>{claimed=null;App.gate(text)};
+async function gate(){
+ App.gate('The list shows once the gateway confirms your column claim.');
+ let remote=await readRemote(true),own=ownOf(remote.columns);
+ const choice=pair(CLAIM);
+ if(!own&&choice){
+  lsSet(CLAIM,null);
+  if(C.PEOPLE.includes(choice)&&!remote.columns[choice]){
+   status('sending your column claim…');App.gate('Your column claim was sent; waiting for the gateway to confirm it.');
+   const x=await postSet('people',{c:choice,n:C.nameText(session.name),s:0,i:''},null);
+   remote=await verify([x],true);own=ownOf(remote.columns);
+   // another claim of that column came first: this one is taken back
+   if(!own)for(const s of remote.sets)if(s.author===session.pid&&s.kind==='people'&&s.ver===x.ver)for(const id of s.ids)await drop(id)}}
+ people(remote.columns);
+ if(own){claimed=session.pid;taken=false;App.askColumn(null);App.gate(null);return true}
+ const free=C.PEOPLE.filter(c=>!remote.columns[c]);
+ App.askColumn(free.length?free:null);
+ App.gate(free.length?'Choose your column to see the list.':'Every column is claimed by someone else, so this login cannot see the list. Ask the team to free a column.');
+ status(free.length?'choose your column':'every column is taken');
+ return false}
 
 // ---- loop
 const bar=document.getElementById('sync'),txt=document.getElementById('synct'),link=document.getElementById('syncl'),pub=document.getElementById('pub'),who=document.getElementById('who');
@@ -398,13 +413,18 @@ function take(remote){
 // (also not quiet: an own lock message still listed, a rename not sent yet)
 const ownLock=()=>{for(const m of seen.values())if(!m.deleted&&m.author_id===session.pid&&LOCK.test(m.content))return true;return false};
 const renamed=()=>{const sent=pair(SENT);return sent!==null&&sent!==session.nameMark};
-const quiet=()=>fullScan&&!App.pending()&&!held&&!forced&&!leftover.size&&!pair(CLAIM)&&!renamed()&&!ownLock();
+const quiet=()=>taken&&fullScan&&!App.pending()&&!held&&!forced&&!leftover.size&&!renamed()&&!ownLock();
 async function once(){
- await connect();await findChannel();
+ await connect();
+ if(claimed&&claimed!==session.pid)shut('The list shows once the gateway confirms your column claim.'); // another identity
+ await findChannel();
+ if(claimed!==session.pid&&!await gate())return;
  if(quiet()&&await unchanged()){if(txt.textContent.startsWith('synced'))synced();return}
  let remote=await readRemote();
  await sweepLocks();
+ if(!ownOf(remote.columns)){shut('The list shows once the gateway confirms your column claim.');await gate();return} // claim gone: ask again
  let {mark,merged,changed}=take(remote),data=toSend(mark,changed),person=people(remote.columns);
+ taken=true;
  await nameUsers(remote.columns);
  const idle=()=>{
   App.clearPending(mark); // nothing marked is left to send
@@ -440,7 +460,12 @@ async function once(){
 }
 function describe(e){
  App.askColumn(null);
- if(e instanceof Choose)return status('choose who to sync as');
+ if(e instanceof Choose){shut('Choose who to sync as (above) to see the list.');return status('choose who to sync as')}
+ const out=e instanceof Local&&e.login;
+ if(out)shut('Log into the harmonia webclient to see the list.');
+ explain(e);
+ if(!out&&!claimed)App.gate('The list shows once the gateway confirms your column claim. Now: '+txt.textContent)}
+function explain(e){
  const lead=App.pending()?'not saved to the team yet: ':'local only: ';
  if(e.local)return status('local only: '+e.local,{login:e.login});
  if(e.status===401)return status('local only: gateway '+GW_NAME+' requires a token');
@@ -457,7 +482,7 @@ function recover(e){
  return false}
 // polling: one chain of timeouts, restarted when a read is done; only while the tab is visible
 let poll=0;
-function schedule(){clearTimeout(poll);poll=0;if(document.visibilityState==='visible'&&TIMING.poll)poll=setTimeout(sync,TIMING.poll)}
+function schedule(){clearTimeout(poll);poll=0;if(claimed&&session&&claimed===session.pid&&document.visibilityState==='visible'&&TIMING.poll)poll=setTimeout(sync,TIMING.poll)}
 export function sync(){
  if(running){again=true;return running}
  clearTimeout(poll);

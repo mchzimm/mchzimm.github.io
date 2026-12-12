@@ -11,6 +11,8 @@ function stopped(s){return s==='postponed'||s==='canceled'}
 var ASG={hasib:'Hasib',johnny:'Johnny',markus:'Markus'};
 // label layer only: data, exports and log lines keep the column keys
 var labels={},claimFn=null,asked='';
+// nothing of the list is shown until sync says this login's column claim is on the gateway
+var gated=true;
 // who acts now (set by ks-sync.js) and the column-claim names by user id, both in memory
 var actorFn=null,userNames=new Map();
 function lab(p){return labels[p]||p}
@@ -83,6 +85,7 @@ function ordered(){
  return r}
 function ck(id,p){return store.get(CK+id+'.'+p)==='1'}
 function render(){
+ if(gated){document.getElementById('list').textContent='';return}
  var arc=map(AK);cur=ordered().filter(function(e){return !arc[e.id]});document.getElementById('ordr').hidden=!ordList().length;var list=document.getElementById('list');list.textContent='';
  var cnt={};PEOPLE.forEach(function(p){cnt[p]=0});
  var fv=document.getElementById('flt').value;
@@ -234,7 +237,7 @@ function delEntry(id){var hit=all().filter(function(e){return e.id===id})[0];if(
 // overlays: archive list and log
 var ov=document.getElementById('ov'),ovh=document.getElementById('ovh'),ovb=document.getElementById('ovb'),opener=null,armed={};
 var BEHIND=['hd','bar','f','list'];
-function openOv(title,from,fill,full){hide();opener=from;ov.classList.toggle('full',!!full);ovh.textContent=title;ovb.textContent='';fill();ov.hidden=false;ovb.scrollTop=0;BEHIND.forEach(function(i){document.getElementById(i).inert=true});document.body.style.overflow='hidden';document.getElementById('ovx').focus({preventScroll:true})}
+function openOv(title,from,fill,full){if(gated)return;hide();opener=from;ov.classList.toggle('full',!!full);ovh.textContent=title;ovb.textContent='';fill();ov.hidden=false;ovb.scrollTop=0;BEHIND.forEach(function(i){document.getElementById(i).inert=true});document.body.style.overflow='hidden';document.getElementById('ovx').focus({preventScroll:true})}
 function closeOv(){ov.hidden=true;armed={};BEHIND.forEach(function(i){document.getElementById(i).inert=false});document.body.style.overflow='';if(opener)opener.focus({preventScroll:true})}
 document.getElementById('ovx').addEventListener('click',closeOv);
 ov.addEventListener('click',function(e){if(e.target===ov)closeOv()});
@@ -292,7 +295,14 @@ function askColumn(free){
  var box=document.getElementById('claim'),sig=JSON.stringify(free);if(sig===asked)return;asked=sig;
  box.hidden=!free;box.textContent='';if(!free)return;
  box.appendChild(el('span','','Which column is yours?'));
- free.concat(['']).forEach(function(c){var b=el('button','',c||'Skip');b.type='button';b.setAttribute('data-c',c);b.addEventListener('click',function(){if(claimFn)claimFn(c||null)});box.appendChild(b)})}
+ free.forEach(function(c){var b=el('button','',c);b.type='button';b.setAttribute('data-c',c);b.addEventListener('click',function(){if(claimFn)claimFn(c)});box.appendChild(b)})}
+// text: why the list is hidden (shown as is); null: show the list
+function gate(text){
+ var g=document.getElementById('gate'),on=text!=null;
+ if(on)g.textContent=text;g.hidden=!on;
+ if(on===gated)return;gated=on;document.body.classList.toggle('gated',on);
+ if(on){if(!ov.hidden)closeOv();closeF()}
+ refresh()}
 // bridge for ks-sync.js: the whole local state as one shared-state document, and back
 function getDoc(){
  var t=times(),d=KSCore.empty(),o=ovr();
@@ -330,6 +340,6 @@ function refresh(){
  window.scrollTo(0,y);
  if(!ov.hidden){armed={};if(ovh.textContent==='Archive')fillArchive();else{ovb.textContent='';fillLog()}}}
 function setUserNames(m){if(KSCore.stable(Array.from(m))===KSCore.stable(Array.from(userNames)))return;userNames=m;if(!ov.hidden&&ovh.textContent==='log'){var y=ovb.scrollTop;ovb.textContent='';fillLog();ovb.scrollTop=y}}
-window.KSApp={setUserNames:setUserNames,logUsers:function(){return Array.from(new Set(logList().map(function(x){return x.u}).filter(Boolean)))},onActor:function(fn){actorFn=fn},setLabels:setLabels,askColumn:askColumn,onClaim:function(fn){claimFn=fn},touched:touched,getDoc:getDoc,applyDoc:applyDoc,onChange:function(fn){listener=fn},pending:function(){return store.get(PK)},clearPending:function(m){if(store.get(PK)===m)store.del(PK)}};
+window.KSApp={setUserNames:setUserNames,logUsers:function(){return Array.from(new Set(logList().map(function(x){return x.u}).filter(Boolean)))},onActor:function(fn){actorFn=fn},setLabels:setLabels,askColumn:askColumn,gate:gate,onClaim:function(fn){claimFn=fn},touched:touched,getDoc:getDoc,applyDoc:applyDoc,onChange:function(fn){listener=fn},pending:function(){return store.get(PK)},clearPending:function(m){if(store.get(PK)===m)store.del(PK)}};
 render();
 })();
