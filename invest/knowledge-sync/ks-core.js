@@ -121,5 +121,5 @@ async function decode(set){
  if(!set.complete)return null;
  try{var s='';for(var i=1;i<=set.n;i++)s+=set.parts.get(i);var gz=unb64(s);if(await sha8(gz)!==set.sha)return null;
   var plain=await pipe(gz,new DecompressionStream('gzip'),MAX_BYTES[set.kind]);return clean(set.kind,JSON.parse(new TextDecoder().decode(plain)))}catch(e){return null}}
-g.KSCore={KINDS:KINDS,PEOPLE:PEOPLE,nameText:nameText,cleanUser:cleanUser,cleanLine:cleanLine,DETAILS_MAX:DETAILS_MAX,claims:claims,mergeLog:mergeLog,CHUNK_MAX:CHUNK_MAX,SHARED_LOG:SHARED_LOG,safeId:safeId,empty:empty,clean:clean,merge:merge,snapshot:snapshot,differs:differs,stable:stable,escapedLen:escapedLen,encode:encode,parseChunk:parseChunk,assemble:assemble,decode:decode};
+g.KSCore={KINDS:KINDS,PEOPLE:PEOPLE,nameText:nameText,cleanUser:cleanUser,cleanLine:cleanLine,fitLog:fitLog,DETAILS_MAX:DETAILS_MAX,claims:claims,mergeLog:mergeLog,CHUNK_MAX:CHUNK_MAX,SHARED_LOG:SHARED_LOG,safeId:safeId,empty:empty,clean:clean,merge:merge,snapshot:snapshot,differs:differs,stable:stable,escapedLen:escapedLen,encode:encode,parseChunk:parseChunk,assemble:assemble,decode:decode};
 })(globalThis);

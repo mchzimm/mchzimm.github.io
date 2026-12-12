@@ -35,7 +35,8 @@ function cleanUser(x){return KSCore.cleanUser?KSCore.cleanUser(x):{}}
 // stored and imported lines go through the core's line cleaner (an older cached core has none)
 function cleanLine(x){if(KSCore.cleanLine)return KSCore.cleanLine(x);var y=Object.assign({},x);delete y.u;delete y.un;return Object.assign(y,cleanUser(x))}
 function logList(){try{var a=JSON.parse(store.get(LK)||'[]');return Array.isArray(a)?a.filter(validLog).map(cleanLine):[]}catch(e){return []}}
-function saveLog(a){store.set(LK,JSON.stringify(a.slice(-LOGMAX)))}
+// kept under the shared byte cap too: a log past the storage quota would silently stop saving
+function saveLog(a){a=a.slice(-LOGMAX);store.set(LK,JSON.stringify(KSCore.fitLog?KSCore.fitLog(a):a))}
 function logIt(a,title,details){var l=logList();l.push(Object.assign({t:Date.now(),n:Math.random().toString(36).slice(2,8),a:a,title:title},details?{d:details}:{},cleanUser(actorFn&&actorFn())));saveLog(l);touched()}
 // log details: real old and new values only
 var CLIP=50;
