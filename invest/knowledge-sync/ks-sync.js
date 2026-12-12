@@ -192,20 +192,23 @@ async function readRemote(claimsOnly=false){
  // an incremental scan that leaves a set incomplete reads to the bottom, once per set
  const odd=inc?sets.filter(s=>!s.complete&&!chased.has(s.key)):[];
  if(odd.length){fullScan=false;sets=C.assemble(await readMessages());odd.forEach(s=>chased.add(s.key))}
- let doc=C.empty();const good=[],ppl=[];
+ // doc: everything (old whole-list messages too); items: the per-item, order and log-line messages only
+ let doc=C.empty(),items=C.empty();const good=[],ppl=[],logs=[];
  for(const s of sets){
   if(!s.complete||(claimsOnly&&s.kind!=='people'))continue;
   let d=decoded.get(s.key);if(d===undefined){d=await C.decode(s);decoded.set(s.key,d)}
   if(!d)continue;good.push(s);
   if(s.kind==='people'){ppl.push({author:s.author,ver:s.ver,at:s.at,id:s.ids[0],d});continue}
-  const one=C.empty();one[s.kind]=d;doc=C.merge(doc,one)}
+  const one=C.part(s.kind,d);if(one.log.l.length){logs.push(one.log.l);one.log={l:[]}} // the log is merged once, below
+  doc=C.merge(doc,one);if(C.WIRE.includes(s.kind))items=C.merge(items,one)}
+ doc.log.l=C.mergeLog([].concat(...logs),[]);
  // a carried ticket is proven by its origin row: same author, same time, itself a claim of that column (soft-deleted rows count)
  const origins=new Set();
  for(const x of ppl){
   const m=seen.get(x.d.i);if(!m||m.author_id!==x.author||m.created_at!==x.d.s)continue;
   const s=C.assemble([{...m,deleted:false}])[0],d=s&&s.kind==='people'&&await C.decode(s);
   if(d&&d.c===x.d.c)origins.add(x)}
- return {doc,sets,good,columns:C.claims(ppl,x=>origins.has(x))}}
+ return {doc,items,sets,good,columns:C.claims(ppl,x=>origins.has(x))}}
 
 // ---- write lock: one publisher at a time, the others queue
 // Lock messages: KSL1|<token>|0, renewed as KSL1|<token>|<first created_at>|<first id> (keeps its place in the queue).
@@ -297,16 +300,16 @@ async function sweepLocks(){
   if(x&&x[1]!==(held&&held.token)&&(mine.has(x[1])||newest-m.created_at>TIMING.stale))await drop(m.id)}}
 
 // ---- write
-const opIds=new Map();
+const opIds=new Map();let lastVer=0;
 async function postSet(kind,snap,lock){
  const body=JSON.stringify(snap),h=hex(await sha256(enc.encode(body))).slice(0,16),k=kind+' '+session.pid+' '+h;
- let p=opIds.get(k);if(!p){const ver=Date.now(),chunks=await C.encode(kind,ver,snap);p={ver,chunks,ops:chunks.map(()=>crypto.randomUUID())};opIds.set(k,p)}
+ let p=opIds.get(k);if(!p){const ver=lastVer=Math.max(Date.now(),lastVer+1),chunks=await C.encode(kind,ver,snap);p={ver,chunks,ops:chunks.map(()=>crypto.randomUUID())};opIds.set(k,p)}
  for(let i=0;i<p.chunks.length;i++){
   if(p.chunks.length>3)status('saving to the team… '+(i+1)+'/'+p.chunks.length);
   if(lock)await beat(lock);
   const r=await api('POST',messages(),{body:{author_id:session.pid,content:p.chunks[i],op_id:p.ops[i]}});
   if(lock&&r&&Number(r.created_at)-lock.at>TIMING.stale)throw new Busy()} // the lock lapsed under us (sleeping tab)
- return {kind,ver:p.ver,k}}
+ return {kind,ver:p.ver,k,id:kind==='item'?snap.i:''}}
 // one re-list after all posts: every new set must be there and complete before anything older is deleted
 async function verify(posted,claimsOnly=false){
  const after=await readRemote(claimsOnly);
@@ -325,13 +328,20 @@ async function tidy(ids){
   if(again)break;
   const m=seen.get(id);
   if((m&&m.deleted)||await drop(id))leftover.delete(id)}}
-// only messages of the current user, only of this kind, only ones read (and merged) before posting
-function replaceable(remote,kind,newVer,now){
- const good=new Set(remote.good.map(s=>s.key)),ids=[];
+// only messages of the current user, only ones read (and merged) before posting, only ones a verified newer set replaces:
+// an item's older messages, the older order and claim, and (after a save, which wrote every item) the own old whole-list
+// copies. Log lines are never deleted; nor is anything of another author.
+function replaceable(remote,posted,now,saved){
+ const good=new Set(remote.good.map(s=>s.key)),ids=[],items=new Map(),kinds=new Map();
+ for(const x of posted)if(x.kind==='item')items.set(x.id,x.ver);else kinds.set(x.kind,x.ver);
  for(const s of remote.sets){
   if(s.author!==session.pid)continue;
-  if(s.kind!==kind||s.ver===newVer)continue;
-  if(good.has(s.key)||(!s.complete&&now-s.at>PARTIAL_AGE))ids.push(...s.ids)}
+  const ok=good.has(s.key),stale=!s.complete&&now-s.at>PARTIAL_AGE;
+  // log lines are never replaced; only a set of them that a failed save left incomplete goes
+  if(s.kind==='lines'||s.kind==='log'){if(stale&&saved)ids.push(...s.ids);continue}
+  if(s.kind==='item'){const d=ok&&decoded.get(s.key),v=d&&items.get(d.i);if((v&&s.ver<v)||(stale&&items.size))ids.push(...s.ids);continue}
+  if(s.kind==='main'||s.kind==='archived'){if(saved&&(ok||stale))ids.push(...s.ids);continue}
+  const v=kinds.get(s.kind);if(v&&s.ver!==v&&(ok||stale))ids.push(...s.ids)}
  return ids}
 
 // ---- people: which column is whose. Claim names stay in memory; stored here: the choice, and this login's last sent name
@@ -445,10 +455,14 @@ async function once(){
   if(await hold()){held_back=true;return} // changed again while queued
   await confirm(h); // head right before data goes out
   const posted=[];
-  for(const kind of person?[...data,'people']:data)posted.push(await postSet(kind,kind==='people'?person:C.snapshot(merged,kind),h));
+  if(data.length){const p=C.plan(merged,remote.items,remote.doc);
+   for(const x of p.items)posted.push(await postSet('item',x,h));
+   if(p.order)posted.push(await postSet('order',p.order,h));
+   if(p.lines)posted.push(await postSet('lines',p.lines,h))}
+  if(person)posted.push(await postSet('people',person,h));
   const after=await verify(posted);
   await confirm(h); // lost: delete nothing
-  for(const x of posted)cleanup.push(...replaceable(remote,x.kind,x.ver,h.at)); // verified newer copies exist
+  cleanup.push(...replaceable(remote,posted,h.at,data.length>0)); // verified newer copies exist
   if(person){lsSet(SENT,JSON.stringify([session.userid,session.nameMark]));people(after.columns);await nameUsers(after.columns)}
  };
  let cleanup=[];

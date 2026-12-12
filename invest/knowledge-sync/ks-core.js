@@ -4,7 +4,9 @@
 var KINDS=['main','archived','log'],PEOPLE=['Markus','Johnny','Hasib'],STATUS=['done','working','planned','postponed','canceled'],ASG=['hasib','johnny','markus','none'];
 // the log is shared whole (as many lines as a browser keeps); its caps sit above the largest valid log, so posting it never fails on size
 var CHUNK_MAX=5900,MAX_ITEMS=3000,SHARED_LOG=2100,SKEW=864e5;
-var MAX_PARTS={main:20,archived:20,log:600,people:1},MAX_BYTES={main:1048576,archived:1048576,log:3145728,people:2048};
+var MAX_PARTS={main:20,archived:20,log:600,people:1,item:12,order:20,lines:600},MAX_BYTES={main:1048576,archived:1048576,log:3145728,people:2048,item:65536,order:262144,lines:3145728};
+// wire kinds since KB-152: one message per item, the order, the new log lines of one save (main/archived/log: read only)
+var WIRE=['item','order','lines'];
 var own=Object.prototype.hasOwnProperty;
 function safeId(k){return typeof k==='string'&&/^[A-Za-z0-9-]{1,64}$/.test(k)&&k!=='constructor'&&k!=='prototype'}
 function safeCell(k){if(typeof k!=='string')return false;var p=k.split('.');return p.length===2&&safeId(p[0])&&PEOPLE.indexOf(p[1])>=0}
@@ -52,6 +54,9 @@ function claims(list,proven){
 function clean(kind,s){
  if(!isObj(s))return null;
  if(kind==='people')return cleanClaim(s);
+ if(kind==='item')return cleanItem(s);
+ if(kind==='order')return ts(s.u)?{u:s.u,v:cleanOrder(s.v)}:null;
+ if(kind==='lines')return {l:cleanLog(s.l).slice(-SHARED_LOG)};
  var r=empty()[kind];
  if(kind==='main'){
   each(s.e,safeId,function(k,v){var d=isObj(v)&&ts(v.u)&&cleanEntry(k,v.d);if(d)r.e[k]={u:v.u,d:d}});
@@ -61,6 +66,37 @@ function clean(kind,s){
  }else if(kind==='archived'){
   each(s.arc,safeId,function(k,v){if(ts(v))r.arc[k]=v});each(s.del,safeId,function(k,v){if(ts(v))r.del[k]=v});
  }else r.l=cleanLog(s.l).slice(-SHARED_LOG);
+ return r}
+// one item: {i:id, e:entry, o:override, c:{person:[t,ticked]}, a:archived at, x:deleted at}; a tombstone carries x only
+function one(id,v){var o={};if(v!==undefined)o[id]=v;return o}
+function cleanItem(s){if(!safeId(s.i))return null;var id=s.i,c={};
+ if(isObj(s.c))PEOPLE.forEach(function(p){if(own.call(s.c,p))c[id+'.'+p]=s.c[p]});
+ var m=clean('main',{e:one(id,s.e),o:one(id,s.o),c:c}),a=clean('archived',{arc:one(id,s.a),del:one(id,s.x)});
+ return {i:id,main:m,archived:a}}
+function itemOf(doc,id){var r={i:id},m=doc.main,a=doc.archived,c={},n=0;
+ if(own.call(a.del,id)){r.x=a.del[id];return r}
+ if(own.call(m.e,id))r.e=m.e[id];if(own.call(m.o,id))r.o=m.o[id];
+ PEOPLE.forEach(function(p){var k=id+'.'+p;if(own.call(m.c,k)){c[p]=m.c[k];n++}});if(n)r.c=c;
+ if(own.call(a.arc,id))r.a=a.arc[id];return r}
+function itemIds(doc){var r=Object.create(null),m=doc.main,a=doc.archived;
+ [m.e,m.o,a.arc,a.del].forEach(function(o){Object.keys(o).forEach(function(k){r[k]=1})});
+ Object.keys(m.c).forEach(function(k){r[k.split('.')[0]]=1});return Object.keys(r).sort()}
+// a decoded set of any kind as a document part (people: none)
+function part(kind,d){var r=empty();
+ if(kind==='main'||kind==='archived'||kind==='log')r[kind]=d;
+ else if(kind==='item'){r.main=d.main;r.archived=d.archived}
+ else if(kind==='order')r.main.ord=d;
+ else if(kind==='lines')r.log=d;
+ else return null;
+ return r}
+// what one save sends: every item whose newest state the item messages lack (an item known only from an old
+// whole-list message counts: the first new-version save writes it), the order if newer, and the log lines the team lacks
+function plan(merged,items,remote){
+ var r={items:itemIds(merged).filter(function(id){return stable(itemOf(merged,id))!==stable(itemOf(items,id))}).map(function(id){return itemOf(merged,id)}),order:null,lines:null};
+ if(merged.main.ord.u&&stable(merged.main.ord)!==stable(items.main.ord))r.order=merged.main.ord;
+ var have=Object.create(null);remote.log.l.forEach(function(x){have[logKey(x)]=stable(x)});
+ var l=merged.log.l.filter(function(x){return have[logKey(x)]!==stable(x)});
+ if(l.length)r.lines={l:fitLog(l.slice(-SHARED_LOG))};
  return r}
 function stable(v){if(Array.isArray(v))return '['+v.map(stable).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).filter(function(k){return v[k]!==undefined}).sort().map(function(k){return JSON.stringify(k)+':'+stable(v[k])}).join(',')+'}';return JSON.stringify(v)}
 // newer timestamp wins; a tie is broken by content so that merge order never matters
@@ -108,7 +144,7 @@ async function encode(kind,ver,snap){
  if(n>MAX_PARTS[kind])throw new Error('too large');
  var r=[];for(var i=0;i<n;i++)r.push('KS1|'+kind+'|'+ver+'|'+(i+1)+'/'+n+'|'+h+'|'+s.slice(i*room,(i+1)*room));
  return r}
-var RE=/^KS1\|(main|archived|log|people)\|(\d{1,15})\|(\d{1,3})\/(\d{1,3})\|([0-9a-f]{8})\|([A-Za-z0-9+\/=]+)$/;
+var RE=/^KS1\|(main|archived|log|people|item|order|lines)\|(\d{1,15})\|(\d{1,3})\/(\d{1,3})\|([0-9a-f]{8})\|([A-Za-z0-9+\/=]+)$/;
 function parseChunk(s){if(typeof s!=='string'||s.length>CHUNK_MAX)return null;var m=RE.exec(s);if(!m)return null;var i=+m[3],n=+m[4];if(i<1||i>n||n>MAX_PARTS[m[1]])return null;return {kind:m[1],ver:+m[2],i:i,n:n,sha:m[5],data:m[6]}}
 // group chat messages [{id,author_id,content,deleted,created_at}] into chunk sets (per author)
 function assemble(msgs){
@@ -121,5 +157,5 @@ async function decode(set){
  if(!set.complete)return null;
  try{var s='';for(var i=1;i<=set.n;i++)s+=set.parts.get(i);var gz=unb64(s);if(await sha8(gz)!==set.sha)return null;
   var plain=await pipe(gz,new DecompressionStream('gzip'),MAX_BYTES[set.kind]);return clean(set.kind,JSON.parse(new TextDecoder().decode(plain)))}catch(e){return null}}
-g.KSCore={KINDS:KINDS,PEOPLE:PEOPLE,nameText:nameText,cleanUser:cleanUser,cleanLine:cleanLine,fitLog:fitLog,DETAILS_MAX:DETAILS_MAX,claims:claims,mergeLog:mergeLog,CHUNK_MAX:CHUNK_MAX,SHARED_LOG:SHARED_LOG,safeId:safeId,empty:empty,clean:clean,merge:merge,snapshot:snapshot,differs:differs,stable:stable,escapedLen:escapedLen,encode:encode,parseChunk:parseChunk,assemble:assemble,decode:decode};
+g.KSCore={KINDS:KINDS,WIRE:WIRE,part:part,plan:plan,itemOf:itemOf,itemIds:itemIds,logKey:logKey,PEOPLE:PEOPLE,nameText:nameText,cleanUser:cleanUser,cleanLine:cleanLine,fitLog:fitLog,DETAILS_MAX:DETAILS_MAX,claims:claims,mergeLog:mergeLog,CHUNK_MAX:CHUNK_MAX,SHARED_LOG:SHARED_LOG,safeId:safeId,empty:empty,clean:clean,merge:merge,snapshot:snapshot,differs:differs,stable:stable,escapedLen:escapedLen,encode:encode,parseChunk:parseChunk,assemble:assemble,decode:decode};
 })(globalThis);
