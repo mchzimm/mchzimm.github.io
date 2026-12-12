@@ -145,7 +145,7 @@ async function readMessages(){
   const w=await api('GET','/api/channels/'+channel+'/messages?limit=50'+(before?'&before='+encodeURIComponent(before):''));
   const list=Array.isArray(w)?w:(w&&Array.isArray(w.messages)?w.messages:[]);let fresh=0;
   for(const m of list){if(!m||typeof m.id!=='string'||!/^[0-9a-f-]{36}$/.test(m.id))continue;if(!seen.has(m.id))fresh++;
-   seen.set(m.id,{id:m.id,author_id:String(m.author_id),content:m.deleted?'':String(m.content),deleted:!!m.deleted,created_at:Number(m.created_at)||0})}
+   seen.set(m.id,{id:m.id,author_id:String(m.author_id),content:String(m.content),deleted:!!m.deleted,created_at:Number(m.created_at)||0})}
   if(holding)await beat(holding);
   done=Array.isArray(w)||!w.has_older||!w.older_cursor||(inc&&list.length>0&&fresh===0);
   before=w&&w.older_cursor}
@@ -163,7 +163,13 @@ async function readRemote(){
   if(!d)continue;good.push(s);
   if(s.kind==='people'){ppl.push({author:s.author,ver:s.ver,at:s.at,id:s.ids[0],d});continue}
   const one=C.empty();one[s.kind]=d;doc=C.merge(doc,one)}
- return {doc,sets,good,columns:C.claims(ppl)}}
+ // a carried ticket is proven by its origin row: same author, same time, itself a claim of that column (soft-deleted rows count)
+ const origins=new Set();
+ for(const x of ppl){
+  const m=seen.get(x.d.i);if(!m||m.author_id!==x.author||m.created_at!==x.d.s)continue;
+  const s=C.assemble([{...m,deleted:false}])[0],d=s&&s.kind==='people'&&await C.decode(s);
+  if(d&&d.c===x.d.c)origins.add(x)}
+ return {doc,sets,good,columns:C.claims(ppl,x=>origins.has(x))}}
 
 // ---- write lock: one publisher at a time, the others queue
 // Lock messages: KSL1|<token>|0, renewed as KSL1|<token>|<first created_at>|<first id> (keeps its place in the queue).
@@ -180,16 +186,22 @@ const messages=()=>'/api/channels/'+channel+'/messages';
 const rank=(a,b)=>a.since-b.since||(a.sid<b.sid?-1:a.sid>b.sid?1:0); // earliest wins: created_at, then id
 // its own listing, back over one full stale window (a lock can sit under many data chunks); leaves `seen` alone
 async function listLocks(){
- let before=null,newest=0;const locks=[];
+ let before=null,newest=0;const locks=[],rows=new Map();
  for(let p=0;p<MAX_PAGES;p++){
   const w=await api('GET',messages()+'?limit=50'+(before?'&before='+encodeURIComponent(before):''));
   const list=Array.isArray(w)?w:(w&&Array.isArray(w.messages)?w.messages:[]);let oldest=Infinity;
   for(const m of list){if(!m||typeof m.id!=='string'||!MSG_ID.test(m.id))continue;
    const at=Number(m.created_at)||0;newest=Math.max(newest,at);oldest=Math.min(oldest,at);
+   rows.set(m.id,{author_id:String(m.author_id),content:String(m.content),created_at:at});
    const x=!m.deleted&&LOCK.exec(String(m.content));
-   if(x)locks.push({id:m.id,token:x[1],at,since:x[2]?Math.min(Number(x[2]),at):at,sid:x[2]?x[3]:m.id})}
+   if(x)locks.push({id:m.id,author:String(m.author_id),token:x[1],at,carried:x[2]?Number(x[2]):0,origin:x[3]})}
   if(!w||Array.isArray(w)||!w.has_older||!w.older_cursor||oldest<newest-TIMING.stale)break;
   before=w.older_cursor}
+ // a carried ticket counts only if its first message is listed (here or in an earlier read), by the same author
+ for(const x of locks){
+  const o=x.carried&&x.carried<=x.at&&(rows.get(x.origin)||seen.get(x.origin));
+  const ok=!!o&&o.author_id===x.author&&o.created_at===x.carried&&o.content==='KSL1|'+x.token+'|0';
+  x.since=ok?x.carried:x.at;x.sid=ok?x.origin:x.id}
  return {locks,newest}}
 // the gateway's "now": its newest message, or our last lock's created_at plus the time passed since
 const gatewayNow=(h,l)=>Math.max(l.newest,h.at+(performance.now()-h.perf));
@@ -200,7 +212,7 @@ function ahead(h,l){
 const lapsed=(h,l)=>!l.locks.some(x=>x.token===h.token)||gatewayNow(h,l)-h.at>TIMING.stale;
 async function drop(id){
  try{await api('DELETE',messages()+'/'+id,{body:{requester_id:session.pid}})}catch(e){return false} // left over: a later sync retries
- const m=seen.get(id);if(m){m.deleted=true;m.content=''}
+ const m=seen.get(id);if(m)m.deleted=true
  return true}
 async function release(h){for(const id of h.ids)await drop(id)}
 async function leave(){const h=held;held=null;if(h)await release(h)}

@@ -30,10 +30,11 @@ function cleanClaim(s){
  if(PEOPLE.indexOf(s.c)<0||typeof s.n!=='string')return null;
  return {c:s.c,n:nameText(s.n),s:ts(s.s)?s.s:0,i:typeof s.i==='string'&&/^[0-9a-f-]{36}$/.test(s.i)?s.i:''}}
 // list: {author,ver,at,id,d} of decoded people sets. Each author's newest set counts; per column the first claim wins
-// (gateway time, then message id). A re-post carries its first time and id, which can only move a claim earlier.
-function claims(list){
+// (gateway time, then message id). A re-post carries its first time and id; they count only when `proven` says the
+// gateway lists that row as this author's own earlier claim of the column (never on the payload's word).
+function claims(list,proven){
  var by=new Map();list.forEach(function(x){var o=by.get(x.author);if(!o||x.ver>o.ver)by.set(x.author,x)});
- var all=Array.from(by.values(),function(x){var first=x.d.s&&x.d.s<x.at;return {author:x.author,column:x.d.c,name:x.d.n,since:first?x.d.s:x.at,sid:first&&x.d.i?x.d.i:x.id}});
+ var all=Array.from(by.values(),function(x){var first=x.d.s&&x.d.s<x.at&&!!proven&&proven(x);return {author:x.author,column:x.d.c,name:x.d.n,since:first?x.d.s:x.at,sid:first&&x.d.i?x.d.i:x.id}});
  all.sort(function(a,b){return a.since-b.since||(a.sid<b.sid?-1:a.sid>b.sid?1:0)});
  var r={};all.forEach(function(x){if(!r[x.column])r[x.column]=x});return r}
 // shape check of one untrusted snapshot of a kind; returns a clean copy or null
