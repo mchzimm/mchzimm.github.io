@@ -46,7 +46,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <header>
 <h1>Demo 0: why it is not done yet, and what theory says</h1>
 <p class="lead">A tiny robot arm must learn, on its own, to press a button that charges its battery, and to do it more when the battery is low. After 65 tries it still cannot. This page writes down the simple math behind that: what is exact, what is only a bound, and what is still open.</p>
-<p class="upd">Updated <time id="upd" datetime="2026-12-13T15:09:01Z">2026-12-13T15:09:01Z</time></p>
+<p class="upd">Updated <time id="upd" datetime="2026-12-13T15:18:25Z">2026-12-13T15:18:25Z</time></p>
 </header>
 <main>
 
@@ -59,7 +59,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <li><span class="b" tabindex="0" aria-describedby="s5">Theory says why: blind search and plain rewards both stall.</span><div class="tip" id="s5" role="tooltip"><p>Sections 2 and 3: a policy that does not use where the button is cannot repay its motion (bound .074 &lt; 1), and a scalar reward with a negative mean pushes every motor weight down toward silence, which then stops learning.</p></div></li>
 <li><span class="b" tabindex="0" aria-describedby="s6">Final verdict: goal not reached; no lever cleared all lines.</span><div class="tip" id="s6" role="tooltip"><p>No teacher-free lever has cleared P1, P2 and P3b together on both gate seeds. The next steps (section 8) are cheap brain-free tests of the formulas below, not new levers.</p></div></li>
 </ul>
-<ol class="toc"><li><a href="#setup">The setup</a></li><li><a href="#s-id">Survival identity</a></li><li><a href="#s-blind">Blind-search bound</a></li><li><a href="#s-credit">Credit sign law</a></li><li><a href="#s-delay">Delay wall</a></li><li><a href="#s-shape">Battery reward is only shaping</a></li><li><a href="#s-kill">Lever kill rules</a></li><li><a href="#s-info">Information bound</a></li><li><a href="#s-next">Scoreboard and next tests</a></li><li><a href="#s-lit">What published work can and cannot do</a></li><li><a href="#s-add">Addendum: outside claims, usable literature</a></li><li><a href="#s-dec">Decisions taken (2026-12-13)</a></li></ol>
+<ol class="toc"><li><a href="#setup">The setup</a></li><li><a href="#s-id">Survival identity</a></li><li><a href="#s-blind">Blind-search bound</a></li><li><a href="#s-credit">Credit sign law</a></li><li><a href="#s-delay">Delay wall</a></li><li><a href="#s-shape">Demo 0's real reward (and battery-change shaping)</a></li><li><a href="#s-kill">Lever kill rules</a></li><li><a href="#s-info">Information bound</a></li><li><a href="#s-next">Scoreboard and next tests</a></li><li><a href="#s-lit">What published work can and cannot do</a></li><li><a href="#s-add">Addendum: outside claims, usable literature</a></li><li><a href="#s-dec">Decisions taken (2026-12-13)</a></li></ol>
 </section>
 
 <section id="legend"><h2>How sure is each claim? (badges)</h2>
@@ -72,7 +72,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <span class="bd spec">SPECULATIVE</span><span>A rough argument; fits old results only after the fact.</span>
 <span class="bd unv">UNVERIFIED</span><span>Known by title or abstract only, or not peer reviewed and untested; equations not read.</span>
 <span class="bd derived">PROPOSAL</span><span>A test written down with its pass line; not run.</span>
-<span class="bd open">CONDITIONAL</span><span>True only if a stated premise holds; the premise is still being checked.</span>
+<span class="bd exact">EXACT-from-code</span><span>Read from the code (file and line), not run; says what the code does, not what a run measures.</span>
 <span class="bd unv">DROPPED</span><span>A proposal removed by a decision; the reason is stated next to it.</span>
 <span class="bd exact">NEW</span><span>Added 2026-12-13 after the first publish.</span>
 </div>
@@ -166,14 +166,21 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <figcaption>λ<sup><var>d</var></sup> on a log scale. Green band = measured usable window (50 to 75). <span class="bd open">OPEN</span> Decay alone does not explain the measured plateau up to 50 or the reversal at 150.</figcaption></figure>
 </section>
 
-<section id="s-shape"><h2>5. Battery-change reward is only shaping <span class="bd open">CONDITIONAL</span> <span class="bd open">OPEN</span> <span class="bd lit">LITERATURE</span></h2>
-<div class="not"><p><span class="bd exact">NEW</span> <b>Only if</b> demo 0's reward is the difference form <var>r</var> = Δ<var>B</var>. The theory read of the constants points to a per-tick <b>level</b> form instead:</p>
-<div class="eq"><var>d</var> = <var>R</var>·1<sub>press</sub> − <var>h</var> − <var>K</var>·<var>o</var>,&nbsp; <var>h</var> = clamp((85 − <var>p</var>)/60) (hunger level)</div>
-<p>Which one demo 0 really uses is <span class="bd open">OPEN</span>: card KB-5634 checks it (read-only; filed, not run). Everything below in this section holds only for the difference form.</p></div>
-<div class="eli"><strong>Like you're five:</strong> if your score is "how much the battery went up or down", then every life adds up to the same score: you start full and end empty. Living longer earns nothing extra.</div>
-<p>Reward <var>R</var><sub>t</sub> = Δ<var>B</var><sub>t</sub> is a potential-based shaping term (Ng, Harada &amp; Russell 1999). Summed over a life at γ = 1 it telescopes:</p>
+<section id="s-shape"><h2>5. Demo 0's real reward, and why battery-change shaping does not apply <span class="bd exact">EXACT-from-code</span> <span class="bd lit">LITERATURE</span></h2>
+<div class="eli"><strong>Like you're five:</strong> the arm's score is "how hungry am I right now", plus a small treat when a press makes it less hungry. It is not "how much did the battery change".</div>
+<p><span class="bd exact">NEW</span> KB-5634 result landed 2026-12-13 06:49 PST (14:49 UTC): read-only code read, no build or run. The brain's reward per tick is a <b>level</b> form plus a charge-relief difference:</p>
+<div class="eq"><var>dose</var> = DOSE_S·(<var>relief</var> − <var>h</var>(<var>p</var>₁) − K_OF·<var>o</var>(<var>p</var>₁))</div>
+<div class="eq"><var>h</var> = clamp((85 − <var>p</var>)/60),&nbsp; <var>o</var> = clamp((<var>p</var> − 89)/11),&nbsp; DOSE_S = K_OF = 1</div>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="r1">Brain reward: hunger level now, plus relief from a charge.</span><div class="tip" id="r1" role="tooltip"><p><span class="bd exact">EXACT-from-code</span> <var>relief</var> = <var>h</var>(<var>p</var>₀) − <var>h</var>(<var>p</var>₁), counted only on a charge with no reset and <var>p</var>₀ ≤ 85 % (<code>kb5508_tests.rs</code>). <var>p</var> = battery in %. Fed every tick into the brain's dose. Read, not run.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="r2">Brain-free learners use no reward signal at all.</span><div class="tip" id="r2" role="tooltip"><p><span class="bd exact">EXACT-from-code</span> Their keep rule is "charge before reset", or "window battery change above its running mean" (a window with a reset is not kept). That window change is the only Δ<var>B</var> form in the code. Read, not run.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="r3">Battery reset pays nothing now; a careless rewrite could pay.</span><div class="tip" id="r3" role="tooltip"><p><span class="bd exact">EXACT-from-code</span> At reset the relief is masked; the level jump is about 0 at K_OF 1 (−1 before, −1 after). After a reset the overfull term climbs −1 → 0 while the battery drains 100 → 89 %. Under an unmasked drive difference that climb pays +1 in total, so a mask must cover the post-reset climb, not only the reset tick. Under an unmasked <var>r</var> = Δ<var>B</var> the reset tick pays about +<var>B</var>₀. Read, not run.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="r4">Control arms ignore reward, so the test lines cannot move.</span><div class="tip" id="r4" role="tooltip"><p><span class="bd exact">EXACT-from-code</span> Random, still (null), hold, oracle, planted, sham, switch, the lag / shuffle nulls and the echo reflex consume no reward. Frozen and twin arms receive it, but with motor frozen / learning rate 0, so no motor weight moves. So a change of reward form does not move P1 / P2 / P3b for them: changing the reward is not a loosening of the lines. Not checked: the twin's side path (dopamine / value trace on positive dose). Read, not run.</p></div></li>
+</ul>
+<div class="not"><p><span class="bd exact">NEW</span> <b>Does not apply</b> to the brain path as coded (level + relief, never Δ<var>B</var>). The math below is background only. It touches the brain-free keep rule's window Δ<var>B</var> only in part: that rule drops reset windows, so the "−<var>B</var>₀ for every policy" sum does not hold there either.</p></div>
+<p><b>Background:</b> a reward <var>R</var><sub>t</sub> = Δ<var>B</var><sub>t</sub> would be a potential-based shaping term (Ng, Harada &amp; Russell 1999). Summed over a life at γ = 1 it telescopes:</p>
 <div class="eq">Σ<sub>t</sub> Δ<var>B</var><sub>t</sub> = <var>B</var><sub>end</sub> − <var>B</var><sub>0</sub> = −<var>B</var><sub>0</sub>&nbsp; for every policy</div>
-<p>So survival is worth about 0 unless the reset jump is rewarded. Need-contingency (P2) can only come from the battery cap / a threshold policy or a convex drive (Keramati &amp; Gutkin 2014, eLife 3:e04811). Whether reshaping reward by battery level counts as a coded battery concept: <span class="bd exact">NEW</span> decided, see <a href="#s-dec">Decisions (c)</a>.</p>
+<p>Under such a reward survival would be worth about 0 unless the reset jump were rewarded. Need-contingency (P2) can only come from the battery cap / a threshold policy or a convex drive (Keramati &amp; Gutkin 2014, eLife 3:e04811). Whether reshaping reward by battery level counts as a coded battery concept: <span class="bd exact">NEW</span> decided, see <a href="#s-dec">Decisions (c)</a>.</p>
 <p><span class="bd lit">LITERATURE</span> Stillness stall in softmax policy gradient: Li et al. 2021 (<a href="https://arxiv.org/abs/2102.11270">arXiv 2102.11270</a>). KL floor against collapse: Fox, Pakman &amp; Tishby 2016 (<a href="https://arxiv.org/abs/1512.08562">arXiv 1512.08562</a>).</p>
 </section>
 
@@ -227,7 +234,8 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <li>Not claimed that the credit law predicts clipped weights: it is exact in expectation only, unclipped.</li>
 <li>Retrospective fits (kill rules, information bound, delay window) are not confirmations.</li>
 <li>Teacher-fit results (oracle need85 presser) show the task is possible; they are not learning by brainiac.</li>
-<li><span class="bd exact">NEW</span> None of the new proposals has been run; KB-5634 and KB-5636 are filed in Backlog and not started.</li>
+<li><span class="bd exact">NEW</span> None of the new proposals has been run. KB-5634 was a read-only code read (result 2026-12-13 14:49 UTC, no build or run); KB-5636 is in Backlog, not run.</li>
+<li><span class="bd exact">NEW</span> Not claimed that the KB-5634 reward reading was measured: it is read from code only, and the twin arm's side path (dopamine / value trace on positive dose) was not checked.</li>
 </ul></div>
 </section>
 <section id="s-add"><h2>10. Addendum: outside claims, usable literature, the 2000-tick check</h2>
@@ -261,7 +269,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 
 <h3>(D) Proposed first tests <span class="bd derived">PROPOSAL, none run</span></h3>
 <ul class="bl">
-<li><span class="b" tabindex="0" aria-describedby="p1">Drive-difference reward should not silence a hungry arm.</span><div class="tip" id="p1" role="tooltip"><p>Drive-difference reward vs raw punishment under constant low battery. Pass: weight norm must not decay to 0 (raw punishment predicted to decay). Proposal, not run. <span class="bd exact">NEW</span> Now card KB-5636 (filed, waits for KB-5634). Expected: sign fix only, not P2 or P3b.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="p1">Drive-difference reward should not silence a hungry arm.</span><div class="tip" id="p1" role="tooltip"><p>Drive-difference reward vs raw punishment under constant low battery. Pass: weight norm must not decay to 0 (raw punishment predicted to decay). Proposal, not run. <span class="bd exact">NEW</span> Now card KB-5636 (Backlog, not run; KB-5634's read-only result landed 2026-12-13). Its reset mask must cover the post-reset overfull climb (100 → 89 %), not only the reset tick. Expected: sign fix only, not P2 or P3b.</p></div></li>
 <li><span class="b" tabindex="0" aria-describedby="p2"><span class="bd unv">DROPPED</span> A learned critic should bridge long delays.</span><div class="tip" id="p2" role="tooltip"><p>Was: critic-δ vs trace-only at delays 50 / 200 / 1000 / 2000 ticks, with a shuffled-δ control. <span class="bd exact">NEW</span> Dropped: a value baseline already exists, a 50-tick horizon suffices (KB-5596), the credit-span family is closed (KB-5628), and the long delay was assumed, not measured. See <a href="#s-dec">Decisions (b)</a>.</p></div></li>
 <li><span class="b" tabindex="0" aria-describedby="p3">A bounded rule should survive pure punishment.</span><div class="tip" id="p3" role="tooltip"><p>BTSP-form rule under 10k ticks of pure punishment. Pass: mean W stays bounded away from 0. Proposal, not run.</p></div></li>
 <li><span class="b" tabindex="0" aria-describedby="p4">A learned map should know where the target is.</span><div class="tip" id="p4" role="tooltip"><p>Successor-representation readout: mutual information with the target ≥ 4 bits, against a fixed-random control. Proposal, not run.</p></div></li>
@@ -271,7 +279,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <section id="s-dec"><h2>Decisions taken (advisor, 2026-12-13) <span class="bd exact">NEW</span></h2>
 <div class="eli"><strong>Like you're five:</strong> we picked one small next test, crossed one off, and wrote down the rules for changing the score.</div>
 <ul class="bl">
-<li><span class="b" tabindex="0" aria-describedby="d1">(a) First lever: level-to-difference reward, tested small.</span><div class="tip" id="d1" role="tooltip"><p>Card KB-5636, at the instrument rung: planted-hunger bench, brain-free, sign prediction registered before any run, reset jump masked, plus a centered score-function eligibility leg. Waits for KB-5634. Expected: sign fix only, not a GO route by itself.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="d1">(a) First lever: level-to-difference reward, tested small.</span><div class="tip" id="d1" role="tooltip"><p>Card KB-5636, at the instrument rung: planted-hunger bench, brain-free, sign prediction registered before any run, plus a centered score-function eligibility leg. Reset mask must cover the post-reset overfull climb (100 → 89 %), not only the reset tick (else it pays +1). Backlog, not run. KB-5634 (read-only, landed 2026-12-13 14:49 UTC) settled what it may assume: level form today; control and line arms consume no reward; the twin gets reward but cannot learn from it. Expected: sign fix only, not a GO route by itself.</p></div></li>
 <li><span class="b" tabindex="0" aria-describedby="d2">(b) Critic-δ: no card.</span><div class="tip" id="d2" role="tooltip"><p>A value baseline already exists (γ 0). KB-5596 (optimal-control model, 7 of 8 predictions) says a 50-tick horizon suffices in the sustaining band. The credit-span family was closed by KB-5628 (toy NULL-VACUOUS; e-trace .10 to .27 ppk vs keep rule .74 to .87; 130-tick span ties, long span harms). The "50 to 2000 tick" delay blocker was an assumption of the brief, not a measurement.</p></div></li>
 <li><span class="b" tabindex="0" aria-describedby="d3">(c) Battery-shaped reward: allowed only under three tests.</span><div class="tip" id="d3" role="tooltip"><p>1. Internal body variables only: no action identity, button position or press-iff-<var>B</var>&lt;θ (that would code P2). 2. Body-agnostic drive over setpoints. 3. Shape fixed in the rule before any read, as a new dated config clause. A convex drive is a separate, disclosed variant.</p></div></li>
 <li><span class="b" tabindex="0" aria-describedby="d4">(d) Demo 1 groundwork: not started.</span><div class="tip" id="d4" role="tooltip"><p>Non-learning demo 1 infrastructure is not started: the user decided against it to limit Claude 7-day quota use. Demo 1 waits for demo 0 GO.</p></div></li>
@@ -280,6 +288,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 </section>
 </main>
 <footer><p>More pictures: <a href="https://mchzimm.github.io/brainiac/">all brainiac pages</a> · <a href="https://mchzimm.github.io/brainiac/eli5-reward-and-punishment.html">how brainiac learns from reward and punishment</a> · <a href="https://mchzimm.github.io/brainiac/eli5-growing-logic.html">how brainiac learns to think for itself</a></p>
+<p>2026-12-13 15:18 UTC: by Claude (model Opus 5.5) from the coordinator brief: added the KB-5634 read-only result (demo 0's brain reward is level + charge relief, not Δ<var>B</var>; control arms consume no reward; reset mask must cover the post-reset climb); section 5 re-badged as not applying to the brain path.</p>
 <p>2026-12-13 15:08 UTC: by Claude (model Opus 5.5) from the coordinator brief: corrected the drive-difference claim (sign fix only, not P2 / P3b), made section 5 conditional on the reward form (KB-5634), added the decisions box, marked the critic-δ test dropped, flagged the two P1 definitions.</p>
 <p>2026-12-13 14:29 UTC: added section 10 (outside claims, usable literature table, 2000-tick check, proposed tests) by Claude (model Opus 5.5) from the coordinator addendum.</p>
 <p><strong>Input / provenance:</strong> created by Claude (model Opus 5.5), 2026-12-13, from a read-only theory analysis of demo 0 cards KB-5470..KB-5604. Chart curves are computed in the page from the constants above; measured values are as reported by those cards.</p></footer>
