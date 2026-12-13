@@ -46,7 +46,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <header>
 <h1>Demo 0: why it is not done yet, and what theory says</h1>
 <p class="lead">A tiny robot arm must learn, on its own, to press a button that charges its battery, and to do it more when the battery is low. After 65 tries it still cannot. This page writes down the simple math behind that: what is exact, what is only a bound, and what is still open.</p>
-<p class="upd">Updated <time id="upd" datetime="2026-12-13T14:29:56Z">2026-12-13T14:29:56Z</time></p>
+<p class="upd">Updated <time id="upd" datetime="2026-12-13T15:09:01Z">2026-12-13T15:09:01Z</time></p>
 </header>
 <main>
 
@@ -59,7 +59,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <li><span class="b" tabindex="0" aria-describedby="s5">Theory says why: blind search and plain rewards both stall.</span><div class="tip" id="s5" role="tooltip"><p>Sections 2 and 3: a policy that does not use where the button is cannot repay its motion (bound .074 &lt; 1), and a scalar reward with a negative mean pushes every motor weight down toward silence, which then stops learning.</p></div></li>
 <li><span class="b" tabindex="0" aria-describedby="s6">Final verdict: goal not reached; no lever cleared all lines.</span><div class="tip" id="s6" role="tooltip"><p>No teacher-free lever has cleared P1, P2 and P3b together on both gate seeds. The next steps (section 8) are cheap brain-free tests of the formulas below, not new levers.</p></div></li>
 </ul>
-<ol class="toc"><li><a href="#setup">The setup</a></li><li><a href="#s-id">Survival identity</a></li><li><a href="#s-blind">Blind-search bound</a></li><li><a href="#s-credit">Credit sign law</a></li><li><a href="#s-delay">Delay wall</a></li><li><a href="#s-shape">Battery reward is only shaping</a></li><li><a href="#s-kill">Lever kill rules</a></li><li><a href="#s-info">Information bound</a></li><li><a href="#s-next">Scoreboard and next tests</a></li><li><a href="#s-lit">What published work can and cannot do</a></li><li><a href="#s-add">Addendum: outside claims, usable literature</a></li></ol>
+<ol class="toc"><li><a href="#setup">The setup</a></li><li><a href="#s-id">Survival identity</a></li><li><a href="#s-blind">Blind-search bound</a></li><li><a href="#s-credit">Credit sign law</a></li><li><a href="#s-delay">Delay wall</a></li><li><a href="#s-shape">Battery reward is only shaping</a></li><li><a href="#s-kill">Lever kill rules</a></li><li><a href="#s-info">Information bound</a></li><li><a href="#s-next">Scoreboard and next tests</a></li><li><a href="#s-lit">What published work can and cannot do</a></li><li><a href="#s-add">Addendum: outside claims, usable literature</a></li><li><a href="#s-dec">Decisions taken (2026-12-13)</a></li></ol>
 </section>
 
 <section id="legend"><h2>How sure is each claim? (badges)</h2>
@@ -72,6 +72,9 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <span class="bd spec">SPECULATIVE</span><span>A rough argument; fits old results only after the fact.</span>
 <span class="bd unv">UNVERIFIED</span><span>Known by title or abstract only, or not peer reviewed and untested; equations not read.</span>
 <span class="bd derived">PROPOSAL</span><span>A test written down with its pass line; not run.</span>
+<span class="bd open">CONDITIONAL</span><span>True only if a stated premise holds; the premise is still being checked.</span>
+<span class="bd unv">DROPPED</span><span>A proposal removed by a decision; the reason is stated next to it.</span>
+<span class="bd exact">NEW</span><span>Added 2026-12-13 after the first publish.</span>
 </div>
 <p class="note">Honesty rule for this page: a formula that fits data it was built from (a retrospective fit) is not a confirmation. Only predictions written before the data count.</p>
 </section>
@@ -98,7 +101,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <text x="440" y="212" class="sm">drain .0002/tick + .0006·|torque|; press +.05</text>
 </svg>
 <p>Three test lines. The learner must:</p>
-<ul><li><b>P1</b>: press for power more than a random arm.</li><li><b>P2</b>: press more when the battery is low.</li><li><b>P3b</b>: survive longer than a still arm (5000 ticks).</li></ul>
+<ul><li><b>P1</b>: press for power more than a random arm. <span class="b" tabindex="0" aria-describedby="q1"><span class="bd open">OPEN</span> two P1 definitions</span><div class="tip" id="q1" role="tooltip"><p><span class="bd exact">NEW</span> P1 is the all-press rate in KB-5508 but the L-band press rate in KB-5596 and later rules. Not changed here; flagged for the user.</p></div></li><li><b>P2</b>: press more when the battery is low.</li><li><b>P3b</b>: survive longer than a still arm (5000 ticks).</li></ul>
 <div class="tw"><table><tr><th>symbol</th><th>value</th><th>meaning</th></tr>
 <tr><td><var>c</var></td><td class="n">.0002 /tick</td><td>base drain</td></tr>
 <tr><td><var>a</var></td><td class="n">.0006 per unit |torque|</td><td>motion cost</td></tr>
@@ -163,11 +166,14 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <figcaption>λ<sup><var>d</var></sup> on a log scale. Green band = measured usable window (50 to 75). <span class="bd open">OPEN</span> Decay alone does not explain the measured plateau up to 50 or the reversal at 150.</figcaption></figure>
 </section>
 
-<section id="s-shape"><h2>5. Battery-change reward is only shaping <span class="bd derived">DERIVED-UNTESTED</span> <span class="bd lit">LITERATURE</span></h2>
+<section id="s-shape"><h2>5. Battery-change reward is only shaping <span class="bd open">CONDITIONAL</span> <span class="bd open">OPEN</span> <span class="bd lit">LITERATURE</span></h2>
+<div class="not"><p><span class="bd exact">NEW</span> <b>Only if</b> demo 0's reward is the difference form <var>r</var> = Δ<var>B</var>. The theory read of the constants points to a per-tick <b>level</b> form instead:</p>
+<div class="eq"><var>d</var> = <var>R</var>·1<sub>press</sub> − <var>h</var> − <var>K</var>·<var>o</var>,&nbsp; <var>h</var> = clamp((85 − <var>p</var>)/60) (hunger level)</div>
+<p>Which one demo 0 really uses is <span class="bd open">OPEN</span>: card KB-5634 checks it (read-only; filed, not run). Everything below in this section holds only for the difference form.</p></div>
 <div class="eli"><strong>Like you're five:</strong> if your score is "how much the battery went up or down", then every life adds up to the same score: you start full and end empty. Living longer earns nothing extra.</div>
 <p>Reward <var>R</var><sub>t</sub> = Δ<var>B</var><sub>t</sub> is a potential-based shaping term (Ng, Harada &amp; Russell 1999). Summed over a life at γ = 1 it telescopes:</p>
 <div class="eq">Σ<sub>t</sub> Δ<var>B</var><sub>t</sub> = <var>B</var><sub>end</sub> − <var>B</var><sub>0</sub> = −<var>B</var><sub>0</sub>&nbsp; for every policy</div>
-<p>So survival is worth about 0 unless the reset jump is rewarded. Need-contingency (P2) can only come from the battery cap / a threshold policy or a convex drive (Keramati &amp; Gutkin 2014, eLife 3:e04811). <span class="bd open">OPEN fork</span> whether reshaping reward by battery level counts as a coded battery concept is the user's call.</p>
+<p>So survival is worth about 0 unless the reset jump is rewarded. Need-contingency (P2) can only come from the battery cap / a threshold policy or a convex drive (Keramati &amp; Gutkin 2014, eLife 3:e04811). Whether reshaping reward by battery level counts as a coded battery concept: <span class="bd exact">NEW</span> decided, see <a href="#s-dec">Decisions (c)</a>.</p>
 <p><span class="bd lit">LITERATURE</span> Stillness stall in softmax policy gradient: Li et al. 2021 (<a href="https://arxiv.org/abs/2102.11270">arXiv 2102.11270</a>). KL floor against collapse: Fox, Pakman &amp; Tishby 2016 (<a href="https://arxiv.org/abs/1512.08562">arXiv 1512.08562</a>).</p>
 </section>
 
@@ -201,7 +207,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <li><span class="b" tabindex="0" aria-describedby="n3">Plain reward should push hunger pressing below zero.</span><div class="tip" id="n3" role="tooltip"><p>Test: scalar-credit bench with a planted hunger input. Prediction: the hunger weight goes negative at a rate ∝ <var>a</var>₀ (section 3). <span class="bd derived">not run</span></p></div></li>
 <li><span class="b" tabindex="0" aria-describedby="n4">Longer keep windows: does the plateau move?</span><div class="tip" id="n4" role="tooltip"><p>Test: keep-window sweep 65 to 520 ticks. <span class="bd derived">not run</span></p></div></li>
 <li><span class="b" tabindex="0" aria-describedby="n5">Finer delay steps: where exactly does credit fade?</span><div class="tip" id="n5" role="tooltip"><p>Test: fine delay ladder 55 to 100 ticks, against λ<sup>d</sup> and the 114-tick window (section 4). <span class="bd derived">not run</span></p></div></li>
-<li><span class="b" tabindex="0" aria-describedby="n6">Candidate fixes come from the literature, none tried.</span><div class="tip" id="n6" role="tooltip"><p>Teacher-free substrate candidates: centered (score-function) eligibility (Florian 2007); delay-matched multi-timescale traces (Legenstein et al. 2008); a firing-rate / KL floor (Fox et al. 2016); a state-dependent critic (state-relative baseline, section 3).</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="n6">Candidate fixes come from the literature, none tried.</span><div class="tip" id="n6" role="tooltip"><p>Teacher-free substrate candidates: centered (score-function) eligibility (Florian 2007); delay-matched multi-timescale traces (Legenstein et al. 2008); a firing-rate / KL floor (Fox et al. 2016). <span class="bd exact">NEW</span> A state-relative baseline was already tried (KB-5574): it cut the push about 500×, but no lever passed because the weight clip dominates.</p></div></li>
 </ul>
 </section>
 
@@ -221,6 +227,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <li>Not claimed that the credit law predicts clipped weights: it is exact in expectation only, unclipped.</li>
 <li>Retrospective fits (kill rules, information bound, delay window) are not confirmations.</li>
 <li>Teacher-fit results (oracle need85 presser) show the task is possible; they are not learning by brainiac.</li>
+<li><span class="bd exact">NEW</span> None of the new proposals has been run; KB-5634 and KB-5636 are filed in Backlog and not started.</li>
 </ul></div>
 </section>
 <section id="s-add"><h2>10. Addendum: outside claims, usable literature, the 2000-tick check</h2>
@@ -237,8 +244,8 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 
 <h3>(B) Usable literature</h3>
 <div class="tw"><table><tr><th>#</th><th>source</th><th>key equation / idea</th><th>what it buys</th><th>rating</th><th>read</th></tr>
-<tr><td>1</td><td>Keramati &amp; Gutkin 2014, eLife</td><td>drive-difference reward <var>r</var> = <var>D</var>(<var>H</var><sub>t</sub>) − <var>D</var>(<var>H</var><sub>t+1</sub>)</td><td>fixes silence drift (constant low battery gives ≈ 0, not constant punishment); gives need-contingency</td><td>usable now, demo 0</td><td><span class="bd lit">LITERATURE</span> equations read</td></tr>
-<tr><td>2</td><td>Reward e-prop, Bellec et al. 2020, Nat Commun 11:3625</td><td>δ = <var>r</var> + γ<var>V</var>′ − <var>V</var> as third factor</td><td>a learned critic, not the trace alone, bridges delay</td><td>demo 0 (delay)</td><td><span class="bd lit">LITERATURE</span> equations read</td></tr>
+<tr><td>1</td><td>Keramati &amp; Gutkin 2014, eLife</td><td>drive-difference reward <var>r</var> = <var>D</var>(<var>H</var><sub>t</sub>) − <var>D</var>(<var>H</var><sub>t+1</sub>)</td><td>expected to fix only the <b>sign</b> of the drift (removes the constant-punishment term); <span class="bd exact">NEW</span> <b>not</b> P2, <b>not</b> P3b: eq 13 with a linear drive gives a press reward that does not depend on battery, and the hunger clamp gives zero relief below 25 % (self-repay .40 vs 1 needed). A state baseline (KB-5574) already cut the push about 500× and no lever passed: the weight clip dominates. <span class="bd derived">DERIVED-UNTESTED</span></td><td>demo 0, sign fix only</td><td><span class="bd lit">LITERATURE</span> equations read</td></tr>
+<tr><td>2</td><td>Reward e-prop, Bellec et al. 2020, Nat Commun 11:3625</td><td>δ = <var>r</var> + γ<var>V</var>′ − <var>V</var> as third factor</td><td>a learned critic, not the trace alone, bridges delay; <span class="bd exact">NEW</span> no card for demo 0, see <a href="#s-dec">Decisions (b)</a></td><td>demo 0 (delay)</td><td><span class="bd lit">LITERATURE</span> equations read</td></tr>
 <tr><td>3</td><td>BTSP, Bittner 2017 / Milstein 2021, eLife</td><td>d<var>W</var>/d<var>t</var> = (<var>W</var><sub>max</sub> − <var>W</var>)·<var>k</var>₊<var>q</var>₊ − <var>W</var>·<var>k</var>₋<var>q</var>₋</td><td>bounded both ways: cannot collapse to 0 under one sign; one-shot place memory</td><td>demo 2</td><td><span class="bd lit">LITERATURE</span> equations read</td></tr>
 <tr><td>4</td><td>Spiking successor representation via STDP + replay, Bono et al. 2023, eLife</td><td>successor map learned by STDP and replay</td><td>demo 2 map / moved outlet; demo 3 long chains</td><td>high value</td><td><span class="bd lit">LITERATURE</span> equations read</td></tr>
 <tr><td>5</td><td>Modular per-actuator policies, Huang et al. 2020 ICML; caution: Amorpheus, Kurin et al. 2021 ICLR</td><td>one shared policy module per joint</td><td>demo 1 limb swap; caution: the body graph may not carry the transfer</td><td>demo 1</td><td><span class="bd unv">UNVERIFIED</span> abstract only</td></tr>
@@ -248,21 +255,32 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 
 <h3>(C) The 2000-tick check <span class="bd exact">EXACT</span></h3>
 <div class="eq">τ = −1 / ln 0.98 ≈ 49.5 ticks;&nbsp; 0.98<sup>50</sup> = .364,&nbsp; 0.98<sup>200</sup> = .0176,&nbsp; 0.98<sup>2000</sup> = 2.8·10⁻¹⁸</div>
-<p>No trace-only rule (e-prop, BTSP, three-factor) bridges 2000 ticks with λ = .98. What can bridge it: a learned critic δ, a successor representation, hindsight / retrospective credit, or slower traces (decay .999 gives τ = −1/ln .999 ≈ 1000).</p>
+<p>No trace-only rule (e-prop, BTSP, three-factor) bridges 2000 ticks with λ = .98. What can bridge it: a learned critic δ, a successor representation, hindsight / retrospective credit, or slower traces (decay .999 gives τ = −1/ln .999 ≈ 1000). <span class="bd exact">NEW</span> The math stands, but the 50 to 2000 tick delay was an assumption of the brief, not a measurement; demo 0 may not need it (<a href="#s-dec">Decisions (b)</a>).</p>
 <figure><svg id="chD2" viewBox="0 0 640 300" role="img" aria-label="Trace remaining up to 2000 ticks for decay .98 and .999"></svg>
 <figcaption>Trace left vs delay up to 2000 ticks (log scale, down to 10⁻²⁰), computed from λ. Blue: λ = .98 (now). Green: λ = .999 (a slow trace).</figcaption></figure>
 
 <h3>(D) Proposed first tests <span class="bd derived">PROPOSAL, none run</span></h3>
 <ul class="bl">
-<li><span class="b" tabindex="0" aria-describedby="p1">Drive-difference reward should not silence a hungry arm.</span><div class="tip" id="p1" role="tooltip"><p>Drive-difference reward vs raw punishment under constant low battery. Pass: weight norm must not decay to 0 (raw punishment predicted to decay). Proposal, not run.</p></div></li>
-<li><span class="b" tabindex="0" aria-describedby="p2">A learned critic should bridge long delays; traces should not.</span><div class="tip" id="p2" role="tooltip"><p>Critic-δ vs trace-only at delays 50 / 200 / 1000 / 2000 ticks, with a shuffled-δ control. Proposal, not run.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="p1">Drive-difference reward should not silence a hungry arm.</span><div class="tip" id="p1" role="tooltip"><p>Drive-difference reward vs raw punishment under constant low battery. Pass: weight norm must not decay to 0 (raw punishment predicted to decay). Proposal, not run. <span class="bd exact">NEW</span> Now card KB-5636 (filed, waits for KB-5634). Expected: sign fix only, not P2 or P3b.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="p2"><span class="bd unv">DROPPED</span> A learned critic should bridge long delays.</span><div class="tip" id="p2" role="tooltip"><p>Was: critic-δ vs trace-only at delays 50 / 200 / 1000 / 2000 ticks, with a shuffled-δ control. <span class="bd exact">NEW</span> Dropped: a value baseline already exists, a 50-tick horizon suffices (KB-5596), the credit-span family is closed (KB-5628), and the long delay was assumed, not measured. See <a href="#s-dec">Decisions (b)</a>.</p></div></li>
 <li><span class="b" tabindex="0" aria-describedby="p3">A bounded rule should survive pure punishment.</span><div class="tip" id="p3" role="tooltip"><p>BTSP-form rule under 10k ticks of pure punishment. Pass: mean W stays bounded away from 0. Proposal, not run.</p></div></li>
 <li><span class="b" tabindex="0" aria-describedby="p4">A learned map should know where the target is.</span><div class="tip" id="p4" role="tooltip"><p>Successor-representation readout: mutual information with the target ≥ 4 bits, against a fixed-random control. Proposal, not run.</p></div></li>
 <li><span class="b" tabindex="0" aria-describedby="p5">Per-joint modules should relearn faster after a limb swap.</span><div class="tip" id="p5" role="tooltip"><p>Per-joint module relearn after limb swap vs blank, ≥ 5 seeds, plus a morphology-wiring ablation. Proposal, not run.</p></div></li>
 </ul>
 </section>
+<section id="s-dec"><h2>Decisions taken (advisor, 2026-12-13) <span class="bd exact">NEW</span></h2>
+<div class="eli"><strong>Like you're five:</strong> we picked one small next test, crossed one off, and wrote down the rules for changing the score.</div>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="d1">(a) First lever: level-to-difference reward, tested small.</span><div class="tip" id="d1" role="tooltip"><p>Card KB-5636, at the instrument rung: planted-hunger bench, brain-free, sign prediction registered before any run, reset jump masked, plus a centered score-function eligibility leg. Waits for KB-5634. Expected: sign fix only, not a GO route by itself.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="d2">(b) Critic-δ: no card.</span><div class="tip" id="d2" role="tooltip"><p>A value baseline already exists (γ 0). KB-5596 (optimal-control model, 7 of 8 predictions) says a 50-tick horizon suffices in the sustaining band. The credit-span family was closed by KB-5628 (toy NULL-VACUOUS; e-trace .10 to .27 ppk vs keep rule .74 to .87; 130-tick span ties, long span harms). The "50 to 2000 tick" delay blocker was an assumption of the brief, not a measurement.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="d3">(c) Battery-shaped reward: allowed only under three tests.</span><div class="tip" id="d3" role="tooltip"><p>1. Internal body variables only: no action identity, button position or press-iff-<var>B</var>&lt;θ (that would code P2). 2. Body-agnostic drive over setpoints. 3. Shape fixed in the rule before any read, as a new dated config clause. A convex drive is a separate, disclosed variant.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="d4">(d) Demo 1 groundwork: not started.</span><div class="tip" id="d4" role="tooltip"><p>Non-learning demo 1 infrastructure is not started: the user decided against it to limit Claude 7-day quota use. Demo 1 waits for demo 0 GO.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="d5">(e) Teacher-fit scores never count toward GO.</span><div class="tip" id="d5" role="tooltip"><p>Readouts fit to a teacher (need85 / PD / pdw250) never count toward GO (lesson 53). Kept as before (see "Where it stands").</p></div></li>
+</ul>
+</section>
 </main>
 <footer><p>More pictures: <a href="https://mchzimm.github.io/brainiac/">all brainiac pages</a> · <a href="https://mchzimm.github.io/brainiac/eli5-reward-and-punishment.html">how brainiac learns from reward and punishment</a> · <a href="https://mchzimm.github.io/brainiac/eli5-growing-logic.html">how brainiac learns to think for itself</a></p>
+<p>2026-12-13 15:08 UTC: by Claude (model Opus 5.5) from the coordinator brief: corrected the drive-difference claim (sign fix only, not P2 / P3b), made section 5 conditional on the reward form (KB-5634), added the decisions box, marked the critic-δ test dropped, flagged the two P1 definitions.</p>
 <p>2026-12-13 14:29 UTC: added section 10 (outside claims, usable literature table, 2000-tick check, proposed tests) by Claude (model Opus 5.5) from the coordinator addendum.</p>
 <p><strong>Input / provenance:</strong> created by Claude (model Opus 5.5), 2026-12-13, from a read-only theory analysis of demo 0 cards KB-5470..KB-5604. Chart curves are computed in the page from the constants above; measured values are as reported by those cards.</p></footer>
 <script>
