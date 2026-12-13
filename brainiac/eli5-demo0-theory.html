@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="robots" content="noindex, nofollow"><title>Demo 0: why it is not done yet, and what theory says</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0f17;--surface:#131a26;--surface2:#1a2433;--text:#e6edf7;--muted:#a9b6c9;--accent:#6cb6ff;--green:#5fd38d;--amber:#f0b455;--red:#ff8a80;--line:#33425a;--pink:#ff9ecb;--violet:#c4a7ff}
+html,body{background:#0b0f17;background:var(--bg);color:var(--text);margin:0}
+body{font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main,header,footer{max-width:900px;margin:0 auto;padding:0 16px}
+header{padding-top:20px}
+h1{font-size:2.1rem;margin:.2em 0 .1em;line-height:1.15}h2{font-size:1.35rem;margin:0 0 .4em;color:var(--accent)}h3{font-size:1.05rem;margin:1em 0 .3em}
+.lead{font-size:1.15rem}.upd,.note,figcaption{color:var(--muted);font-size:.9rem}
+section{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0}
+section[id]{scroll-margin-top:8px}a{color:var(--accent)}
+.eli{background:#17304d;border-left:4px solid var(--accent);border-radius:8px;padding:8px 12px;margin:8px 0}
+.eli strong:first-child{color:var(--accent)}
+.eq{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",Georgia,serif;font-size:1.12rem;background:var(--surface2);border-radius:8px;padding:8px 12px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+.eq var,var{font-style:italic}
+.bd{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.03em;padding:1px 7px;border-radius:999px;vertical-align:middle;margin-right:4px;border:1px solid}
+.bd.exact{color:#5fd38d;border-color:#5fd38d;background:rgba(95,211,141,.12)}
+.bd.bound{color:#6cb6ff;border-color:#6cb6ff;background:rgba(108,182,255,.12)}
+.bd.derived{color:#f0b455;border-color:#f0b455;background:rgba(240,180,85,.12)}
+.bd.lit{color:#c4a7ff;border-color:#c4a7ff;background:rgba(196,167,255,.12)}
+.bd.open{color:#ff8a80;border-color:#ff8a80;background:rgba(255,138,128,.12)}
+.bd.spec{color:#ff9ecb;border-color:#ff9ecb;background:rgba(255,158,203,.12)}
+.bd.unv{color:#cbd5e1;border-color:#cbd5e1;background:rgba(203,213,225,.12)}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:.92rem;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw{overflow-x:auto}
+svg{max-width:100%;height:auto;display:block}
+svg text{fill:var(--text);font-family:system-ui,sans-serif}
+svg .ax{stroke:#8fa3bf;stroke-width:1}svg .gr{stroke:#33425a;stroke-width:1}svg .lb{font-size:13px;fill:#a9b6c9}svg .sm{font-size:12px;fill:#a9b6c9}
+.bl{list-style:none;padding:0;margin:6px 0}.bl li{margin:6px 0}
+.b{cursor:help;border-bottom:1px dotted var(--muted);outline:none}
+.b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tip{display:none;position:fixed;box-sizing:border-box;z-index:10;width:min(460px,calc(100vw - 16px));padding:10px 12px;border-radius:8px;border:1px solid var(--line);font-size:.92rem;line-height:1.4;color:var(--text);background:color-mix(in srgb,var(--surface2) 75%,transparent);backdrop-filter:blur(3px);max-height:calc(100vh - 16px);overflow-y:auto}
+.tip.show{display:block}.tip .bd{background:#0b0f17}.tip p{margin:4px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:8px 0}
+.card{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card h3{margin:0 0 4px}
+.kill{border-top:5px solid var(--red)}.ok{border-top:5px solid var(--green)}
+.not{border:1px dashed var(--red);border-radius:10px;padding:8px 14px;margin:10px 0}
+footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
+.toc{columns:2 260px;font-size:.95rem;margin:6px 0 0;padding-left:1.2em}
+</style></head><body>
+<header>
+<h1>Demo 0: why it is not done yet, and what theory says</h1>
+<p class="lead">A tiny robot arm must learn, on its own, to press a button that charges its battery, and to do it more when the battery is low. After 65 tries it still cannot. This page writes down the simple math behind that: what is exact, what is only a bound, and what is still open.</p>
+<p class="upd">Updated <time id="upd" datetime="2026-12-13T14:26:50Z">2026-12-13T14:26:50Z</time></p>
+</header>
+<main>
+
+<section id="status"><h2>Where it stands</h2>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="s1">Not done: no self-taught learner passes all three tests.</span><div class="tip" id="s1" role="tooltip"><p>Goal "GO" = both gate seeds clear all three lines (P1, P2, P3b) with every helper flag off, then a confirmation pair, then a falsify run by a separate verifier.</p><p>History: 65 cards (KB-5470..KB-5604) over about 37 h. Every finished lever FAILed or was later amended.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="s2">Best own learner presses far too rarely to survive.</span><div class="tip" id="s2" role="tooltip"><p>Teacher-free best: own-outcome "keep" levers press 8 to 16 times more than their null arms, but plateau at 24 to 40 % of the needed press rate.</p><p>Survival about 2.0k to 2.7k ticks, against 5000 needed (a still arm lives 5000). Measured repay .40 / .38 against the line 1.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="s3">Most reads used two seeds; a fresh seed overturned one pass.</span><div class="tip" id="s3" role="tooltip"><p>Most brain reads ran on only 2 seeds. The one fresh-seed check that was run turned a PASS into a FAIL, so two-seed PASSes are weak evidence.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="s4">Teacher-copied scores never count toward the goal.</span><div class="tip" id="s4" role="tooltip"><p>Rule (decided 2026-12-13): readouts that fit a teacher signal (need85 / PD labels) never count toward GO. The oracle need85 presser reaches repay about 1.55, which shows the task is possible, not that brainiac learned it.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="s5">Theory says why: blind search and plain rewards both stall.</span><div class="tip" id="s5" role="tooltip"><p>Sections 2 and 3: a policy that does not use where the button is cannot repay its motion (bound .074 &lt; 1), and a scalar reward with a negative mean pushes every motor weight down toward silence, which then stops learning.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="s6">Final verdict: goal not reached; no lever cleared all lines.</span><div class="tip" id="s6" role="tooltip"><p>No teacher-free lever has cleared P1, P2 and P3b together on both gate seeds. The next steps (section 8) are cheap brain-free tests of the formulas below, not new levers.</p></div></li>
+</ul>
+<ol class="toc"><li><a href="#setup">The setup</a></li><li><a href="#s-id">Survival identity</a></li><li><a href="#s-blind">Blind-search bound</a></li><li><a href="#s-credit">Credit sign law</a></li><li><a href="#s-delay">Delay wall</a></li><li><a href="#s-shape">Battery reward is only shaping</a></li><li><a href="#s-kill">Lever kill rules</a></li><li><a href="#s-info">Information bound</a></li><li><a href="#s-next">Scoreboard and next tests</a></li><li><a href="#s-lit">What published work can and cannot do</a></li></ol>
+</section>
+
+<section id="legend"><h2>How sure is each claim? (badges)</h2>
+<div class="legend">
+<span class="bd exact">EXACT</span><span>An identity that follows from the world's rules and was written down before fitting; matches measured data.</span>
+<span class="bd bound">BOUND</span><span>A limit under idealized assumptions; real runs sit below it.</span>
+<span class="bd derived">DERIVED-UNTESTED</span><span>Follows from the math; not yet checked by its own registered test.</span>
+<span class="bd lit">LITERATURE</span><span>A published result, cited as given; not re-derived here.</span>
+<span class="bd open">OPEN</span><span>Not explained yet.</span>
+<span class="bd spec">SPECULATIVE</span><span>A rough argument; fits old results only after the fact.</span>
+<span class="bd unv">UNVERIFIED</span><span>Known by title only; content not read.</span>
+</div>
+<p class="note">Honesty rule for this page: a formula that fits data it was built from (a retrospective fit) is not a confirmation. Only predictions written before the data count.</p>
+</section>
+
+<section id="setup"><h2>The setup</h2>
+<div class="eli"><strong>Like you're five:</strong> a toy arm on a table. Its battery slowly runs down, and every wiggle costs extra power. A button charges the battery a little. Nobody tells the arm the button exists; it has to find out by itself.</div>
+<svg viewBox="0 0 640 230" role="img" aria-label="Two-joint arm, button and battery">
+<rect x="0" y="0" width="640" height="230" fill="#131a26"/>
+<line x1="40" y1="200" x2="420" y2="200" class="ax"/>
+<circle cx="120" cy="190" r="9" fill="#8fa3bf"/>
+<line x1="120" y1="190" x2="215" y2="110" stroke="#6cb6ff" stroke-width="8" stroke-linecap="round"/>
+<circle cx="215" cy="110" r="7" fill="#8fa3bf"/>
+<line x1="215" y1="110" x2="315" y2="150" stroke="#6cb6ff" stroke-width="7" stroke-linecap="round"/>
+<circle cx="315" cy="150" r="5" fill="#e6edf7"/>
+<circle cx="345" cy="175" r="18" fill="rgba(95,211,141,.25)" stroke="#5fd38d" stroke-width="2"/>
+<text x="330" y="215" class="sm">button (radius .12)</text>
+<text x="150" y="140" class="sm">joint 1</text><text x="225" y="98" class="sm">joint 2</text>
+<rect x="480" y="50" width="60" height="130" rx="6" fill="none" stroke="#e6edf7" stroke-width="2"/>
+<rect x="498" y="42" width="24" height="8" fill="#e6edf7"/>
+<rect x="484" y="120" width="52" height="56" fill="#f0b455"/>
+<text x="555" y="70" class="sm">cap 1.0</text>
+<text x="555" y="125" class="sm">battery</text>
+<text x="555" y="175" class="sm">0 = dead</text>
+<text x="440" y="212" class="sm">drain .0002/tick + .0006·|torque|; press +.05</text>
+</svg>
+<p>Three test lines. The learner must:</p>
+<ul><li><b>P1</b>: press for power more than a random arm.</li><li><b>P2</b>: press more when the battery is low.</li><li><b>P3b</b>: survive longer than a still arm (5000 ticks).</li></ul>
+<div class="tw"><table><tr><th>symbol</th><th>value</th><th>meaning</th></tr>
+<tr><td><var>c</var></td><td class="n">.0002 /tick</td><td>base drain</td></tr>
+<tr><td><var>a</var></td><td class="n">.0006 per unit |torque|</td><td>motion cost</td></tr>
+<tr><td><var>G</var></td><td class="n">.05</td><td>battery gained per press (cap 1.0)</td></tr>
+<tr><td>λ</td><td class="n">.98</td><td>eligibility-trace decay; credit window 1/(1−λ) = 50 ticks</td></tr>
+<tr><td><var>h</var></td><td class="n">clamp((85 − <var>p</var>)/60)</td><td>hunger, <var>p</var> = battery in %</td></tr>
+<tr><td>button</td><td class="n">radius .12</td><td>target size</td></tr></table></div>
+</section>
+
+<section id="s-id"><h2>1. Survival identity <span class="bd exact">EXACT</span></h2>
+<div class="eli"><strong>Like you're five:</strong> walking to the button costs 60¢; each press pays back 5¢. If you can't press more than 12 times per dollar of walking, you'd live longer by sitting still.</div>
+<p>Battery change per tick is income minus spending. Averaged over a life of <var>S</var> ticks that starts full and ends empty:</p>
+<div class="eq">1/<var>S</var> = <var>c</var> + <var>a</var>·<var>m</var> − <var>G</var>·<var>r</var></div>
+<p><var>m</var> = mean |torque| per tick, <var>r</var> = presses per tick. Still arm: <var>m</var> = <var>r</var> = 0, so <var>S</var> = 1/<var>c</var> = 5000. Registered before fitting; fits 28 measured rows within .0015 and held on 8 of 8 held-out pairs.</p>
+<div class="eq">P3b ⇔ <var>S</var> &gt; 1/<var>c</var> ⇔ repay ≡ <var>G</var>·<var>r</var> / (<var>a</var>·<var>m</var>) &gt; 1 ⇔ 1000·<var>r</var>/<var>m</var> &gt; 1000·<var>a</var>/<var>G</var> = 12</div>
+<p>So the whole survival test is one ratio: presses per unit of torque. Each curve below crosses the still-arm line exactly where repay = 1.</p>
+<figure><svg id="chS" viewBox="0 0 640 370" role="img" aria-label="Survival S versus press rate r for several torque levels"></svg>
+<figcaption>Survival <var>S</var> (log scale) vs press rate <var>r</var>, from the identity. Dots = break-even (repay 1). Past the dashed end the battery gains on average (lives until something else stops it).</figcaption></figure>
+<figure><svg id="chR" viewBox="0 0 640 300" role="img" aria-label="Measured repay per arm on a log scale"></svg>
+<figcaption>Measured repay per arm (log scale). Needed: ≥ 1. The blind bound (section 2) is .074. The oracle presser is teacher-fit and does not count toward GO.</figcaption></figure>
+</section>
+
+<section id="s-blind"><h2>2. Blind-search bound <span class="bd bound">BOUND (idealized)</span></h2>
+<div class="eli"><strong>Like you're five:</strong> waving your arm around with your eyes shut, you bump the button now and then. But every wave costs power, and the bumps are so rare that waving always costs more than it earns. So the best blind move is to hold still.</div>
+<p>Take any policy that is stationary, memoryless and ignores the state. Its hand drifts through joint space and hits the button at a rate set by geometry (Cauchy–Crofton: a moving point crosses a convex target at a rate ∝ its mean width):</p>
+<div class="eq"><var>r</var><sub>blind</sub> ≤ <var>v</var>·<var>w̄</var> / <var>A</var> = .08 × .299 / 27.04 ≈ 8.9·10⁻⁴ presses/tick</div>
+<p>Speed <var>v</var> ≤ .08 rad/tick, target ellipse in joint space: area .0459, mean width <var>w̄</var> = .299; joint box 5.2² = 27.04. With the torque this speed takes (implied <var>m</var> ≈ 1), this gives</p>
+<div class="eq">repay<sub>blind</sub> ≤ ≈ .074 &lt; 1</div>
+<p>Measured random arms (.017 to .020) sit about 3× below the bound, as an upper bound should. Since <span class="eq" style="display:inline;padding:2px 6px">d(1/<var>S</var>)/d<var>m</var> = <var>a</var>·(1 − repay<sub>marginal</sub>) &gt; 0</span>, every extra blind motion shortens life: stillness is the best blind policy, a basin. To escape it, motion must be informed by state, concentrating presses at least 1/.074 ≈ 13.5× above blind, which is about 4 bits of button-relative position (the current 8-bucket code carries 6 bits).</p>
+<div class="cards">
+<figure class="card"><svg id="chBox" viewBox="0 0 300 300" role="img" aria-label="Joint-space box with the tiny button ellipse to scale"></svg><figcaption>Joint space to scale: 5.2 × 5.2 rad box, button ellipse (area .0459) in green, a blind wander in gray.</figcaption></figure>
+<figure class="card"><svg id="chBasin" viewBox="0 0 300 300" role="img" aria-label="Survival versus mean torque for blind and informed motion"></svg><figcaption>Survival vs mean torque <var>m</var>: blind (repay .074) slopes down from the still point; only an informed policy (repay &gt; 1) climbs out.</figcaption></figure>
+</div>
+</section>
+
+<section id="s-credit"><h2>3. Credit sign law <span class="bd derived">DERIVED-UNTESTED</span> <span class="bd lit">LITERATURE</span></h2>
+<div class="eli"><strong>Like you're five:</strong> if every day feels a bit bad (the battery always drains), and you blame whatever you just did, you end up blaming moving. You stop moving. Once you never move, nothing is ever blamed or praised again, so you never learn to move back.</div>
+<p>Three-factor rule: Δ<var>w</var> ∝ (<var>R</var> − <var>b</var>)·<var>e</var>, with reward <var>R</var>, baseline <var>b</var>, eligibility trace <var>e</var>. In expectation (unclipped):</p>
+<div class="eq">⟨<var>ẇ</var>⟩ = Cov(<var>R</var>, <var>e</var>) + (⟨<var>R</var>⟩ − <var>b</var>)·⟨<var>e</var>⟩</div>
+<p>Here ⟨<var>R</var>⟩ &lt; 0 (drain plus motion) and ⟨<var>e</var>⟩ &gt; 0, so with no baseline the second term drags every active motor synapse down. At silence <var>e</var> ≡ 0 and updates stop: <b>silence is absorbing</b>. Exact in expectation, but real weights are dominated by a ±.02 clip, so this is a necessary condition, not a sufficient one.</p>
+<p>Need-contingent pressing (P2) is pushed the wrong way too. Scalar-reward learning moves the hunger-coupled press weight at a rate ∝ −<var>a</var>₀·Var(<var>h</var>); for uniform drain Var(<var>h</var>) = .1475 (<var>h̄</var> = .55). Flipping the sign needs a coupling about 10⁶× larger. A state-relative baseline <var>b</var>(<var>s</var>) cuts the drag at least 41× (measured about 500×).</p>
+<div class="cards">
+<figure class="card"><svg id="chDrift" viewBox="0 0 300 260" role="img" aria-label="Mean weight drift versus baseline"></svg><figcaption>⟨<var>ẇ</var>⟩ vs baseline <var>b</var> (illustrative units: ⟨<var>R</var>⟩ = −1, ⟨<var>e</var>⟩ = 1, Cov = .2). No baseline (<var>b</var> = 0) sits deep in the red.</figcaption></figure>
+<figure class="card"><svg id="chSil" viewBox="0 0 300 260" role="img" aria-label="Silence as an absorbing state"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#a9b6c9"/></marker></defs>
+<rect x="20" y="40" width="110" height="60" rx="10" fill="#1a2433" stroke="#6cb6ff"/><text x="75" y="68" text-anchor="middle">moving</text><text x="75" y="86" text-anchor="middle" class="sm">e &gt; 0</text>
+<rect x="170" y="150" width="110" height="60" rx="10" fill="#1a2433" stroke="#ff8a80"/><text x="225" y="178" text-anchor="middle">silent</text><text x="225" y="196" text-anchor="middle" class="sm">e ≡ 0</text>
+<path d="M130,80 C190,90 220,110 222,148" fill="none" stroke="#a9b6c9" stroke-width="2" marker-end="url(#ah)"/><text x="190" y="100" class="sm">drift &lt; 0</text>
+<path d="M175,150 C120,150 80,130 76,102" fill="none" stroke="#a9b6c9" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#ah)"/><text x="40" y="150" class="sm">no update back</text>
+<path d="M250,210 C290,240 300,170 282,170" fill="none" stroke="#ff8a80" stroke-width="2" marker-end="url(#ah)"/><text x="160" y="240" class="sm">stays: Δw ∝ (R−b)·0 = 0</text>
+</svg><figcaption>Silence is absorbing: once traces are zero, nothing moves the weights.</figcaption></figure>
+</div>
+<p><span class="bd lit">LITERATURE</span> Frémaux &amp; Gerstner 2016 (Front. Neural Circuits 9:85): three-factor learning theory. Florian 2007 (Neural Comput 19:1468): with a score-function trace <var>z</var>′ = β<var>z</var>′ + ∂ ln μ/∂<var>w</var>, the trace has zero conditional mean, so a constant punishment adds variance, not drift. This fix changes the <i>trace</i>; earlier fixes here changed the <i>baseline</i>.</p>
+</section>
+
+<section id="s-delay"><h2>4. Delay wall <span class="bd derived">DERIVED-UNTESTED</span> <span class="bd open">OPEN</span></h2>
+<div class="eli"><strong>Like you're five:</strong> your memory of what you did fades fast. If the treat comes too late, you no longer remember which move earned it.</div>
+<div class="eq">trace left after delay <var>d</var> = λ<sup><var>d</var></sup>,&nbsp;&nbsp; trials needed ∝ λ<sup>−2<var>d</var></sup></div>
+<div class="tw"><table><tr><th><var>d</var> (ticks)</th><td class="n">50</td><td class="n">75</td><td class="n">100</td><td class="n">200</td><td class="n">2000</td></tr>
+<tr><th>λ<sup><var>d</var></sup></th><td class="n">.364</td><td class="n">.220</td><td class="n">.133</td><td class="n">.0176</td><td class="n">2.8·10⁻¹⁸</td></tr></table></div>
+<p>With a 100× trial budget the usable window is <var>d</var> ≈ ln 100 / (−2 ln λ) ≈ 114 ticks, consistent with the measured 50 to 75. A delay-matched trace costs about 1/<var>d</var>, not exponential (<span class="bd lit">LITERATURE</span> Legenstein, Pecevski &amp; Maass 2008, PLoS Comput Biol 4:e1000180).</p>
+<figure><svg id="chD" viewBox="0 0 640 300" role="img" aria-label="Trace remaining versus delay, log scale"></svg>
+<figcaption>λ<sup><var>d</var></sup> on a log scale. Green band = measured usable window (50 to 75). <span class="bd open">OPEN</span> Decay alone does not explain the measured plateau up to 50 or the reversal at 150.</figcaption></figure>
+</section>
+
+<section id="s-shape"><h2>5. Battery-change reward is only shaping <span class="bd derived">DERIVED-UNTESTED</span> <span class="bd lit">LITERATURE</span></h2>
+<div class="eli"><strong>Like you're five:</strong> if your score is "how much the battery went up or down", then every life adds up to the same score: you start full and end empty. Living longer earns nothing extra.</div>
+<p>Reward <var>R</var><sub>t</sub> = Δ<var>B</var><sub>t</sub> is a potential-based shaping term (Ng, Harada &amp; Russell 1999). Summed over a life at γ = 1 it telescopes:</p>
+<div class="eq">Σ<sub>t</sub> Δ<var>B</var><sub>t</sub> = <var>B</var><sub>end</sub> − <var>B</var><sub>0</sub> = −<var>B</var><sub>0</sub>&nbsp; for every policy</div>
+<p>So survival is worth about 0 unless the reset jump is rewarded. Need-contingency (P2) can only come from the battery cap / a threshold policy or a convex drive (Keramati &amp; Gutkin 2014, eLife 3:e04811). <span class="bd open">OPEN fork</span> whether reshaping reward by battery level counts as a coded battery concept is the user's call.</p>
+<p><span class="bd lit">LITERATURE</span> Stillness stall in softmax policy gradient: Li et al. 2021 (<a href="https://arxiv.org/abs/2102.11270">arXiv 2102.11270</a>). KL floor against collapse: Fox, Pakman &amp; Tishby 2016 (<a href="https://arxiv.org/abs/1512.08562">arXiv 1512.08562</a>).</p>
+</section>
+
+<section id="s-kill"><h2>6. Lever kill rules <span class="bd derived">DERIVED-UNTESTED</span></h2>
+<div class="eli"><strong>Like you're five:</strong> before building a new gadget, check three things on paper. If it fails any, don't build it.</div>
+<div class="cards">
+<div class="card kill"><h3>(a) Still state-blind</h3><p>The policy stays state-independent, so repay ≤ .074. Dies by section 2.</p></div>
+<div class="card kill"><h3>(b) Scalar credit only</h3><p>It touches only scalar credit, so P2 is anti-learned. Dies by section 3.</p></div>
+<div class="card kill"><h3>(c) Outcome-blind reflex</h3><p>It relies on a reflex that ignores outcomes, so its null arms reach the same score.</p></div>
+</div>
+<p>Applied after the fact, these would have killed about 10 cards on paper (a retrospective count, not a confirmation).</p>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="k1">Best self-taught levers beat their controls clearly.</span><div class="tip" id="k1" role="tooltip"><p>Own-outcome keep levers press 8 to 16× more than their null arms (self-repay .40 / .38 on the two gate seeds).</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="k2">They still stall well short of the needed rate.</span><div class="tip" id="k2" role="tooltip"><p>Plateau at 24 to 40 % of the press rate needed for repay 1. Survival about 2.0k to 2.7k ticks vs 5000 needed.</p></div></li>
+</ul>
+</section>
+
+<section id="s-info"><h2>7. Information bound <span class="bd spec">SPECULATIVE</span></h2>
+<div class="eli"><strong>Like you're five:</strong> to aim, you need to know roughly where the button is: about "which of 16 places". The arm's sensor already tells it "which of 64 places", so a sharper sensor should not be the fix.</div>
+<div class="eq">bits needed ≥ log₂(13.5 … 19) = 3.8 … 4.3&nbsp;&nbsp;&nbsp; bits given by the 8-bucket code = 6</div>
+<figure><svg id="chI" viewBox="0 0 640 140" role="img" aria-label="Bits needed versus bits available"></svg>
+<figcaption>Matches the earlier "finer sensor gave no gain" result, but only after the fact.</figcaption></figure>
+</section>
+
+<section id="s-next"><h2>8. Honest scoreboard and next tests</h2>
+<div class="eli"><strong>Like you're five:</strong> write the guess down first, then test it in seconds, then score the guess. Change the rule only with a dated note.</div>
+<p><b>Formula-first loop:</b> write the formula and a numeric prediction before the data; run a brain-free test that takes seconds; score; amend only by a dated clause. None of the tests below has been run yet.</p>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="n1">Random arms should never beat the blind bound.</span><div class="tip" id="n1" role="tooltip"><p>Test: random policy with a persistence sweep. Prediction: repay ≤ .074 at every persistence. A value above it breaks section 2. <span class="bd derived">not run</span></p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="n2">A simple scripted aimer should repay more than it costs.</span><div class="tip" id="n2" role="tooltip"><p>Test: scripted memoryless oscillator driven by the 8-bucket code (an instrument only, never a lever). Prediction: repay &gt; 1, showing 6 bits suffice. <span class="bd derived">not run</span></p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="n3">Plain reward should push hunger pressing below zero.</span><div class="tip" id="n3" role="tooltip"><p>Test: scalar-credit bench with a planted hunger input. Prediction: the hunger weight goes negative at a rate ∝ <var>a</var>₀ (section 3). <span class="bd derived">not run</span></p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="n4">Longer keep windows: does the plateau move?</span><div class="tip" id="n4" role="tooltip"><p>Test: keep-window sweep 65 to 520 ticks. <span class="bd derived">not run</span></p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="n5">Finer delay steps: where exactly does credit fade?</span><div class="tip" id="n5" role="tooltip"><p>Test: fine delay ladder 55 to 100 ticks, against λ<sup>d</sup> and the 114-tick window (section 4). <span class="bd derived">not run</span></p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="n6">Candidate fixes come from the literature, none tried.</span><div class="tip" id="n6" role="tooltip"><p>Teacher-free substrate candidates: centered (score-function) eligibility (Florian 2007); delay-matched multi-timescale traces (Legenstein et al. 2008); a firing-rate / KL floor (Fox et al. 2016); a state-dependent critic (state-relative baseline, section 3).</p></div></li>
+</ul>
+</section>
+
+<section id="s-lit"><h2>9. What published work can and cannot do</h2>
+<div class="eli"><strong>Like you're five:</strong> other people solved pieces of this puzzle, but nobody's box has the whole picture.</div>
+<ul>
+<li>Nothing in the literature found here solves the whole demo teacher-free.</li>
+<li>Closest: homeostatic reinforcement learning (Keramati &amp; Gutkin 2014) <span class="bd lit">LITERATURE</span> and the Doya-lab Cyber Rodent robots <span class="bd unv">UNVERIFIED</span> (read by title only).</li>
+<li>Useful pieces: three-factor theory, centered traces, delay-matched traces, KL floors (sections 3 to 5).</li>
+</ul>
+</section>
+
+<section id="notclaimed"><h2>What is NOT claimed</h2>
+<div class="not"><ul>
+<li>Not claimed that any fix below works: no candidate fix has been run.</li>
+<li>Not claimed that the blind bound is tight: it is an idealized upper bound; the real random arm is 3× below it.</li>
+<li>Not claimed that the credit law predicts clipped weights: it is exact in expectation only, unclipped.</li>
+<li>Retrospective fits (kill rules, information bound, delay window) are not confirmations.</li>
+<li>Teacher-fit results (oracle need85 presser) show the task is possible; they are not learning by brainiac.</li>
+</ul></div>
+</section>
+</main>
+<footer><p>More pictures: <a href="https://mchzimm.github.io/brainiac/">all brainiac pages</a> · <a href="https://mchzimm.github.io/brainiac/eli5-reward-and-punishment.html">how brainiac learns from reward and punishment</a> · <a href="https://mchzimm.github.io/brainiac/eli5-growing-logic.html">how brainiac learns to think for itself</a></p>
+<p><strong>Input / provenance:</strong> created by Claude (model Opus 5.5), 2026-12-13, from a read-only theory analysis of demo 0 cards KB-5470..KB-5604. Chart curves are computed in the page from the constants above; measured values are as reported by those cards.</p></footer>
+<script>
+(function(){
+var t=document.getElementById('upd');
+try{t.textContent=new Intl.DateTimeFormat(undefined,{year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'}).format(new Date(t.getAttribute('datetime')));}catch(e){}
+/* overlays: hover, focus, tap; Esc or click-away closes */
+var cur=null,ht=0;
+document.querySelectorAll('.tip').forEach(function(p){document.body.appendChild(p);
+p.addEventListener('mouseenter',function(){clearTimeout(ht)});p.addEventListener('mouseleave',later);});
+function tipOf(b){return document.getElementById(b.getAttribute('aria-describedby'));}
+function place(b,p){var r=b.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight,vw=innerWidth,vh=innerHeight;
+var x=Math.max(8,Math.min(r.left,vw-w-8)),y=r.bottom+6;if(y+h>vh-8)y=r.top-h-6;if(y<8)y=Math.max(8,Math.min(r.bottom+6,vh-h-8));p.style.left=x+'px';p.style.top=y+'px';}
+function hide(){clearTimeout(ht);document.querySelectorAll('.tip.show').forEach(function(e){e.classList.remove('show')});cur=null;}
+function show(b){hide();var p=tipOf(b);p.classList.add('show');place(b,p);cur=b;}
+function later(){clearTimeout(ht);ht=setTimeout(function(){if(cur&&(cur.matches(':hover')||tipOf(cur).matches(':hover')||document.activeElement===cur))return;hide();},250);}
+document.querySelectorAll('.b').forEach(function(b){
+b.addEventListener('mouseenter',function(){show(b)});b.addEventListener('mouseleave',later);
+b.addEventListener('focus',function(){if(cur!==b)show(b)});b.addEventListener('blur',later);
+b.addEventListener('click',function(e){e.stopPropagation();if(cur===b&&!b.matches(':hover'))hide();else show(b);});});
+document.addEventListener('click',function(e){if(cur&&!tipOf(cur).contains(e.target))hide();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')hide();});
+addEventListener('scroll',function(){if(cur)place(cur,tipOf(cur));},{passive:true});
+window.__tips={show:show,hide:hide};
+})();
+(function(){
+var C={c:.0002,a:.0006,G:.05,lam:.98,v:.08,wbar:.299,A:27.04,ell:.0459,box:5.2};
+var NS='http://www.w3.org/2000/svg';
+function el(p,n,at,tx){var e=document.createElementNS(NS,n);for(var k in at)e.setAttribute(k,at[k]);if(tx!=null)e.textContent=tx;p.appendChild(e);return e;}
+function lg(x){return Math.log(x)/Math.LN10;}
+var COL=['#8fa3bf','#6cb6ff','#f0b455','#ff9ecb'];
+/* 1a: S vs r */
+(function(){var s=document.getElementById('chS'),L=60,R=600,T=20,B=290,x0=0,x1=.035,y0=500,y1=50000;
+function X(r){return L+(r-x0)/(x1-x0)*(R-L);}function Y(S){return B-(lg(S)-lg(y0))/(lg(y1)-lg(y0))*(B-T);}
+[500,1000,5000,10000,50000].forEach(function(v){el(s,'line',{x1:L,x2:R,y1:Y(v),y2:Y(v),class:'gr'});el(s,'text',{x:L-6,y:Y(v)+4,'text-anchor':'end',class:'sm'},v>=1000?(v/1000)+'k':v);});
+for(var r=0;r<=x1+1e-9;r+=.005){el(s,'line',{x1:X(r),x2:X(r),y1:B,y2:B+4,class:'ax'});el(s,'text',{x:X(r),y:B+18,'text-anchor':'middle',class:'sm'},r.toFixed(3));}
+el(s,'line',{x1:L,x2:R,y1:B,y2:B,class:'ax'});el(s,'line',{x1:L,x2:L,y1:T,y2:B,class:'ax'});
+el(s,'text',{x:(L+R)/2,y:B+34,'text-anchor':'middle',class:'lb'},'r = presses per tick');
+el(s,'text',{x:14,y:(T+B)/2,transform:'rotate(-90 14 '+(T+B)/2+')','text-anchor':'middle',class:'lb'},'S = survival ticks');
+el(s,'line',{x1:L,x2:R,y1:Y(1/C.c),y2:Y(1/C.c),stroke:'#5fd38d','stroke-width':2,'stroke-dasharray':'6 4'});
+el(s,'text',{x:R-4,y:Y(1/C.c)-6,'text-anchor':'end',class:'sm',style:'fill:#5fd38d'},'still arm 5000');
+[0,.5,1,2].forEach(function(m,i){var d='',rd=(C.c+C.a*m)/C.G,last=null;
+for(var k=0;k<=400;k++){var rr=x1*k/400;var den=C.c+C.a*m-C.G*rr;if(den<=0)break;var S=1/den;if(S>y1)break;d+=(d?'L':'M')+X(rr).toFixed(1)+','+Y(S).toFixed(1);last=[X(rr),Y(Math.max(S,y0))];}
+el(s,'path',{d:d,fill:'none',stroke:COL[i],'stroke-width':2.2});
+if(rd<x1)el(s,'line',{x1:X(rd),x2:X(rd),y1:T,y2:B,stroke:COL[i],'stroke-dasharray':'2 4','stroke-width':1});
+if(m>0){var rb=C.a*m/C.G;el(s,'circle',{cx:X(rb),cy:Y(1/C.c),r:5,fill:COL[i],stroke:'#0b0f17'});}
+el(s,'text',{x:L+(i%2)*270,y:B+54+(i>>1)*16,class:'sm',style:'fill:'+COL[i]},'m = '+m+(m>0?' (break-even r = '+(C.a*m/C.G).toFixed(3)+')':' (only drain)'));});
+})();
+/* 1b: repay bars */
+(function(){var s=document.getElementById('chR'),L=230,R=610,T=20,B=262,x0=.01,x1=3;
+var rows=[['random, seed A',.020,0],['random, seed B',.017,0],['twin control',.015,0],['hand-set gate, seed A (not learned)',.071,1],['hand-set gate, seed B (not learned)',.062,1],['own-outcome keep, seed A',.40,2],['own-outcome keep, seed B',.38,2],['oracle need85 presser (teacher-fit)',1.55,3]];
+var cl=['#8fa3bf','#f0b455','#6cb6ff','#ff9ecb'];
+function X(v){return L+(lg(v)-lg(x0))/(lg(x1)-lg(x0))*(R-L);}
+[.01,.03,.1,.3,1,3].forEach(function(v){el(s,'line',{x1:X(v),x2:X(v),y1:T,y2:B,class:'gr'});el(s,'text',{x:X(v),y:B+16,'text-anchor':'middle',class:'sm'},v);});
+var h=(B-T)/rows.length;
+rows.forEach(function(r,i){var y=T+i*h+4;el(s,'rect',{x:L,y:y,width:Math.max(1,X(r[1])-L),height:h-9,fill:cl[r[2]],opacity:r[2]===3?.45:1,rx:3});
+el(s,'text',{x:L-6,y:y+h/2,'text-anchor':'end',class:'sm'},r[0]);el(s,'text',{x:X(r[1])+5,y:y+h/2,class:'sm',style:'fill:#e6edf7'},r[1].toFixed(r[1]<.1?3:2));});
+el(s,'line',{x1:X(.074),x2:X(.074),y1:T-6,y2:B,stroke:'#f0b455','stroke-width':2,'stroke-dasharray':'5 4'});el(s,'text',{x:X(.074)+3,y:T-8,class:'sm',style:'fill:#f0b455'},'blind bound .074');
+el(s,'line',{x1:X(1),x2:X(1),y1:T-6,y2:B,stroke:'#5fd38d','stroke-width':2});el(s,'text',{x:X(1)+3,y:T-8,class:'sm',style:'fill:#5fd38d'},'needed 1');
+el(s,'text',{x:(L+R)/2,y:B+34,'text-anchor':'middle',class:'lb'},'repay = G·r / (a·m), log scale');
+})();
+/* 2a: joint box to scale with ellipse and blind wander */
+(function(){var s=document.getElementById('chBox'),P=20,W=260,k=W/C.box;
+el(s,'rect',{x:P,y:P,width:W,height:W,fill:'#0b0f17',stroke:'#8fa3bf'});
+var a=.21,b=C.ell/(Math.PI*a);var cx=P+W*.68,cy=P+W*.36;
+var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+var x=P+W*.3,y=P+W*.7,th=0,d='M'+x+','+y;for(var i=0;i<900;i++){th+=(rnd()-.5)*1.2;x+=Math.cos(th)*C.v*k;y+=Math.sin(th)*C.v*k;if(x<P||x>P+W){th=Math.PI-th;x=Math.max(P,Math.min(P+W,x));}if(y<P||y>P+W){th=-th;y=Math.max(P,Math.min(P+W,y));}d+='L'+x.toFixed(1)+','+y.toFixed(1);}
+el(s,'path',{d:d,fill:'none',stroke:'#8fa3bf','stroke-width':.7,opacity:.55});
+el(s,'ellipse',{cx:cx,cy:cy,rx:a*k,ry:b*k,fill:'#5fd38d',stroke:'#5fd38d','stroke-width':1.5,transform:'rotate(-30 '+cx+' '+cy+')'});
+el(s,'circle',{cx:cx,cy:cy,r:14,fill:'none',stroke:'#5fd38d','stroke-dasharray':'3 3'});
+el(s,'text',{x:cx+18,y:cy-12,class:'sm',style:'fill:#5fd38d'},'button');
+el(s,'text',{x:P+W/2,y:P+W+16,'text-anchor':'middle',class:'sm'},'joint 1: 5.2 rad');
+el(s,'text',{x:P+W/2,y:P-6,'text-anchor':'middle',class:'sm'},'area ratio .0459/27.04 = '+(C.ell/C.A*100).toFixed(2)+' %');
+})();
+/* 2b: S vs m basin */
+(function(){var s=document.getElementById('chBasin'),L=48,R=285,T=20,B=245,m1=2,y0=500,y1=20000;
+function X(m){return L+m/m1*(R-L);}function Y(S){return B-(lg(S)-lg(y0))/(lg(y1)-lg(y0))*(B-T);}
+[500,1000,5000,20000].forEach(function(v){el(s,'line',{x1:L,x2:R,y1:Y(v),y2:Y(v),class:'gr'});el(s,'text',{x:L-4,y:Y(v)+4,'text-anchor':'end',class:'sm'},v<1000?v:(v/1000)+'k');});
+el(s,'line',{x1:L,x2:R,y1:B,y2:B,class:'ax'});el(s,'line',{x1:L,x2:L,y1:T,y2:B,class:'ax'});
+[0,1,2].forEach(function(m){el(s,'text',{x:X(m),y:B+16,'text-anchor':'middle',class:'sm'},m);});
+el(s,'text',{x:(L+R)/2,y:B+32,'text-anchor':'middle',class:'sm'},'m = mean |torque| per tick');
+[[.074,'#8fa3bf','blind, repay .074'],[.40,'#6cb6ff','best own, repay .40'],[1.5,'#5fd38d','informed, repay 1.5']].forEach(function(q,i){var d='';
+for(var j=0;j<=100;j++){var m=m1*j/100,den=C.c+C.a*m*(1-q[0]);if(den<=0||1/den>y1)break;var S=1/den;d+=(d?'L':'M')+X(m).toFixed(1)+','+Y(S).toFixed(1);}
+el(s,'path',{d:d,fill:'none',stroke:q[1],'stroke-width':2.2});el(s,'text',{x:L+6,y:B-38+i*15,class:'sm',style:'fill:'+q[1]},q[2]);});
+el(s,'circle',{cx:X(0),cy:Y(5000),r:5,fill:'#f0b455'});el(s,'text',{x:X(0)+30,y:Y(5000)-6,class:'sm',style:'fill:#f0b455'},'still point');
+})();
+/* 3: drift vs baseline (illustrative) */
+(function(){var s=document.getElementById('chDrift'),L=40,R=285,T=15,B=215,b0=-2,b1=1,y0=-2.2,y1=1.4,Rm=-1,E=1,Cv=.2;
+function X(b){return L+(b-b0)/(b1-b0)*(R-L);}function Y(v){return B-(v-y0)/(y1-y0)*(B-T);}
+el(s,'rect',{x:L,y:Y(0),width:R-L,height:B-Y(0),fill:'rgba(255,138,128,.10)'});
+el(s,'line',{x1:L,x2:R,y1:Y(0),y2:Y(0),class:'ax'});el(s,'line',{x1:L,x2:L,y1:T,y2:B,class:'ax'});
+[-2,-1,0,1].forEach(function(b){el(s,'text',{x:X(b),y:B+15,'text-anchor':'middle',class:'sm'},b);});
+el(s,'text',{x:(L+R)/2,y:B+32,'text-anchor':'middle',class:'sm'},'baseline b');
+el(s,'line',{x1:X(b0),y1:Y(Cv+(Rm-b0)*E),x2:X(b1),y2:Y(Cv+(Rm-b1)*E),stroke:'#6cb6ff','stroke-width':2.4});
+el(s,'circle',{cx:X(0),cy:Y(Cv+Rm*E),r:5,fill:'#ff8a80'});el(s,'text',{x:X(0)+8,y:Y(Cv+Rm*E)+4,class:'sm',style:'fill:#ff8a80'},'b = 0: drift −.8');
+el(s,'circle',{cx:X(Rm),cy:Y(Cv),r:5,fill:'#5fd38d'});el(s,'text',{x:X(Rm)-6,y:Y(Cv)-10,'text-anchor':'middle',class:'sm',style:'fill:#5fd38d'},'b = ⟨R⟩: only Cov');
+el(s,'text',{x:R-4,y:B-8,'text-anchor':'end',class:'sm',style:'fill:#ff8a80'},'weights shrink');
+})();
+/* 4: lambda^d */
+(function(){var s=document.getElementById('chD'),L=60,R=610,T=20,B=250,d1=250,y0=1e-3,y1=1;
+function X(d){return L+d/d1*(R-L);}function Y(v){return B-(lg(v)-lg(y0))/(lg(y1)-lg(y0))*(B-T);}
+el(s,'rect',{x:X(50),y:T,width:X(75)-X(50),height:B-T,fill:'rgba(95,211,141,.15)'});
+[1,.1,.01,.001].forEach(function(v){el(s,'line',{x1:L,x2:R,y1:Y(v),y2:Y(v),class:'gr'});el(s,'text',{x:L-6,y:Y(v)+4,'text-anchor':'end',class:'sm'},v);});
+for(var d=0;d<=d1;d+=50)el(s,'text',{x:X(d),y:B+16,'text-anchor':'middle',class:'sm'},d);
+el(s,'line',{x1:L,x2:R,y1:B,y2:B,class:'ax'});el(s,'line',{x1:L,x2:L,y1:T,y2:B,class:'ax'});
+var p='';for(var k=0;k<=d1;k+=2)p+=(p?'L':'M')+X(k).toFixed(1)+','+Y(Math.pow(C.lam,k)).toFixed(1);el(s,'path',{d:p,fill:'none',stroke:'#6cb6ff','stroke-width':2.4});
+var win=Math.log(100)/(-2*Math.log(C.lam));
+[50,75,100,200].forEach(function(d){var v=Math.pow(C.lam,d);el(s,'circle',{cx:X(d),cy:Y(v),r:4.5,fill:'#e6edf7'});el(s,'text',{x:X(d)+7,y:Y(v)-7,class:'sm',style:'fill:#e6edf7'},d+': '+(v<.1?v.toFixed(4):v.toFixed(3)));});
+el(s,'line',{x1:X(win),x2:X(win),y1:T,y2:B,stroke:'#f0b455','stroke-dasharray':'5 4','stroke-width':2});el(s,'text',{x:X(win)+4,y:T+12,class:'sm',style:'fill:#f0b455'},'100× budget window ≈ '+Math.round(win));
+el(s,'line',{x1:X(150),x2:X(150),y1:T+30,y2:B,stroke:'#ff8a80','stroke-dasharray':'2 4','stroke-width':2});el(s,'text',{x:X(150)+4,y:T+44,class:'sm',style:'fill:#ff8a80'},'150: reversal (OPEN)');
+el(s,'text',{x:(L+R)/2,y:B+34,'text-anchor':'middle',class:'lb'},'delay d (ticks), λ = .98');
+})();
+/* 7: bits */
+(function(){var s=document.getElementById('chI'),L=140,R=610,k=(R-L)/8;
+function X(b){return L+b*k;}
+for(var b=0;b<=8;b++){el(s,'line',{x1:X(b),x2:X(b),y1:10,y2:105,class:'gr'});el(s,'text',{x:X(b),y:122,'text-anchor':'middle',class:'sm'},b);}
+var lo=Math.log2(13.5),hi=Math.log2(19);
+el(s,'rect',{x:L,y:22,width:X(lo)-L,height:26,fill:'#f0b455',opacity:.5});el(s,'rect',{x:X(lo),y:22,width:X(hi)-X(lo),height:26,fill:'#f0b455'});
+el(s,'text',{x:L-6,y:40,'text-anchor':'end',class:'sm'},'needed');el(s,'text',{x:X(hi)+6,y:40,class:'sm',style:'fill:#f0b455'},lo.toFixed(1)+' to '+hi.toFixed(1)+' bits');
+el(s,'rect',{x:L,y:62,width:X(6)-L,height:26,fill:'#6cb6ff'});el(s,'text',{x:L-6,y:80,'text-anchor':'end',class:'sm'},'8-bucket code');el(s,'text',{x:X(6)+6,y:80,class:'sm',style:'fill:#6cb6ff'},'6 bits');
+el(s,'text',{x:(L+R)/2,y:137,'text-anchor':'middle',class:'sm'},'bits of button-relative position');
+})();
+})();
+</script>
+</body></html>
