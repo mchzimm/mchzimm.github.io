@@ -46,7 +46,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <header>
 <h1>Demo 0: why it is not done yet, and what theory says</h1>
 <p class="lead">A tiny robot arm must learn, on its own, to press a button that charges its battery, and to do it more when the battery is low. After 65 tries it still cannot. This page writes down the simple math behind that: what is exact, what is only a bound, and what is still open.</p>
-<p class="upd">Updated <time id="upd" datetime="2026-12-13T15:18:25Z">2026-12-13T15:18:25Z</time></p>
+<p class="upd">Updated <time id="upd" datetime="2026-12-13T16:02:09Z">2026-12-13T16:02:09Z</time></p>
 </header>
 <main>
 
@@ -72,6 +72,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <span class="bd spec">SPECULATIVE</span><span>A rough argument; fits old results only after the fact.</span>
 <span class="bd unv">UNVERIFIED</span><span>Known by title or abstract only, or not peer reviewed and untested; equations not read.</span>
 <span class="bd derived">PROPOSAL</span><span>A test written down with its pass line; not run.</span>
+<span class="bd derived">CONDITIONAL</span><span>Holds only under the condition stated next to it.</span>
 <span class="bd exact">EXACT-from-code</span><span>Read from the code (file and line), not run; says what the code does, not what a run measures.</span>
 <span class="bd unv">DROPPED</span><span>A proposal removed by a decision; the reason is stated next to it.</span>
 <span class="bd exact">NEW</span><span>Added 2026-12-13 after the first publish.</span>
@@ -166,7 +167,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <figcaption>λ<sup><var>d</var></sup> on a log scale. Green band = measured usable window (50 to 75). <span class="bd open">OPEN</span> Decay alone does not explain the measured plateau up to 50 or the reversal at 150.</figcaption></figure>
 </section>
 
-<section id="s-shape"><h2>5. Demo 0's real reward, and why battery-change shaping does not apply <span class="bd exact">EXACT-from-code</span> <span class="bd lit">LITERATURE</span></h2>
+<section id="s-shape"><h2>5. Demo 0's real reward, and why battery-change shaping does not apply <span class="bd derived">CONDITIONAL</span> <span class="bd exact">EXACT-from-code</span> <span class="bd lit">LITERATURE</span></h2>
 <div class="eli"><strong>Like you're five:</strong> the arm's score is "how hungry am I right now", plus a small treat when a press makes it less hungry. It is not "how much did the battery change".</div>
 <p><span class="bd exact">NEW</span> KB-5634 result landed 2026-12-13 06:49 PST (14:49 UTC): read-only code read, no build or run. The brain's reward per tick is a <b>level</b> form plus a charge-relief difference:</p>
 <div class="eq"><var>dose</var> = DOSE_S·(<var>relief</var> − <var>h</var>(<var>p</var>₁) − K_OF·<var>o</var>(<var>p</var>₁))</div>
@@ -176,8 +177,9 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <li><span class="b" tabindex="0" aria-describedby="r2">Brain-free learners use no reward signal at all.</span><div class="tip" id="r2" role="tooltip"><p><span class="bd exact">EXACT-from-code</span> Their keep rule is "charge before reset", or "window battery change above its running mean" (a window with a reset is not kept). That window change is the only Δ<var>B</var> form in the code. Read, not run.</p></div></li>
 <li><span class="b" tabindex="0" aria-describedby="r3">Battery reset pays nothing now; a careless rewrite could pay.</span><div class="tip" id="r3" role="tooltip"><p><span class="bd exact">EXACT-from-code</span> At reset the relief is masked; the level jump is about 0 at K_OF 1 (−1 before, −1 after). After a reset the overfull term climbs −1 → 0 while the battery drains 100 → 89 %. Under an unmasked drive difference that climb pays +1 in total, so a mask must cover the post-reset climb, not only the reset tick. Under an unmasked <var>r</var> = Δ<var>B</var> the reset tick pays about +<var>B</var>₀. Read, not run.</p></div></li>
 <li><span class="b" tabindex="0" aria-describedby="r4">Control arms ignore reward, so the test lines cannot move.</span><div class="tip" id="r4" role="tooltip"><p><span class="bd exact">EXACT-from-code</span> Random, still (null), hold, oracle, planted, sham, switch, the lag / shuffle nulls and the echo reflex consume no reward. Frozen and twin arms receive it, but with motor frozen / learning rate 0, so no motor weight moves. So a change of reward form does not move P1 / P2 / P3b for them: changing the reward is not a loosening of the lines. Not checked: the twin's side path (dopamine / value trace on positive dose). Read, not run.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="r5">Bench check: level reward drags pressing down; the centered change follows the press.</span><div class="tip" id="r5" role="tooltip"><p><span class="bd exact">NEW</span> KB-5636 (2daf2b48f), brain-free bench, SIGN-FIX: level form pushes the press weight down 8/8, difference up 8/8, ratio 8.03. Only centered diff-c follows whether the press pays; plain difference stays up even when presses do not matter. Instrument only, not a GO route.</p></div></li>
 </ul>
-<div class="not"><p><span class="bd exact">NEW</span> <b>Does not apply</b> to the brain path as coded (level + relief, never Δ<var>B</var>). The math below is background only. It touches the brain-free keep rule's window Δ<var>B</var> only in part: that rule drops reset windows, so the "−<var>B</var>₀ for every policy" sum does not hold there either.</p></div>
+<div class="not"><p><span class="bd derived">CONDITIONAL</span> <b>The reward demo 0 uses is level + relief dose, never &Delta;<var>B</var>.</b> The &Delta;<var>B</var> math below holds only for the brain-free Repay keep rule (window battery change), and there only in part: that rule drops reset windows, so the "&minus;<var>B</var>&#8320; for every policy" sum does not hold either.</p></div>
 <p><b>Background:</b> a reward <var>R</var><sub>t</sub> = Δ<var>B</var><sub>t</sub> would be a potential-based shaping term (Ng, Harada &amp; Russell 1999). Summed over a life at γ = 1 it telescopes:</p>
 <div class="eq">Σ<sub>t</sub> Δ<var>B</var><sub>t</sub> = <var>B</var><sub>end</sub> − <var>B</var><sub>0</sub> = −<var>B</var><sub>0</sub>&nbsp; for every policy</div>
 <p>Under such a reward survival would be worth about 0 unless the reset jump were rewarded. Need-contingency (P2) can only come from the battery cap / a threshold policy or a convex drive (Keramati &amp; Gutkin 2014, eLife 3:e04811). Whether reshaping reward by battery level counts as a coded battery concept: <span class="bd exact">NEW</span> decided, see <a href="#s-dec">Decisions (c)</a>.</p>
@@ -288,6 +290,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 </section>
 </main>
 <footer><p>More pictures: <a href="https://mchzimm.github.io/brainiac/">all brainiac pages</a> · <a href="https://mchzimm.github.io/brainiac/eli5-reward-and-punishment.html">how brainiac learns from reward and punishment</a> · <a href="https://mchzimm.github.io/brainiac/eli5-growing-logic.html">how brainiac learns to think for itself</a></p>
+<p>2026-12-13 08:02 PST: by Claude (model Opus 5.5): section 5 re-badged CONDITIONAL (reward used is level + relief dose; &Delta;B holds only for the brain-free Repay keep rule); KB-5636 bench line added. Sources: kb5634 / kb5636 board results.</p>
 <p>2026-12-13 15:18 UTC: by Claude (model Opus 5.5) from the coordinator brief: added the KB-5634 read-only result (demo 0's brain reward is level + charge relief, not Δ<var>B</var>; control arms consume no reward; reset mask must cover the post-reset climb); section 5 re-badged as not applying to the brain path.</p>
 <p>2026-12-13 15:08 UTC: by Claude (model Opus 5.5) from the coordinator brief: corrected the drive-difference claim (sign fix only, not P2 / P3b), made section 5 conditional on the reward form (KB-5634), added the decisions box, marked the critic-δ test dropped, flagged the two P1 definitions.</p>
 <p>2026-12-13 14:29 UTC: added section 10 (outside claims, usable literature table, 2000-tick check, proposed tests) by Claude (model Opus 5.5) from the coordinator addendum.</p>
