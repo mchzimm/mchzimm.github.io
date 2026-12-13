@@ -46,7 +46,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <header>
 <h1>Demo 0: why it is not done yet, and what theory says</h1>
 <p class="lead">A tiny robot arm must learn, on its own, to press a button that charges its battery, and to do it more when the battery is low. After 65 tries it still cannot. This page writes down the simple math behind that: what is exact, what is only a bound, and what is still open.</p>
-<p class="upd">Updated <time id="upd" datetime="2026-12-13T14:26:50Z">2026-12-13T14:26:50Z</time></p>
+<p class="upd">Updated <time id="upd" datetime="2026-12-13T14:29:56Z">2026-12-13T14:29:56Z</time></p>
 </header>
 <main>
 
@@ -59,7 +59,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <li><span class="b" tabindex="0" aria-describedby="s5">Theory says why: blind search and plain rewards both stall.</span><div class="tip" id="s5" role="tooltip"><p>Sections 2 and 3: a policy that does not use where the button is cannot repay its motion (bound .074 &lt; 1), and a scalar reward with a negative mean pushes every motor weight down toward silence, which then stops learning.</p></div></li>
 <li><span class="b" tabindex="0" aria-describedby="s6">Final verdict: goal not reached; no lever cleared all lines.</span><div class="tip" id="s6" role="tooltip"><p>No teacher-free lever has cleared P1, P2 and P3b together on both gate seeds. The next steps (section 8) are cheap brain-free tests of the formulas below, not new levers.</p></div></li>
 </ul>
-<ol class="toc"><li><a href="#setup">The setup</a></li><li><a href="#s-id">Survival identity</a></li><li><a href="#s-blind">Blind-search bound</a></li><li><a href="#s-credit">Credit sign law</a></li><li><a href="#s-delay">Delay wall</a></li><li><a href="#s-shape">Battery reward is only shaping</a></li><li><a href="#s-kill">Lever kill rules</a></li><li><a href="#s-info">Information bound</a></li><li><a href="#s-next">Scoreboard and next tests</a></li><li><a href="#s-lit">What published work can and cannot do</a></li></ol>
+<ol class="toc"><li><a href="#setup">The setup</a></li><li><a href="#s-id">Survival identity</a></li><li><a href="#s-blind">Blind-search bound</a></li><li><a href="#s-credit">Credit sign law</a></li><li><a href="#s-delay">Delay wall</a></li><li><a href="#s-shape">Battery reward is only shaping</a></li><li><a href="#s-kill">Lever kill rules</a></li><li><a href="#s-info">Information bound</a></li><li><a href="#s-next">Scoreboard and next tests</a></li><li><a href="#s-lit">What published work can and cannot do</a></li><li><a href="#s-add">Addendum: outside claims, usable literature</a></li></ol>
 </section>
 
 <section id="legend"><h2>How sure is each claim? (badges)</h2>
@@ -70,7 +70,8 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <span class="bd lit">LITERATURE</span><span>A published result, cited as given; not re-derived here.</span>
 <span class="bd open">OPEN</span><span>Not explained yet.</span>
 <span class="bd spec">SPECULATIVE</span><span>A rough argument; fits old results only after the fact.</span>
-<span class="bd unv">UNVERIFIED</span><span>Known by title only; content not read.</span>
+<span class="bd unv">UNVERIFIED</span><span>Known by title or abstract only, or not peer reviewed and untested; equations not read.</span>
+<span class="bd derived">PROPOSAL</span><span>A test written down with its pass line; not run.</span>
 </div>
 <p class="note">Honesty rule for this page: a formula that fits data it was built from (a retrospective fit) is not a confirmation. Only predictions written before the data count.</p>
 </section>
@@ -222,8 +223,47 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <li>Teacher-fit results (oracle need85 presser) show the task is possible; they are not learning by brainiac.</li>
 </ul></div>
 </section>
+<section id="s-add"><h2>10. Addendum: outside claims, usable literature, the 2000-tick check</h2>
+<div class="eli"><strong>Like you're five:</strong> we read what other people built. One loud claim does not help this robot. A few quieter papers give real tools, and one simple sum shows why a fading memory alone can never link a press to a payoff 2000 ticks later.</div>
+
+<h3>(A) "Geometric reasoning" claim (Michels) <span class="bd unv">UNVERIFIED</span></h3>
+<ul>
+<li>What it is: GPT-2 124M trained with a COCONUT curriculum, then probed after the fact for latent geometry (probes, Hessian).</li>
+<li>Self-published, no peer review. The headline MiniBench is in-distribution (made by its own generator).</li>
+<li>Public transfer about 19 %, against its own prediction of more than 60 %. No embodiment, no RL.</li>
+<li>"Consciousness tensor" and metaphysics claims are philosophy, not tested results.</li>
+</ul>
+<p><b>Verdict:</b> not usable for demos 0 to 3. <b>One idea kept</b> (not from that work): <i>paired counterfactual flip controls</i>. Flip one load-bearing world fact (battery, button, outlet) and require the behavior to flip with it.</p>
+
+<h3>(B) Usable literature</h3>
+<div class="tw"><table><tr><th>#</th><th>source</th><th>key equation / idea</th><th>what it buys</th><th>rating</th><th>read</th></tr>
+<tr><td>1</td><td>Keramati &amp; Gutkin 2014, eLife</td><td>drive-difference reward <var>r</var> = <var>D</var>(<var>H</var><sub>t</sub>) − <var>D</var>(<var>H</var><sub>t+1</sub>)</td><td>fixes silence drift (constant low battery gives ≈ 0, not constant punishment); gives need-contingency</td><td>usable now, demo 0</td><td><span class="bd lit">LITERATURE</span> equations read</td></tr>
+<tr><td>2</td><td>Reward e-prop, Bellec et al. 2020, Nat Commun 11:3625</td><td>δ = <var>r</var> + γ<var>V</var>′ − <var>V</var> as third factor</td><td>a learned critic, not the trace alone, bridges delay</td><td>demo 0 (delay)</td><td><span class="bd lit">LITERATURE</span> equations read</td></tr>
+<tr><td>3</td><td>BTSP, Bittner 2017 / Milstein 2021, eLife</td><td>d<var>W</var>/d<var>t</var> = (<var>W</var><sub>max</sub> − <var>W</var>)·<var>k</var>₊<var>q</var>₊ − <var>W</var>·<var>k</var>₋<var>q</var>₋</td><td>bounded both ways: cannot collapse to 0 under one sign; one-shot place memory</td><td>demo 2</td><td><span class="bd lit">LITERATURE</span> equations read</td></tr>
+<tr><td>4</td><td>Spiking successor representation via STDP + replay, Bono et al. 2023, eLife</td><td>successor map learned by STDP and replay</td><td>demo 2 map / moved outlet; demo 3 long chains</td><td>high value</td><td><span class="bd lit">LITERATURE</span> equations read</td></tr>
+<tr><td>5</td><td>Modular per-actuator policies, Huang et al. 2020 ICML; caution: Amorpheus, Kurin et al. 2021 ICLR</td><td>one shared policy module per joint</td><td>demo 1 limb swap; caution: the body graph may not carry the transfer</td><td>demo 1</td><td><span class="bd unv">UNVERIFIED</span> abstract only</td></tr>
+</table></div>
+<p><b>Background</b> <span class="bd unv">UNVERIFIED</span> (abstract only): hindsight credit (Harutyunyan 2019), RUDDER (Arjona-Medina 2019), distributional dopamine (Dabney 2020), toroidal grid code (Gardner 2022), SO(2)-equivariant RL (Wang 2022), DreamerV3.</p>
+<p><b>Hype to ignore:</b> "60×" / "1000×" claims, the consciousness tensor, Bohm, and contested ANCCR presented as settled.</p>
+
+<h3>(C) The 2000-tick check <span class="bd exact">EXACT</span></h3>
+<div class="eq">τ = −1 / ln 0.98 ≈ 49.5 ticks;&nbsp; 0.98<sup>50</sup> = .364,&nbsp; 0.98<sup>200</sup> = .0176,&nbsp; 0.98<sup>2000</sup> = 2.8·10⁻¹⁸</div>
+<p>No trace-only rule (e-prop, BTSP, three-factor) bridges 2000 ticks with λ = .98. What can bridge it: a learned critic δ, a successor representation, hindsight / retrospective credit, or slower traces (decay .999 gives τ = −1/ln .999 ≈ 1000).</p>
+<figure><svg id="chD2" viewBox="0 0 640 300" role="img" aria-label="Trace remaining up to 2000 ticks for decay .98 and .999"></svg>
+<figcaption>Trace left vs delay up to 2000 ticks (log scale, down to 10⁻²⁰), computed from λ. Blue: λ = .98 (now). Green: λ = .999 (a slow trace).</figcaption></figure>
+
+<h3>(D) Proposed first tests <span class="bd derived">PROPOSAL, none run</span></h3>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="p1">Drive-difference reward should not silence a hungry arm.</span><div class="tip" id="p1" role="tooltip"><p>Drive-difference reward vs raw punishment under constant low battery. Pass: weight norm must not decay to 0 (raw punishment predicted to decay). Proposal, not run.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="p2">A learned critic should bridge long delays; traces should not.</span><div class="tip" id="p2" role="tooltip"><p>Critic-δ vs trace-only at delays 50 / 200 / 1000 / 2000 ticks, with a shuffled-δ control. Proposal, not run.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="p3">A bounded rule should survive pure punishment.</span><div class="tip" id="p3" role="tooltip"><p>BTSP-form rule under 10k ticks of pure punishment. Pass: mean W stays bounded away from 0. Proposal, not run.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="p4">A learned map should know where the target is.</span><div class="tip" id="p4" role="tooltip"><p>Successor-representation readout: mutual information with the target ≥ 4 bits, against a fixed-random control. Proposal, not run.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="p5">Per-joint modules should relearn faster after a limb swap.</span><div class="tip" id="p5" role="tooltip"><p>Per-joint module relearn after limb swap vs blank, ≥ 5 seeds, plus a morphology-wiring ablation. Proposal, not run.</p></div></li>
+</ul>
+</section>
 </main>
 <footer><p>More pictures: <a href="https://mchzimm.github.io/brainiac/">all brainiac pages</a> · <a href="https://mchzimm.github.io/brainiac/eli5-reward-and-punishment.html">how brainiac learns from reward and punishment</a> · <a href="https://mchzimm.github.io/brainiac/eli5-growing-logic.html">how brainiac learns to think for itself</a></p>
+<p>2026-12-13 14:29 UTC: added section 10 (outside claims, usable literature table, 2000-tick check, proposed tests) by Claude (model Opus 5.5) from the coordinator addendum.</p>
 <p><strong>Input / provenance:</strong> created by Claude (model Opus 5.5), 2026-12-13, from a read-only theory analysis of demo 0 cards KB-5470..KB-5604. Chart curves are computed in the page from the constants above; measured values are as reported by those cards.</p></footer>
 <script>
 (function(){
@@ -334,6 +374,18 @@ var win=Math.log(100)/(-2*Math.log(C.lam));
 el(s,'line',{x1:X(win),x2:X(win),y1:T,y2:B,stroke:'#f0b455','stroke-dasharray':'5 4','stroke-width':2});el(s,'text',{x:X(win)+4,y:T+12,class:'sm',style:'fill:#f0b455'},'100× budget window ≈ '+Math.round(win));
 el(s,'line',{x1:X(150),x2:X(150),y1:T+30,y2:B,stroke:'#ff8a80','stroke-dasharray':'2 4','stroke-width':2});el(s,'text',{x:X(150)+4,y:T+44,class:'sm',style:'fill:#ff8a80'},'150: reversal (OPEN)');
 el(s,'text',{x:(L+R)/2,y:B+34,'text-anchor':'middle',class:'lb'},'delay d (ticks), λ = .98');
+})();
+/* 10C: lambda^d to 2000 */
+(function(){var s=document.getElementById('chD2'),L=60,R=610,T=20,B=250,d1=2000,e0=-20,e1=0;
+function X(d){return L+d/d1*(R-L);}function Y(v){return B-(lg(v)-e0)/(e1-e0)*(B-T);}
+[0,-5,-10,-15,-20].forEach(function(e){el(s,'line',{x1:L,x2:R,y1:Y(Math.pow(10,e)),y2:Y(Math.pow(10,e)),class:'gr'});el(s,'text',{x:L-6,y:Y(Math.pow(10,e))+4,'text-anchor':'end',class:'sm'},e===0?'1':'1e'+e);});
+for(var d=0;d<=d1;d+=500)el(s,'text',{x:X(d),y:B+16,'text-anchor':'middle',class:'sm'},d);
+el(s,'line',{x1:L,x2:R,y1:B,y2:B,class:'ax'});el(s,'line',{x1:L,x2:L,y1:T,y2:B,class:'ax'});
+[[C.lam,'#6cb6ff'],[.999,'#5fd38d']].forEach(function(q){var p='';for(var k=0;k<=d1;k+=10)p+=(p?'L':'M')+X(k).toFixed(1)+','+Y(Math.pow(q[0],k)).toFixed(1);el(s,'path',{d:p,fill:'none',stroke:q[1],'stroke-width':2.4});
+el(s,'text',{x:X(d1)-4,y:Y(Math.pow(q[0],d1))-8,'text-anchor':'end',class:'sm',style:'fill:'+q[1]},'λ = '+q[0]+', τ ≈ '+(-1/Math.log(q[0])).toFixed(1)+' → '+Math.pow(q[0],d1).toExponential(1));});
+[50,200,2000].forEach(function(d){var v=Math.pow(C.lam,d);el(s,'circle',{cx:X(d),cy:Y(v),r:4.5,fill:'#e6edf7'});});
+el(s,'text',{x:X(200)+8,y:Y(Math.pow(C.lam,200))+4,class:'sm',style:'fill:#e6edf7'},'200: .0176');
+el(s,'text',{x:(L+R)/2,y:B+34,'text-anchor':'middle',class:'lb'},'delay d (ticks)');
 })();
 /* 7: bits */
 (function(){var s=document.getElementById('chI'),L=140,R=610,k=(R-L)/8;
