@@ -98,7 +98,7 @@ class Http extends Error{constructor(status,body){super('http '+status);this.sta
 function kindOf(method,path,body){
  if(path.startsWith('/api/self/p0-nonce'))return 'nonce';if(path.startsWith('/api/self/p0-verify'))return 'verify';if(path.startsWith('/api/self'))return 'self';
  if(path==='/api/channels')return 'channels';
- if(method==='GET')return /[?&]after=/.test(path)?'list-after':/[?&]before=/.test(path)?'list-before':/[?&]limit=1(&|$)/.test(path)?'list-check':'list-newest';
+ if(method==='GET')return /[?&]after=/.test(path)?'list-after':/[?&]before=/.test(path)?'list-before':/[?&]from=/.test(path)?'list-origin':/[?&]limit=1(&|$)/.test(path)?'list-check':'list-newest';
  if(method==='POST')return body&&String(body.content).startsWith('KSL1|')?'post-lock':'post-data';
  return method==='DELETE'?'delete':'other'}
 export const calls={n:0}; // requests sent by this page, for the per-save timing line
@@ -125,7 +125,7 @@ async function connect(){
  const users=candidates(),rec=chosenRecord(users);
  if(!rec){session=null;if(users.length)throw new Choose();throw noLogin()}
  // another identity: nothing read or prepared for the previous one is reused (pending local changes stay)
- if(syncedAs&&syncedAs!==rec.userid){session=null;channel=null;seen.clear();fullScan=false;decoded.clear();chased.clear();opIds.clear();published=''}
+ if(syncedAs&&syncedAs!==rec.userid){session=null;channel=null;seen.clear();looked.clear();cut=0;fullScan=false;decoded.clear();chased.clear();opIds.clear();published=''}
  syncedAs=rec.userid;
  // the tunnel file is read on every sync: a moved gateway means a new session
  let base;try{base=await gatewayBase()}catch(e){session=null;throw e}
@@ -137,6 +137,14 @@ async function api(method,path,opts){return call(session.base,method,path,{...op
 
 // ---- channel
 const seen=new Map();let fullScan=false,scanAt=0;
+// KB-158: list reads ask the gateway to leave out rows that are deleted AND older than `cut` (gateway time:
+// the newest created_at read, less TIMING.keepDeleted; never this browser's clock). A gateway without the
+// option lists them anyway, so deleted rows are still handled everywhere. What depends on deleted rows:
+// - `seen` deletion state: a full read lists every live row, so a row it did not list is deleted (marked so).
+// - origin rows of carried tickets (column claims, lock queue places): fetched by their exact key when missing.
+let cut=0; // the cutoff of the last completed full read (0: none yet)
+const looked=new Set(); // origin rows already fetched by key (found or not)
+const skipQ=c=>c>0?'&skip_deleted_before='+Math.floor(c):'';
 async function findChannel(){
  if(channel)return channel;
  const l=await api('GET','/api/channels');
@@ -146,7 +154,7 @@ async function findChannel(){
  if(!m){ // names go to the status line only: never stored or logged; DMs only as a count
   const names=all.filter(c=>c&&!c.is_dm&&typeof c.name==='string').map(c=>Array.from(c.name).slice(0,40).join(''));
   throw new Local('channel knowledge-sync not found or not permitted on gateway '+GW_NAME+' ('+all.length+' channels visible: '+names.slice(0,30).join(', ')+(names.length>30?', …':'')+'; '+all.filter(c=>c&&c.is_dm).length+' DMs; syncing as '+session.label+')')}
- seen.clear();fullScan=false;return channel=m.id}
+ seen.clear();looked.clear();cut=0;fullScan=false;return channel=m.id}
 const rowsOf=w=>(Array.isArray(w)?w:(w&&Array.isArray(w.messages)?w.messages:[])).filter(m=>m&&typeof m.id==='string'&&/^[0-9a-f-]{36}$/.test(m.id));
 const keep=m=>seen.set(m.id,{id:m.id,author_id:String(m.author_id),content:String(m.content),deleted:!!m.deleted,created_at:Number(m.created_at)||0});
 // the newest (created_at, id) read so far: the next read asks only for what came after it
@@ -158,22 +166,46 @@ function newest(){top=null;for(const m of seen.values())if(!top||later_(m,top))t
 async function readMessages(){
  if(fullScan&&top){
   let after=(top.created_at-OVERLAP)+'_00000000-0000-0000-0000-000000000000';
+  const c=top.created_at-TIMING.keepDeleted;
   for(let p=0;p<MAX_PAGES;p++){
-   const w=await api('GET','/api/channels/'+channel+'/messages?limit=50&after='+encodeURIComponent(after));
+   const w=await api('GET','/api/channels/'+channel+'/messages?limit=50&after='+encodeURIComponent(after)+skipQ(c));
    rowsOf(w).forEach(keep);
    if(holding)await beat(holding);
    if(Array.isArray(w)||!w.has_newer||!w.newer_cursor)break;
    after=w.newer_cursor}
   newest();return Array.from(seen.values())}
- let before=null,done=false;
+ let before=null,done=false,c=0,sent=0,windowed=true,first=null;const listed=new Set();
  fullScan=false; // a scan that fails half way must be repeated in full
- for(let p=0;p<MAX_PAGES&&!done;p++){
-  const w=await api('GET','/api/channels/'+channel+'/messages?limit=50'+(before?'&before='+encodeURIComponent(before):''));
-  rowsOf(w).forEach(keep);
+ for(let p=0;p<TIMING.pages&&!done;p++){
+  // the first (newest) page is read whole; its newest row is the gateway's "now" for the cutoff of the rest
+  const w=await api('GET','/api/channels/'+channel+'/messages?limit=50'+(before?'&before='+encodeURIComponent(before):'')+skipQ(c));
+  if(c>0)sent=c; // the cutoff actually sent (never on the first page)
+  const rows=rowsOf(w);rows.forEach(keep);
+  for(const m of rows)listed.add(m.id);
+  if(!p){for(const m of rows){const k=seen.get(m.id);if(!first||later_(k,first))first=k}
+   let now=top?top.created_at:0;for(const m of rows)now=Math.max(now,Number(m.created_at)||0);c=now?now-TIMING.keepDeleted:0}
   if(holding)await beat(holding);
+  if(Array.isArray(w)||!w)windowed=false;
   done=Array.isArray(w)||!w.has_older||!w.older_cursor;
   before=w&&w.older_cursor}
- fullScan=true;scanAt=performance.now();newest();return Array.from(seen.values())}
+ // every live row is listed by a full windowed read, so one it did not list is deleted: only rows older than the
+ // cutoff sent can be left out (as deleted). Nothing is concluded when the answer is incomplete: a gateway without
+ // windows (newest rows only), a read cut at TIMING.pages, a newest page empty or older than the newest row read
+ // before, or a missing row the cutoff could not have left out. A restarting gateway answers like that (harmonia
+ // loads channels before their messages: an empty list, or only the messages posted since the restart).
+ let whole=windowed&&done&&!(top&&(!first||later_(top,first)));
+ if(whole)for(const m of seen.values())if(!listed.has(m.id)&&!(m.created_at<sent)){whole=false;break}
+ if(whole){for(const m of seen.values())if(!listed.has(m.id))m.deleted=true;looked.clear()} // lookups not found: asked again
+ if(sent)cut=sent;fullScan=true;scanAt=performance.now();newest();return Array.from(seen.values())}
+// a carried ticket's origin row that the last full read may have left out (deleted, older than its cutoff):
+// fetched by its exact (created_at, id) key, once per complete full read; only what the gateway lists under that key counts
+async function origin(at,id){
+ if(!cut||!(at<cut)||looked.has(id)||!MSG_ID.test(id))return null;
+ const w=await api('GET',messages()+'?limit=1&from='+encodeURIComponent(at+'_'+id));
+ const rows=rowsOf(w),m=rows.find(x=>x.id===id);if(m)keep(m);
+ // an empty answer: a gateway still loading (a loaded one lists this key or the newer rows): the next sync reads in full
+ if(rows.length)looked.add(id);else fullScan=false;
+ return m?seen.get(id):null}
 // idle poll: one request. Usually the newest message only; every DEEP-th poll the newest page, which also sees
 // messages that arrived with an older time (another gateway) and deletions among the newest ones.
 // Once every TIMING.rescan an idle poll is a full read instead: a late message below 50 newer ones is found there.
@@ -206,7 +238,7 @@ async function readRemote(claimsOnly=false){
  // a carried ticket is proven by its origin row: same author, same time, itself a claim of that column (soft-deleted rows count)
  const origins=new Set();
  for(const x of ppl){
-  const m=seen.get(x.d.i);if(!m||m.author_id!==x.author||m.created_at!==x.d.s)continue;
+  const m=seen.get(x.d.i)||(x.d.s&&x.d.s<x.at?await origin(x.d.s,x.d.i):null);if(!m||m.author_id!==x.author||m.created_at!==x.d.s)continue;
   const s=C.assemble([{...m,deleted:false}])[0],d=s&&s.kind==='people'&&await C.decode(s);
   if(d&&d.c===x.d.c)origins.add(x)}
  return {doc,items,sets,good,columns:C.claims(ppl,x=>origins.has(x))}}
@@ -218,7 +250,8 @@ async function readRemote(claimsOnly=false){
 const LOCK=/^KSL1\|([0-9a-f]{32})\|(?:0|(\d{1,15})\|([0-9a-f-]{36}))$/, MSG_ID=/^[0-9a-f-]{36}$/;
 // debounce: nothing is sent until this long after the last change; timer: wake-up after a change (default: the debounce)
 // queued: retry while waiting in line (also in a hidden tab, which does not poll); rescan: a full read in place of an idle poll
-const TIMING={stale:60000,retry:15000,queued:5000,refresh:20000,debounce:5000,poll:5000,rescan:600000,...globalThis.KS_TEST_TIMING};
+// keepDeleted (KB-158): deleted rows younger than this (gateway time) are still listed; see `cut`
+const TIMING={stale:60000,retry:15000,queued:5000,refresh:20000,debounce:5000,poll:5000,rescan:600000,pages:MAX_PAGES,keepDeleted:3600000,...globalThis.KS_TEST_TIMING};
 export function setTiming(t){Object.assign(TIMING,t)} // headless tests only
 const mine=new Set(); // this page's lock tokens
 let held=null, holding=null; // this tab's queue entry; holding is set while publishing, so that long reads renew it
@@ -240,7 +273,7 @@ async function listLocks(){
   before=w.older_cursor}
  // a carried ticket counts only if its first message is listed (here or in an earlier read), by the same author
  for(const x of locks){
-  const o=x.carried&&x.carried<=x.at&&(rows.get(x.origin)||seen.get(x.origin));
+  const o=x.carried&&x.carried<=x.at&&(rows.get(x.origin)||seen.get(x.origin)||await origin(x.carried,x.origin));
   const ok=!!o&&o.author_id===x.author&&o.created_at===x.carried&&o.content==='KSL1|'+x.token+'|0';
   x.since=ok?x.carried:x.at;x.sid=ok?x.origin:x.id}
  return {locks,newest}}
@@ -431,7 +464,9 @@ async function once(){
  if(claimed&&claimed!==session.pid)shut('The list shows once the gateway confirms your column claim.'); // another identity
  await findChannel();
  if(claimed!==session.pid&&!await gate())return;
- if(quiet()){if(performance.now()-scanAt>TIMING.rescan)fullScan=false;else if(await unchanged()){if(txt.textContent.startsWith('synced'))synced();return}}
+ // the periodic full read also runs for a tab that is not quiet (a sleeping tab may hold rows that are gone)
+ if(fullScan&&performance.now()-scanAt>TIMING.rescan)fullScan=false;
+ else if(quiet()&&await unchanged()){if(txt.textContent.startsWith('synced'))synced();return}
  let remote=await readRemote();
  await sweepLocks();
  if(!ownOf(remote.columns)){shut('The list shows once the gateway confirms your column claim.');await gate();return} // claim gone: ask again
