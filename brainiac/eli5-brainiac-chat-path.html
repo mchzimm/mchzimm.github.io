@@ -32,7 +32,7 @@ small{opacity:.7}
 <small>Green = right answers on taught stories: 261 / 283</small>
 
 <h2>2. What still does not work</h2>
-<div class="card row"><div class="big">🐮</div><div><b>Typed baby cow question works now</b> (KB-5462): the typed question gets the teacher's answer check. Live: one correction, then its own "calf" twice; "... is called" got "yes it is a calf". Mouse answers are unchanged. Keeping the helper's answer after a failed check is on too (KB-5466), not seen live yet. <small>Updated 2026-12-14 01:57 PST</small></div></div>
+<div class="card row"><div class="big">🐮</div><div><b>Typed baby cow question works now</b> (KB-5462): the typed question gets the teacher's answer check. Live: one correction, then its own "calf" twice; "... is called" got "yes it is a calf". Mouse answers are unchanged. Keeping the helper's answer after a failed check is on too (KB-5466), not seen live yet. <small>Updated 2026-12-14 02:09 PST</small></div></div>
 <div class="card row"><div class="big">❓</div><div>"Who did it? Where? Why?" It gets only <b>13 of 71</b> right. Needs 16.</div></div>
 <div class="card row"><div class="big">🙊</div><div>It cannot <b>ask</b> a question yet. Score: zero.</div></div>
 <div class="card row"><div class="big">🔌</div><div>In real use nobody has asked it a "who/what/where/why" question yet. The test works in the lab only. <b>This is the biggest missing piece.</b></div></div>
@@ -1678,7 +1678,7 @@ const N=[
 ["P11","P","blocked","Asks back when it does not know","KB-1143, KB-1147, KB-1148, KB-1197","Asks 0.","Answerable gap vs unanswerable sham; asks followed by a right held-out answer; no credit for memorized pairs.","P6,P9"],
 ["P12","P","blocked","Passes the baby, then pre-K school story tests","KB-1106, KB-1124, KB-209","Baby grade locked on KB-1124; pre-K needs it + KB-209.","Reference 3/3, all 9 shams FAIL, frozen test, live ≤ 45 calls, 0 copied 4-word runs.","P9,P3,P10,M6,M7"]
 ];
-const NOW=["KB-4922","KB-4916","KB-4898","KB-4918","KB-4920","KB-4932","KB-4694","KB-4678","KB-4684","KB-4690","KB-4696","KB-4704","KB-4710","KB-4716","KB-4718","KB-4722","KB-4724","KB-4726","KB-4730","KB-4732","KB-4736","KB-4746","KB-4750","KB-4754","KB-4728","KB-4712","KB-4706","KB-4676","KB-4668","KB-4664","KB-4660","KB-4614","KB-4610","KB-4568","KB-4574","KB-4562","KB-4458","KB-4446","KB-4246","KB-4138","KB-4088","KB-3970","KB-4074","KB-3414","KB-3944","KB-3884","KB-3850","KB-3764","KB-3658","KB-3648","KB-3626","KB-4958","KB-4960","KB-4978","KB-4986","KB-4996","KB-5006","KB-5008","KB-5702","KB-5720"];const NEXT=["KB-4830"];
+const NOW=["KB-4922","KB-4916","KB-4898","KB-4918","KB-4920","KB-4932","KB-4694","KB-4678","KB-4684","KB-4690","KB-4696","KB-4704","KB-4710","KB-4716","KB-4718","KB-4722","KB-4724","KB-4726","KB-4730","KB-4732","KB-4736","KB-4746","KB-4750","KB-4754","KB-4728","KB-4712","KB-4706","KB-4676","KB-4668","KB-4664","KB-4660","KB-4614","KB-4610","KB-4568","KB-4574","KB-4562","KB-4458","KB-4446","KB-4246","KB-4138","KB-4088","KB-3970","KB-4074","KB-3414","KB-3944","KB-3884","KB-3850","KB-3764","KB-3658","KB-3648","KB-3626","KB-4958","KB-4960","KB-4978","KB-4986","KB-4996","KB-5006","KB-5008","KB-5702","KB-5730","KB-5732"];const NEXT=["KB-4830"];
 const PATH=["T8","T10","P6","P9","P12"];
 const FLAG={T:"🏁 Toddler chat reached",M:"🏁 Mouse memory milestone",P:"🏁 Preschool chat reached"};
 const ST={done:"done",partial:"partly",open:"open",blocked:"blocked"};
