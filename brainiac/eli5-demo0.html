@@ -100,9 +100,9 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <header>
 <h1>Demo 0: a little robot learns to stand, walk, turn and recharge</h1>
 <p class="lead">A robot made of sticks lies flat and floppy on the ground. brainiac must learn, all by itself, to stand it up, walk it between two points, turn it around, and go charge its battery when it runs low. Nobody programs the moves.</p>
-<p class="upd">Updated <time id="upd" datetime="2026-12-15T11:59:05Z">2026-12-15T11:59:05Z</time></p>
+<p class="upd">Updated <time id="upd" datetime="2026-12-15T12:18:05Z">2026-12-15T12:18:05Z</time></p>
 <p class="headline"><span class="b" tabindex="0" aria-describedby="h1">Plan written and filed; nothing is running yet.</span></p>
-<div class="tip" id="h1" role="tooltip"><p>User asked on 2026-12-15 02:24 PST to split demo 0 into a main card plus one card per part 0-8, and to make this page.</p><p>18 cards claimed about 03:15 PST on 2026-12-15 and filed as Backlog, not started: main KB-5848; build cards KB-5850, KB-5852, KB-5854, KB-5856, KB-5858, KB-5860, KB-5862, KB-5864; parts KB-5866 .. KB-5882 (even numbers).</p><p>Goal work has been paused by the user since 00:26 PST on 2026-12-15, so only filing happened. No part has been run.</p></div>
+<div class="tip" id="h1" role="tooltip"><p>User asked on 2026-12-15 02:24 PST to split demo 0 into a main card plus one card per part 0-8, and to make this page.</p><p>18 cards claimed about 03:15 PST on 2026-12-15 and filed as Backlog, not started: main KB-5848; build cards KB-5850, KB-5852, KB-5854, KB-5856, KB-5858, KB-5860, KB-5862, KB-5864; parts KB-5866 .. KB-5882 (even numbers).</p><p>Only filing has happened: all 18 cards are Backlog, not started, and no part has been run.</p></div>
 <ol class="toc">
 <li><a href="#status">Where it stands</a></li>
 <li><a href="#robot">What demo 0 is now</a></li>
@@ -122,7 +122,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <li><span class="b" tabindex="0" aria-describedby="s1">Demo 0 is now a walking robot, split into 9 parts.</span><div class="tip" id="s1" role="tooltip"><p>Per the user's words of 2026-12-15: demo 0 = robot parts 0-8, with a main card (KB-5848) and one card per part (KB-5866 part 0 .. KB-5882 part 8).</p><p>Two bodies: a two-legged humanoid and a four-legged animal, both built from the same body file format.</p></div></li>
 <li><span class="b" tabindex="0" aria-describedby="s2">Eight build jobs come first; two can wait for later parts.</span><div class="tip" id="s2" role="tooltip"><p>Substrate / build cards: KB-5850 world, KB-5852 body plug, KB-5854 reward source, KB-5856 long-range credit, KB-5858 test stand, KB-5860 steady joint power, KB-5862 course (points A and B), KB-5864 battery. See "What has to be built first". The course is needed only before part 4 and the battery only before part 8.</p></div></li>
 <li><span class="b" tabindex="0" aria-describedby="s3">Plan checked: split, order and scope look right.</span><div class="tip" id="s3" role="tooltip"><p>Design stamp (advisor, 2026-12-15): split, scope and order OK. Reward source and all constants are still open and get a design round at the start.</p><p>Drafts went through a critic pass; its fixes were taken unless an advisor ruling said otherwise.</p></div></li>
-<li><span class="b" tabindex="0" aria-describedby="s4">Final verdict: no part has been tried yet.</span><div class="tip" id="s4" role="tooltip"><p>0 of 9 parts passed; 0 runs. All 18 cards are Backlog. Work waits on the user's pause (since 2026-12-15 00:26 PST) being lifted.</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="s4">Final verdict: no part has been tried yet.</span><div class="tip" id="s4" role="tooltip"><p>0 of 9 parts passed; 0 runs. All 18 cards are Backlog, not started; no run yet.</p></div></li>
 </ul>
 </section>
 
@@ -198,7 +198,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <li class="part"><div class="hd"><h3>Part 7</h3><span><span class="bd two">two-legged only</span><span class="bd plan">planned</span></span></div>
 <svg viewBox="0 0 200 110" aria-hidden="true"><line class="sgnd" x1="0" y1="104" x2="200" y2="104"/><use href="#humstep" x="75" y="20" width="50" height="84"/><text x="100" y="14" text-anchor="middle" class="bt">arms stay off the ground</text></svg>
 <p><span class="b" tabindex="0" aria-describedby="p7">Arms may swing to help, but never touch the ground.</span></p>
-<div class="tip" id="p7" role="tooltip"><p><b>Card</b> KB-5880, Backlog. Two-legged only; the four-legged body has no arms, so its results end at part 6.</p><p><b>Pass line (draft)</b> over 3 or more round trips: arms touch the ground on 0 ticks from first lift to final halt, turns included; the front stays within 15 deg of the target on every walk; the part 6 line holds in the same runs.</p><p><b>Contrast check</b> a scripted lean or arm drop must show an arm touch is possible on this body, else the read is not valid.</p><p><b>Controls</b> scripted robot first (counts for nothing); random, limp and constant-push robots fail; no arm rule in the code; part 6 re-checked.</p><p><b>Report only</b> how much the arms move while walking.</p><p><b>Needs first</b> part 6 pass.</p></div></li>
+<div class="tip" id="p7" role="tooltip"><p><b>Card</b> KB-5880, Backlog. Two-legged only; the four-legged body has no arms, so its results end at part 6.</p><p><b>Pass line (draft)</b> over 3 or more round trips: arms touch the ground on 0 ticks from first lift to final halt, turns included; the front's mean heading error is within 15 deg of the target on each walking leg; the part 6 line holds in the same runs.</p><p><b>Contrast check</b> a scripted lean or arm drop must show an arm touch is possible on this body, else the read is not valid.</p><p><b>Controls</b> scripted robot first (counts for nothing); random, limp and constant-push robots fail; no arm rule in the code; part 6 re-checked.</p><p><b>Report only</b> how much the arms move while walking.</p><p><b>Needs first</b> part 6 pass.</p></div></li>
 
 <li class="part"><div class="hd"><h3>Part 8</h3><span><span class="bd two">two-legged only</span><span class="bd plan">planned</span></span></div>
 <svg viewBox="0 0 200 110" aria-hidden="true"><line class="sgnd" x1="0" y1="104" x2="200" y2="104"/><path d="M149,56.5 L149,104" stroke="#a9b6c9" stroke-width="3"/><rect x="140" y="48.5" width="18" height="8" rx="2" fill="#ff8a80"/><use href="#hum" x="96" y="4" width="58" height="100"/><circle class="stip" cx="142.4" cy="47.75" r="3"/><rect x="14" y="30" width="44" height="22" rx="3" fill="none" stroke="#e6edf7" stroke-width="2"/><rect x="58" y="36" width="4" height="10" fill="#e6edf7"/><rect x="17" y="33" width="19" height="16" fill="#f0b455"/><text x="36" y="70" text-anchor="middle" class="sm">battery</text></svg>
@@ -210,7 +210,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <section id="build"><h2>What has to be built first</h2>
 <p class="note">Eight build jobs. Arrows show what waits on what; parts run strictly one after another.</p>
 <figure style="margin:8px 0">
-<svg viewBox="0 0 860 380" role="img" aria-label="Build order: world, body plug and reward first; then long-range credit and test stand; then steady power, course and battery; then parts 0 to 8">
+<svg viewBox="-14 0 874 380" role="img" aria-label="Build order: world, body plug and reward first; then long-range credit and test stand; then steady power, course and battery; then parts 0 to 8">
 <text x="85" y="18" text-anchor="middle" class="lb">first</text><text x="285" y="18" text-anchor="middle" class="lb">then</text><text x="485" y="18" text-anchor="middle" class="lb">then</text><text x="745" y="18" text-anchor="middle" class="lb">the parts, in order</text>
 <g>
 <rect class="bx" x="10" y="40" width="150" height="46" rx="8"/><text x="85" y="60" text-anchor="middle" class="bt">World</text><text x="85" y="77" text-anchor="middle" class="sm">gravity, ground</text>
@@ -239,6 +239,8 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <path class="ar" d="M160,153 L208,153" marker-end="url(#ah)"/>
 <path class="ar" d="M160,170 C200,172 250,190 250,218" marker-end="url(#ah)"/>
 <path class="ar" d="M160,243 L208,243" marker-end="url(#ah)"/>
+<path class="ar" d="M10,63 C-12,63 -12,236 8,240" marker-end="url(#ah)"/>
+<path class="ar" d="M85,176 L85,218" marker-end="url(#ah)"/>
 <path class="ar" d="M160,63 L408,63" marker-end="url(#ah)" style="stroke-dasharray:4 4"/>
 <path class="ar" d="M360,153 L408,153" marker-end="url(#ah)"/>
 <path class="ar" d="M360,236 C385,236 385,160 408,160" marker-end="url(#ah)"/>
@@ -312,7 +314,7 @@ footer{color:var(--muted);font-size:.88rem;padding:8px 16px 28px}
 <section id="old"><h2>The old demo 0</h2>
 <ul class="bl">
 <li><span class="b" tabindex="0" aria-describedby="d1">The old two-joint button game stays as a warm-up study.</span><div class="tip" id="d1" role="tooltip"><p>KB-5522 (the 2-joint hungry-button game), its goal text and sealed seeds stay on record, untouched: not deleted, not re-scoped. Its confirmed credit fixes feed the long-range credit card (KB-5856) and part 8.</p></div></li>
-<li><span class="b" tabindex="0" aria-describedby="d2">No finish date for it while work is paused.</span><div class="tip" id="d2" role="tooltip"><p>"Fully solved" (G-DONE) means nothing more to run, and it moves only when the game reaches its goal (GO). 0 issues entered it in 26.6 h since the strip began (2026-12-13 23:45 PST); the last 10 h of slates gave screen words only, no GO.</p><p>Paused since 2026-12-15 00:26 PST: no ETA while paused. If resumed, the next entry is GO, which cannot be forecast (0 GO in about 93 h of demo 0).</p></div></li>
+<li><span class="b" tabindex="0" aria-describedby="d2">No finish date can be given for it.</span><div class="tip" id="d2" role="tooltip"><p>"Fully solved" (G-DONE) means nothing more to run, and it moves only when the game reaches its goal (GO). 0 issues entered it in 26.6 h since the strip began (2026-12-13 23:45 PST); the last 10 h of slates gave screen words only, no GO.</p><p>No ETA: an entry needs a GO, which cannot be forecast (0 GO in about 93 h of demo 0; no demo 0 run is going now). The old game's slate cards KB-5802 and KB-5806 have rows registered, no legs run.</p></div></li>
 </ul>
 <p>The full story of the old game is on the <a href="https://mchzimm.github.io/brainiac/eli5-reward-and-punishment.html">reward and punishment page</a>.</p>
 </section>
