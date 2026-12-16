@@ -77,7 +77,7 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 <header>
 <h1>brAIniac pets: a tiny digital pet with its own brain</h1>
 <p class="lead">A brAIniac pet is a little made-up animal that lives inside harmonia chat. Its look comes from a few words. Its brain is brainiac, a new kind of AI that learns by itself.</p>
-<p class="upd">Updated <time id="upd" datetime="2026-12-16T16:31:42Z">2026-12-16T16:31:42Z</time></p>
+<p class="upd">Updated <time id="upd" datetime="2026-12-16T16:44:02Z">2026-12-16T16:44:02Z</time></p>
 <p class="banner"><span class="b" tabindex="0" aria-describedby="t-ban">Nothing here is built yet. This page is a plan.</span> <span class="chip plan">planned</span></p>
 <div class="tip" id="t-ban" role="tooltip"><p>Card KB-6002 is a design and explainer page only. No pet code exists in brainiac or harmonia today.</p><p>Every section carries a tag: "planned" = part of the plan, "later" = planned for after the first pets (coins, paid tiers, mood), "added" = an idea added during review, not from the original wish list; it can be dropped.</p></div>
 <p class="legend">Tags: <span class="chip plan">planned</span> part of the plan <span class="chip later">later</span> after the first pets <span class="chip added">added</span> review idea, can be dropped <span class="chip open">open</span> not decided</p>
@@ -137,6 +137,7 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 </svg>
 <ul class="bl">
 <li><span class="b" tabindex="0" aria-describedby="t-s1">Each pet's own three words make one number.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-s8">harmonia makes up the three words; the sketch uses stand-ins.</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-s2">Out comes a short id like a1f-07c.</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-s3">That id is the pet's seed number.</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-s4">The seed draws the face picture, called a blockie.</span></li>
@@ -145,6 +146,7 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 <li><span class="b" tabindex="0" aria-describedby="t-s7">New body parts later never change old pets.</span> <span class="chip added">added</span></li>
 </ul>
 <div class="tip" id="t-s1" role="tooltip"><p>Each pet gets its own three words. They are mixed into one short number: its seed. The same three words always give the same number.</p><p>That seed makes the pet's blockie, its "xxx-xxx" id and its body. The channel is only where the pet lives (the pen, for example).</p></div>
+<div class="tip" id="t-s8" role="tooltip"><p>The three words are made up by harmonia (auto-generated) when the pet is created; nobody types them in.</p><p>The sketch on this page cannot use harmonia, so it picks stand-in words from its own built-in list.</p></div>
 <div class="tip" id="t-s2" role="tooltip"><p>harmonia shows ids as 6 characters split 3 + 3: "xxx-xxx" (for example "a1f-07c").</p></div>
 <div class="tip" id="t-s3" role="tooltip"><p>harmonia draws its blockie from those same 6 characters. So the pet's id and its seed are one and the same public number.</p></div>
 <div class="tip" id="t-s4" role="tooltip"><p>Blockie = a small mirrored pixel picture (like the Ethereum "blockies" icons). harmonia's own copy of that algorithm turns the seed into 3 colors and an 8 x 8 mirrored pattern. Channels get their blockie the same way, from the channel's own id.</p></div>
@@ -204,18 +206,20 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 <text x="888" y="330" text-anchor="end" font-size="13" fill="var(--muted)">sketch, not final look</text>
 </svg>
 <ul class="bl">
-<li><span class="b" tabindex="0" aria-describedby="t-p1">Every part is a 3d block: SVG today, maybe WebGL later.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-p1">Parts are 3d blocks, not letters: SVG today, maybe WebGL later.</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-p7">Each leg: upper leg, knee, lower leg, then a foot.</span> <span class="chip added">added</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-p2">Legs come in pairs: 4, 6, 8 or 10.</span> <span class="chip added">added</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-p3">Tails and wings are optional.</span></li>
-<li><span class="b" tabindex="0" aria-describedby="t-p4">Each part has its own color, pattern and size.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-p4">Each part has its own color and size.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-p9b">Each part also gets a pattern, like stripes or spots.</span> <span class="chip added">added</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-p6">Eyes join ears, nose and mouth on the face.</span> <span class="chip added">added</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-p5">The pet moves every part by itself.</span></li>
 </ul>
-<div class="tip" id="t-p1" role="tooltip"><p>Each body part is a 3d block: a box with a light top, a mid front and a dark side, lit from one direction. Every block is positioned in a 3d world (3d orientation, scale). Drawn with SVG today, maybe WebGL later.</p></div>
+<div class="tip" id="t-p1" role="tooltip"><p>Pets are built from 3d blocks, not from letters or text characters. Each body part is a 3d block: a box with a light top, a mid front and a dark side, lit from one direction. Every block is positioned in a 3d world (3d orientation, scale). Drawn with SVG today, maybe WebGL later.</p></div>
 <div class="tip" id="t-p2" role="tooltip"><p>Wish list: 4 to 10 legs. Assumption added in review: legs come in left/right pairs, so 4, 6, 8 or 10. Can be changed.</p></div>
 <div class="tip" id="t-p3" role="tooltip"><p>The seed decides if a pet has tails (one or more) and wings, plus their shape, color and size.</p></div>
-<div class="tip" id="t-p4" role="tooltip"><p>Full part list: feet, lower legs, upper legs, main body, optional neck, head, ears, nose, mouth, eyes (outer and inner color), optional tail segments, optional wings.</p><p>Each part gets a color and a pattern from "seed + part name": solid, stripes, spots, two-tone or gradient.</p></div>
+<div class="tip" id="t-p4" role="tooltip"><p>Full part list: feet, lower legs, upper legs, main body, optional neck, head, ears, nose, mouth, eyes (outer and inner color), optional tail segments, optional wings.</p><p>Each part gets a color and a size from "seed + part name".</p></div>
+<div class="tip" id="t-p9b" role="tooltip"><p>Review idea, not from the original wish list: each part also gets a pattern from "seed + part name": solid, stripes, spots, two-tone or gradient. Can be dropped.</p></div>
 <div class="tip" id="t-p6" role="tooltip"><p>Review idea: the first wish list named ears, nose and mouth twice and had no eyes. Eyes are added here; the duplicate is dropped. Can be changed.</p></div>
 <div class="tip" id="t-p7" role="tooltip"><p>Each leg has two bones: the upper leg turns at the hip, the lower leg turns at the knee, and the foot sits under the lower leg. That is what lets a pet walk, run and jump with bent knees.</p></div>
 <div class="tip" id="t-p5" role="tooltip"><p>The pet's brain controls all its body parts. To leave one harmonia channel and enter another, or to do a trick, it has to move its body there, step by step.</p></div>
@@ -600,7 +604,7 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 <li><span class="b" tabindex="0" aria-describedby="t-o3">Is a 6-character seed enough variety?</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-o5">Which screen is the boss of position?</span></li>
 </ul>
-<div class="tip" id="t-o3" role="tooltip"><p>The id tail is 6 hex characters: about 16.7 million different seeds. Fine for faces; a bigger seed (more of the key) could give even more body variety.</p></div>
+<div class="tip" id="t-o3" role="tooltip"><p>The id is 6 characters, each one of 16 symbols (0-9, a-f): about 16.7 million different pets. That is plenty for faces. Bodies have many more parts to vary, so a longer seed, made from more of the three words, could give even more different bodies.</p></div>
 <div class="tip" id="t-o1" role="tooltip"><p>Decided: each pet gets its own three words. Still open: where they are kept safe and who may see them. This page stores nothing.</p></div>
 <div class="tip" id="t-o5" role="tooltip"><p>For movement: one chosen viewer app, or the brain itself, must decide the pet's true position when several people watch.</p></div>
 </section>
@@ -612,7 +616,7 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 </ul>
 </section>
 
-<footer><p>2026-12-16 08:31 PST: by Claude (model Opus 5.5): pets are now 3d blocks (two-bone legs, parts tree, size limits, patterns, two-color eyes); idle, walk, run, jump and turn routines with leg bending, phase strips and a "how legs find the ground" diagram.</p><p>2026-12-16 07:48 PST: by Claude (model Opus 5.5): new pen diagram: six seed-built pets with blockie, id and words; call, follow and wander controls.</p><p>2026-12-16 07:43 PST: by Claude (model Opus 5.5): each pet gets its own 3 words (user decision); identity detail trimmed to "3 words -> seed -> blockie + pet"; sketch is re-roll only with made-up words; new playground diagram with pets doing tricks.</p><p>2026-12-16 07:30 PST: by Claude (model Opus 5.5): tap opens overlays on touch screens; sketch colors brighter; all colors from theme; eyes tagged "added"; missing "planned" tags added.</p><p>2026-12-16 07:23 PST: by Claude (model Opus 5.5): new page for KB-6002, the brAIniac pets plan; harmonia id and blockie facts checked against harmonia source; review additions tagged "added".</p></footer>
+<footer><p>2026-12-16 08:44 PST: by Claude (model Opus 5.5): running pets now leave the ground (two alternating leg groups, higher lift); feet lift and set down without skimming; patterns tagged added; words note.</p><p>2026-12-16 08:31 PST: by Claude (model Opus 5.5): pets are now 3d blocks (two-bone legs, parts tree, size limits, patterns, two-color eyes); idle, walk, run, jump and turn routines with leg bending, phase strips and a "how legs find the ground" diagram.</p><p>2026-12-16 07:48 PST: by Claude (model Opus 5.5): new pen diagram: six seed-built pets with blockie, id and words; call, follow and wander controls.</p><p>2026-12-16 07:43 PST: by Claude (model Opus 5.5): each pet gets its own 3 words (user decision); identity detail trimmed to "3 words -> seed -> blockie + pet"; sketch is re-roll only with made-up words; new playground diagram with pets doing tricks.</p><p>2026-12-16 07:30 PST: by Claude (model Opus 5.5): tap opens overlays on touch screens; sketch colors brighter; all colors from theme; eyes tagged "added"; missing "planned" tags added.</p><p>2026-12-16 07:23 PST: by Claude (model Opus 5.5): new page for KB-6002, the brAIniac pets plan; harmonia id and blockie facts checked against harmonia source; review additions tagged "added".</p></footer>
 </main>
 
 <script>
@@ -763,10 +767,10 @@ var PetModel = (function(){
 
   /* gaits: duty factor beta, stride and hip height as a share of leg length L, foot lift, heel-strike / heel-off angles */
   var GAIT = {
-    walk:{T:1.25, beta:0.62, stride:0.8, k:0.86, lift:0.14, hs:12, ho:22, hsU:0.15, hoU:0.7, rip:0.08, relax:0},
-    run: {T:0.62, beta:0.32, stride:0.95, k:0.7, lift:0.3, hs:6, ho:30, hsU:0.12, hoU:0.55, rip:0.03, relax:12},
-    twalk:{T:1.2, beta:0.62, stride:0.6, k:0.76, lift:0.14, hs:10, ho:18, hsU:0.15, hoU:0.7, rip:0.08, relax:0},
-    step:{T:0.6, beta:0.55, stride:0, k:0.8, lift:0.14, hs:0, ho:0, hsU:0, hoU:1, rip:0.08, relax:0},
+    walk:{T:1.25, beta:0.62, stride:0.8, k:0.86, lift:0.14, lp:1, dors:8, hs:12, ho:22, hsU:0.15, hoU:0.7, rip:0.08, relax:0},
+    run: {T:0.62, beta:0.28, stride:0.95, k:0.7, lift:0.5, lp:0.6, dors:10, hs:6, ho:30, hsU:0.12, hoU:0.55, rip:0, relax:0},
+    twalk:{T:1.2, beta:0.62, stride:0.6, k:0.76, lift:0.14, lp:1, dors:8, hs:10, ho:18, hsU:0.15, hoU:0.7, rip:0.08, relax:0},
+    step:{T:0.6, beta:0.55, stride:0, k:0.8, lift:0.14, lp:1, dors:0, hs:0, ho:0, hsU:0, hoU:1, rip:0.08, relax:0},
     jump:{T:1.7, beta:0.64, k:0.88, ho:28, hoU:0.844, hs:0, hsU:0, relax:20}
   };
   function turnTime(prm){ return (1.4 + (prm.angle || 90) / 90 * 1.4) * (prm.mode === 'walk' ? 2.6 : 1); }
@@ -806,7 +810,7 @@ var PetModel = (function(){
       var g = GAIT[rt], v = speedOf(pet, g);
       B.x = v * tau;
       if (rt === 'walk') { B.hipY = fy + g.k * L + 0.015 * L * Math.cos(4 * Math.PI * tau / g.T); B.tailYaw = 0.15 * Math.sin(2 * Math.PI * tau / g.T); }
-      else { var bb = Math.sin(Math.PI * fr(2 * tau / g.T + 0.7)); B.hipY = fy + g.k * L + 0.045 * L * bb * bb * bb * bb; B.pitch = -4 * D2R; B.tailCurve = 8; B.tailYaw = 0.1 * Math.sin(2 * Math.PI * tau / g.T); }
+      else { var bb = Math.sin(Math.PI * fr(2 * tau / g.T + 0.7)); B.hipY = fy + g.k * L + 0.07 * L * bb * bb * bb * bb; B.pitch = -4 * D2R; B.tailCurve = 8; B.tailYaw = 0.1 * Math.sin(2 * Math.PI * tau / g.T); }
     } else if (rt === 'jump') {
       var gj = GAIT.jump, T = gj.T, n = Math.floor(tau / T), u = tau / T - n, H = (prm.high || 0.7) * L, D = L * (0.6 + (prm.high || 0.7) * 0.8), k;
       var x = D * n;
@@ -875,7 +879,7 @@ var PetModel = (function(){
       else { pitch = 0; ref = mid; refW = cornerW(pet, sp, mid); out.contact = 'flat'; }
       out.u = u;
     } else {
-      var s = (ph - g.beta) / (1 - g.beta), lo = spotN(n), td = spotN(n + 1), e = sm(s);
+      var s = (ph - g.beta) / (1 - g.beta), lo = spotN(n), td = spotN(n + 1), e = sm(Math.max(0, Math.min(1, (s - 0.08) / 0.82))); /* travel between s .08 and .9: lift first, set down last */
       var cLo = g.ho > 0 ? toe : mid, cTd = g.hs > 0 ? heel : mid;
       var wLo = cornerW(pet, lo, cLo), wTd = cornerW(pet, td, cTd), disp = len(sub(td.c, lo.c));
       ref = lerp3(cLo, cTd, e); refW = lerp3(wLo, wTd, e);
@@ -883,10 +887,10 @@ var PetModel = (function(){
       if (rt === 'jump') {
         var Bt = bodyAt(pet, rt, tau, prm);
         var hipTO = pet.fy + 0.96 * L; lift = 0.35 * L * Math.pow(Math.sin(Math.PI * s), 2) + (Bt.hipY - hipTO);
-      } else lift = g.lift * L * Math.min(1, disp / (0.2 * L)) * Math.pow(Math.sin(Math.PI * s), 2);
+      } else lift = g.lift * L * Math.min(1, disp / (0.2 * L)) * Math.pow(Math.sin(Math.PI * s), g.lp || 2);
       refW = add(refW, [0, lift, 0]);
       yawF = lerpAng(lo.yaw, td.yaw, e);
-      pitch = (g.ho * (1 - e) - g.hs * e + g.relax * Math.sin(Math.PI * s)) * D2R;
+      pitch = (g.ho * (1 - sm(Math.min(1, s / 0.3))) - g.hs * sm(Math.max(0, (s - 0.7) / 0.3)) - (g.dors || 0) * Math.sin(Math.PI * s)) * D2R; /* toe comes up early in swing, heel leads at touchdown */
       out.stance = false; out.s = s; out.disp = disp; out.contact = 'air';
     }
     var Rf = mul(Ry(yawF), Rz(-pitch));
