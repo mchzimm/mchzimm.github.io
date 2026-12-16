@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>brAIniac pets: a tiny digital pet with its own brain</title>
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0f1419; --panel:#18212b; --panel2:#1f2b37; --line:#33414f;
+  --fg:#e6edf3; --muted:#a9b6c2; --accent:#7cc4ff; --plan:#ffcc66; --later:#c9a3ff;
+  --added:#7ee0a8; --warn:#ff9e80; --grass:#2f6b3a; --sky:#1b2a3a;
+  --tip:#0b1016;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:16px}
+h1{font-size:2rem;margin:.4em 0 .2em}
+h2{font-size:1.45rem;margin:0 0 .4em}
+a{color:var(--accent)}
+.lead{font-size:1.15rem;color:var(--fg)}
+.upd{color:var(--muted);font-size:.9rem;margin:.2em 0}
+.banner{background:var(--panel2);border:2px solid var(--plan);border-radius:10px;padding:10px 14px;margin:12px 0;font-size:1.1rem}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0}
+section svg.big{width:100%;height:auto;display:block;margin:6px 0}
+.chip{display:inline-block;font-size:.78rem;font-weight:600;border:1px solid currentColor;border-radius:999px;padding:0 8px;margin-left:6px;vertical-align:middle;background:var(--bg)}
+.chip.plan{color:var(--plan)} .chip.later{color:var(--later)} .chip.added{color:var(--added)} .chip.open{color:var(--warn)}
+ul.bl{padding-left:1.2em;margin:.4em 0}
+ul.bl li{margin:.3em 0}
+.b{border-bottom:1px dotted var(--muted);cursor:help;outline-offset:2px}
+.b:focus{outline:2px solid var(--accent)}
+.tip{position:fixed;z-index:50;display:none;max-width:min(420px,calc(100vw - 16px));background:color-mix(in srgb,var(--tip) 75%,transparent);color:var(--fg);border:1px solid var(--accent);border-radius:8px;padding:8px 10px;font-size:.92rem;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.tip.on{display:block}
+.tip p{margin:.25em 0}
+.legend{color:var(--muted);font-size:.92rem}
+.sk{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.sk{grid-template-columns:300px 1fr}}
+.sk label{display:block;color:var(--muted);font-size:.9rem;margin-top:6px}
+.sk input[type=text]{width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:1rem}
+.sk input[type=range]{width:100%}
+.sk button{margin-top:10px;background:var(--panel2);color:var(--fg);border:1px solid var(--accent);border-radius:8px;padding:8px 14px;font-size:1rem;cursor:pointer}
+.warnline{color:var(--warn);font-size:.92rem}
+#petbox{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px}
+#pet{width:100%;height:auto;display:block}
+#petinfo{color:var(--muted);font-size:.92rem}
+.knob{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--muted)}
+.knob span.n{width:90px}
+.knob .bar{flex:1;height:10px;background:var(--panel2);border-radius:5px;overflow:hidden}
+.knob .bar i{display:block;height:100%;background:var(--accent)}
+footer{color:var(--muted);font-size:.85rem;margin:24px 0}
+svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>brAIniac pets: a tiny digital pet with its own brain</h1>
+<p class="lead">A brAIniac pet is a little made-up animal that lives inside harmonia chat. Its look comes from a few words. Its brain is brainiac, a new kind of AI that learns by itself.</p>
+<p class="upd">Updated <time id="upd" datetime="2026-12-16T15:23:00Z">2026-12-16T15:23:00Z</time></p>
+<p class="banner"><span class="b" tabindex="0" aria-describedby="t-ban">Nothing here is built yet. This page is a plan.</span> <span class="chip plan">planned</span></p>
+<div class="tip" id="t-ban" role="tooltip"><p>Card KB-6002 is a design and explainer page only. No pet code exists in brainiac or harmonia today.</p><p>Every section carries a tag: "planned" = part of the plan, "later" = planned for after the first pets (coins, paid tiers, mood), "added" = an idea added during review, not from the original wish list; it can be dropped.</p></div>
+<p class="legend">Tags: <span class="chip plan">planned</span> part of the plan <span class="chip later">later</span> after the first pets <span class="chip added">added</span> review idea, can be dropped <span class="chip open">open</span> not decided</p>
+</header>
+
+<section id="what">
+<h2>What is a brAIniac pet? <span class="chip plan">planned</span></h2>
+<svg class="big" viewBox="0 0 900 260" role="img" aria-label="A pet made of letters, linked to its own brain and to a chat window">
+<rect x="0" y="0" width="900" height="260" rx="12" fill="var(--sky)"/>
+<g font-size="34" fill="var(--added)" text-anchor="middle">
+<text x="150" y="110" fill="var(--accent)">o o</text>
+<text x="150" y="140" fill="var(--accent)">(&#160;w&#160;)</text>
+<text x="150" y="180" fill="var(--plan)">@@@@@</text>
+<text x="150" y="215" fill="var(--plan)">| | | |</text>
+</g>
+<text x="150" y="245" fill="var(--fg)" font-size="18" text-anchor="middle">the pet (made of letters)</text>
+<path d="M260 150 H380" stroke="var(--accent)" stroke-width="4" marker-end="url(#ar)"/>
+<path d="M380 170 H260" stroke="var(--added)" stroke-width="4" marker-end="url(#ar2)"/>
+<ellipse cx="460" cy="150" rx="70" ry="52" fill="var(--panel2)" stroke="var(--later)" stroke-width="3"/>
+<path d="M415 140 q20 -30 45 0 q25 -30 45 0 M420 165 q20 20 40 0 q20 20 40 0" stroke="var(--later)" stroke-width="3" fill="none"/>
+<text x="460" y="230" fill="var(--fg)" font-size="18" text-anchor="middle">its own brainiac brain</text>
+<path d="M540 150 H660" stroke="var(--accent)" stroke-width="4" marker-end="url(#ar)"/>
+<rect x="670" y="70" width="200" height="150" rx="10" fill="var(--panel)" stroke="var(--line)"/>
+<rect x="685" y="90" width="140" height="26" rx="8" fill="var(--panel2)"/><text x="695" y="108" fill="var(--fg)" font-size="15">hi pet, sit!</text>
+<rect x="715" y="128" width="140" height="26" rx="8" fill="var(--sky)"/><text x="725" y="146" fill="var(--added)" font-size="15">*sits*  woof</text>
+<text x="770" y="240" fill="var(--fg)" font-size="18" text-anchor="middle">harmonia chat</text>
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+<marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--added)"/></marker>
+</defs>
+</svg>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="t-w1">A pet is a random little animal you see on screen.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-w2">Each pet gets its very own brain.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-w3">You make the pet, so you are its owner.</span></li>
+</ul>
+<div class="tip" id="t-w1" role="tooltip"><p>A "digital pet": a visual, randomly generated creature controlled by brainiac. The look is generated, not drawn by hand.</p></div>
+<div class="tip" id="t-w2" role="tooltip"><p>Each pet gets its own brainiac instance: its own brain server with its own data file. Two pets never share a brain or memories.</p></div>
+<div class="tip" id="t-w3" role="tooltip"><p>"Pet owner" (short: "owner") = the harmonia user who created the pet. The owner decides where the pet lives and can call it, have it follow, or let it wander.</p></div>
+</section>
+
+<section id="seed">
+<h2>From three words to one pet <span class="chip plan">planned</span></h2>
+<svg class="big" viewBox="0 0 900 230" role="img" aria-label="Three words become one id and one seed number, which builds the blockie picture and the body">
+<g font-size="17" fill="var(--fg)">
+<rect x="10" y="40" width="150" height="34" rx="8" fill="var(--panel2)" stroke="var(--accent)"/><text x="85" y="63" text-anchor="middle">word 1</text>
+<rect x="10" y="85" width="150" height="34" rx="8" fill="var(--panel2)" stroke="var(--accent)"/><text x="85" y="108" text-anchor="middle">word 2</text>
+<rect x="10" y="130" width="150" height="34" rx="8" fill="var(--panel2)" stroke="var(--accent)"/><text x="85" y="153" text-anchor="middle">word 3</text>
+<path d="M165 102 H245" stroke="var(--accent)" stroke-width="4" marker-end="url(#ar)"/>
+<rect x="250" y="70" width="170" height="64" rx="10" fill="var(--panel2)" stroke="var(--later)"/>
+<text x="335" y="98" text-anchor="middle">secret mixer</text><text x="335" y="120" text-anchor="middle" fill="var(--muted)" font-size="14">one-way, slow</text>
+<path d="M425 102 H495" stroke="var(--accent)" stroke-width="4" marker-end="url(#ar)"/>
+<rect x="500" y="70" width="160" height="64" rx="10" fill="var(--panel2)" stroke="var(--plan)"/>
+<text x="580" y="98" text-anchor="middle">id  a1f-07c</text><text x="580" y="120" text-anchor="middle" fill="var(--muted)" font-size="14">= the seed</text>
+<path d="M665 90 L740 50" stroke="var(--accent)" stroke-width="4" marker-end="url(#ar)"/>
+<path d="M665 115 L740 165" stroke="var(--accent)" stroke-width="4" marker-end="url(#ar)"/>
+<g transform="translate(750 18)"><rect width="64" height="64" fill="#3a6"/><rect x="16" y="0" width="16" height="16" fill="#fc6"/><rect x="32" y="0" width="16" height="16" fill="#fc6"/><rect x="0" y="16" width="16" height="16" fill="#c6f"/><rect x="48" y="16" width="16" height="16" fill="#c6f"/><rect x="16" y="32" width="32" height="16" fill="#fc6"/><rect x="0" y="48" width="16" height="16" fill="#c6f"/><rect x="48" y="48" width="16" height="16" fill="#c6f"/></g>
+<text x="840" y="56" fill="var(--muted)" font-size="15">blockie</text>
+<text x="760" y="170" font-size="26" fill="var(--plan)">@@@</text><text x="760" y="198" font-size="26" fill="var(--plan)">/ \</text>
+<text x="840" y="186" fill="var(--muted)" font-size="15">body</text>
+</g>
+</svg>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="t-s1">Three words go into a one-way mixer.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-s2">Out comes a short id like a1f-07c.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-s3">That id is the pet's seed number.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-s4">The seed draws the face picture, called a blockie.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-s5">The same seed also builds the body and stats.</span> <span class="chip plan">planned</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-s6">Same seed, same pet, on every screen.</span> <span class="chip added">added</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-s7">New body parts later never change old pets.</span> <span class="chip added">added</span></li>
+</ul>
+<div class="tip" id="t-s1" role="tooltip"><p>How harmonia works today (checked in its source): a person's identity comes from a secret phrase (a date plus three words plus an optional number), run through a slow one-way mixer (Argon2id). Out comes a key pair; its fingerprint is public.</p><p>Plan: each pet is its own harmonia entity with its own three words. Who picks and holds those words is an open question (see below).</p></div>
+<div class="tip" id="t-s2" role="tooltip"><p>harmonia ids show the last 6 hex characters of the fingerprint, split 3 + 3: "xxx-xxx" (for example "a1f-07c"). Only a display label; trust checks use the full key.</p></div>
+<div class="tip" id="t-s3" role="tooltip"><p>harmonia's blockie seed is exactly those same 6 characters. So the pet's id and its seed are the same thing: one public seed number. The secret words never leave the mixer.</p></div>
+<div class="tip" id="t-s4" role="tooltip"><p>Blockie = a small mirrored pixel picture (like the Ethereum "blockies" icons). harmonia's own copy of that algorithm turns the seed into 3 colors and an 8 x 8 mirrored pattern. Channels get their blockie the same way, from the channel's own id.</p></div>
+<div class="tip" id="t-s5" role="tooltip"><p>Plan: the seed defines the starting "stats" (temperament) and every body part: legs, feet, main body, head, eyes, ears, nose, mouth, optional tails and wings, each with its own shape, color and size.</p></div>
+<div class="tip" id="t-s6" role="tooltip"><p>Every viewer's app rebuilds the pet from the seed by itself. No picture is ever sent over the network; only the short seed is.</p></div>
+<div class="tip" id="t-s7" role="tooltip"><p>Each part is drawn from "seed + part name" (for example "a1f07c:legs"), not from one long shared dice roll. Adding a new part type later (say "horns") cannot shift the dice for legs or tails, so existing pets keep their look.</p></div>
+</section>
+
+<section id="sketch">
+<h2>Try it: words in, pet out <span class="chip added">added</span> <span class="chip open">sketch, not final look</span></h2>
+<div class="sk">
+<div>
+<p class="warnline">Use made-up words only. Never type your real harmonia words.</p>
+<label for="w1">word 1</label><input id="w1" type="text" value="maple" autocomplete="off" spellcheck="false">
+<label for="w2">word 2</label><input id="w2" type="text" value="comet" autocomplete="off" spellcheck="false">
+<label for="w3">word 3</label><input id="w3" type="text" value="pebble" autocomplete="off" spellcheck="false">
+<label for="turn">turn the pet</label><input id="turn" type="range" min="-180" max="180" step="5" value="30">
+<button id="reroll" type="button">re-roll words</button>
+<div id="knobs" aria-label="starting temperament levels"></div>
+</div>
+<div id="petbox">
+<svg id="pet" viewBox="0 0 480 360" role="img" aria-label="sketch of the pet built from the three words"></svg>
+<p id="petinfo"></p>
+</div>
+</div>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="t-k1">Type three words and a pet appears.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-k2">Same words always give the same pet.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-k3">Each body part is a letter or symbol.</span></li>
+</ul>
+<div class="tip" id="t-k1" role="tooltip"><p>This sketch runs only in your browser. Nothing is saved or sent. It is an original sketch for this page, not the final pet look.</p><p>Stand-in step: the sketch turns the words into 6 hex characters with a quick hash. The real plan uses harmonia's slow secret mixer instead.</p></div>
+<div class="tip" id="t-k2" role="tooltip"><p>The blockie uses the same pixel algorithm harmonia uses (ported here). Each part uses the same dice, seeded with "seed:part name".</p></div>
+<div class="tip" id="t-k3" role="tooltip"><p>Pseudo-3d: every part has a 3d spot; the slider turns the pet and the page redraws parts nearer = bigger, farther = smaller and drawn first. The real world may use SVG or WebGL.</p></div>
+</section>
+
+<section id="parts">
+<h2>The body parts <span class="chip plan">planned</span></h2>
+<svg class="big" viewBox="0 0 900 300" role="img" aria-label="A pet with labeled parts: head, eyes, ears, nose, mouth, body, legs, feet, tail, wings">
+<rect x="0" y="0" width="900" height="300" rx="12" fill="var(--sky)"/>
+<g font-size="30" text-anchor="middle">
+<text x="330" y="70" fill="var(--added)">^&#160;&#160;&#160;^</text>
+<text x="330" y="105" fill="var(--accent)">( o o )</text>
+<text x="330" y="135" fill="var(--accent)">&gt;w&lt;</text>
+<text x="450" y="160" fill="var(--plan)">@@@@@@@@@</text>
+<text x="450" y="190" fill="var(--plan)">@@@@@@@@@</text>
+<text x="450" y="120" fill="var(--later)">{{&#160;&#160;}}</text>
+<text x="610" y="165" fill="var(--warn)">~~</text>
+<text x="450" y="228" fill="var(--fg)">|&#160;&#160;|&#160;&#160;|&#160;&#160;|</text>
+<text x="450" y="258" fill="var(--fg)">_&#160;&#160;_&#160;&#160;_&#160;&#160;_</text>
+</g>
+<g font-size="16" fill="var(--fg)">
+<text x="120" y="66">ears</text><path d="M160 60 H290" stroke="var(--muted)"/>
+<text x="120" y="100">eyes</text><path d="M160 95 H290" stroke="var(--muted)"/>
+<text x="90" y="132">nose, mouth</text><path d="M180 128 H300" stroke="var(--muted)"/>
+<text x="520" y="40">wings (optional)</text><path d="M560 46 L480 105" stroke="var(--muted)"/>
+<text x="690" y="160">tail (optional)</text><path d="M685 156 H640" stroke="var(--muted)"/>
+<text x="690" y="190">main body</text><path d="M685 185 H600" stroke="var(--muted)"/>
+<text x="690" y="230">legs: 4 to 10</text><path d="M685 225 H560" stroke="var(--muted)"/>
+<text x="690" y="262">feet</text><path d="M685 257 H560" stroke="var(--muted)"/>
+</g>
+</svg>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="t-p1">Every part is a letter or symbol.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-p2">Legs come in pairs: 4, 6, 8 or 10.</span> <span class="chip added">added</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-p3">Tails and wings are optional.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-p4">Each part has its own shape, color and size.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-p5">The pet moves every part by itself.</span></li>
+</ul>
+<div class="tip" id="t-p1" role="tooltip"><p>ASCII characters define each body part. Each part is then placed in a pseudo-3d world: 3d direction and scale, drawn with SVG or maybe WebGL.</p></div>
+<div class="tip" id="t-p2" role="tooltip"><p>Wish list: 4 to 10 legs. Assumption added in review: legs come in left/right pairs, so 4, 6, 8 or 10. Can be changed.</p></div>
+<div class="tip" id="t-p3" role="tooltip"><p>The seed decides if a pet has tails (one or more) and wings, plus their shape, color and size.</p></div>
+<div class="tip" id="t-p4" role="tooltip"><p>Full part list: legs, foot, main body, head, eyes, ears, nose, mouth, optional tail(s), optional wings. Eyes were added in review (the first list named ears, nose and mouth twice and no eyes).</p></div>
+<div class="tip" id="t-p5" role="tooltip"><p>The pet's brain controls all its body parts. To leave one harmonia channel and enter another, or to do a trick, it has to move its body there, step by step.</p></div>
+</section>
+
+<section id="temper">
+<h2>Personality grows, it is not written in <span class="chip plan">planned</span> <span class="chip added">added</span></h2>
+<svg class="big" viewBox="0 0 900 200" role="img" aria-label="Seed sets starting dials; training and talk move them over time">
+<g font-size="17" fill="var(--fg)">
+<text x="20" y="40">day 1 (from the seed)</text>
+<text x="490" y="40">later (after play and talk)</text>
+<g transform="translate(20 60)"><text y="14" fill="var(--muted)">curious</text><rect x="110" width="280" height="16" rx="8" fill="var(--panel2)"/><rect x="110" width="120" height="16" rx="8" fill="var(--accent)"/></g>
+<g transform="translate(20 95)"><text y="14" fill="var(--muted)">bold</text><rect x="110" width="280" height="16" rx="8" fill="var(--panel2)"/><rect x="110" width="200" height="16" rx="8" fill="var(--accent)"/></g>
+<g transform="translate(20 130)"><text y="14" fill="var(--muted)">chatty</text><rect x="110" width="280" height="16" rx="8" fill="var(--panel2)"/><rect x="110" width="60" height="16" rx="8" fill="var(--accent)"/></g>
+<path d="M420 110 H470" stroke="var(--added)" stroke-width="4" marker-end="url(#ar2)"/>
+<g transform="translate(490 60)"><text y="14" fill="var(--muted)">curious</text><rect x="110" width="280" height="16" rx="8" fill="var(--panel2)"/><rect x="110" width="230" height="16" rx="8" fill="var(--added)"/></g>
+<g transform="translate(490 95)"><text y="14" fill="var(--muted)">bold</text><rect x="110" width="280" height="16" rx="8" fill="var(--panel2)"/><rect x="110" width="150" height="16" rx="8" fill="var(--added)"/></g>
+<g transform="translate(490 130)"><text y="14" fill="var(--muted)">chatty</text><rect x="110" width="280" height="16" rx="8" fill="var(--panel2)"/><rect x="110" width="190" height="16" rx="8" fill="var(--added)"/></g>
+<text x="20" y="188" fill="var(--muted)" font-size="15">example only: the dials are a picture of behavior, not numbers stored in code</text>
+</g>
+</svg>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="t-t1">The seed only sets starting moods, like shy or bold.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-t2">Real personality grows from play, training and talk.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-t3">Day-to-day mood comes later.</span> <span class="chip later">later</span></li>
+</ul>
+<div class="tip" id="t-t1" role="tooltip"><p>Wish list: the seed defines the pet's "stats" (personality). brainiac's rule is that concepts are learned by the brain, never coded as rules. So the seed sets starting temperament knobs of the brain, for example how curious, bold or chatty it starts out.</p></div>
+<div class="tip" id="t-t2" role="tooltip"><p>What the pet actually does with those starting levels is learned: from its owner's training, from conversations it hears, and from what worked before. Two pets with the same start can grow apart.</p></div>
+<div class="tip" id="t-t3" role="tooltip"><p>Mood (happy, grumpy, sleepy today) is not built in brainiac yet. It is planned for later and will change whether a pet answers.</p></div>
+</section>
+
+<section id="acc">
+<h2>Accessories <span class="chip later">later</span></h2>
+<svg class="big" viewBox="0 0 900 190" role="img" aria-label="Accessory slots: hat, collar, glasses, bag; bought with micro-coins">
+<g font-size="17" fill="var(--fg)" text-anchor="middle">
+<circle cx="70" cy="95" r="40" fill="var(--panel2)" stroke="var(--plan)" stroke-width="3"/><text x="70" y="102" fill="var(--plan)" font-size="22">coin</text>
+<path d="M120 95 H190" stroke="var(--accent)" stroke-width="4" marker-end="url(#ar)"/>
+<g><rect x="200" y="40" width="140" height="110" rx="10" fill="var(--panel2)" stroke="var(--line)"/><text x="270" y="95" font-size="28" fill="var(--later)">_/^\_</text><text x="270" y="140">hat slot</text></g>
+<g><rect x="360" y="40" width="140" height="110" rx="10" fill="var(--panel2)" stroke="var(--line)"/><text x="430" y="95" font-size="28" fill="var(--later)">-o-o-</text><text x="430" y="140">collar slot</text></g>
+<g><rect x="520" y="40" width="140" height="110" rx="10" fill="var(--panel2)" stroke="var(--line)"/><text x="590" y="95" font-size="28" fill="var(--later)">[]-[]</text><text x="590" y="140">glasses slot</text></g>
+<g><rect x="680" y="40" width="140" height="110" rx="10" fill="var(--panel2)" stroke="var(--line)"/><text x="750" y="95" font-size="28" fill="var(--later)">[==]</text><text x="750" y="140">bag slot</text></g>
+<text x="510" y="180" fill="var(--muted)" font-size="15">example categories only</text>
+</g>
+</svg>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="t-a1">Buy dress-up items with tiny coins.</span> <span class="chip later">later</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-a2">Each item has its own seed, so its own look.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-a3">One item per slot, like one hat at a time.</span> <span class="chip added">added</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-a4">Items change looks only, never the brain.</span> <span class="chip added">added</span></li>
+</ul>
+<div class="tip" id="t-a1" role="tooltip"><p>Visual accessories are bought with micro-coins. Coins and the shop are not designed yet.</p></div>
+<div class="tip" id="t-a2" role="tooltip"><p>Each accessory belongs to a category and has its own seed, so two hats of the same kind can still look different. The item is then applied to the pet.</p></div>
+<div class="tip" id="t-a3" role="tooltip"><p>Review idea: one slot per category (one hat, one collar...), so items never pile up or clash.</p></div>
+<div class="tip" id="t-a4" role="tooltip"><p>Review idea: accessories are cosmetic only. They never make a pet smarter or change how it learns, so coins cannot buy behavior.</p></div>
+</section>
+
+<section id="brains">
+<h2>One brain per pet, on the brainiac grid <span class="chip plan">planned</span></h2>
+<svg class="big" viewBox="0 0 900 240" role="img" aria-label="Several pets, each linked to its own brain, all brains on one machine today">
+<g font-size="16" fill="var(--fg)" text-anchor="middle">
+<rect x="250" y="120" width="560" height="100" rx="12" fill="var(--panel2)" stroke="var(--line)"/>
+<text x="530" y="210" fill="var(--muted)">brainiac grid: one machine today</text>
+<g><text x="90" y="50" font-size="24" fill="var(--plan)">@@ /</text><path d="M110 60 L330 140" stroke="var(--accent)" stroke-width="3"/>
+<ellipse cx="340" cy="160" rx="45" ry="28" fill="var(--panel)" stroke="var(--later)" stroke-width="3"/><text x="340" y="166">brain A</text></g>
+<g><text x="90" y="110" font-size="24" fill="var(--added)">## ~</text><path d="M120 110 L470 140" stroke="var(--accent)" stroke-width="3"/>
+<ellipse cx="480" cy="160" rx="45" ry="28" fill="var(--panel)" stroke="var(--later)" stroke-width="3"/><text x="480" y="166">brain B</text></g>
+<g><text x="90" y="170" font-size="24" fill="var(--warn)">%% {}</text><path d="M130 165 L590 145" stroke="var(--accent)" stroke-width="3"/>
+<ellipse cx="640" cy="160" rx="70" ry="34" fill="var(--panel)" stroke="var(--later)" stroke-width="5"/><text x="640" y="160">brain C</text><text x="640" y="180" font-size="13" fill="var(--muted)">bigger, faster</text></g>
+<text x="760" y="60" fill="var(--muted)">zzz</text><text x="760" y="80" fill="var(--muted)" font-size="13">napping brain</text>
+</g>
+</svg>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="t-g1">Every pet runs its own brain with its own memory.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-g2">All pet brains live on the brainiac grid.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-g3">Today the grid is one machine.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-g4">Pets nap when nobody is near.</span> <span class="chip added">added</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-g5">Paid, verified accounts get bigger, faster brains.</span> <span class="chip later">later</span></li>
+</ul>
+<div class="tip" id="t-g1" role="tooltip"><p>Each pet gets its own brainiac instance: a brain server with its own data file. Nothing is shared between pets' brains.</p></div>
+<div class="tip" id="t-g2" role="tooltip"><p>"brainiac grid" = the machines that run pet brains. The plan lets it grow to many machines.</p></div>
+<div class="tip" id="t-g3" role="tooltip"><p>One machine can only run so many brains at once, so the number of awake pets is limited at first.</p></div>
+<div class="tip" id="t-g4" role="tooltip"><p>Review idea: a pet whose channel has nobody in it saves its brain and pauses (naps), and wakes when someone comes by. That is how one machine can hold many pets.</p></div>
+<div class="tip" id="t-g5" role="tooltip"><p>"ID certified accounts" (paid, not built yet) get a brainiac instance with a higher neuron count and faster thinking speed, set by the paid subscription tier.</p></div>
+</section>
+
+<section id="home">
+<h2>Where pets live and how they move between rooms <span class="chip plan">planned</span></h2>
+<svg class="big" viewBox="0 0 900 250" role="img" aria-label="The pen channel with pets, a door, and another channel the pet walks into">
+<g font-size="16" fill="var(--fg)" text-anchor="middle">
+<rect x="20" y="30" width="380" height="190" rx="12" fill="var(--panel2)" stroke="var(--accent)" stroke-width="2"/>
+<text x="210" y="56" font-size="20">pen</text><text x="210" y="76" fill="var(--muted)" font-size="14">all your pets live here</text>
+<text x="90" y="140" font-size="22" fill="var(--plan)">@@ /</text><text x="200" y="170" font-size="22" fill="var(--added)">## ~</text><text x="300" y="130" font-size="22" fill="var(--warn)">%%</text>
+<rect x="380" y="110" width="40" height="80" rx="4" fill="var(--sky)" stroke="var(--plan)" stroke-width="3"/><text x="400" y="210" fill="var(--plan)" font-size="14">door</text>
+<path d="M330 160 Q 400 230 470 160" stroke="var(--added)" stroke-width="3" fill="none" stroke-dasharray="6 6" marker-end="url(#ar2)"/>
+<rect x="480" y="30" width="400" height="190" rx="12" fill="var(--panel2)" stroke="var(--line)" stroke-width="2"/>
+<rect x="460" y="110" width="40" height="80" rx="4" fill="var(--sky)" stroke="var(--plan)" stroke-width="3"/>
+<text x="690" y="56" font-size="20">another channel</text>
+<text x="600" y="150" font-size="22" fill="var(--warn)">%%</text><text x="760" y="150" font-size="22" fill="var(--fg)">:-)</text><text x="760" y="175" fill="var(--muted)" font-size="14">owner</text>
+<text x="690" y="205" fill="var(--muted)" font-size="14">pets welcome here</text>
+</g>
+</svg>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="t-h1">Each pet has a harmonia id and a blockie face.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-h2">Pets live in a channel called the pen.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-h3">The owner can call a pet into a channel.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-h4">A pet can follow its owner around.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-h5">Or the pet can wander on its own.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-h6">To change rooms, the pet walks to a door.</span> <span class="chip added">added</span></li>
+</ul>
+<div class="tip" id="t-h1" role="tooltip"><p>Each pet has a typical harmonia id "xxx-xxx" and a blockie avatar, like any harmonia user or channel.</p></div>
+<div class="tip" id="t-h2" role="tooltip"><p>Each pet resides in a channel; at first that is the "pen", which shows all of the user's pets together.</p></div>
+<div class="tip" id="t-h3" role="tooltip"><p>The owner can call the pet into any channel the owner is in (and that allows pets).</p></div>
+<div class="tip" id="t-h4" role="tooltip"><p>Follow mode: the pet auto-follows its owner from channel to channel.</p></div>
+<div class="tip" id="t-h5" role="tooltip"><p>Wander mode: the pet picks where to go by itself. Review idea: it only wanders into channels that allow pets.</p></div>
+<div class="tip" id="t-h6" role="tooltip"><p>The pet must walk to a certain visual spot to exit one harmonia channel and enter another. Review idea: show that spot as a door, so people can see where a pet comes and goes.</p></div>
+</section>
+
+<section id="talk">
+<h2>Talking with a pet <span class="chip plan">planned</span></h2>
+<svg class="big" viewBox="0 0 900 200" role="img" aria-label="People send messages; the pet listens, may answer, and may post on its own">
+<g font-size="16" fill="var(--fg)">
+<rect x="20" y="20" width="250" height="34" rx="10" fill="var(--panel2)"/><text x="34" y="43">Ana: what is 2 + 2?</text>
+<rect x="20" y="64" width="250" height="34" rx="10" fill="var(--panel2)"/><text x="34" y="87">Ben: go fetch!</text>
+<rect x="20" y="108" width="250" height="34" rx="10" fill="var(--panel2)"/><text x="34" y="131">Cy: nice weather</text>
+<path d="M280 80 H380" stroke="var(--accent)" stroke-width="4" marker-end="url(#ar)"/>
+<text x="330" y="70" fill="var(--muted)" font-size="14" text-anchor="middle">listens</text>
+<text x="430" y="90" font-size="28" fill="var(--plan)" text-anchor="middle">@@ /</text>
+<text x="430" y="130" fill="var(--muted)" font-size="14" text-anchor="middle">thinks</text>
+<path d="M480 80 H580" stroke="var(--added)" stroke-width="4" marker-end="url(#ar2)"/>
+<rect x="590" y="20" width="290" height="34" rx="10" fill="var(--sky)"/><text x="604" y="43" fill="var(--added)">pet: four!</text>
+<rect x="590" y="64" width="290" height="34" rx="10" fill="var(--sky)"/><text x="604" y="87" fill="var(--added)">pet: *runs for the ball*</text>
+<rect x="590" y="108" width="290" height="34" rx="10" fill="var(--sky)"/><text x="604" y="131" fill="var(--muted)">(no answer: not in the mood)</text>
+<text x="20" y="180" fill="var(--muted)" font-size="14">example chat only</text>
+</g>
+</svg>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="t-c1">Anyone can talk to a pet or give it a job.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-c2">The pet may answer, or may not.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-c3">The pet listens and learns from chat.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-c4">The pet can also post on its own.</span></li>
+</ul>
+<div class="tip" id="t-c1" role="tooltip"><p>Anyone in the channel can talk to the pet, ask it questions, or give it instructions.</p></div>
+<div class="tip" id="t-c2" role="tooltip"><p>Whether it answers depends on its personality, its training, the instructions it has had, and later its mood (mood is not built yet).</p></div>
+<div class="tip" id="t-c3" role="tooltip"><p>The pet's brain hears the messages in its channel and can learn from them, the same way brainiac learns from text today.</p></div>
+<div class="tip" id="t-c4" role="tooltip"><p>A pet can write messages by itself, without being asked. Same things decide whether it does: personality, training, instructions, mood.</p></div>
+</section>
+
+<section id="safe">
+<h2>Keeping chat private around a listening pet <span class="chip added">added</span></h2>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="t-x1">A sign shows when a pet is listening.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-x2">The owner can mute the pet.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-x3">Channel owners can keep pets out.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-x4">Pets wander only into pet-friendly channels.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-x5">A pet never repeats private talk somewhere else.</span></li>
+</ul>
+<div class="tip" id="t-x1" role="tooltip"><p>Why: a pet that listens, wanders and posts could carry what was said in a private channel into another one. A visible "pet is listening" marker tells everyone it is there.</p></div>
+<div class="tip" id="t-x2" role="tooltip"><p>Owner mute: the pet stays but neither speaks nor posts until unmuted.</p></div>
+<div class="tip" id="t-x3" role="tooltip"><p>Each channel owner can bar pets from the channel, using harmonia's existing channel roles and permissions.</p></div>
+<div class="tip" id="t-x4" role="tooltip"><p>Wander mode only enters channels that allow pets; calling a pet in also needs a channel that allows it.</p></div>
+<div class="tip" id="t-x5" role="tooltip"><p>What a pet hears in a private channel stays there: it never quotes or retells that talk outside that channel. How to make a learning brain keep this is an open question for brainiac.</p></div>
+</section>
+
+<section id="move">
+<h2>How a pet moves: dance routines <span class="chip plan">planned</span></h2>
+<svg class="big" viewBox="0 0 900 260" role="img" aria-label="The brain sends a move routine once to every viewer app, then only short commands; the apps report position back">
+<g font-size="16" fill="var(--fg)" text-anchor="middle">
+<ellipse cx="120" cy="130" rx="85" ry="55" fill="var(--panel2)" stroke="var(--later)" stroke-width="3"/><text x="120" y="126">pet brain</text><text x="120" y="148" fill="var(--muted)" font-size="13">on the grid</text>
+<path d="M210 95 H560" stroke="var(--accent)" stroke-width="4" marker-end="url(#ar)"/>
+<text x="385" y="80">1. "walk" routine, sent once</text>
+<path d="M210 130 H560" stroke="var(--accent)" stroke-width="4" marker-end="url(#ar)"/>
+<text x="385" y="122">2. "walk, this fast, that way"</text>
+<path d="M560 170 H210" stroke="var(--added)" stroke-width="4" marker-end="url(#ar2)"/>
+<text x="385" y="195" fill="var(--added)">3. "I am here, facing north, step 3 done"</text>
+<rect x="570" y="50" width="140" height="80" rx="10" fill="var(--panel)" stroke="var(--line)"/><text x="640" y="85">viewer app</text><text x="640" y="110" font-size="22" fill="var(--plan)">@@ /</text>
+<rect x="730" y="50" width="140" height="80" rx="10" fill="var(--panel)" stroke="var(--line)"/><text x="800" y="85">viewer app</text><text x="800" y="110" font-size="22" fill="var(--plan)">@@ /</text>
+<text x="720" y="160" fill="var(--muted)" font-size="14">everyone in the channel</text>
+</g>
+</svg>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="t-m1">The brain teaches the screens a move, like a dance.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-m2">Then it only says: walk, this fast, that way.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-m3">Screens tell the brain where the pet is now.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-m4">If the link drops, the pet just idles.</span> <span class="chip added">added</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-m5">Who decides the true spot is still open.</span> <span class="chip open">open</span></li>
+</ul>
+<div class="tip" id="t-m1" role="tooltip"><p>The pet's brainiac instance defines "movement patterns": how the pet moves its parts to walk, run, jump and so on. Each pattern is sent to the harmonia web clients in the same channel.</p></div>
+<div class="tip" id="t-m2" role="tooltip"><p>After that the brain feeds data into the pattern (which one, how fast, which way). It does not steer every leg live, because messages between the brain and the web clients take too long for that.</p></div>
+<div class="tip" id="t-m3" role="tooltip"><p>The clients send back the pet's direction, location and pattern status ("step 3 of walk done"), so the brain can react, for example stop at the door.</p></div>
+<div class="tip" id="t-m4" role="tooltip"><p>Review idea: every client has a calm idle routine (breathe, blink, sit) to fall back on when it hears nothing from the brain for a while.</p></div>
+<div class="tip" id="t-m5" role="tooltip"><p>When several people watch the same pet, small timing gaps make their screens drift. One place must be the boss of "where the pet really is": one chosen client, or the brain itself. Not decided.</p></div>
+</section>
+
+<section id="play">
+<h2>The playground <span class="chip plan">planned</span></h2>
+<svg class="big" viewBox="0 0 900 260" role="img" aria-label="A grassy playground with trees, a slide, a ball, pets and people">
+<rect x="0" y="0" width="900" height="260" rx="12" fill="var(--sky)"/>
+<rect x="0" y="150" width="900" height="110" fill="var(--grass)"/>
+<g font-size="22" text-anchor="middle">
+<g fill="#7ee0a8"><text x="90" y="80">&#160;###&#160;</text><text x="90" y="105">#####</text><text x="90" y="130">&#160;###&#160;</text></g><text x="90" y="160" fill="#c8a27a">|</text>
+<g fill="#7ee0a8"><text x="790" y="70">&#160;##&#160;</text><text x="790" y="95">####</text><text x="790" y="120">&#160;##&#160;</text></g><text x="790" y="150" fill="#c8a27a">|</text>
+<text x="300" y="120" fill="var(--warn)">|\</text><text x="300" y="145" fill="var(--warn)">|_\__</text>
+<text x="520" y="200" fill="var(--plan)">@@@ /</text><text x="600" y="185" fill="var(--fg)">o</text>
+<text x="420" y="235" fill="var(--added)">##~</text><text x="420" y="214" font-size="14" fill="var(--fg)">sit</text>
+<text x="700" y="215" fill="var(--fg)">:-)</text>
+</g>
+<g font-size="15" fill="var(--fg)"><text x="560" y="230">fetch!</text><text x="230" y="185">slide</text><text x="40" y="185">tree</text></g>
+</svg>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="t-y1">A grassy park with trees and play things.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-y2">Pets do tricks, like fetch or sit.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-y3">Pets walk, run and chat with pets and people.</span></li>
+</ul>
+<div class="tip" id="t-y1" role="tooltip"><p>"Playground": a grassy area with objects such as trees and play structures, drawn in the same letter style as the pets.</p></div>
+<div class="tip" id="t-y2" role="tooltip"><p>Tricks: fetch a small ball, sit or lie down, and more. The pet has to move its own body to do them, the same skill the demo 0 robot is learning.</p></div>
+<div class="tip" id="t-y3" role="tooltip"><p>Pets can walk and run around, and talk to each other and to people in the playground.</p></div>
+</section>
+
+<section id="status">
+<h2>Where it stands</h2>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="t-q1">Only this plan page exists so far.</span> <span class="chip plan">planned</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-q2">The harmonia face picture and id already exist.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-q3">brainiac is still learning to move a body.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-q4">Coins, paid tiers and mood come later.</span> <span class="chip later">later</span></li>
+</ul>
+<div class="tip" id="t-q1" role="tooltip"><p>KB-6002: explainer page for the brAIniac pets idea. No pet code, no pet cards beyond this page yet.</p></div>
+<div class="tip" id="t-q2" role="tooltip"><p>Built in harmonia today: the "xxx-xxx" id label (last 6 hex of the key fingerprint), the blockie avatar drawn from those same 6 characters, channels with their own blockie, and channel roles and permissions.</p></div>
+<div class="tip" id="t-q3" role="tooltip"><p>Moving a body is being learned in brainiac's demo 0: a four-legged stick robot learning to stand, walk, turn and recharge. Pets would build on that skill.</p></div>
+<div class="tip" id="t-q4" role="tooltip"><p>Micro-coins and the accessory shop, ID certified paid accounts with bigger brains, and pet mood are all after the first pets.</p></div>
+</section>
+
+<section id="open">
+<h2>Open questions <span class="chip open">open</span></h2>
+<ul class="bl">
+<li><span class="b" tabindex="0" aria-describedby="t-o1">Who picks and keeps a pet's three words?</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-o2">What stands in for a birth date?</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-o3">Is a 6-character seed enough variety?</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-o4">Words of the pet, or of its channel?</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-o5">Which screen is the boss of position?</span></li>
+</ul>
+<div class="tip" id="t-o1" role="tooltip"><p>In harmonia the three words are part of a secret recovery phrase. If a pet is its own entity, its words must be made and held somewhere safe (by the owner, or never kept at all once the pet's keys exist).</p></div>
+<div class="tip" id="t-o2" role="tooltip"><p>harmonia's phrase also needs a date of birth. A pet needs some replacement, for example its creation date.</p></div>
+<div class="tip" id="t-o3" role="tooltip"><p>The id tail is 6 hex characters: about 16.7 million different seeds. Fine for faces; a bigger seed (more of the key) could give even more body variety.</p></div>
+<div class="tip" id="t-o4" role="tooltip"><p>The wish list says the look uses the harmonia channel's 3 auto-generated words, and also that each pet has its own id. In harmonia's source the words belong to a person's identity; channels get their blockie from their own id. This page assumes each pet is its own entity with its own words. Not confirmed.</p></div>
+<div class="tip" id="t-o5" role="tooltip"><p>For movement: one chosen viewer app, or the brain itself, must decide the pet's true position when several people watch.</p></div>
+</section>
+
+<section id="more">
+<h2>Related pages</h2>
+<ul class="bl">
+<li><a href="eli5-demo0.html">Demo 0: a little robot learns to stand, walk, turn and recharge</a></li>
+</ul>
+</section>
+
+<footer><p>2026-12-16 07:23 PST: by Claude (model Opus 5.5): new page for KB-6002, the brAIniac pets plan; harmonia id and blockie facts checked against harmonia source; review additions tagged "added".</p></footer>
+</main>
+
+<script>
+(function(){
+  /* hover / focus / tap overlays */
+  var open = null, anchor = null;
+  function place(el, tip){
+    tip.classList.add('on');
+    var r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    var x = Math.min(Math.max(8, r.left), vw - w - 8);
+    var y = r.bottom + 6;
+    if (y + h > vh - 8) y = r.top - h - 6;
+    if (y < 8) y = 8;
+    tip.style.left = Math.max(8, x) + 'px';
+    tip.style.top = y + 'px';
+  }
+  function show(el){ var t = document.getElementById(el.getAttribute('aria-describedby')); if (!t) return; if (open && open !== t) open.classList.remove('on'); place(el, t); open = t; anchor = el; }
+  function hide(){ if (open) { open.classList.remove('on'); open = null; anchor = null; } }
+  var bs = document.querySelectorAll('.b[aria-describedby]');
+  for (var i = 0; i < bs.length; i++) {
+    (function(el){
+      el.addEventListener('mouseenter', function(){ show(el); });
+      el.addEventListener('mouseleave', hide);
+      el.addEventListener('focus', function(){ show(el); });
+      el.addEventListener('blur', hide);
+      el.addEventListener('click', function(ev){ ev.stopPropagation(); var t = document.getElementById(el.getAttribute('aria-describedby')); if (open === t) hide(); else show(el); });
+    })(bs[i]);
+  }
+  document.addEventListener('click', hide);
+  document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape') hide(); });
+  function follow(){ if (open && anchor) place(anchor, open); }
+  window.addEventListener('scroll', follow, {passive:true});
+  window.addEventListener('resize', follow);
+})();
+
+(function(){
+  /* seed -> pet sketch. Blockie dice ported from harmonia's BlockieRng (ethereum blockies seedrand); next() returns 0..2 like the original. */
+  function Rng(s){
+    var seed = [0,0,0,0];
+    for (var i = 0; i < s.length; i++) { var k = i % 4; seed[k] = ((seed[k] << 5) - seed[k] + s.charCodeAt(i)) | 0; }
+    this.next = function(){
+      var t = seed[0] ^ (seed[0] << 11);
+      seed[0] = seed[1]; seed[1] = seed[2]; seed[2] = seed[3];
+      seed[3] = (seed[3] ^ (seed[3] >>> 19) ^ t ^ (t >>> 8)) | 0;
+      return (seed[3] >>> 0) / 2147483648;
+    };
+  }
+  function pick(r, a){ return a[Math.floor(r.next() * a.length) % a.length]; }
+  function color(r, lo, hi){ var h = Math.floor(r.next() * 360), s = Math.round(r.next() * 40 + 50), l = Math.round(lo + r.next() * (hi - lo)); return 'hsl(' + h + ',' + s + '%,' + l + '%)'; }
+  function seedOf(words){ /* stand-in for harmonia's slow secret mixer: FNV-1a 32 bit, 6 hex */
+    var s = words.map(function(w){ return w.trim().toLowerCase(); }).join('-'), h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return ('000000' + (h & 0xffffff).toString(16)).slice(-6);
+  }
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, txt){ var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (txt != null) e.textContent = txt; return e; }
+  function blockie(g, seed, x0, y0, cell){
+    var r = new Rng(seed);
+    function bc(){ var h = Math.floor(r.next() * 360), s = r.next() * 60 + 40, l = (r.next() + r.next() + r.next() + r.next()) * 25; l = Math.min(78, Math.max(15, l)); return 'hsl(' + h + ',' + Math.round(s) + '%,' + Math.round(l) + '%)'; }
+    var c = bc(), bg = bc(), spot = bc(), n = 8, half = 4;
+    g.appendChild(el('rect', {x:x0, y:y0, width:n*cell, height:n*cell, fill:bg, 'class':'part'}));
+    for (var y = 0; y < n; y++) {
+      var row = []; for (var i = 0; i < half; i++) row.push(Math.floor(r.next() * 2.3));
+      row = row.concat(row.slice(0, n - half).reverse());
+      for (var x = 0; x < n; x++) if (row[x]) g.appendChild(el('rect', {x:x0 + x*cell, y:y0 + y*cell, width:cell, height:cell, fill: row[x] === 1 ? c : spot}));
+    }
+  }
+  function build(seed){
+    var P = [];
+    function R(name){ /* same dice, warmed up and scaled to 0..1 for parts */
+      var r = new Rng(seed + ':' + name); for (var q = 0; q < 8; q++) r.next();
+      return {next:function(){ return r.next() / 2; }};
+    }
+    var b = R('body'), bodyCh = pick(b, ['@','#','8','%','&','O','=']), bodyCol = color(b, 58, 78);
+    var len = 3 + Math.floor(b.next() * 4), tall = 1 + Math.floor(b.next() * 2), size = 22 + Math.floor(b.next() * 10);
+    var hw = (len - 1) / 2;
+    for (var i = 0; i < len; i++) for (var j = 0; j < tall; j++) for (var z = -1; z <= 1; z += 2) P.push({n:'body', c:bodyCh, col:bodyCol, x:(i - hw) * 0.9, y:j * 0.9, z:z * 0.45, s:size});
+    var hd = R('head'), headCh = pick(hd, ['(',')','O','Q','0']), headCol = color(hd, 60, 80), hs = size + Math.floor(hd.next() * 8);
+    var hx = hw * 0.9 + 0.9, hy = (tall - 1) * 0.9 + 0.7;
+    P.push({n:'head', c:headCh, col:headCol, x:hx, y:hy, z:0, s:hs * 1.6});
+    var ey = R('eyes'), eyeCh = pick(ey, ['o','*','^','.','0']), eyeCol = color(ey, 70, 85);
+    P.push({n:'eyes', c:eyeCh, col:eyeCol, x:hx + 0.45, y:hy + 0.25, z:-0.35, s:hs * 0.8});
+    P.push({n:'eyes', c:eyeCh, col:eyeCol, x:hx + 0.45, y:hy + 0.25, z:0.35, s:hs * 0.8});
+    var ea = R('ears'), earCh = pick(ea, ['^','v','A','<','~']), earCol = color(ea, 58, 80);
+    P.push({n:'ears', c:earCh, col:earCol, x:hx - 0.1, y:hy + 0.95, z:-0.4, s:hs});
+    P.push({n:'ears', c:earCh, col:earCol, x:hx - 0.1, y:hy + 0.95, z:0.4, s:hs});
+    var no = R('nose'); P.push({n:'nose', c:pick(no, ['v','.','o','*']), col:color(no, 65, 85), x:hx + 0.75, y:hy - 0.05, z:0, s:hs * 0.8});
+    var mo = R('mouth'); P.push({n:'mouth', c:pick(mo, ['w','-','~','u','=']), col:color(mo, 65, 85), x:hx + 0.55, y:hy - 0.45, z:0, s:hs * 0.8});
+    var lg = R('legs'), pairs = 2 + Math.floor(lg.next() * 4), legCh = pick(lg, ['|','!','l','/','I']), legCol = color(lg, 58, 80), legLen = 1 + Math.floor(lg.next() * 2);
+    var ft = R('feet'), footCh = pick(ft, ['_','o','=','^','m']), footCol = color(ft, 58, 80);
+    for (var p = 0; p < pairs; p++) {
+      var lx = pairs === 1 ? 0 : -hw * 0.9 + p * (2 * hw * 0.9) / (pairs - 1);
+      for (var s2 = -1; s2 <= 1; s2 += 2) {
+        for (var k = 1; k <= legLen; k++) P.push({n:'legs', c:legCh, col:legCol, x:lx, y:-k * 0.8, z:s2 * 0.5, s:size});
+        P.push({n:'feet', c:footCh, col:footCol, x:lx + 0.15, y:-(legLen + 1) * 0.8 + 0.2, z:s2 * 0.5, s:size});
+      }
+    }
+    var tl = R('tail'), tails = Math.floor(tl.next() * 3), tailCh = pick(tl, ['~','s','z','S','?']), tailCol = color(tl, 58, 80);
+    for (var t = 0; t < tails; t++) P.push({n:'tail', c:tailCh, col:tailCol, x:-hw * 0.9 - 0.9, y:tall * 0.9 - 0.2 + t * 0.5, z:(t - (tails - 1) / 2) * 0.5, s:size * 1.2});
+    var wg = R('wings'), hasW = wg.next() < 0.4, wCh = pick(wg, ['{','(','<','[']), wCol = color(wg, 60, 82);
+    if (hasW) for (var s3 = -1; s3 <= 1; s3 += 2) P.push({n:'wings', c:wCh, col:wCol, x:0, y:tall * 0.9 + 0.5, z:s3 * 0.9, s:size * 1.5});
+    var tp = R('temper');
+    var knobs = {curious: tp.next(), bold: tp.next(), chatty: tp.next(), playful: tp.next()};
+    return {parts:P, legs:pairs * 2, tails:tails, wings:hasW, knobs:knobs};
+  }
+  var svg = document.getElementById('pet'), info = document.getElementById('petinfo'), kn = document.getElementById('knobs');
+  var w = [document.getElementById('w1'), document.getElementById('w2'), document.getElementById('w3')], turn = document.getElementById('turn');
+  function draw(){
+    var words = w.map(function(i){ return i.value; });
+    var seed = seedOf(words), pet = build(seed), a = Number(turn.value) * Math.PI / 180;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.appendChild(el('rect', {x:0, y:0, width:480, height:360, fill:'#0f1419'}));
+    svg.appendChild(el('ellipse', {cx:240, cy:290, rx:160, ry:24, fill:'#18212b'}));
+    var cos = Math.cos(a), sin = Math.sin(a), f = 6, unit = 34;
+    var drawn = pet.parts.map(function(p){
+      var x = p.x * cos + p.z * sin, z = -p.x * sin + p.z * cos, k = f / (f + z);
+      return {p:p, sx:240 + x * unit * k, sy:200 - p.y * unit * k, z:z, k:k};
+    }).sort(function(A, B){ return B.z - A.z || A.sx - B.sx; });
+    var g = el('g', {'text-anchor':'middle', 'dominant-baseline':'middle'});
+    drawn.forEach(function(d){ g.appendChild(el('text', {x:d.sx.toFixed(1), y:d.sy.toFixed(1), 'font-size':(d.p.s * d.k).toFixed(1), fill:d.p.col, 'class':'part', 'data-part':d.p.n}, d.p.c)); });
+    svg.appendChild(g);
+    var bg = el('g', {}); blockie(bg, seed, 12, 12, 7); svg.appendChild(bg);
+    svg.appendChild(el('text', {x:80, y:22, fill:'#e6edf3', 'font-size':16}, 'id ' + seed.slice(0, 3) + '-' + seed.slice(3)));
+    svg.appendChild(el('text', {x:470, y:22, fill:'#a9b6c2', 'font-size':13, 'text-anchor':'end'}, 'sketch, not final look'));
+    info.textContent = 'seed ' + seed + ': ' + pet.legs + ' legs, ' + pet.tails + (pet.tails === 1 ? ' tail' : ' tails') + ', ' + (pet.wings ? 'wings' : 'no wings') + '.';
+    kn.textContent = '';
+    var cap = document.createElement('p'); cap.className = 'legend'; cap.textContent = 'Starting temperament (only where it starts):'; kn.appendChild(cap);
+    Object.keys(pet.knobs).forEach(function(name){
+      var row = document.createElement('div'); row.className = 'knob';
+      var n = document.createElement('span'); n.className = 'n'; n.textContent = name;
+      var bar = document.createElement('span'); bar.className = 'bar';
+      var fill = document.createElement('i'); fill.style.width = Math.round(pet.knobs[name] * 100) + '%';
+      bar.appendChild(fill); row.appendChild(n); row.appendChild(bar); kn.appendChild(row);
+    });
+  }
+  var pool = ['maple','comet','pebble','otter','lantern','mango','breeze','cobalt','tulip','ember','walnut','meadow','pixel','harbor','velvet','acorn','glacier','sprout','canyon','biscuit'];
+  document.getElementById('reroll').addEventListener('click', function(){
+    w.forEach(function(i){ i.value = pool[Math.floor(Math.random() * pool.length)]; });
+    draw();
+  });
+  w.forEach(function(i){ i.addEventListener('input', draw); });
+  turn.addEventListener('input', draw);
+  draw();
+})();
+</script>
+</body>
+</html>
