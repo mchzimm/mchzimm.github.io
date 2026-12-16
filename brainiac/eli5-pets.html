@@ -77,7 +77,7 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 <header>
 <h1>brAIniac pets: a tiny digital pet with its own brain</h1>
 <p class="lead">A brAIniac pet is a little made-up animal that lives inside harmonia chat. Its look comes from a few words. Its brain is brainiac, a new kind of AI that learns by itself.</p>
-<p class="upd">Updated <time id="upd" datetime="2026-12-16T16:20:41Z">2026-12-16T16:20:41Z</time></p>
+<p class="upd">Updated <time id="upd" datetime="2026-12-16T16:31:42Z">2026-12-16T16:31:42Z</time></p>
 <p class="banner"><span class="b" tabindex="0" aria-describedby="t-ban">Nothing here is built yet. This page is a plan.</span> <span class="chip plan">planned</span></p>
 <div class="tip" id="t-ban" role="tooltip"><p>Card KB-6002 is a design and explainer page only. No pet code exists in brainiac or harmonia today.</p><p>Every section carries a tag: "planned" = part of the plan, "later" = planned for after the first pets (coins, paid tiers, mood), "added" = an idea added during review, not from the original wish list; it can be dropped.</p></div>
 <p class="legend">Tags: <span class="chip plan">planned</span> part of the plan <span class="chip later">later</span> after the first pets <span class="chip added">added</span> review idea, can be dropped <span class="chip open">open</span> not decided</p>
@@ -553,7 +553,7 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 <g data-words="zibble flimp snaddle" data-trick="fetch" data-x="365" data-y="290"></g>
 <path d="M 435 285 Q 490 185 545 325" fill="none" stroke="var(--fg)" stroke-width="2" stroke-dasharray="3 6"/>
 <circle class="pg-anim pg-ball" r="7" cx="0" cy="0" fill="var(--plan)"/>
-<text x="490" y="176" text-anchor="middle" font-size="14" fill="var(--fg)">fetch: small ball</text>
+<text x="465" y="176" text-anchor="middle" font-size="14" fill="var(--fg)">fetch: small ball</text>
 <g data-words="wexil ruskle flimp" data-trick="lie" data-x="630" data-y="318"></g>
 <g data-words="flimp fennik wexil" data-trick="jump" data-x="760" data-y="288"></g>
 <g font-size="18" text-anchor="middle" fill="var(--fg)">
@@ -612,7 +612,7 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 </ul>
 </section>
 
-<footer><p>2026-12-16 08:20 PST: by Claude (model Opus 5.5): pets are now 3d blocks (two-bone legs, parts tree, size limits, patterns, two-color eyes); idle, walk, run, jump and turn routines with leg bending, phase strips and a "how legs find the ground" diagram.</p><p>2026-12-16 07:48 PST: by Claude (model Opus 5.5): new pen diagram: six seed-built pets with blockie, id and words; call, follow and wander controls.</p><p>2026-12-16 07:43 PST: by Claude (model Opus 5.5): each pet gets its own 3 words (user decision); identity detail trimmed to "3 words -> seed -> blockie + pet"; sketch is re-roll only with made-up words; new playground diagram with pets doing tricks.</p><p>2026-12-16 07:30 PST: by Claude (model Opus 5.5): tap opens overlays on touch screens; sketch colors brighter; all colors from theme; eyes tagged "added"; missing "planned" tags added.</p><p>2026-12-16 07:23 PST: by Claude (model Opus 5.5): new page for KB-6002, the brAIniac pets plan; harmonia id and blockie facts checked against harmonia source; review additions tagged "added".</p></footer>
+<footer><p>2026-12-16 08:31 PST: by Claude (model Opus 5.5): pets are now 3d blocks (two-bone legs, parts tree, size limits, patterns, two-color eyes); idle, walk, run, jump and turn routines with leg bending, phase strips and a "how legs find the ground" diagram.</p><p>2026-12-16 07:48 PST: by Claude (model Opus 5.5): new pen diagram: six seed-built pets with blockie, id and words; call, follow and wander controls.</p><p>2026-12-16 07:43 PST: by Claude (model Opus 5.5): each pet gets its own 3 words (user decision); identity detail trimmed to "3 words -> seed -> blockie + pet"; sketch is re-roll only with made-up words; new playground diagram with pets doing tricks.</p><p>2026-12-16 07:30 PST: by Claude (model Opus 5.5): tap opens overlays on touch screens; sketch colors brighter; all colors from theme; eyes tagged "added"; missing "planned" tags added.</p><p>2026-12-16 07:23 PST: by Claude (model Opus 5.5): new page for KB-6002, the brAIniac pets plan; harmonia id and blockie facts checked against harmonia source; review additions tagged "added".</p></footer>
 </main>
 
 <script>
@@ -765,7 +765,7 @@ var PetModel = (function(){
   var GAIT = {
     walk:{T:1.25, beta:0.62, stride:0.8, k:0.86, lift:0.14, hs:12, ho:22, hsU:0.15, hoU:0.7, rip:0.08, relax:0},
     run: {T:0.62, beta:0.32, stride:0.95, k:0.7, lift:0.3, hs:6, ho:30, hsU:0.12, hoU:0.55, rip:0.03, relax:12},
-    twalk:{T:1.2, beta:0.62, stride:0.6, k:0.8, lift:0.14, hs:10, ho:18, hsU:0.15, hoU:0.7, rip:0.08, relax:0},
+    twalk:{T:1.2, beta:0.62, stride:0.6, k:0.76, lift:0.14, hs:10, ho:18, hsU:0.15, hoU:0.7, rip:0.08, relax:0},
     step:{T:0.6, beta:0.55, stride:0, k:0.8, lift:0.14, hs:0, ho:0, hsU:0, hoU:1, rip:0.08, relax:0},
     jump:{T:1.7, beta:0.64, k:0.88, ho:28, hoU:0.844, hs:0, hsU:0, relax:20}
   };
@@ -949,12 +949,20 @@ var PetModel = (function(){
     var fs = P.foot.size, aF = [-fs[0] / 4, fs[1] / 2, 0];
     pet.legs.forEach(function(leg, li){
       var H = hipOf(pet, fb, leg), fp = footPose(pet, rt, tau, prm, leg);
-      var A = add(fp.c, mv(fp.R, aF)), s = ik(H, A, pet.L1, pet.L2, fwd);
+      var A = add(fp.c, mv(fp.R, aF));
+      if (!fp.stance) { /* swing foot: keep the target inside the leg's comfortable range (0.97 reach, knee <= 145) */
+        var dA = sub(A, H), DA = len(dA), Rch = pet.L1 + pet.L2, Dmin = Math.sqrt(pet.L1 * pet.L1 + pet.L2 * pet.L2 + 2 * pet.L1 * pet.L2 * Math.cos(145 * D2R));
+        var Ac = DA > 0.97 * Rch ? add(H, sc(dA, 0.97 * Rch / DA)) : (DA < Dmin && DA > 1e-9 ? add(H, sc(dA, Dmin / DA)) : A);
+        A = lerp3(A, Ac, Math.min(1, 3 * Math.sin(Math.PI * fp.s))); /* fades out at lift-off / touchdown: no jump into stance */
+      }
+      var s = ik(H, A, pet.L1, pet.L2, fwd);
       var Ru = boneR(H, s.K, fwd), ui = put('upper leg', 0, 'bottom', [leg.hx, -bh[1], leg.hz], [0, pet.L1 / 2, 0], mul([fb.R[0],fb.R[3],fb.R[6], fb.R[1],fb.R[4],fb.R[7], fb.R[2],fb.R[5],fb.R[8]], Ru), {leg:li});
       var K = add(list[ui].c, mv(list[ui].R, [0, -pet.L1 / 2, 0]));
       var Rl = boneR(K, A, fwd), Rul = mul([Ru[0],Ru[3],Ru[6], Ru[1],Ru[4],Ru[7], Ru[2],Ru[5],Ru[8]], Rl);
       var li2 = put('lower leg', ui, 'bottom', [0, -pet.L1 / 2, 0], [0, pet.L2 / 2, 0], Rul, {leg:li});
       var Aa = add(list[li2].c, mv(list[li2].R, [0, -pet.L2 / 2, 0]));
+      var Lb = list[li2], dr = Lb.h[0] * Math.abs(Lb.R[3]) + Lb.h[2] * Math.abs(Lb.R[5]); /* shin corners never below ground: thin the shin a little when it tilts low */
+      if (dr > Aa[1] && dr > 0) { var shr = Math.max(0, Aa[1]) / dr; Lb.h = [Lb.h[0] * shr, Lb.h[1], Lb.h[2] * shr]; Lb.thin = shr; }
       var Rlo = list[li2].R, Rfl = mul([Rlo[0],Rlo[3],Rlo[6], Rlo[1],Rlo[4],Rlo[7], Rlo[2],Rlo[5],Rlo[8]], fp.R);
       put('foot', li2, 'bottom', [0, -pet.L2 / 2, 0], aF, Rfl, {leg:li});
       var ub = sub(K, H), lb = sub(Aa, K);
