@@ -25,8 +25,6 @@ a{color:var(--accent)}
 section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0}
 section svg.big{width:100%;height:auto;display:block;margin:6px 0}
 #pg text.b{border:0;text-decoration:underline dotted}
-.pg-ball{offset-path:path('M 435 285 Q 490 185 545 325');animation:pg-throw 2.4s ease-in-out infinite alternate}
-@keyframes pg-throw{from{offset-distance:0%}to{offset-distance:100%}}
 .pn-z{animation:pn-z 2.5s ease-in-out infinite alternate}
 @keyframes pn-z{from{transform:translateY(0);opacity:.6}to{transform:translateY(-10px);opacity:1}}
 #pn text.b{border:0;text-decoration:underline dotted}
@@ -77,7 +75,7 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 <header>
 <h1>brAIniac pets: a tiny digital pet with its own brain</h1>
 <p class="lead">A brAIniac pet is a little made-up animal that lives inside harmonia chat. Its look comes from a few words. Its brain is brainiac, a new kind of AI that learns by itself.</p>
-<p class="upd">Updated <time id="upd" datetime="2026-12-16T16:44:02Z">2026-12-16T16:44:02Z</time></p>
+<p class="upd">Updated <time id="upd" datetime="2026-12-16T17:40:41Z">2026-12-16T17:40:41Z</time></p>
 <p class="banner"><span class="b" tabindex="0" aria-describedby="t-ban">Nothing here is built yet. This page is a plan.</span> <span class="chip plan">planned</span></p>
 <div class="tip" id="t-ban" role="tooltip"><p>Card KB-6002 is a design and explainer page only. No pet code exists in brainiac or harmonia today.</p><p>Every section carries a tag: "planned" = part of the plan, "later" = planned for after the first pets (coins, paid tiers, mood), "added" = an idea added during review, not from the original wish list; it can be dropped.</p></div>
 <p class="legend">Tags: <span class="chip plan">planned</span> part of the plan <span class="chip later">later</span> after the first pets <span class="chip added">added</span> review idea, can be dropped <span class="chip open">open</span> not decided</p>
@@ -469,29 +467,35 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 <li><span class="b" tabindex="0" aria-describedby="t-m2">Then it only says: walk, this fast, that way.</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-m3">Screens tell the brain where the pet is now.</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-m4">If the link drops, the pet just idles.</span> <span class="chip added">added</span></li>
-<li><span class="b" tabindex="0" aria-describedby="t-m5">Who decides the true spot is still open.</span> <span class="chip open">open</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-m5">The pet's brain keeps the true spot; screens follow.</span> <span class="chip added">added</span></li>
 </ul>
 <div class="tip" id="t-m1" role="tooltip"><p>The pet's brainiac instance defines "movement patterns": how the pet moves its parts to walk, run, jump and so on. Each pattern is sent to the harmonia web clients in the same channel.</p></div>
 <div class="tip" id="t-m2" role="tooltip"><p>After that the brain feeds data into the pattern (which one, how fast, which way). It does not steer every leg live, because messages between the brain and the web clients take too long for that.</p></div>
-<div class="tip" id="t-m3" role="tooltip"><p>The clients send back the pet's direction, location and pattern status ("step 3 of walk done"), so the brain can react, for example stop at the door.</p></div>
+<div class="tip" id="t-m3" role="tooltip"><p>The clients send back the pet's direction, location and pattern status ("step 3 of walk done"), so the brain can react, for example stop at the door. If a screen and the brain disagree, the brain's record wins.</p></div>
 <div class="tip" id="t-m4" role="tooltip"><p>Review idea: every client has a calm idle routine (breathe, blink, sit) to fall back on when it hears nothing from the brain for a while.</p></div>
-<div class="tip" id="t-m5" role="tooltip"><p>When several people watch the same pet, small timing gaps make their screens drift. One place must be the boss of "where the pet really is": one chosen client, or the brain itself. Not decided.</p></div>
+<div class="tip" id="t-m5" role="tooltip"><p>Proposed answer, can be changed: when several people watch the same pet, small timing gaps make their screens drift. The pet's brain is the boss of "where the pet really is". Screens still send back direction, location and pattern status, but the brain's record wins, and a drifting screen eases back to it without a jump.</p></div>
 <h3>Watch the routines <span class="chip plan">planned</span> <span class="chip open">sketch, not final look</span></h3>
 <div class="mvc">
 <fieldset><legend>routine</legend>
-<label><input type="radio" name="mvrt" value="idle"> idle</label><label><input type="radio" name="mvrt" value="walk" checked> walk</label><label><input type="radio" name="mvrt" value="run"> run</label><label><input type="radio" name="mvrt" value="jump"> jump</label><label><input type="radio" name="mvrt" value="turn"> turn</label>
+<label><input type="radio" name="mvrt" value="idle"> idle</label><label><input type="radio" name="mvrt" value="walk" checked> walk</label><label><input type="radio" name="mvrt" value="run"> run</label><label><input type="radio" name="mvrt" value="jump"> jump</label><label><input type="radio" name="mvrt" value="turn"> turn</label><label><input type="radio" name="mvrt" value="sit"> sit</label><label><input type="radio" name="mvrt" value="lie"> lie down</label><label><input type="radio" name="mvrt" value="wag"> wag tail</label><label><input type="radio" name="mvrt" value="fetch"> fetch</label>
 </fieldset>
 <div><label for="mvspeed">how fast: <span id="mvspeedv">1.00x</span></label><input id="mvspeed" type="range" min="0.5" max="2" step="0.25" value="1"></div>
 <div><label for="mvhigh">how high (jump)</label><input id="mvhigh" type="range" min="0.3" max="1.2" step="0.1" value="0.7"></div>
 <div><label for="mvangle">how much (turn, degrees)</label><input id="mvangle" type="range" min="45" max="180" step="15" value="90"></div>
 <div><label for="mvdir">which way (turn)</label> <select id="mvdir"><option value="1">left</option><option value="-1">right</option></select></div>
 <div><label for="mvmode">turn style</label> <select id="mvmode"><option value="place">in place</option><option value="walk">while walking</option></select></div>
+<div><label for="mvhold">hold time (sit, lie down, seconds)</label><input id="mvhold" type="range" min="1" max="5" step="0.5" value="2"></div>
+<div><label for="mvwhz">wag speed (wags a second)</label><input id="mvwhz" type="range" min="0.8" max="3" step="0.1" value="2.5"></div>
+<div><label for="mvwsz">wag size</label><input id="mvwsz" type="range" min="0.3" max="1" step="0.1" value="0.7"></div>
+<div><label for="mvdist">throw distance (fetch, leg lengths)</label><input id="mvdist" type="range" min="3" max="9" step="1" value="6"></div>
+<div><label for="mvwho">which pet</label> <select id="mvwho"><option value="pindle nubbin bramp">4 legs, no tail</option><option value="zibble hobbix dazzer">6 legs, one tail</option><option value="vorrel wexil snaddle">10 legs, two tails</option></select></div>
 <div><button id="mvplay" type="button" aria-pressed="true">pause moves</button></div>
 </div>
 <p id="mvcap" aria-live="polite"></p>
+<p id="mvnote" hidden>no tail on this pet: wiggles its rump instead</p>
 <svg class="big" id="mv" data-words="pindle nubbin bramp" viewBox="0 0 900 340" role="img" aria-label="One pet playing the chosen routine, and one of its legs seen from the side with its hip and knee angles">
 <rect x="0" y="0" width="900" height="340" rx="12" fill="var(--bg)"/>
-<g id="mvground"></g><g id="mvpet"></g>
+<g id="mvground"></g><g id="mvpet"></g><g id="mvball"></g>
 <g id="mvleg" transform="translate(620 20)">
 <rect x="0" y="0" width="268" height="304" rx="10" fill="var(--panel)" stroke="var(--line)"/>
 <text x="12" y="22" font-size="14" fill="var(--muted)">one leg, seen from the side</text>
@@ -500,21 +504,28 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 </g>
 <text x="12" y="330" font-size="13" fill="var(--muted)">sketch, not final look</text>
 </svg>
-<svg class="big" id="mvstrip" viewBox="0 0 900 400" role="img" aria-label="Phase strips: for walk and run, when each foot is down; for run, the moment all feet are up; for jump, crouch, push, air, land and settle; for turn, when the head, body and feet move"></svg>
+<p id="mvrep" style="color:var(--muted);min-height:1.4em"></p>
+<svg class="big" id="mvstrip" viewBox="0 0 900 400" role="img" aria-label="Phase strips: for walk and run, when each foot is down; for run, the moment all feet are up; for jump, crouch, push, air, land and settle; for turn, when the head, body and feet move; for sit and lie down, fold, hold and rise; for wag, the wave along the tail; for fetch, throw, chase, pick up, return, drop and sit"></svg>
 <ul class="bl">
-<li><span class="b" tabindex="0" aria-describedby="t-m6">Same brain, different routine: idle, walk, run, jump, turn.</span> <span class="chip plan">planned</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-m6">Same brain, many routines: walk, run, jump, turn, sit, fetch.</span> <span class="chip plan">planned</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-m7">The hip swings the upper leg; the knee bends the lower.</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-m8">Running has a moment with all feet off the ground.</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-m10">Planted feet stay put: they never slide or sink.</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-m13">Strips show when each foot is down or up.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-m14">Sit and lie down fold the legs; feet stay put.</span> <span class="chip added">added</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-m15">Tails wag as a wave from base to tip.</span> <span class="chip added">added</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-m16">Fetch strings run, pick up, turn, return, drop and sit together.</span> <span class="chip added">added</span></li>
 </ul>
-<div class="tip" id="t-m6" role="tooltip"><p>The brain sends a routine once ("walk", "run", "jump, this high, that way", "turn, this much, that way"), then only says how fast and which way. Every screen plays it the same way from the same seed.</p></div>
+<div class="tip" id="t-m6" role="tooltip"><p>The brain sends a routine once ("walk", "run", "jump, this high, that way", "turn, this much, that way", "sit", "lie down", "wag, this fast, this big", "fetch"), then only says how fast and which way. Idle is the calm routine in between. Every screen plays it the same way from the same seed.</p></div>
 <div class="tip" id="t-m7" role="tooltip"><p>Walk: about 60 % of the time each foot is down, knees bend more while a leg swings forward. Run: feet are down about a third of the time, the hips swing wider and the knees tuck deeper. Legs work in pairs: diagonal legs together on four legs, waves of legs on more.</p></div>
 <div class="tip" id="t-m8" role="tooltip"><p>That moment with no foot on the ground (a flight phase) is what makes a run look like a run, not a fast walk. The body bobs more and leans forward a little.</p></div>
 <div class="tip" id="t-m10" role="tooltip"><p>A foot on the ground stays locked to its spot until it lifts. It lands heel first, rolls flat, then pushes off from the toe. In the air the feet relax.</p></div>
 <div class="tip" id="t-m11" role="tooltip"><p>Hip angle: how far the upper leg points forward from straight down.</p></div>
 <div class="tip" id="t-m12" role="tooltip"><p>Knee angle: how much the knee is bent. 0 = straight; the knee only bends one way and never past 150 degrees.</p></div>
-<div class="tip" id="t-m13" role="tooltip"><p>Each strip is one full cycle of a routine, left to right; the white line is where the pet is now. Filled = that foot is on the ground (walk, run), or that phase is active (jump, turn).</p></div>
+<div class="tip" id="t-m13" role="tooltip"><p>Each strip is one full cycle of a routine, left to right; the white line is where the pet is now. Filled = that foot is on the ground (walk, run), or that phase is active (jump, turn, sit, lie down, fetch). For wag, filled = that tail block swings to one side, so the wave shows as a slant from base to tip.</p></div>
+<div class="tip" id="t-m14" role="tooltip"><p>Sit: the rear legs fold deep, the rump rests on the ground, the front legs stay straight, so the body tips up and the head ends higher. On 6, 8 or 10 legs the middle legs fold part way, more toward the rear. Lie down: the front legs fold first, then the rear legs, until the belly rests on the ground with the head low and forward; getting up runs the same steps backward. Feet stay on their spots the whole time. The brain sends "sit" or "lie down" once; the screen plays fold, hold and rise. Hold time sets how long the pose lasts.</p></div>
+<div class="tip" id="t-m15" role="tooltip"><p>Each tail is a chain of three or more blocks, each hanging on the tip of the one before. The swing starts at the base and travels to the tip, a bit later and a bit wider at each block, so the tip trails behind. At a big wag the hips sway a little the other way, and the base lifts a bit. Two tails wag slightly out of step. A pet with no tail wiggles its rump instead. The brain sends "wag, this fast, this big" once; the same wag plays in the sit hold, at the end of fetch and in the pen.</p></div>
+<div class="tip" id="t-m16" role="tooltip"><p>Fetch reuses the other routines. The ball is thrown, bounces lower each time, rolls and stops. The pet watches it, runs after it and slows to a walk near it, lowers its head and takes the ball in its mouth, turns around, runs back, drops the ball near the thrower and sits with a wag. The brain sends "fetch" once; the screen plays it and reports the ball and pet spots back to the brain. Throw distance sets how far the ball goes.</p></div>
 <h3>How legs find the ground <span class="chip plan">planned</span> <span class="chip open">sketch, not final look</span></h3>
 <svg class="big" viewBox="0 0 900 250" role="img" aria-label="One leg reaching a foot target: hip, upper leg, knee, lower leg and foot on a target dot; an arrow shows which way the knee bends">
 <rect x="0" y="0" width="900" height="250" rx="12" fill="var(--panel)"/>
@@ -555,8 +566,6 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 <rect x="34" y="196" width="104" height="30" rx="10" fill="var(--panel)" stroke="var(--line)"/><text x="86" y="216" text-anchor="middle" font-size="14" fill="var(--fg)">want to play?</text>
 <rect x="148" y="214" width="108" height="30" rx="10" fill="var(--panel)" stroke="var(--line)"/><text x="202" y="234" text-anchor="middle" font-size="14" fill="var(--fg)">after lunch!</text>
 <g data-words="zibble flimp snaddle" data-trick="fetch" data-x="365" data-y="290"></g>
-<path d="M 435 285 Q 490 185 545 325" fill="none" stroke="var(--fg)" stroke-width="2" stroke-dasharray="3 6"/>
-<circle class="pg-anim pg-ball" r="7" cx="0" cy="0" fill="var(--plan)"/>
 <text x="465" y="176" text-anchor="middle" font-size="14" fill="var(--fg)">fetch: small ball</text>
 <g data-words="wexil ruskle flimp" data-trick="lie" data-x="630" data-y="318"></g>
 <g data-words="flimp fennik wexil" data-trick="jump" data-x="760" data-y="288"></g>
@@ -575,7 +584,7 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 </ul>
 <div class="tip" id="t-pg1" role="tooltip"><p>Sit: the pet's brain picks the "sit" routine; your screen only plays it.</p></div>
 <div class="tip" id="t-pg2" role="tooltip"><p>Talk: the pet's brain writes its words; the channel shows them like any chat message.</p></div>
-<div class="tip" id="t-pg3" role="tooltip"><p>Fetch: the pet's brain decides to chase the ball and picks a run-and-grab routine; every screen in the channel plays it. Here it plays the run routine.</p></div>
+<div class="tip" id="t-pg3" role="tooltip"><p>Fetch: the pet's brain sends "fetch" once; every screen in the channel plays the same routine: chase the ball, pick it up, bring it back, drop it and sit.</p></div>
 <div class="tip" id="t-pg4" role="tooltip"><p>Lie down: the pet's brain picks this when tired or asked; your screen just draws it.</p></div>
 <div class="tip" id="t-pg5" role="tooltip"><p>Jump: the pet's brain sends "jump, this high, that way" once; your screen plays crouch, push-off, flight and landing.</p></div>
 <div class="tip" id="t-y1" role="tooltip"><p>"Playground": a grassy area with objects such as trees and play structures, drawn in the same 3d block style as the pets.</p></div>
@@ -598,15 +607,15 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 </section>
 
 <section id="open">
-<h2>Open questions <span class="chip open">open</span></h2>
+<h2>Open questions, with proposed answers <span class="chip open">open</span></h2>
 <ul class="bl">
-<li><span class="b" tabindex="0" aria-describedby="t-o1">Where are a pet's three words kept safe?</span></li>
-<li><span class="b" tabindex="0" aria-describedby="t-o3">Is a 6-character seed enough variety?</span></li>
-<li><span class="b" tabindex="0" aria-describedby="t-o5">Which screen is the boss of position?</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-o1">Words are a public name, not a secret key.</span> <span class="chip added">added</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-o3">Six characters fit the id; bodies use a longer seed.</span> <span class="chip added">added</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-o5">The pet's brain is boss of position, not any screen.</span> <span class="chip added">added</span></li>
 </ul>
-<div class="tip" id="t-o3" role="tooltip"><p>The id is 6 characters, each one of 16 symbols (0-9, a-f): about 16.7 million different pets. That is plenty for faces. Bodies have many more parts to vary, so a longer seed, made from more of the three words, could give even more different bodies.</p></div>
-<div class="tip" id="t-o1" role="tooltip"><p>Decided: each pet gets its own three words. Still open: where they are kept safe and who may see them. This page stores nothing.</p></div>
-<div class="tip" id="t-o5" role="tooltip"><p>For movement: one chosen viewer app, or the brain itself, must decide the pet's true position when several people watch.</p></div>
+<div class="tip" id="t-o3" role="tooltip"><p>Proposed answer, can be changed: the id is 6 characters, each one of 16 symbols (0-9, a-f): about 16.7 million ids. Two lookalike ids become likely once about 4,800 pets exist (1.18 times the square root of 16.7 million), so the grid checks for a taken id at hatch. Keep 6 characters for the id and its blockie face, as harmonia does. The body is built from a longer seed made from the full three words, with its own sub-seed for each part. Body variety is then capped by the word-list size, cubed.</p></div>
+<div class="tip" id="t-o1" role="tooltip"><p>Decided: each pet gets its own three words. Proposed answer, can be changed: the three words are the pet's public birth name. They only set its look, and anyone who can see the pet may see them (the pen shows them). The pet's secret sign-in key is separate: the pet's own brain instance on the grid makes it and keeps it, never a browser or a page. Owner rights come from the owner's harmonia account, not from knowing the words. The grid refuses a hatch whose words or id are taken and rolls new words. This is not like a person's recovery words: never type your own recovery words anywhere. This page stores nothing.</p></div>
+<div class="tip" id="t-o5" role="tooltip"><p>Proposed answer, can be changed: the pet's brain decides the true position. Routines play the same from the start spot, heading, start time and settings, so every screen shows the same and the grid can work it out too. Screens report events (arrived, finished, blocked), not every frame. A screen that drifts eases back to the brain's record, with no jump. If the brain cannot be reached, the pet idles.</p></div>
 </section>
 
 <section id="more">
@@ -616,7 +625,7 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 </ul>
 </section>
 
-<footer><p>2026-12-16 08:44 PST: by Claude (model Opus 5.5): running pets now leave the ground (two alternating leg groups, higher lift); feet lift and set down without skimming; patterns tagged added; words note.</p><p>2026-12-16 08:31 PST: by Claude (model Opus 5.5): pets are now 3d blocks (two-bone legs, parts tree, size limits, patterns, two-color eyes); idle, walk, run, jump and turn routines with leg bending, phase strips and a "how legs find the ground" diagram.</p><p>2026-12-16 07:48 PST: by Claude (model Opus 5.5): new pen diagram: six seed-built pets with blockie, id and words; call, follow and wander controls.</p><p>2026-12-16 07:43 PST: by Claude (model Opus 5.5): each pet gets its own 3 words (user decision); identity detail trimmed to "3 words -> seed -> blockie + pet"; sketch is re-roll only with made-up words; new playground diagram with pets doing tricks.</p><p>2026-12-16 07:30 PST: by Claude (model Opus 5.5): tap opens overlays on touch screens; sketch colors brighter; all colors from theme; eyes tagged "added"; missing "planned" tags added.</p><p>2026-12-16 07:23 PST: by Claude (model Opus 5.5): new page for KB-6002, the brAIniac pets plan; harmonia id and blockie facts checked against harmonia source; review additions tagged "added".</p></footer>
+<footer><p>2026-12-16 09:40 PST: by Claude (model Opus 5.5): turning in place now lifts each moving foot (no shuffle); new routines sit, lie down, wag tail and fetch (selector, sliders, phase strips, pet picker); pen and playground sit, lie, wag and fetch pets play the same routines; open questions now carry proposed answers.</p><p>2026-12-16 08:44 PST: by Claude (model Opus 5.5): running pets now leave the ground (two alternating leg groups, higher lift); feet lift and set down without skimming; patterns tagged added; words note.</p><p>2026-12-16 08:31 PST: by Claude (model Opus 5.5): pets are now 3d blocks (two-bone legs, parts tree, size limits, patterns, two-color eyes); idle, walk, run, jump and turn routines with leg bending, phase strips and a "how legs find the ground" diagram.</p><p>2026-12-16 07:48 PST: by Claude (model Opus 5.5): new pen diagram: six seed-built pets with blockie, id and words; call, follow and wander controls.</p><p>2026-12-16 07:43 PST: by Claude (model Opus 5.5): each pet gets its own 3 words (user decision); identity detail trimmed to "3 words -> seed -> blockie + pet"; sketch is re-roll only with made-up words; new playground diagram with pets doing tricks.</p><p>2026-12-16 07:30 PST: by Claude (model Opus 5.5): tap opens overlays on touch screens; sketch colors brighter; all colors from theme; eyes tagged "added"; missing "planned" tags added.</p><p>2026-12-16 07:23 PST: by Claude (model Opus 5.5): new page for KB-6002, the brAIniac pets plan; harmonia id and blockie facts checked against harmonia source; review additions tagged "added".</p></footer>
 </main>
 
 <script>
@@ -703,7 +712,7 @@ var PetModel = (function(){
   function build(seed){
     /* first draw of each counting stream is kept from the letter sketch, so counts per seed do not change */
     var lg = R(seed, 'legs'), pairs = 2 + Math.floor(lg.next() * 4);
-    var tl = R(seed, 'tail'), tails = Math.floor(tl.next() * 3), segs = 2 + Math.floor(tl.next() * 3);
+    var tl = R(seed, 'tail'), tails = Math.floor(tl.next() * 3), segs = 3 + Math.floor(tl.next() * 2);
     var wg = R(seed, 'wings'), hasW = wg.next() < 0.4;
     var nk = R(seed, 'neck'), hasN = nk.next() < 0.4;
     var P = {};
@@ -769,10 +778,11 @@ var PetModel = (function(){
   var GAIT = {
     walk:{T:1.25, beta:0.62, stride:0.8, k:0.86, lift:0.14, lp:1, dors:8, hs:12, ho:22, hsU:0.15, hoU:0.7, rip:0.08, relax:0},
     run: {T:0.62, beta:0.28, stride:0.95, k:0.7, lift:0.5, lp:0.6, dors:10, hs:6, ho:30, hsU:0.12, hoU:0.55, rip:0, relax:0},
-    twalk:{T:1.2, beta:0.62, stride:0.6, k:0.76, lift:0.14, lp:1, dors:8, hs:10, ho:18, hsU:0.15, hoU:0.7, rip:0.08, relax:0},
-    step:{T:0.6, beta:0.55, stride:0, k:0.8, lift:0.14, lp:1, dors:0, hs:0, ho:0, hsU:0, hoU:1, rip:0.08, relax:0},
+    twalk:{T:1.2, beta:0.62, stride:0.6, k:0.76, lift:0.14, minLift:0.09, tw:0.12, lp:0.8, dors:8, hs:10, ho:18, hsU:0.15, hoU:0.7, rip:0.08, relax:0},
+    step:{T:0.6, beta:0.55, stride:0, k:0.8, lift:0.14, minLift:0.09, tw:0.15, lp:0.6, dors:0, hs:0, ho:0, hsU:0, hoU:1, rip:0.08, relax:0},
     jump:{T:1.7, beta:0.64, k:0.88, ho:28, hoU:0.844, hs:0, hsU:0, relax:20}
   };
+  var STEP_MIN = 1 / 46; /* ~1 px at the moves view scale */
   function turnTime(prm){ return (1.4 + (prm.angle || 90) / 90 * 1.4) * (prm.mode === 'walk' ? 2.6 : 1); }
   function speedOf(pet, g){ return g.stride * pet.L / (g.beta * g.T); }
 
@@ -846,7 +856,7 @@ var PetModel = (function(){
     }
     return {c:c, R:Rb};
   }
-  function hipOf(pet, fr0, leg){ return add(fr0.c, mv(fr0.R, [leg.hx, -pet.P.body.size[1] / 2, leg.hz])); }
+  function hipOf(pet, fr0, leg){ return add(fr0.c, mv(fr0.R, [leg.hx, -pet.P.body.size[1] / 2 + (fr0.seat || 0) * pet.P['upper leg'].size[0] / 2, leg.hz])); }
   /* where a planted foot goes for a body pose: under the hip, foot pointing the way the body faces */
   function spotFor(pet, fr0, yaw, leg){
     var h = hipOf(pet, fr0, leg), f = pet.P.foot.size;
@@ -870,7 +880,21 @@ var PetModel = (function(){
     else { var B0 = bodyAt(pet, rt, tau, prm), sp0 = spotFor(pet, pose(B0), B0.yaw, leg); if (rt === 'idle' || rt === 'wag') { var Bs = bodyAt(pet, rt, 0, prm); sp0 = spotFor(pet, pose(Bs), Bs.yaw, leg); }
       return {c:sp0.c, R:Ry(sp0.yaw), stance:true, contact:'flat', target:null}; }
     var xx = tau / T + o, n = Math.floor(xx), ph = xx - n;
-    function spotN(m){ return spotAt((m - o + g.beta / 2) * T); }
+    function spotRaw(m){ return spotAt((m - o + g.beta / 2) * T); }
+    var spotN = spotRaw;
+    if (g === GAIT.step) { /* in-place steps: a foot moves only when its target is > STEP_MIN away; below that it stays planted */
+      var fz = f[2] / 2, cs = [[-fhx, -fhy, -fz], [fhx, -fhy, -fz], [-fhx, -fhy, fz], [fhx, -fhy, fz]];
+      var gap = function(a, b){ var m = 0; for (var i = 0; i < 4; i++) m = Math.max(m, len(sub(cornerW(pet, a, cs[i]), cornerW(pet, b, cs[i])))); return m; };
+      var hold = function(m){ var t = (m - o + g.beta / 2) * T; return Math.abs(turnYaw(prm, t + 0.04).yaw - turnYaw(prm, t - 0.04).yaw) < 1e-12; };
+      var memo = {};
+      spotN = function(m){
+        if (memo[m]) return memo[m];
+        var a = m, k = 0; while (!hold(a) && k < 200) { a--; k++; }
+        var eff = spotRaw(a);
+        for (var j = a + 1; j <= m; j++) { var sj = spotRaw(j), dj = gap(sj, eff); if (dj > (hold(j) ? 1e-6 : STEP_MIN)) eff = sj; }
+        return (memo[m] = eff);
+      };
+    }
     var yawF, pitch, ref, refW, out = {};
     if (ph < g.beta) {
       var sp = spotN(n), u = ph / g.beta; yawF = sp.yaw; out.stance = true; out.stanceId = n;
@@ -879,15 +903,17 @@ var PetModel = (function(){
       else { pitch = 0; ref = mid; refW = cornerW(pet, sp, mid); out.contact = 'flat'; }
       out.u = u;
     } else {
-      var s = (ph - g.beta) / (1 - g.beta), lo = spotN(n), td = spotN(n + 1), e = sm(Math.max(0, Math.min(1, (s - 0.08) / 0.82))); /* travel between s .08 and .9: lift first, set down last */
+      var s = (ph - g.beta) / (1 - g.beta), lo = spotN(n), td = spotN(n + 1), tw = g.tw || 0.08, e = sm(Math.max(0, Math.min(1, (s - tw) / (0.98 - 2 * tw)))); /* travel between s .08 and .9: lift first, set down last */
       var cLo = g.ho > 0 ? toe : mid, cTd = g.hs > 0 ? heel : mid;
       var wLo = cornerW(pet, lo, cLo), wTd = cornerW(pet, td, cTd), disp = len(sub(td.c, lo.c));
+      if (g === GAIT.step && gap(lo, td) < 1e-9) { pitch = 0; ref = mid; refW = cornerW(pet, lo, mid); yawF = lo.yaw; out.stance = true; out.planted = true; out.stanceId = n; out.contact = 'flat'; out.u = 1;
+        var Rp = mul(Ry(yawF), Rz(0)); out.c = sub(refW, mv(Rp, ref)); out.R = Rp; out.pitch = 0; return out; }
       ref = lerp3(cLo, cTd, e); refW = lerp3(wLo, wTd, e);
       var lift;
       if (rt === 'jump') {
         var Bt = bodyAt(pet, rt, tau, prm);
         var hipTO = pet.fy + 0.96 * L; lift = 0.35 * L * Math.pow(Math.sin(Math.PI * s), 2) + (Bt.hipY - hipTO);
-      } else lift = g.lift * L * Math.min(1, disp / (0.2 * L)) * Math.pow(Math.sin(Math.PI * s), g.lp || 2);
+      } else lift = Math.max(g.lift * L * Math.min(1, disp / (0.2 * L)), disp > 1e-9 ? (g.minLift || 0) : 0) * Math.pow(Math.sin(Math.PI * s), g.lp || 2);
       refW = add(refW, [0, lift, 0]);
       yawF = lerpAng(lo.yaw, td.yaw, e);
       pitch = (g.ho * (1 - sm(Math.min(1, s / 0.3))) - g.hs * sm(Math.max(0, (s - 0.7) / 0.3)) - (g.dors || 0) * Math.sin(Math.PI * s)) * D2R; /* toe comes up early in swing, heel leads at touchdown */
@@ -909,9 +935,296 @@ var PetModel = (function(){
   }
   function boneR(top, bot, pole){ var y = nrm(sub(top, bot)), x = nrm(sub(pole, sc(y, dot(pole, y)))); return cols(x, y, cross(x, y)); }
 
+  /* ---- sit, lie down, wag tail, fetch (KB-6002 pass 5) ---- */
+  var EPS = 0.003; /* resting contact gap, world units (0.14 px at u46) */
+  var BALL_R = 0.14, GRAV = 14;
+  function Dk(pet, k){ return Math.sqrt(pet.L1 * pet.L1 + pet.L2 * pet.L2 + 2 * pet.L1 * pet.L2 * Math.cos(k * D2R)); }
+  function hipLoc(pet, leg, seat){ return [leg.hx, -pet.P.body.size[1] / 2 + (seat || 0) * pet.P['upper leg'].size[0] / 2, leg.hz]; }
+  function bodyMinY(pet, c, R){ var h = sc(pet.P.body.size, 0.5), m = 1e9; for (var i = -1; i <= 1; i += 2) for (var j = -1; j <= 1; j += 2) for (var k = -1; k <= 1; k += 2) m = Math.min(m, c[1] + mv(R, [i * h[0], j * h[1], k * h[2]])[1]); return m; }
+  /* body frame from where the rear and front hip pairs should be (side view x, y), seat = hip joint sunk into the body */
+  function frameFromHips(pet, Hr, Hf, seat){
+    var lr = pet.legs[0], lf = pet.legs[pet.legs.length - 1], th = Math.atan2(Hf[1] - Hr[1], Hf[0] - Hr[0]), R = Rz(th);
+    var o = mv(R, hipLoc(pet, {hx:lr.hx, hz:0}, seat)), c = [Hr[0] - o[0], Hr[1] - o[1], 0];
+    var my = bodyMinY(pet, c, R); if (my < EPS && seat > 0) c[1] += EPS - my; /* body never sinks below its resting contact */
+    return {c:c, R:R, seat:seat, pitch:th};
+  }
+  function standHips(pet){ var y = pet.fy + 0.86 * pet.L; return {r:[pet.legs[0].hx, y], f:[pet.legs[pet.legs.length - 1].hx, y]}; }
+  var holdCache = {};
+  /* resting pose: sit = rump corner on the ground, rear knees 115 deg, front legs nearly straight; lie = belly flat on the ground, knees 120 deg */
+  function holdSol(pet, kind){
+    var key = pet.seed + ':' + kind; if (holdCache[key]) return holdCache[key];
+    var bs = pet.P.body.size, bh = bs[1] / 2, lr = pet.legs[0], lf = pet.legs[pet.legs.length - 1], Ay = pet.fy;
+    var hlR = [lr.hx, -bh + pet.P['upper leg'].size[0] / 2, 0], hlF = [lf.hx, hlR[1], 0], cr = [-bs[0] / 2, -bh, 0];
+    function place(th, kR){
+      var R = Rz(th), yr = EPS - mv(R, sub(cr, hlR))[1], dy = yr - Ay, D = Dk(pet, kR), dx = Math.sqrt(Math.max(0, D * D - dy * dy)), xr = lr.hx - dx;
+      var o = mv(R, hlR), c = [xr - o[0], yr - o[1], 0], Hf = add(c, mv(R, hlF));
+      return {th:th, Hr:[xr, yr], Hf:[Hf[0], Hf[1]]};
+    }
+    var sol;
+    if (kind === 'lie') sol = place(0, 120);
+    else {
+      var tgt = 0.9 * pet.L, lo = 0, hi = 40 * D2R;
+      var Df = function(th){ var p = place(th, 115); return Math.sqrt(Math.pow(p.Hf[0] - lf.hx, 2) + Math.pow(p.Hf[1] - Ay, 2)); };
+      if (Df(hi) < tgt) sol = place(hi, 115);
+      else { for (var i = 0; i < 40; i++) { var m = (lo + hi) / 2; if (Df(m) < tgt) lo = m; else hi = m; } sol = place(lo, 115); }
+    }
+    return (holdCache[key] = sol);
+  }
+  /* fold / hold / rise timeline: lead and lag blend 0 (stand) .. 1 (rest pose) */
+  var FOLD = {f:1.4, r:1.4, s:1.0, lag:0.4, d:1.0};
+  function restPeriod(prm){ return FOLD.f + (prm.hold || 2) + FOLD.r + FOLD.s; }
+  function foldAt(prm, tau, lagS){
+    var LG = lagS == null ? FOLD.lag : lagS, Th = prm.hold || 2, P = restPeriod(prm), t = fr(tau / P) * P, lead, lag, ph;
+    if (t < FOLD.f) { lead = sm5(t / FOLD.d); lag = sm5((t - LG) / FOLD.d); ph = 'fold'; }
+    else if (t < FOLD.f + Th) { lead = lag = 1; ph = 'hold'; }
+    else if (t < FOLD.f + Th + FOLD.r) { var t2 = t - FOLD.f - Th; lead = 1 - sm5(t2 / FOLD.d); lag = 1 - sm5((t2 - LG) / FOLD.d); ph = 'rise'; }
+    else { lead = lag = 0; ph = 'stand'; }
+    return {lead:lead, lag:lag, ph:ph, t:t, th:t - FOLD.f};
+  }
+  /* body for a rest routine at blends a (rear) and b (front); sit folds rear first, lie folds front first */
+  function restFrame(pet, kind, a, b){
+    var s0 = standHips(pet), h = holdSol(pet, kind);
+    var Hr = lerp3([s0.r[0], s0.r[1], 0], [h.Hr[0], h.Hr[1], 0], a), Hf = lerp3([s0.f[0], s0.f[1], 0], [h.Hf[0], h.Hf[1], 0], b);
+    var F = frameFromHips(pet, Hr, Hf, sm((a + b) / 2)), Dmin = Dk(pet, 140), up = 0;
+    pet.legs.forEach(function(leg){ /* knee stays <= 140 deg: lift the body a little where a fold would bend a knee too far */
+      var H = hipOf(pet, F, leg), dx = H[0] - leg.hx, dz = H[2] - leg.hz, dy = H[1] - pet.fy, need = dx * dx + dz * dz + dy * dy >= Dmin * Dmin ? 0 : Math.sqrt(Math.max(0, Dmin * Dmin - dx * dx - dz * dz)) - dy;
+      up = Math.max(up, need);
+    });
+    F.c[1] += up; F.lift = up; return F;
+  }
+  function moveFrame(F, x, z, yaw){ var Y = Ry(yaw); return {c:add(mv(Y, F.c), [x, 0, z]), R:mul(Y, F.R), seat:F.seat, pitch:F.pitch}; }
+  /* tail wag: relative yaw of segment q (amplitude grows to the tip, phase lags along the tail) */
+  function wagYaw(prm, tau, q, tailNo){
+    var hz = prm.wagHz || 2.5, size = prm.wagSize == null ? 0.7 : prm.wagSize;
+    return size * (0.1 + 0.11 * q) * Math.sin(2 * Math.PI * hz * tau - q * 0.9 - tailNo * 0.6);
+  }
+
+  /* fetch: one body path (watch, chase, pick up, turn, return, drop, sit) and a stepped foot schedule over it */
+  var fetchCache = {};
+  function gaitMix(m, w){ /* m: walk 0 .. run 1; w: weight of in-place stepping */
+    var a = GAIT.walk, b = GAIT.run, c = GAIT.step, o = {};
+    ['T', 'beta', 'k', 'lift', 'lp', 'rip'].forEach(function(k){ var v = lerp(a[k], b[k], m); o[k] = lerp(v, c[k], w); });
+    o.minLift = 0.09; o.tw = 0.15; return o;
+  }
+  function fetchPlan(pet, prm){
+    var d = prm.dist || 6, key = pet.seed + ':' + d; if (fetchCache[key]) return fetchCache[key];
+    var L = pet.L, bx = pet.P.body.size[0], r = BALL_R, S = -(bx / 2 + 0.8 * L), rel = [S + 0.3 * L, 1.7 * L], top = -1e9;
+    pose(pet, 'idle0', 0, {}).blocks.forEach(function(q){ corners(q).forEach(function(p){ top = Math.max(top, p[1]); }); });
+    var apex = Math.max(2.4 * L, top + 1.0 * L);
+    /* ball throw: flight, two bounces (height x 0.35 each), roll, stop at x = d * L */
+    var vy = Math.sqrt(2 * GRAV * (apex - rel[1])), t1 = (vy + Math.sqrt(vy * vy + 2 * GRAV * (rel[1] - r))) / GRAV;
+    var h1 = 0.35 * (apex - r), h2 = 0.35 * h1, T1 = 2 * Math.sqrt(2 * h1 / GRAV), T2 = 2 * Math.sqrt(2 * h2 / GRAV), roll = 0.6 * L;
+    var xb = d * L, vx = (xb - roll - rel[0]) / (t1 + 0.6 * T1 + 0.4 * T2), vr = 0.3 * vx, Tr = 2 * roll / vr;
+    var B = {r:r, S:S, rel:rel, vy:vy, vx:vx, t1:t1, T1:T1, T2:T2, h1:h1, h2:h2, vr:vr, Tr:Tr, xb:xb};
+    B.x1 = rel[0] + vx * t1; B.x2 = B.x1 + 0.6 * vx * T1; B.x3 = B.x2 + 0.4 * vx * T2; B.tStop = t1 + T1 + T2 + Tr;
+    var plan = {d:d, ball:B, L:L};
+    /* pick-up pose: crouch (rear hips a little, front hips more) + head down until the mouth point sits on the ball */
+    var s0 = standHips(pet), yfMin = pet.fy + Dk(pet, 140), pick = null;
+    for (var cc = 0; cc <= 2.0001 && !pick; cc += 0.05) { var c = Math.min(1, cc), c2 = Math.max(0, cc - 1); /* past 1: rear legs bend too, whole body lower */
+      /* play bow: body slides back a little, front hips sink toward knee 140, rear hips stay high */
+      var Df = lerp(lerp(s0.f[1] - pet.fy, Dk(pet, 140), c), Dk(pet, 144), c2), dxb = Math.min(0.2 * L, 0.9 * Df) * c, Dr = lerp(lerp(s0.r[1] - pet.fy, 0.8 * L, c), Dk(pet, 140), c2);
+      var Hr = [s0.r[0] - dxb, pet.fy + Math.sqrt(Dr * Dr - dxb * dxb), 0], Hf = [s0.f[0] - dxb, pet.fy + Math.sqrt(Df * Df - dxb * dxb), 0];
+      var my = function(hp){ return mouthPt(pose(pet, 'fetchPick', 0, {Hr:Hr, Hf:Hf, hp:hp}))[1]; };
+      var hb = 0, yb = 1e9; for (var hq = 0; hq >= -110; hq -= 5) { var yq = my(hq * D2R); if (yq < yb) { yb = yq; hb = hq * D2R; } }
+      if (yb > r) continue;
+      var lo = hb, hi = 0; if (my(hi) <= r) { pick = {Hr:Hr, Hf:Hf, hp:0}; break; }
+      for (var i = 0; i < 50; i++) { var m = (lo + hi) / 2; if (my(m) > r) hi = m; else lo = m; }
+      pick = {Hr:Hr, Hf:Hf, hp:(lo + hi) / 2, crouch:cc};
+    }
+    if (!pick) pick = {Hr:Hr, Hf:Hf, hp:-95 * D2R, crouch:1, miss:true};
+    plan.pick = pick;
+    var mp = mouthPt(pose(pet, 'fetchPick', 0, {Hr:pick.Hr, Hf:pick.Hf, hp:pick.hp})), carryP = mouthPt(pose(pet, 'idle0', 0, {}));
+    plan.mouthDx = mp[0]; plan.carryDx = carryP[0];
+    var vR = speedOf(pet, GAIT.run), vW = speedOf(pet, GAIT.walk);
+    plan.vR = vR; plan.vW = vW;
+    /* timeline */
+    var T = {}; T.chase0 = t1; var xs1 = xb - plan.mouthDx, Dc = xs1;
+    T.chase = Math.max(1.875 * Dc / (0.8 * vR), Math.sqrt(5.77 * Dc / (2.5 * L))); /* peak speed <= 0.8 run, acceleration <= 2.5 L/s2 */ T.chase0 = Math.max(t1 + 0.4, B.tStop + 0.3 - T.chase); T.pick0 = T.chase0 + T.chase + 0.7; T.pick = 1.4; T.grab = T.pick0 + 0.62;
+    T.turn0 = T.pick0 + T.pick + 0.4; T.turn = turnTime({angle:180});
+    var xEnd = S + 0.5 * L + plan.carryDx, Dr = xs1 - xEnd; /* facing back: mouth ends 0.5 L past the thrower spot */
+    T.ret0 = T.turn0 + T.turn + 0.5; T.ret = Math.max(1.875 * Dr / (0.8 * vR), Math.sqrt(5.77 * Dr / (2.5 * L)));
+    T.drop0 = T.ret0 + T.ret + 0.7; T.drop = 1.2; T.rel = T.drop0 + 0.55;
+    T.sit0 = T.drop0 + T.drop + 1.0; T.sitHold = 3.0; T.P = T.sit0 + FOLD.f + T.sitHold;
+    plan.T = T; plan.xs1 = xs1; plan.xEnd = xEnd;
+    fetchCache[key] = plan;
+    /* base path sampled for the foot schedule */
+    var dt = 1 / 240, N = Math.ceil(T.P / dt) + 1, base = [];
+    for (var n = 0; n < N; n++) base.push(fetchBase(plan, n * dt));
+    plan.dt = dt; plan.base = base;
+    /* cadence phase + per-leg schedule */
+    var phi = 0, legsS = pet.legs.map(function(){ return {segs:[], cur:null, sw:null, wasSt:true}; });
+    var stand = function(n, leg){ var b = base[Math.max(0, Math.min(N - 1, n))]; return spotFor(pet, baseFrame(pet, b), b.yaw, leg); };
+    pet.legs.forEach(function(leg, li){ legsS[li].cur = stand(0, leg); legsS[li].t0 = 0; });
+    var aF = [-pet.P.foot.size[0] / 4, pet.P.foot.size[1] / 2, 0], fz = pet.P.foot.size[2] / 2, fhx = pet.P.foot.size[0] / 2, fhy = pet.P.foot.size[1] / 2, cs = [[-fhx, -fhy, -fz], [fhx, -fhy, -fz], [-fhx, -fhy, fz], [fhx, -fhy, fz]];
+    var gap = function(a, b){ var m = 0; for (var i = 0; i < 4; i++) m = Math.max(m, len(sub(cornerW(pet, a, cs[i]), cornerW(pet, b, cs[i])))); return m; };
+    for (var n2 = 0; n2 < N; n2++) {
+      var bb = base[n2], g = gaitMix(bb.m, bb.w); g.T = Math.max(0.4, Math.min(g.T, 0.8 * L / (bb.v * g.beta + 1e-9))); g.lp = Math.min(g.lp, 0.7); phi += dt / g.T; /* cadence speeds up so one stance never covers more than 0.8 L */
+      pet.legs.forEach(function(leg, li){
+        var landAt = function(n){ var now = stand(n, leg), tdm = stand(n + Math.round(g.beta * g.T / 2 / dt), leg), dd = len(sub(tdm.c, now.c)); return dd > 0.4 * L ? {c:lerp3(now.c, tdm.c, 0.4 * L / dd), yaw:tdm.yaw} : tdm; }; /* set down under where the hip will be at mid-stance, at most 0.4 L ahead */
+        var S2 = legsS[li], ph = fr(phi + leg.set * 0.5 + g.rip * leg.pair), st = ph < g.beta, t = n2 * dt;
+        var Hn = hipOf(pet, baseFrame(pet, bb), leg); Hn[1] -= crouchOf(bb) * L;
+        var far = !S2.sw && len(sub(Hn, add(S2.cur.c, mv(Ry(S2.cur.yaw), aF)))) > 0.92 * (pet.L1 + pet.L2); /* leg near full reach: step now, whatever the cadence says */
+        if (far || (S2.sw && S2.sw.tEnd && t >= S2.sw.tEnd)) {
+          if (far) { S2.segs.push({st:true, t0:S2.t0, t1:t, sp:S2.cur}); S2.sw = {st:false, t0:t, lo:S2.cur, g:g, tEnd:t + Math.max(0.18, (1 - g.beta) * g.T)}; }
+          else { S2.sw.t1 = t; S2.sw.td = landAt(n2); S2.segs.push(S2.sw); S2.cur = S2.sw.td; S2.t0 = t; S2.sw = null; }
+        } else if (S2.sw && S2.sw.tEnd) {}
+        else if (S2.wasSt && !st) { /* lift-off: aim at the spot under the hip at the next mid-stance */
+          var nT = Math.round(((1 - g.beta) * g.T + g.beta * g.T / 2) / dt), tg = stand(n2 + nT, leg), bt = base[Math.min(N - 1, n2 + nT)];
+          var thr = bt.rest ? 1e-6 : STEP_MIN;
+          if (gap(tg, S2.cur) > thr) { S2.segs.push({st:true, t0:S2.t0, t1:t, sp:S2.cur}); S2.sw = {st:false, t0:t, lo:S2.cur, td:tg, g:g}; }
+        } else if (!S2.wasSt && st && S2.sw) { S2.sw.t1 = t; S2.sw.td = landAt(n2);
+          S2.segs.push(S2.sw); S2.cur = S2.sw.td; S2.t0 = t; S2.sw = null; }
+        S2.wasSt = st;
+      });
+    }
+    legsS.forEach(function(S2){ if (S2.sw) { S2.sw.t1 = T.P; S2.segs.push(S2.sw); } else S2.segs.push({st:true, t0:S2.t0, t1:T.P + 1, sp:S2.cur}); });
+    plan.legs = legsS.map(function(S2){ return S2.segs; });
+    return plan;
+  }
+  function smoothMove(D, Tm, t){ var u = Math.max(0, Math.min(1, t / Tm)); return {x:D * sm5(u), v:D * 30 * u * u * (1 - u) * (1 - u) / Tm}; }
+  function fetchBase(plan, t){ /* body base path: x, yaw, speed, gait mix m, stepping weight w, rest flag */
+    var T = plan.T, x = 0, yaw = 0, v = 0, w = 0, yr = 0;
+    if (t >= T.chase0) { var a = smoothMove(plan.xs1, T.chase, t - T.chase0); x = a.x; v = a.v; }
+    if (t >= T.turn0) { var u = (t - T.turn0) / T.turn; yaw = Math.PI * sm5(u); yr = Math.abs(sm5(Math.min(1, u + 0.01)) - sm5(Math.max(0, u - 0.01))) > 1e-9 ? 1 : 0; w = Math.max(0, Math.min(1, Math.min((t - T.turn0 + 0.6) / 0.6, (T.turn0 + T.turn + 0.6 - t) / 0.6))); }
+    if (t >= T.ret0) { var b = smoothMove(plan.xEnd - plan.xs1, T.ret, t - T.ret0); x = plan.xs1 + b.x; v = Math.abs(b.v); w = Math.max(0, 1 - (t - T.turn0 - T.turn) / 0.6); }
+    var m = Math.max(0, Math.min(1, (Math.abs(v) - plan.vW) / (0.7 * plan.vR - plan.vW)));
+    return {x:x, yaw:yaw, v:Math.abs(v), m:sm(m), w:sm(w), rest:Math.abs(v) < 1e-6 && !yr};
+  }
+  function baseFrame(pet, b){ var B = {x:b.x, z:0, yaw:b.yaw, hipY:pet.fy + 0.86 * pet.L, pitch:0, roll:0}; return bodyFrame(pet, B); }
+  function crouchOf(b){ return (0.86 - lerp(GAIT.walk.k, GAIT.run.k, b.m)) * Math.min(1, b.v * 4); } /* hips sink toward the run height while moving */
+  function fetchBaseAt(plan, t){ var n = t / plan.dt, i = Math.max(0, Math.min(plan.base.length - 2, Math.floor(n))), f = n - i, a = plan.base[i], b = plan.base[i + 1];
+    return {x:lerp(a.x, b.x, f), yaw:lerp(a.yaw, b.yaw, f), v:lerp(a.v, b.v, f), m:lerp(a.m, b.m, f), w:lerp(a.w, b.w, f)}; }
+  function mouthPt(ps){ var b = ps.blocks.filter(function(q){ return q.part === 'mouth'; })[0]; return add(b.c, mv(b.R, [b.h[0] + BALL_R * 0.8, 0, 0])); }
+  function headPt(ps){ var b = ps.blocks.filter(function(q){ return q.part === 'head'; })[0]; return {c:b.c, fwd:mv(b.R, [1, 0, 0])}; }
+  function ballThrow(B, t){ /* ball center before the pick-up */
+    if (t < B.t1) return [B.rel[0] + B.vx * t, B.rel[1] + B.vy * t - GRAV * t * t / 2, 0];
+    t -= B.t1;
+    if (t < B.T1) { var v1 = GRAV * B.T1 / 2; return [B.x1 + 0.6 * B.vx * t, B.r + v1 * t - GRAV * t * t / 2, 0]; }
+    t -= B.T1;
+    if (t < B.T2) { var v2 = GRAV * B.T2 / 2; return [B.x2 + 0.4 * B.vx * t, B.r + v2 * t - GRAV * t * t / 2, 0]; }
+    t -= B.T2; var tt = Math.min(t, B.Tr), a = B.vr / B.Tr;
+    return [B.x3 + B.vr * tt - a * tt * tt / 2, B.r, 0];
+  }
+  function fetchPhase(plan, t){ var T = plan.T; return t < T.chase0 ? 'throw' : t < T.pick0 ? 'chase' : t < T.turn0 ? 'pick up' : t < T.drop0 ? 'return' : t < T.sit0 ? 'drop' : 'sit'; }
+  function standFrame(pet){ return bodyFrame(pet, {x:0, z:0, yaw:0, hipY:pet.fy + 0.86 * pet.L, pitch:0, roll:0}); }
+  function plantAt(sp){ return {c:sp.c, R:Ry(sp.yaw), stance:true, contact:'flat', planted:true, pitch:0, u:0.5, stanceId:0}; }
+  function plantedFeet(pet, F, yaw){ return pet.legs.map(function(leg){ return plantAt(spotFor(pet, F, yaw, leg)); }); }
+  /* lowest point of the tail chains for a body frame (same chain math as pose) */
+  function tailMin(pet, fb, cq, yq){
+    var bs = pet.P.body.size, bh = sc(bs, 0.5), ts = pet.P.tail.size, th = sc(ts, 0.5), m = 1e9;
+    for (var t = 0; t < pet.tails; t++) {
+      var zt = pet.tails === 1 ? 0 : (t === 0 ? -1 : 1) * bh[2] * 0.3, Rp = fb.R, an = add(fb.c, mv(fb.R, [-bh[0], bh[1] * 0.25, zt]));
+      for (var q = 0; q < pet.segs; q++) {
+        var Rw = mul(Rp, mul(Ry(yq(q, t)), Rz(-cq(q) * D2R))), c = sub(an, mv(Rw, [th[0], 0, 0]));
+        for (var i = -1; i <= 1; i += 2) for (var j = -1; j <= 1; j += 2) for (var k = -1; k <= 1; k += 2) m = Math.min(m, c[1] + mv(Rw, [i * th[0], j * th[1], k * th[2]])[1]);
+        an = add(c, mv(Rw, [-th[0], 0, 0])); Rp = Rw;
+      }
+    }
+    return m;
+  }
+  /* tail floor: if a curve would put the tail under the ground, curl it up just enough */
+  function tailFloor(pet, fb, cq, yq){
+    if (!pet.tails || tailMin(pet, fb, cq, yq) >= EPS) return cq;
+    var lo = 0, hi = 120, f = function(s){ return function(q){ return cq(q) - s; }; };
+    for (var i = 0; i < 30; i++) { var m = (lo + hi) / 2; if (tailMin(pet, fb, f(m), yq) >= EPS) hi = m; else lo = m; }
+    return f(hi);
+  }
+  function headMin(ps){ var m = 1e9; ps.blocks.forEach(function(b){ if (/head|neck|eye|pupil|ear|nose|mouth/.test(b.part)) corners(b).forEach(function(p){ m = Math.min(m, p[1]); }); }); return m; }
+  /* head floor: pitch the head up just enough to stay above the ground */
+  function headFloor(pet, fb, hp){
+    var ok = function(h){ return headMin(pose(pet, '_fixed', 0, {fb:fb, hp:h, noLegs:true})) >= EPS; };
+    if (ok(hp)) return hp;
+    var lo = hp, hi = 70 * D2R; for (var i = 0; i < 24; i++) { var m = (lo + hi) / 2; if (ok(m)) hi = m; else lo = m; }
+    return hi;
+  }
+  var headCache = {};
+  /* resting head pitch: sit keeps the head level, lie rests it low (as low as the ground allows) */
+  function holdHead(pet, kind){
+    var key = pet.seed + ':' + kind; if (headCache[key] != null) return headCache[key];
+    var h = holdSol(pet, kind), fb = frameFromHips(pet, [h.Hr[0], h.Hr[1], 0], [h.Hf[0], h.Hf[1], 0], 1);
+    var ok = function(hp){ return headMin(pose(pet, '_fixed', 0, {fb:fb, hp:hp, noLegs:true})) >= EPS; }, want = kind === 'sit' ? -0.85 * fb.pitch : -15 * D2R, hp = want;
+    if (!ok(want)) { var lo = want, hi = 60 * D2R; for (var i = 0; i < 30; i++) { var m = (lo + hi) / 2; if (ok(m)) hi = m; else lo = m; } hp = hi; }
+    return (headCache[key] = hp);
+  }
+  var SPECIAL = {sit:1, lie:1, wag:1, fetch:1, fetchPick:1, idle0:1, _fixed:1};
+  function special(pet, rt, tau, prm){
+    var L = pet.L, Bd = {x:0, z:0, yaw:0, hipY:pet.fy + 0.86 * L, pitch:0, roll:0, headYaw:0, headPitch:0, tailYaw:0, tailCurve:18, flap:0, air:0};
+    var ov = {Bd:Bd, poleUp:0}, S0 = standFrame(pet), cq = function(){ return 18; }, yq = function(){ return 0; };
+    ov.feet = plantedFeet(pet, S0, 0);
+    if (rt === 'idle0') ov.fb = S0;
+    else if (rt === '_fixed') { ov.fb = prm.fb; Bd.headPitch = prm.hp || 0; }
+    else if (rt === 'fetchPick') { ov.fb = frameFromHips(pet, prm.Hr, prm.Hf, 0); Bd.headPitch = prm.hp * (pet.neck ? 0.4 : 1); Bd.neckPitch = pet.neck ? 0.6 * prm.hp : 0; }
+    else if (rt === 'sit' || rt === 'lie') {
+      var f = foldAt(prm, tau, rt === 'lie' ? 0.15 : FOLD.lag), a = rt === 'sit' ? f.lead : f.lag, b = rt === 'sit' ? f.lag : f.lead, w = (a + b) / 2;
+      ov.fb = restFrame(pet, rt, a, b); ov.poleUp = 2 * sm(w); ov.phase = f.ph;
+      var env = f.ph === 'hold' ? sm(f.th / 0.6) * sm(((prm.hold || 2) - f.th) / 0.6) : 0;
+      Bd.headPitch = headFloor(pet, ov.fb, w * holdHead(pet, rt) + env * 0.04 * Math.sin(2 * Math.PI * f.th / 2.4)); /* breathing: small head bob */
+      var tc = rt === 'sit' ? 30 : 5; cq = function(){ return lerp(18, tc, w); };
+      yq = function(q, t){ return env * wagYaw({wagHz:1.6, wagSize:0.4}, f.th, q, t); };
+    } else if (rt === 'wag') {
+      var size = prm.wagSize == null ? 0.7 : prm.wagSize, hz = prm.wagHz || 2.5, ph0 = 2 * Math.PI * hz * tau;
+      var sway = pet.tails ? -0.06 * Math.max(0, size - 0.5) * Math.sin(ph0) : 0.07 * size * Math.sin(ph0); /* body yaw: hips swing opposite the tail; no tail: rump wiggle */
+      ov.fb = {c:S0.c, R:Ry(sway), pitch:0, seat:0}; Bd.yaw = 0; ov.sway = sway;
+      cq = function(q){ return q === 0 ? 18 - 40 * size : 12; };
+      yq = function(q, t){ return wagYaw(prm, tau, q, t); };
+    } else if (rt === 'fetch') return fetchSpecial(pet, tau, prm, ov);
+    ov.tailCurveQ = tailFloor(pet, ov.fb, cq, yq); ov.tailYawQ = yq;
+    Bd.x = ov.fb.c[0]; Bd.z = ov.fb.c[2];
+    return ov;
+  }
+  function fetchSpecial(pet, tau, prm, ov){
+    var plan = fetchPlan(pet, prm), T = plan.T, t = fr(tau / T.P) * T.P, b = fetchBaseAt(plan, t), Bd = ov.Bd, L = pet.L;
+    var s0 = standHips(pet), F, cq = function(){ return 18; }, yq = function(){ return 0; };
+    ov.phase = fetchPhase(plan, t); ov.t = t; ov.plan = plan;
+    if (t >= T.sit0) {
+      var ts = t - T.sit0, a = sm5(ts / FOLD.d), bb = sm5((ts - FOLD.lag) / FOLD.d), w = (a + bb) / 2, env = sm((ts - FOLD.f) / 0.6);
+      F = restFrame(pet, 'sit', a, bb); ov.poleUp = 2 * sm(w); Bd.headPitch = w * holdHead(pet, 'sit');
+      cq = function(){ return lerp(18, 30, w); }; yq = function(q, tn){ return env * wagYaw({wagHz:2.5, wagSize:0.8}, ts, q, tn); };
+    } else {
+      var c = 0, k = plan.pick;
+      if (t >= T.pick0 && t < T.pick0 + T.pick) c = t < T.grab ? sm5((t - T.pick0) / (T.grab - T.pick0 - 0.05)) : 1 - sm5((t - T.grab - 0.1) / (T.pick0 + T.pick - T.grab - 0.15));
+      F = frameFromHips(pet, lerp3([s0.r[0], s0.r[1], 0], k.Hr, c), lerp3([s0.f[0], s0.f[1], 0], k.Hf, c), 0);
+      if (t < T.pick0) { /* watch the ball: head points at it */
+        var bp = ballThrow(plan.ball, t), hd = headPt(pose(pet, '_fixed', 0, {fb:moveFrame(F, b.x, 0, b.yaw), hp:0}));
+        var want = Math.atan2(bp[1] - hd.c[1], bp[0] - hd.c[0]), base = Math.atan2(hd.fwd[1], hd.fwd[0]);
+        Bd.headPitch = Math.max(-50 * D2R, Math.min(50 * D2R, want - base)) * (1 - sm((t - T.pick0 + 0.5) / 0.5)); ov.watch = {want:want, base:base};
+      } else if (t < T.turn0) { Bd.headPitch = c * k.hp * (pet.neck ? 0.4 : 1); Bd.neckPitch = pet.neck ? 0.6 * c * k.hp : 0; } /* neck and head both bend down to the ball */
+      else if (t >= T.drop0) Bd.headPitch = -20 * D2R * Math.sin(Math.PI * Math.min(1, (t - T.drop0) / T.drop));
+    }
+    ov.fb = moveFrame(F, b.x, 0, b.yaw); ov.fb.c[1] -= crouchOf(b) * L; Bd.x = ov.fb.c[0]; Bd.z = ov.fb.c[2]; Bd.yaw = b.yaw;
+    ov.tailCurveQ = tailFloor(pet, ov.fb, cq, yq); ov.tailYawQ = yq;
+    /* feet from the step schedule */
+    var fs = pet.P.foot.size, mid = [0, -fs[1] / 2, 0];
+    ov.feet = plan.legs.map(function(segs){
+      var g = null; for (var i = 0; i < segs.length; i++) if (t >= segs[i].t0 && t < segs[i].t1) { g = segs[i]; break; }
+      if (!g) g = segs[segs.length - 1];
+      if (g.st) return plantAt(g.sp);
+      var s = (t - g.t0) / (g.t1 - g.t0), e = sm(Math.max(0, Math.min(1, (s - 0.22) / 0.6))), disp = len(sub(g.td.c, g.lo.c));
+      var lift = Math.max(g.g.lift * L * Math.min(1, disp / (0.2 * L)), 0.12 * L) * Math.pow(Math.sin(Math.PI * s), g.g.lp);
+      var yaw = lerpAng(g.lo.yaw, g.td.yaw, e), refW = add(lerp3(cornerW(pet, g.lo, mid), cornerW(pet, g.td, mid), e), [0, lift, 0]), R = Ry(yaw);
+      return {c:sub(refW, mv(R, mid)), R:R, stance:false, contact:'air', s:s, disp:disp, pitch:0};
+    });
+    if (t < T.grab) ov.ball = ballThrow(plan.ball, t);
+    else if (t < T.rel) ov.ballMouth = true;
+    else {
+      if (!plan.relPt) plan.relPt = pose(pet, 'fetch', T.rel - 1e-7, prm).ball;
+      var p0 = plan.relPt, r = BALL_R, H = p0[1] - r, tf = Math.sqrt(2 * H / GRAV), h2 = 0.3 * H, T2 = 2 * Math.sqrt(2 * h2 / GRAV), u = t - T.rel, y;
+      if (u < tf) y = p0[1] - GRAV * u * u / 2; else if (u < tf + T2) { var v = u - tf; y = r + GRAV * T2 / 2 * v - GRAV * v * v / 2; } else y = r;
+      ov.ball = [p0[0], y, p0[2]];
+    }
+    return ov;
+  }
+  function keyTau(rt, prm, pet){
+    if (rt === 'sit' || rt === 'lie') return FOLD.f + (prm.hold || 2) / 2;
+    if (rt === 'wag') return 0.3 / (prm.wagHz || 2.5);
+    if (rt === 'fetch') { var T = fetchPlan(pet, prm).T; return T.ret0 + 0.5 * T.ret; }
+    return 0.25 * period(rt, prm, pet);
+  }
+
   function pose(pet, rt, tau, prm){
     prm = prm || {};
-    var Bd = bodyAt(pet, rt, tau, prm), fb = bodyFrame(pet, Bd), P = pet.P, list = [], legsOut = [];
+    var ov = SPECIAL[rt] ? special(pet, rt, tau, prm) : null;
+    var Bd = ov ? ov.Bd : bodyAt(pet, rt, tau, prm), fb = ov ? ov.fb : bodyFrame(pet, Bd), P = pet.P, list = [], legsOut = [], seat = fb.seat || 0;
     function put(part, parent, face, anchorL, attach, Rl, extra){
       var p = parent < 0 ? null : list[parent], Rw = p ? mul(p.R, Rl) : Rl, anchor = p ? add(p.c, mv(p.R, anchorL)) : anchorL;
       var sz = P[part].size, b = {part:part, parent:parent, face:face, anchor:anchor, attach:attach, R:Rw, c:sub(anchor, mv(Rw, attach)), h:[sz[0] / 2, sz[1] / 2, sz[2] / 2]};
@@ -923,7 +1236,7 @@ var PetModel = (function(){
     /* head chain */
     var hs = P.head.size, hh = [hs[0] / 2, hs[1] / 2, hs[2] / 2], headParent = 0, hAnchor = [bh[0], bh[1] * 0.3, 0], hRl = mul(Ry(Bd.headYaw), Rz(Bd.headPitch));
     if (pet.neck) {
-      var ns = P.neck.size, ni = put('neck', 0, 'front', [bh[0], bh[1] * 0.45, 0], [-ns[0] / 2, 0, 0], mul(Ry(Bd.headYaw * 0.4), Rz(35 * D2R)));
+      var ns = P.neck.size, ni = put('neck', 0, 'front', [bh[0], bh[1] * 0.45, 0], [-ns[0] / 2, 0, 0], mul(Ry(Bd.headYaw * 0.4), Rz(35 * D2R + (Bd.neckPitch || 0))));
       headParent = ni; hAnchor = [ns[0] / 2, 0, 0]; hRl = mul(Rz(-35 * D2R), mul(Ry(Bd.headYaw * 0.6), Rz(Bd.headPitch)));
     }
     var hi = put('head', headParent, 'front', hAnchor, [-hh[0], -hh[1] * 0.25, 0], hRl);
@@ -941,7 +1254,7 @@ var PetModel = (function(){
     for (var t = 0; t < pet.tails; t++) {
       var zt = pet.tails === 1 ? 0 : (t === 0 ? -1 : 1) * bh[2] * 0.3, par = 0, an = [-bh[0], bh[1] * 0.25, zt], face = 'back';
       for (var q = 0; q < pet.segs; q++) {
-        par = put('tail', par, face, an, [ts[0] / 2, 0, 0], mul(Ry(Bd.tailYaw * (q === 0 ? 1 : 0.5)), Rz(-Bd.tailCurve * D2R)), {seg:q, tailNo:t});
+        par = put('tail', par, face, an, [ts[0] / 2, 0, 0], ov && ov.tailCurveQ ? mul(Ry(ov.tailYawQ(q, t)), Rz(-ov.tailCurveQ(q) * D2R)) : mul(Ry(Bd.tailYaw * (q === 0 ? 1 : 0.5)), Rz(-Bd.tailCurve * D2R)), {seg:q, tailNo:t});
         an = [-ts[0] / 2, 0, 0];
       }
     }
@@ -951,18 +1264,18 @@ var PetModel = (function(){
     /* legs: foot target -> ankle -> 2-bone IK (pole = body forward, knees always bend forward) */
     var fwd = mv(fb.R, [1, 0, 0]), lat = mv(fb.R, [0, 0, 1]), down = mv(fb.R, [0, -1, 0]);
     var fs = P.foot.size, aF = [-fs[0] / 4, fs[1] / 2, 0];
-    pet.legs.forEach(function(leg, li){
-      var H = hipOf(pet, fb, leg), fp = footPose(pet, rt, tau, prm, leg);
+    if (!prm.noLegs) pet.legs.forEach(function(leg, li){
+      var H = hipOf(pet, fb, leg), fp = ov ? ov.feet[li] : footPose(pet, rt, tau, prm, leg);
       var A = add(fp.c, mv(fp.R, aF));
       if (!fp.stance) { /* swing foot: keep the target inside the leg's comfortable range (0.97 reach, knee <= 145) */
         var dA = sub(A, H), DA = len(dA), Rch = pet.L1 + pet.L2, Dmin = Math.sqrt(pet.L1 * pet.L1 + pet.L2 * pet.L2 + 2 * pet.L1 * pet.L2 * Math.cos(145 * D2R));
         var Ac = DA > 0.97 * Rch ? add(H, sc(dA, 0.97 * Rch / DA)) : (DA < Dmin && DA > 1e-9 ? add(H, sc(dA, Dmin / DA)) : A);
         A = lerp3(A, Ac, Math.min(1, 3 * Math.sin(Math.PI * fp.s))); /* fades out at lift-off / touchdown: no jump into stance */
       }
-      var s = ik(H, A, pet.L1, pet.L2, fwd);
-      var Ru = boneR(H, s.K, fwd), ui = put('upper leg', 0, 'bottom', [leg.hx, -bh[1], leg.hz], [0, pet.L1 / 2, 0], mul([fb.R[0],fb.R[3],fb.R[6], fb.R[1],fb.R[4],fb.R[7], fb.R[2],fb.R[5],fb.R[8]], Ru), {leg:li});
+      var pole = ov && ov.poleUp ? nrm(add(fwd, [0, ov.poleUp, 0])) : fwd, s = ik(H, A, pet.L1, pet.L2, pole);
+      var Ru = boneR(H, s.K, pole), ui = put('upper leg', 0, 'bottom', [leg.hx, -bh[1] + seat * P['upper leg'].size[0] / 2, leg.hz], [0, pet.L1 / 2, 0], mul([fb.R[0],fb.R[3],fb.R[6], fb.R[1],fb.R[4],fb.R[7], fb.R[2],fb.R[5],fb.R[8]], Ru), {leg:li});
       var K = add(list[ui].c, mv(list[ui].R, [0, -pet.L1 / 2, 0]));
-      var Rl = boneR(K, A, fwd), Rul = mul([Ru[0],Ru[3],Ru[6], Ru[1],Ru[4],Ru[7], Ru[2],Ru[5],Ru[8]], Rl);
+      var Rl = boneR(K, A, pole), Rul = mul([Ru[0],Ru[3],Ru[6], Ru[1],Ru[4],Ru[7], Ru[2],Ru[5],Ru[8]], Rl);
       var li2 = put('lower leg', ui, 'bottom', [0, -pet.L1 / 2, 0], [0, pet.L2 / 2, 0], Rul, {leg:li});
       var Aa = add(list[li2].c, mv(list[li2].R, [0, -pet.L2 / 2, 0]));
       var Lb = list[li2], dr = Lb.h[0] * Math.abs(Lb.R[3]) + Lb.h[2] * Math.abs(Lb.R[5]); /* shin corners never below ground: thin the shin a little when it tilts low */
@@ -971,14 +1284,16 @@ var PetModel = (function(){
       put('foot', li2, 'bottom', [0, -pet.L2 / 2, 0], aF, Rfl, {leg:li});
       var ub = sub(K, H), lb = sub(Aa, K);
       var knee = Math.acos(Math.max(-1, Math.min(1, dot(nrm(ub), nrm(lb))))) / D2R;
-      var kneeSign = Math.sign(dot(sub(K, add(H, sc(nrm(sub(Aa, H)), dot(sub(K, H), nrm(sub(Aa, H)))))), fwd));
+      var kneeSign = Math.sign(dot(sub(K, add(H, sc(nrm(sub(Aa, H)), dot(sub(K, H), nrm(sub(Aa, H)))))), pole));
       var hip = Math.atan2(dot(ub, fwd), dot(ub, down)) / D2R;
       legsOut.push({H:H, K:K, A:A, Aa:Aa, ikErr:len(sub(Aa, A)), over:s.over, D:len(sub(A, H)), reach:pet.L1 + pet.L2, knee:knee, kneeSign:kneeSign, hip:hip,
-        stance:fp.stance, stanceId:fp.stanceId, contact:fp.contact, u:fp.u, s:fp.s, disp:fp.disp, pitch:fp.pitch, side:leg.side, pair:leg.pair, set:leg.set});
+        stance:fp.stance, stanceId:fp.stanceId, contact:fp.contact, u:fp.u, s:fp.s, disp:fp.disp, planted:fp.planted, pitch:fp.pitch, side:leg.side, pair:leg.pair, set:leg.set});
     });
-    return {blocks:list, legs:legsOut, body:Bd, frame:fb, fwd:fwd, lat:lat};
+    var out = {blocks:list, legs:legsOut, body:Bd, frame:fb, fwd:fwd, lat:lat};
+    if (ov) { out.phase = ov.phase; out.ball = ov.ballMouth ? mouthPt(out) : ov.ball; out.sway = ov.sway; out.watch = ov.watch; if (ov.plan) { out.thrower = [ov.plan.ball.S, 0, 0]; out.fetchT = ov.t; } }
+    return out;
   }
-  function period(rt, prm){ prm = prm || {}; if (rt === 'turn') return 2 * turnTime(prm); return (GAIT[rt] || {T:2.4}).T; }
+  function period(rt, prm, pet){ prm = prm || {}; if (rt === 'turn') return 2 * turnTime(prm); if (rt === 'sit' || rt === 'lie') return restPeriod(prm); if (rt === 'wag') return 2 / (prm.wagHz || 2.5); if (rt === 'fetch') return pet ? fetchPlan(pet, prm).T.P : 30; return (GAIT[rt] || {T:2.4}).T; }
   function corners(b){
     var out = [];
     for (var i = -1; i <= 1; i += 2) for (var j = -1; j <= 1; j += 2) for (var k = -1; k <= 1; k += 2) out.push(add(b.c, mv(b.R, [i * b.h[0], j * b.h[1], k * b.h[2]])));
@@ -986,7 +1301,7 @@ var PetModel = (function(){
   }
   function hsl2rgb(c){ var h = c[0] / 360, s = c[1] / 100, l = c[2] / 100; function f(n){ var k = (n + h * 12) % 12, a = s * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); } return [f(0), f(8), f(4)]; }
   return {Rng:Rng, seedOf:seedOf, wordsFor:wordsFor, POOL:POOL, LIMITS:LIMITS, PATS:PATS, build:build, pose:pose, period:period, GAIT:GAIT, turnTime:turnTime,
-    css:css, hsl2rgb:hsl2rgb, corners:corners, mv:mv, mul:mul, Ry:Ry, sub:sub, add:add, dot:dot, len:len, cross:cross, nrm:nrm};
+    css:css, hsl2rgb:hsl2rgb, corners:corners, mv:mv, mul:mul, Ry:Ry, sub:sub, add:add, dot:dot, len:len, cross:cross, nrm:nrm, keyTau:keyTau, foldAt:foldAt, fetchPlan:fetchPlan, holdSol:holdSol, BALL_R:BALL_R, EPS:EPS, FOLD:FOLD};
 })();
 if (typeof module !== 'undefined') module.exports = PetModel;
 
@@ -1060,8 +1375,8 @@ if (typeof module !== 'undefined') module.exports = PetModel;
     g.setAttribute('data-blocks', ps.blocks.length);
   }
   function ground(g, v, ps, w){ /* moving ground marks so a followed pet shows it travels */
-    var x0 = Math.floor(ps.body.x) - 6;
-    for (var x = x0; x <= x0 + 12; x++) { var a = scr(v, [x, 0, ps.body.z - 1.1]), b = scr(v, [x, 0, ps.body.z + 0.9]); g.appendChild(el('line', {x1:a[0].toFixed(1), y1:a[1].toFixed(1), x2:b[0].toFixed(1), y2:b[1].toFixed(1), stroke:'var(--line)', 'stroke-width':2})); }
+    var x0 = Math.floor(v.ox) - 8;
+    for (var x = x0; x <= x0 + 16; x++) { var a = scr(v, [x, 0, ps.body.z - 1.1]), b = scr(v, [x, 0, ps.body.z + 0.9]); g.appendChild(el('line', {x1:a[0].toFixed(1), y1:a[1].toFixed(1), x2:b[0].toFixed(1), y2:b[1].toFixed(1), stroke:'var(--line)', 'stroke-width':2})); }
   }
   function view(cx, cy, u, a, ps){ return {cx:cx, cy:cy, u:u, a:a, e:0.38, f:9, ox:ps ? ps.body.x : 0, oz:ps ? ps.body.z : 0}; }
 
@@ -1074,10 +1389,20 @@ if (typeof module !== 'undefined') module.exports = PetModel;
     if (V.bg) ground(V.bg, vw, ps);
     drawPose(V.g, ps, vw, V.prefix, V.pet);
     V.svg.setAttribute('data-tau', V.tau.toFixed(4));
-    V.svg.setAttribute('data-phase', (V.tau / M.period(V.rt(), V.prm()) % 1).toFixed(4));
+    V.svg.setAttribute('data-phase', (V.tau / M.period(V.rt(), V.prm(), V.pet) % 1).toFixed(4));
+    V.svg.setAttribute('data-rphase', ps.phase || '');
+    if (V.ballG) drawBall(V.ballG, ps, vw, V.thrower);
     if (V.after) V.after(ps);
   }
-  function still(V){ V.tau = 0.25 * M.period(V.rt(), V.prm()); show(V); }
+  function still(V){ V.tau = M.keyTau(V.rt(), V.prm(), V.pet); show(V); } /* reduced motion: the routine's key pose (held sit, pet with ball) */
+  function drawBall(g, ps, v, thrower){ /* fetch ball: shadow on the ground, ball on top; thrower spot ring */
+    while (g.firstChild) g.removeChild(g.firstChild);
+    if (thrower && ps.thrower) { var t = scr(v, ps.thrower); g.appendChild(el('ellipse', {cx:t[0].toFixed(1), cy:t[1].toFixed(1), rx:(0.45 * v.u).toFixed(1), ry:(0.16 * v.u).toFixed(1), fill:'none', stroke:'var(--plan)', 'stroke-width':2, 'stroke-dasharray':'4 4'})); if (t[0] > 40 && t[0] < 570) g.appendChild(el('text', {x:t[0].toFixed(1), y:(t[1] + 0.16 * v.u + 16).toFixed(1), 'font-size':13, 'text-anchor':'middle', fill:'var(--muted)'}, 'thrower spot')); }
+    if (!ps.ball) return;
+    var sh = scr(v, [ps.ball[0], 0, ps.ball[2]]), c = scr(v, ps.ball), r = Math.max(2.5, M.BALL_R * v.u);
+    g.appendChild(el('ellipse', {cx:sh[0].toFixed(1), cy:sh[1].toFixed(1), rx:r.toFixed(1), ry:(r * 0.35).toFixed(1), fill:'var(--line)'}));
+    g.appendChild(el('circle', {'class':'ball', cx:c[0].toFixed(1), cy:c[1].toFixed(1), r:r.toFixed(1), fill:'var(--plan)', stroke:'var(--bg)', 'stroke-width':1}));
+  }
   var last = (window.performance ? performance.now() : Date.now());
   setInterval(function(){
     var now = window.performance ? performance.now() : Date.now(), dt = Math.min(0.2, (now - last) / 1000); last = now;
@@ -1110,16 +1435,17 @@ if (typeof module !== 'undefined') module.exports = PetModel;
   });
 
   /* pen and playground pets: fixed made-up words, each doing its trick */
-  var TRICK = {idle:'idle', sniff:'sniff', nap:'lie', lie:'lie', sit:'sit', wag:'wag', follow:'walk', fetch:'run', jump:'jump'};
-  var ANIM = {idle:1, wag:1, walk:1, run:1, jump:1};
+  var TRICK = {idle:'idle', sniff:'sniff', nap:'lie', lie:'lie', sit:'sit', wag:'wag', follow:'walk', fetch:'fetch', jump:'jump'};
+  var ANIM = {idle:1, wag:1, walk:1, run:1, jump:1, sit:1, lie:1, fetch:1};
   document.querySelectorAll('#pg g[data-words], #pn g[data-words]').forEach(function(slot, i){
     var svg = slot.ownerSVGElement, inPen = svg.id === 'pn', u = inPen ? 16 : 19, pp = petFrom(slot.getAttribute('data-words'));
     var rt = TRICK[slot.getAttribute('data-trick')] || 'idle', cx = +slot.getAttribute('data-x'), cy = +slot.getAttribute('data-y') + (inPen ? 30 : 40);
     var prefix = (inPen ? 'pn' : 'pg') + (slot.getAttribute('data-n') || i);
     defsFor(svg, prefix, pp.pet);
     var g = el('g', {'class':'pet', 'data-rt':rt}); slot.appendChild(g);
-    var V = {svg:slot, g:g, pet:pp.pet, prefix:prefix, tau:0, rt:function(){ return rt; }, prm:function(){ return {high:0.6}; }, speed:one,
-      anim:function(){ return !!ANIM[rt]; }, view:function(ps){ return view(cx, cy, u, 0.55, ps); }};
+    var ballG = rt === 'fetch' ? el('g', {'class':'ballg'}) : null; if (ballG) slot.appendChild(ballG);
+    var V = {svg:slot, g:g, ballG:ballG, pet:pp.pet, prefix:prefix, tau:0, rt:function(){ return rt; }, prm:function(){ return {high:0.6, hold:2, wagHz:2.5, wagSize:0.7, dist:4}; }, speed:one,
+      anim:function(){ return !!ANIM[rt]; }, view:function(ps){ return view(cx, cy, u, 0.55, rt === 'fetch' ? null : ps); }}; /* fetch: fixed camera, the pet runs across the park */
     if (ANIM[rt]) { views.push(V); still(V); } else show(V);
     if (inPen) {
       var bg = el('g', {}); blockie(bg, pp.seed, cx - 62, cy + 12, 3); slot.appendChild(bg);
@@ -1159,20 +1485,29 @@ if (typeof module !== 'undefined') module.exports = PetModel;
   /* moves section: one pet, routine picker, speed / height / turn knobs, leg callout, phase strips */
   (function(){
     var svg = document.getElementById('mv'); if (!svg) return;
-    var pp = petFrom(svg.getAttribute('data-words')), g = document.getElementById('mvpet'), bg = document.getElementById('mvground');
-    defsFor(svg, 'mv', pp.pet);
+    var g = document.getElementById('mvpet'), bg = document.getElementById('mvground'), ballG = document.getElementById('mvball');
+    var who = document.getElementById('mvwho'), PETS = {};
+    Array.prototype.forEach.call(who.options, function(o, i){ var q = petFrom(o.value); q.prefix = 'mv' + i; defsFor(svg, q.prefix, q.pet); PETS[o.value] = q; });
     var sp = document.getElementById('mvspeed'), hi = document.getElementById('mvhigh'), an = document.getElementById('mvangle'), dir = document.getElementById('mvdir'), mode = document.getElementById('mvmode');
-    var cap = document.getElementById('mvcap');
+    var hold = document.getElementById('mvhold'), whz = document.getElementById('mvwhz'), wsz = document.getElementById('mvwsz'), dist = document.getElementById('mvdist');
+    var cap = document.getElementById('mvcap'), note = document.getElementById('mvnote'), rep = document.getElementById('mvrep');
     function rt(){ var c = document.querySelector('input[name="mvrt"]:checked'); return c ? c.value : 'walk'; }
-    function prm(){ return {high:+hi.value, angle:+an.value, dir:+dir.value, mode:mode.value}; }
+    function prm(){ return {high:+hi.value, angle:+an.value, dir:+dir.value, mode:mode.value, hold:+hold.value, wagHz:+whz.value, wagSize:+wsz.value, dist:+dist.value}; }
     var CAP = {idle:'Idle: the pet breathes and looks around while it waits.',
       walk:'The brain sends this routine once, then only says how fast and which way.',
       run:'Same brain, different routine: feet spend less time down, and all feet leave the ground for a moment.',
       jump:'The brain sends "jump, this high, that way" once.',
-      turn:'The brain sends "turn, this much, that way" once.'};
-    var legI = (pp.pet.pairs - 1) * 2, side = document.getElementById('mvleg'), sideG = document.getElementById('mvleglines');
-    var V = {svg:svg, g:g, bg:bg, pet:pp.pet, prefix:'mv', tau:0, rt:rt, prm:prm, speed:function(){ return +sp.value; }, anim:function(){ return true; },
-      view:function(ps){ return view(300, 250, 46, 0.5, ps); },
+      turn:'The brain sends "turn, this much, that way" once.',
+      sit:'The brain sends "sit" once; the screen plays the routine: fold, hold, rise.',
+      lie:'The brain sends "lie down" once; the screen plays the routine: fold, hold, rise.',
+      wag:'The brain sends "wag, this fast, this big" once.',
+      fetch:'The brain sends "fetch" once; the screen plays the routine and reports ball and pet location back.'};
+    var NAME = {lie:'lie down', wag:'wag tail (the wave runs along the tail)'};
+    var pp, legI, side = document.getElementById('mvleg'), sideG = document.getElementById('mvleglines');
+    var V = {svg:svg, g:g, bg:bg, ballG:ballG, thrower:true, pet:null, prefix:'mv0', tau:0, rt:rt, prm:prm, speed:function(){ return +sp.value; }, anim:function(){ return true; },
+      view:function(ps){ /* fetch: smaller scale, camera halfway to the ball so pet and ball both stay in view */
+        if (rt() !== 'fetch' || !ps.ball) return view(300, 250, 46, 0.5, ps);
+        var v = view(300, 250, 34, 0.5, ps); v.ox += 0.5 * Math.max(-7, Math.min(7, ps.ball[0] - ps.body.x)); return v; },
       after:function(ps){
         var L = ps.legs[legI], f = ps.fwd, H = L.H; while (sideG.firstChild) sideG.removeChild(sideG.firstChild);
         var foot = ps.blocks.filter(function(b){ return b.part === 'foot' && b.leg === legI; })[0], toe = M.add(foot.c, M.mv(foot.R, [foot.h[0], -foot.h[1], 0])), heel = M.add(foot.c, M.mv(foot.R, [-foot.h[0], -foot.h[1], 0]));
@@ -1185,14 +1520,20 @@ if (typeof module !== 'undefined') module.exports = PetModel;
         document.getElementById('mvhip').textContent = Math.round(L.hip);
         document.getElementById('mvknee').textContent = Math.round(L.knee);
         side.setAttribute('data-hip', L.hip.toFixed(2)); side.setAttribute('data-knee', L.knee.toFixed(2));
-        var cur = document.getElementById('mvcur-' + rt()), ph = V.tau / M.period(rt(), prm()) % 1;
+        var r = rt(), cur = document.getElementById('mvcur-' + r), ph = V.tau / M.period(r, prm(), V.pet) % 1;
         document.querySelectorAll('#mvstrip .cur').forEach(function(n){ n.setAttribute('visibility', 'hidden'); });
         if (cur) { var x = 120 + ph * 760; cur.setAttribute('x1', x.toFixed(1)); cur.setAttribute('x2', x.toFixed(1)); cur.setAttribute('visibility', 'visible'); }
+        var Lb = V.pet.L, t = '';
+        if (r === 'fetch' && ps.ball) t = 'screen reports back: ' + ps.phase + '; pet at ' + (ps.body.x / Lb).toFixed(1) + ', ball at ' + (ps.ball[0] / Lb).toFixed(1) + ' leg lengths from the start';
+        else if (r === 'sit' || r === 'lie') t = 'screen reports back: ' + ps.phase;
+        if (rep.textContent !== t) rep.textContent = t;
       }};
+    function setPet(){ pp = PETS[who.value]; V.pet = pp.pet; V.prefix = pp.prefix; legI = (pp.pet.pairs - 1) * 2; }
+    setPet();
     views.push(V);
     function strips(){
       var st = document.getElementById('mvstrip'); while (st.firstChild) st.removeChild(st.firstChild);
-      var y = 8, pet = pp.pet, N = 152;
+      var y = 8, pet = V.pet, N = 152;
       function title(t, act){ st.appendChild(el('text', {x:8, y:y + 14, fill:act ? 'var(--accent)' : 'var(--fg)', 'font-size':15, 'font-weight':act ? 700 : 400}, t)); }
       function row(label, on, color){
         st.appendChild(el('text', {x:112, y:y + 11, fill:'var(--muted)', 'font-size':12, 'text-anchor':'end'}, label));
@@ -1200,10 +1541,11 @@ if (typeof module !== 'undefined') module.exports = PetModel;
         for (var i = 0; i < N; i++) if (on[i]) st.appendChild(el('rect', {x:(120 + i * 760 / N).toFixed(1), y:y + 1, width:(760 / N + 0.3).toFixed(1), height:11, fill:color}));
         y += 15;
       }
-      ['walk', 'run', 'jump', 'turn'].forEach(function(r){
-        var y0 = y, act = r === rt(), P = prm(), T = M.period(r, P), S = [];
+      function phaseRows(S, names){ names.forEach(function(n){ row(n, S.map(function(s){ return s.phase === n; }), n === 'hold' || n === 'pick up' ? 'var(--warn)' : 'var(--accent)'); }); }
+      ['walk', 'run', 'jump', 'turn', 'sit', 'lie', 'wag', 'fetch'].forEach(function(r){
+        var y0 = y, act = r === rt(), P = prm(), T = M.period(r, P, pet), S = [];
         for (var i = 0; i < N; i++) S.push(M.pose(pet, r, (i + 0.5) / N * T, P));
-        title(r === 'turn' ? 'turn (' + P.angle + ' deg, ' + (P.mode === 'walk' ? 'while walking' : 'in place') + ')' : r, act); y += 20;
+        title(r === 'turn' ? 'turn (' + P.angle + ' deg, ' + (P.mode === 'walk' ? 'while walking' : 'in place') + ')' : NAME[r] || r, act); y += 20;
         if (r === 'walk' || r === 'run') {
           pet.legs.forEach(function(l, li){ row('leg ' + (li + 1) + (l.side < 0 ? ' L' : ' R'), S.map(function(s){ return s.legs[li].stance; }), 'var(--accent)'); });
           if (r === 'run') row('all feet up', S.map(function(s){ return s.legs.every(function(l){ return !l.stance; }); }), 'var(--warn)');
@@ -1211,6 +1553,18 @@ if (typeof module !== 'undefined') module.exports = PetModel;
           [['crouch', 0, 0.22], ['push', 0.22, 0.32], ['air', 0.32, 0.68], ['land', 0.68, 0.85], ['settle', 0.85, 1]].forEach(function(ph){
             row(ph[0], S.map(function(s, i){ var u = (i + 0.5) / N; return u >= ph[1] && u < ph[2]; }), ph[0] === 'air' ? 'var(--warn)' : 'var(--accent)');
           });
+        } else if (r === 'sit' || r === 'lie') phaseRows(S, ['fold', 'hold', 'rise']);
+        else if (r === 'fetch') phaseRows(S, ['throw', 'chase', 'pick up', 'return', 'drop', 'sit']);
+        else if (r === 'wag') {
+          if (!pet.tails) row('rump sway', S.map(function(s){ return (s.sway || 0) > 0; }), 'var(--accent)');
+          else {
+            var segs = S[0].blocks.filter(function(b){ return b.part === 'tail' && b.tailNo === 0; }).length;
+            for (var q = 0; q < segs; q++) {
+              var v = S.map(function(s){ var b = s.blocks.filter(function(b){ return b.part === 'tail' && b.tailNo === 0 && b.seg === q; })[0]; return M.dot(M.mv(b.R, [1, 0, 0]), s.lat); });
+              var mean = v.reduce(function(a, b){ return a + b; }, 0) / N;
+              row(q === 0 ? 'tail base' : q === segs - 1 ? 'tail tip' : 'tail block ' + (q + 1), v.map(function(x){ return x > mean; }), 'var(--added)');
+            }
+          }
         } else {
           var d = function(a, b){ return Math.abs(a - b) > 1e-3; };
           row('head turns', S.map(function(s, i){ return i > 0 && d(s.body.yaw + s.body.headYaw, S[i - 1].body.yaw + S[i - 1].body.headYaw); }), 'var(--later)');
@@ -1222,9 +1576,10 @@ if (typeof module !== 'undefined') module.exports = PetModel;
       });
       st.setAttribute('viewBox', '0 0 900 ' + y);
     }
-    function changed(){ cap.textContent = CAP[rt()]; strips(); if (!playing) still(V); else show(V); }
+    function changed(){ var r = rt(); cap.textContent = CAP[r]; note.hidden = !(r === 'wag' && !V.pet.tails); strips(); if (!playing) still(V); else show(V); }
     document.querySelectorAll('input[name="mvrt"]').forEach(function(r){ r.addEventListener('change', function(){ V.tau = 0; changed(); }); });
-    [hi, an, dir, mode].forEach(function(n){ n.addEventListener('input', changed); n.addEventListener('change', changed); });
+    [hi, an, dir, mode, hold, whz, wsz, dist].forEach(function(n){ n.addEventListener('input', changed); n.addEventListener('change', changed); });
+    who.addEventListener('change', function(){ setPet(); V.tau = 0; changed(); });
     sp.addEventListener('input', function(){ document.getElementById('mvspeedv').textContent = (+sp.value).toFixed(2) + 'x'; });
     addPlay(document.getElementById('mvplay'));
     changed(); still(V);
