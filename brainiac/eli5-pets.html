@@ -29,7 +29,12 @@ section svg.big{width:100%;height:auto;display:block;margin:6px 0}
 .pg-bob{animation:pg-bob 1.2s ease-in-out infinite alternate}
 @keyframes pg-throw{from{offset-distance:0%}to{offset-distance:100%}}
 @keyframes pg-bob{from{transform:translateY(0)}to{transform:translateY(-22px)}}
-@media (prefers-reduced-motion:reduce){.pg-anim{animation:none}}
+.pn-wag{transform-box:fill-box;transform-origin:right center;animation:pn-wag .6s ease-in-out infinite alternate}
+.pn-z{animation:pn-z 2.5s ease-in-out infinite alternate}
+@keyframes pn-wag{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes pn-z{from{transform:translateY(0);opacity:.6}to{transform:translateY(-10px);opacity:1}}
+#pn text.b{border:0;text-decoration:underline dotted}
+@media (prefers-reduced-motion:reduce){.pg-anim,.pn-anim{animation:none}}
 .chip{display:inline-block;font-size:.78rem;font-weight:600;border:1px solid currentColor;border-radius:999px;padding:0 8px;margin-left:6px;vertical-align:middle;background:var(--bg)}
 .chip.plan{color:var(--plan)} .chip.later{color:var(--later)} .chip.added{color:var(--added)} .chip.open{color:var(--warn)}
 ul.bl{padding-left:1.2em;margin:.4em 0}
@@ -63,7 +68,7 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 <header>
 <h1>brAIniac pets: a tiny digital pet with its own brain</h1>
 <p class="lead">A brAIniac pet is a little made-up animal that lives inside harmonia chat. Its look comes from a few words. Its brain is brainiac, a new kind of AI that learns by itself.</p>
-<p class="upd">Updated <time id="upd" datetime="2026-12-16T15:43:00Z">2026-12-16T15:43:00Z</time></p>
+<p class="upd">Updated <time id="upd" datetime="2026-12-16T15:48:00Z">2026-12-16T15:48:00Z</time></p>
 <p class="banner"><span class="b" tabindex="0" aria-describedby="t-ban">Nothing here is built yet. This page is a plan.</span> <span class="chip plan">planned</span></p>
 <div class="tip" id="t-ban" role="tooltip"><p>Card KB-6002 is a design and explainer page only. No pet code exists in brainiac or harmonia today.</p><p>Every section carries a tag: "planned" = part of the plan, "later" = planned for after the first pets (coins, paid tiers, mood), "added" = an idea added during review, not from the original wish list; it can be dropped.</p></div>
 <p class="legend">Tags: <span class="chip plan">planned</span> part of the plan <span class="chip later">later</span> after the first pets <span class="chip added">added</span> review idea, can be dropped <span class="chip open">open</span> not decided</p>
@@ -291,19 +296,38 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 </section>
 
 <section id="home">
-<h2>Where pets live and how they move between rooms <span class="chip plan">planned</span></h2>
-<svg class="big" viewBox="0 0 900 250" role="img" aria-label="The pen channel with pets, a door, and another channel the pet walks into">
-<g font-size="16" fill="var(--fg)" text-anchor="middle">
-<rect x="20" y="30" width="380" height="190" rx="12" fill="var(--panel2)" stroke="var(--accent)" stroke-width="2"/>
-<text x="210" y="56" font-size="20">pen</text><text x="210" y="76" fill="var(--muted)" font-size="14">all your pets live here</text>
-<text x="90" y="140" font-size="22" fill="var(--plan)">@@ /</text><text x="200" y="170" font-size="22" fill="var(--added)">## ~</text><text x="300" y="130" font-size="22" fill="var(--warn)">%%</text>
-<rect x="380" y="110" width="40" height="80" rx="4" fill="var(--sky)" stroke="var(--plan)" stroke-width="3"/><text x="400" y="210" fill="var(--plan)" font-size="14">door</text>
-<path d="M330 160 Q 400 230 470 160" stroke="var(--added)" stroke-width="3" fill="none" stroke-dasharray="6 6" marker-end="url(#ar2)"/>
-<rect x="480" y="30" width="400" height="190" rx="12" fill="var(--panel2)" stroke="var(--line)" stroke-width="2"/>
-<rect x="460" y="110" width="40" height="80" rx="4" fill="var(--sky)" stroke="var(--plan)" stroke-width="3"/>
-<text x="690" y="56" font-size="20">another channel</text>
-<text x="600" y="150" font-size="22" fill="var(--warn)">%%</text><text x="760" y="150" font-size="22" fill="var(--fg)">:-)</text><text x="760" y="175" fill="var(--muted)" font-size="14">owner</text>
-<text x="690" y="205" fill="var(--muted)" font-size="14">pets welcome here</text>
+<h2>Where pets live and how they move between rooms <span class="chip plan">planned</span><span class="chip plan">sketch, not final look</span></h2>
+<svg class="big" id="pn" viewBox="0 0 900 500" role="img" aria-label="The pen: the owner's home channel with six pets, each with its blockie, id and three words; the owner at the gate; arrows for call, follow and wander">
+<rect x="0" y="0" width="900" height="500" rx="12" fill="var(--bg)"/>
+<rect x="20" y="40" width="540" height="400" fill="var(--panel2)"/>
+<path d="M560 270 V40 H20 V440 H560 V370" fill="none" stroke="var(--trunk)" stroke-width="6" stroke-dasharray="3 9"/>
+<text x="34" y="66" font-size="22" fill="var(--fg)">pen</text><text x="80" y="66" font-size="14" fill="var(--muted)">the owner's home channel</text>
+<text x="572" y="262" font-size="13" fill="var(--muted)">gate</text>
+<text x="888" y="26" text-anchor="end" font-size="14" fill="var(--muted)">sketch, not final look</text>
+<rect x="826" y="40" width="44" height="80" rx="4" fill="var(--sky)" stroke="var(--plan)" stroke-width="3"/><circle cx="862" cy="82" r="3" fill="var(--plan)"/>
+<text x="890" y="140" text-anchor="end" font-size="13" fill="var(--fg)">another channel</text>
+<path d="M600 250 Q 680 110 818 84" fill="none" stroke="var(--added)" stroke-width="3" marker-end="url(#ar2)"/>
+<path d="M752 350 H 880" fill="none" stroke="var(--added)" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ar2)"/>
+<path d="M450 300 Q 600 430 880 470" fill="none" stroke="var(--plan)" stroke-width="3" stroke-dasharray="2 8" marker-end="url(#ar2)"/>
+<g font-family="ui-monospace,Menlo,Consolas,monospace" text-anchor="middle" fill="var(--fg)"><text x="725" y="300" font-size="30">o</text><text x="725" y="327" font-size="26">/|\</text><text x="725" y="352" font-size="26">/ \</text></g>
+<text x="725" y="380" font-size="13" text-anchor="middle" fill="var(--muted)">owner</text>
+<g class="pn-anim pn-z" font-size="18" fill="var(--later)" font-family="ui-monospace,Menlo,Consolas,monospace"><text x="500" y="112">z</text><text x="514" y="96" font-size="24">Z</text></g>
+<g data-words="dazzer quandle bramp" data-trick="idle" data-x="110" data-y="140" data-n="1"></g>
+<g data-words="yarvo glimmo zibble" data-trick="sniff" data-x="280" data-y="140" data-n="2"></g>
+<g data-words="brindo grombo torvel" data-trick="nap" data-x="450" data-y="150" data-n="3"></g>
+<g data-words="morpo torvel grombo" data-trick="sit" data-x="190" data-y="320" data-n="4"></g>
+<g data-words="plumket pinzo flimp" data-trick="wag" data-x="380" data-y="320" data-n="5"></g>
+<g data-words="pinzo plumket nubbin" data-trick="follow" data-x="632" data-y="320" data-n="6"></g>
+<text class="b" tabindex="0" aria-describedby="t-n1" data-idof="1" x="80" y="200" font-size="14" fill="var(--fg)">id</text><text x="110" y="222" font-size="12" text-anchor="middle" fill="var(--muted)">dazzer quandle bramp</text>
+<text class="b" tabindex="0" aria-describedby="t-n2" data-idof="2" x="250" y="200" font-size="14" fill="var(--fg)">id</text><text x="280" y="222" font-size="12" text-anchor="middle" fill="var(--muted)">yarvo glimmo zibble</text>
+<text class="b" tabindex="0" aria-describedby="t-n3" data-idof="3" x="420" y="210" font-size="14" fill="var(--fg)">id</text><text x="450" y="232" font-size="12" text-anchor="middle" fill="var(--muted)">brindo grombo torvel</text>
+<text class="b" tabindex="0" aria-describedby="t-n4" data-idof="4" x="160" y="380" font-size="14" fill="var(--fg)">id</text><text x="190" y="402" font-size="12" text-anchor="middle" fill="var(--muted)">morpo torvel grombo</text>
+<text class="b" tabindex="0" aria-describedby="t-n5" data-idof="5" x="350" y="380" font-size="14" fill="var(--fg)">id</text><text x="380" y="402" font-size="12" text-anchor="middle" fill="var(--muted)">plumket pinzo flimp</text>
+<text class="b" tabindex="0" aria-describedby="t-n6" data-idof="6" x="602" y="380" font-size="14" fill="var(--fg)">id</text><text x="632" y="402" font-size="12" text-anchor="middle" fill="var(--muted)">pinzo plumket nubbin</text>
+<g font-size="15" fill="var(--fg)">
+<text class="b" tabindex="0" aria-describedby="t-n7" x="640" y="176">call into a channel</text>
+<text class="b" tabindex="0" aria-describedby="t-n8" x="770" y="338">follow me</text>
+<text class="b" tabindex="0" aria-describedby="t-n9" x="720" y="452">wander</text>
 </g>
 </svg>
 <ul class="bl">
@@ -314,6 +338,15 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 <li><span class="b" tabindex="0" aria-describedby="t-h5">Or the pet can wander on its own.</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-h6">To change rooms, the pet walks to a door.</span> <span class="chip added">added</span></li>
 </ul>
+<div class="tip" id="t-n1" role="tooltip"><p>Standing pet: its blockie, id and body all come from its own 3 words.</p></div>
+<div class="tip" id="t-n2" role="tooltip"><p>Sniffing pet: its brain explores the pen on its own.</p></div>
+<div class="tip" id="t-n3" role="tooltip"><p>Napping pet: it naps when nobody is near and wakes when someone comes by.</p></div>
+<div class="tip" id="t-n4" role="tooltip"><p>Sitting pet: resting, but still hearing what is said in the pen.</p></div>
+<div class="tip" id="t-n5" role="tooltip"><p>Wagging pet: happy to see its owner; its brain picks the wag.</p></div>
+<div class="tip" id="t-n6" role="tooltip"><p>Following pet: in follow mode it walks behind its owner from channel to channel.</p></div>
+<div class="tip" id="t-n7" role="tooltip"><p>Call into a channel: the owner calls a pet through a door into any channel the owner is in that allows pets.</p></div>
+<div class="tip" id="t-n8" role="tooltip"><p>Follow me: the pet trails its owner from channel to channel.</p></div>
+<div class="tip" id="t-n9" role="tooltip"><p>Wander: the pet picks where to go by itself, only into channels that allow pets.</p></div>
 <div class="tip" id="t-h1" role="tooltip"><p>Each pet has a typical harmonia id "xxx-xxx" and a blockie avatar, like any harmonia user or channel.</p></div>
 <div class="tip" id="t-h2" role="tooltip"><p>Each pet resides in a channel; at first that is the "pen", which shows all of the user's pets together.</p></div>
 <div class="tip" id="t-h3" role="tooltip"><p>The owner can call the pet into any channel the owner is in (and that allows pets).</p></div>
@@ -477,7 +510,7 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 </ul>
 </section>
 
-<footer><p>2026-12-16 07:43 PST: by Claude (model Opus 5.5): each pet gets its own 3 words (user decision); identity detail trimmed to "3 words -> seed -> blockie + pet"; sketch is re-roll only with made-up words; new playground diagram with pets doing tricks.</p><p>2026-12-16 07:30 PST: by Claude (model Opus 5.5): tap opens overlays on touch screens; sketch colors brighter; all colors from theme; eyes tagged "added"; missing "planned" tags added.</p><p>2026-12-16 07:23 PST: by Claude (model Opus 5.5): new page for KB-6002, the brAIniac pets plan; harmonia id and blockie facts checked against harmonia source; review additions tagged "added".</p></footer>
+<footer><p>2026-12-16 07:48 PST: by Claude (model Opus 5.5): new pen diagram: six seed-built pets with blockie, id and words; call, follow and wander controls.</p><p>2026-12-16 07:43 PST: by Claude (model Opus 5.5): each pet gets its own 3 words (user decision); identity detail trimmed to "3 words -> seed -> blockie + pet"; sketch is re-roll only with made-up words; new playground diagram with pets doing tricks.</p><p>2026-12-16 07:30 PST: by Claude (model Opus 5.5): tap opens overlays on touch screens; sketch colors brighter; all colors from theme; eyes tagged "added"; missing "planned" tags added.</p><p>2026-12-16 07:23 PST: by Claude (model Opus 5.5): new page for KB-6002, the brAIniac pets plan; harmonia id and blockie facts checked against harmonia source; review additions tagged "added".</p></footer>
 </main>
 
 <script>
@@ -594,13 +627,22 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
     drawn.forEach(function(d){ g.appendChild(el('text', {x:d.sx.toFixed(1), y:d.sy.toFixed(1), 'font-size':(d.p.s * d.k * unit / 34).toFixed(1), fill:d.p.col, 'class':'part', 'data-part':d.p.n}, d.p.c)); });
     return g;
   }
-  document.querySelectorAll('#pg g[data-words]').forEach(function(slot){ /* playground pets: fixed made-up words */
-    var pet = build(seedOf(slot.getAttribute('data-words').split(' '))), trick = slot.getAttribute('data-trick'), parts = pet.parts;
-    if (trick === 'lie') parts = parts.filter(function(p){ return p.n !== 'legs' && p.n !== 'feet'; });
+  document.querySelectorAll('#pg g[data-words], #pn g[data-words]').forEach(function(slot){ /* playground + pen pets: fixed made-up words */
+    var inPen = slot.parentNode.id === 'pn', u = inPen ? 11 : 19;
+    var seed = seedOf(slot.getAttribute('data-words').split(' ')), pet = build(seed), trick = slot.getAttribute('data-trick'), parts = pet.parts;
+    if (trick === 'lie' || trick === 'nap') parts = parts.filter(function(p){ return p.n !== 'legs' && p.n !== 'feet'; });
+    if (trick === 'wag') parts = parts.filter(function(p){ return p.n !== 'tail'; });
     var cx = Number(slot.getAttribute('data-x')), cy = Number(slot.getAttribute('data-y'));
-    var g = render(parts, cx, cy, 19, 0.35);
-    if (trick === 'sit') g.setAttribute('transform', 'rotate(-18 ' + cx + ' ' + (cy + 30) + ')');
+    var g = render(parts, cx, cy, u, 0.35);
+    if (trick === 'sit') g.setAttribute('transform', 'rotate(-18 ' + cx + ' ' + (cy + u * 1.6) + ')');
+    if (trick === 'sniff') g.setAttribute('transform', 'rotate(14 ' + cx + ' ' + (cy + u * 2.4) + ')');
     slot.appendChild(g);
+    if (trick === 'wag') { var t = render(pet.parts.filter(function(p){ return p.n === 'tail'; }), cx, cy, u, 0.35); t.setAttribute('class', 'pn-anim pn-wag'); slot.appendChild(t); }
+    if (inPen) {
+      var bg = el('g', {}); blockie(bg, seed, cx - 62, cy + 42, 3); slot.appendChild(bg);
+      var tag = document.querySelector('#pn [data-idof="' + slot.getAttribute('data-n') + '"]');
+      tag.textContent = 'id ' + seed.slice(0, 3) + '-' + seed.slice(3);
+    }
   });
   var svg = document.getElementById('pet'), info = document.getElementById('petinfo'), kn = document.getElementById('knobs');
   var wordsEl = document.getElementById('words'), turn = document.getElementById('turn'), roll = 1;
