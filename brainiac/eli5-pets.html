@@ -9,7 +9,8 @@
   color-scheme: dark;
   --bg:#0f1419; --panel:#18212b; --panel2:#1f2b37; --line:#33414f;
   --fg:#e6edf3; --muted:#a9b6c2; --accent:#7cc4ff; --plan:#ffcc66; --later:#c9a3ff;
-  --added:#7ee0a8; --warn:#ff9e80; --grass:#2f6b3a; --sky:#1b2a3a;
+  --added:#7ee0a8; --warn:#ff9e80; --grass:#24552d; --sky:#1b2a3a;
+  --trunk:#c8a27a; --bk1:#33aa66; --bk2:#ffcc66; --bk3:#cc66ff; --shadow:rgba(0,0,0,.5);
   --tip:#0b1016;
 }
 *{box-sizing:border-box}
@@ -29,7 +30,7 @@ ul.bl{padding-left:1.2em;margin:.4em 0}
 ul.bl li{margin:.3em 0}
 .b{border-bottom:1px dotted var(--muted);cursor:help;outline-offset:2px}
 .b:focus{outline:2px solid var(--accent)}
-.tip{position:fixed;z-index:50;display:none;max-width:min(420px,calc(100vw - 16px));background:color-mix(in srgb,var(--tip) 75%,transparent);color:var(--fg);border:1px solid var(--accent);border-radius:8px;padding:8px 10px;font-size:.92rem;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.tip{position:fixed;z-index:50;display:none;max-width:min(420px,calc(100vw - 16px));background:color-mix(in srgb,var(--tip) 75%,transparent);color:var(--fg);border:1px solid var(--accent);border-radius:8px;padding:8px 10px;font-size:.92rem;line-height:1.4;box-shadow:0 6px 20px var(--shadow)}
 .tip.on{display:block}
 .tip p{margin:.25em 0}
 .legend{color:var(--muted);font-size:.92rem}
@@ -56,7 +57,7 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 <header>
 <h1>brAIniac pets: a tiny digital pet with its own brain</h1>
 <p class="lead">A brAIniac pet is a little made-up animal that lives inside harmonia chat. Its look comes from a few words. Its brain is brainiac, a new kind of AI that learns by itself.</p>
-<p class="upd">Updated <time id="upd" datetime="2026-12-16T15:23:00Z">2026-12-16T15:23:00Z</time></p>
+<p class="upd">Updated <time id="upd" datetime="2026-12-16T15:30:00Z">2026-12-16T15:30:00Z</time></p>
 <p class="banner"><span class="b" tabindex="0" aria-describedby="t-ban">Nothing here is built yet. This page is a plan.</span> <span class="chip plan">planned</span></p>
 <div class="tip" id="t-ban" role="tooltip"><p>Card KB-6002 is a design and explainer page only. No pet code exists in brainiac or harmonia today.</p><p>Every section carries a tag: "planned" = part of the plan, "later" = planned for after the first pets (coins, paid tiers, mood), "added" = an idea added during review, not from the original wish list; it can be dropped.</p></div>
 <p class="legend">Tags: <span class="chip plan">planned</span> part of the plan <span class="chip later">later</span> after the first pets <span class="chip added">added</span> review idea, can be dropped <span class="chip open">open</span> not decided</p>
@@ -113,7 +114,7 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 <text x="580" y="98" text-anchor="middle">id  a1f-07c</text><text x="580" y="120" text-anchor="middle" fill="var(--muted)" font-size="14">= the seed</text>
 <path d="M665 90 L740 50" stroke="var(--accent)" stroke-width="4" marker-end="url(#ar)"/>
 <path d="M665 115 L740 165" stroke="var(--accent)" stroke-width="4" marker-end="url(#ar)"/>
-<g transform="translate(750 18)"><rect width="64" height="64" fill="#3a6"/><rect x="16" y="0" width="16" height="16" fill="#fc6"/><rect x="32" y="0" width="16" height="16" fill="#fc6"/><rect x="0" y="16" width="16" height="16" fill="#c6f"/><rect x="48" y="16" width="16" height="16" fill="#c6f"/><rect x="16" y="32" width="32" height="16" fill="#fc6"/><rect x="0" y="48" width="16" height="16" fill="#c6f"/><rect x="48" y="48" width="16" height="16" fill="#c6f"/></g>
+<g transform="translate(750 18)"><rect width="64" height="64" fill="var(--bk1)"/><rect x="16" y="0" width="16" height="16" fill="var(--bk2)"/><rect x="32" y="0" width="16" height="16" fill="var(--bk2)"/><rect x="0" y="16" width="16" height="16" fill="var(--bk3)"/><rect x="48" y="16" width="16" height="16" fill="var(--bk3)"/><rect x="16" y="32" width="32" height="16" fill="var(--bk2)"/><rect x="0" y="48" width="16" height="16" fill="var(--bk3)"/><rect x="48" y="48" width="16" height="16" fill="var(--bk3)"/></g>
 <text x="840" y="56" fill="var(--muted)" font-size="15">blockie</text>
 <text x="760" y="170" font-size="26" fill="var(--plan)">@@@</text><text x="760" y="198" font-size="26" fill="var(--plan)">/ \</text>
 <text x="840" y="186" fill="var(--muted)" font-size="15">body</text>
@@ -138,7 +139,7 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 </section>
 
 <section id="sketch">
-<h2>Try it: words in, pet out <span class="chip added">added</span> <span class="chip open">sketch, not final look</span></h2>
+<h2>Try it: words in, pet out <span class="chip plan">planned</span> <span class="chip added">added</span> <span class="chip open">sketch, not final look</span></h2>
 <div class="sk">
 <div>
 <p class="warnline">Use made-up words only. Never type your real harmonia words.</p>
@@ -195,12 +196,14 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 <li><span class="b" tabindex="0" aria-describedby="t-p2">Legs come in pairs: 4, 6, 8 or 10.</span> <span class="chip added">added</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-p3">Tails and wings are optional.</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-p4">Each part has its own shape, color and size.</span></li>
+<li><span class="b" tabindex="0" aria-describedby="t-p6">Eyes join ears, nose and mouth on the face.</span> <span class="chip added">added</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-p5">The pet moves every part by itself.</span></li>
 </ul>
 <div class="tip" id="t-p1" role="tooltip"><p>ASCII characters define each body part. Each part is then placed in a pseudo-3d world: 3d direction and scale, drawn with SVG or maybe WebGL.</p></div>
 <div class="tip" id="t-p2" role="tooltip"><p>Wish list: 4 to 10 legs. Assumption added in review: legs come in left/right pairs, so 4, 6, 8 or 10. Can be changed.</p></div>
 <div class="tip" id="t-p3" role="tooltip"><p>The seed decides if a pet has tails (one or more) and wings, plus their shape, color and size.</p></div>
-<div class="tip" id="t-p4" role="tooltip"><p>Full part list: legs, foot, main body, head, eyes, ears, nose, mouth, optional tail(s), optional wings. Eyes were added in review (the first list named ears, nose and mouth twice and no eyes).</p></div>
+<div class="tip" id="t-p4" role="tooltip"><p>Full part list: legs, foot, main body, head, eyes, ears, nose, mouth, optional tail(s), optional wings.</p></div>
+<div class="tip" id="t-p6" role="tooltip"><p>Review idea: the first wish list named ears, nose and mouth twice and had no eyes. Eyes are added here; the duplicate is dropped. Can be changed.</p></div>
 <div class="tip" id="t-p5" role="tooltip"><p>The pet's brain controls all its body parts. To leave one harmonia channel and enter another, or to do a trick, it has to move its body there, step by step.</p></div>
 </section>
 
@@ -347,7 +350,7 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 </section>
 
 <section id="safe">
-<h2>Keeping chat private around a listening pet <span class="chip added">added</span></h2>
+<h2>Keeping chat private around a listening pet <span class="chip plan">planned</span> <span class="chip added">added</span></h2>
 <ul class="bl">
 <li><span class="b" tabindex="0" aria-describedby="t-x1">A sign shows when a pet is listening.</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-x2">The owner can mute the pet.</span></li>
@@ -398,8 +401,8 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 <rect x="0" y="0" width="900" height="260" rx="12" fill="var(--sky)"/>
 <rect x="0" y="150" width="900" height="110" fill="var(--grass)"/>
 <g font-size="22" text-anchor="middle">
-<g fill="#7ee0a8"><text x="90" y="80">&#160;###&#160;</text><text x="90" y="105">#####</text><text x="90" y="130">&#160;###&#160;</text></g><text x="90" y="160" fill="#c8a27a">|</text>
-<g fill="#7ee0a8"><text x="790" y="70">&#160;##&#160;</text><text x="790" y="95">####</text><text x="790" y="120">&#160;##&#160;</text></g><text x="790" y="150" fill="#c8a27a">|</text>
+<g fill="var(--added)"><text x="90" y="80">&#160;###&#160;</text><text x="90" y="105">#####</text><text x="90" y="130">&#160;###&#160;</text></g><text x="90" y="160" fill="var(--trunk)">|</text>
+<g fill="var(--added)"><text x="790" y="70">&#160;##&#160;</text><text x="790" y="95">####</text><text x="790" y="120">&#160;##&#160;</text></g><text x="790" y="150" fill="var(--trunk)">|</text>
 <text x="300" y="120" fill="var(--warn)">|\</text><text x="300" y="145" fill="var(--warn)">|_\__</text>
 <text x="520" y="200" fill="var(--plan)">@@@ /</text><text x="600" y="185" fill="var(--fg)">o</text>
 <text x="420" y="235" fill="var(--added)">##~</text><text x="420" y="214" font-size="14" fill="var(--fg)">sit</text>
@@ -418,7 +421,7 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 </section>
 
 <section id="status">
-<h2>Where it stands</h2>
+<h2>Where it stands <span class="chip plan">planned</span></h2>
 <ul class="bl">
 <li><span class="b" tabindex="0" aria-describedby="t-q1">Only this plan page exists so far.</span> <span class="chip plan">planned</span></li>
 <li><span class="b" tabindex="0" aria-describedby="t-q2">The harmonia face picture and id already exist.</span></li>
@@ -454,13 +457,13 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
 </ul>
 </section>
 
-<footer><p>2026-12-16 07:23 PST: by Claude (model Opus 5.5): new page for KB-6002, the brAIniac pets plan; harmonia id and blockie facts checked against harmonia source; review additions tagged "added".</p></footer>
+<footer><p>2026-12-16 07:30 PST: by Claude (model Opus 5.5): tap opens overlays on touch screens; sketch colors brighter; all colors from theme; eyes tagged "added"; missing "planned" tags added.</p><p>2026-12-16 07:23 PST: by Claude (model Opus 5.5): new page for KB-6002, the brAIniac pets plan; harmonia id and blockie facts checked against harmonia source; review additions tagged "added".</p></footer>
 </main>
 
 <script>
 (function(){
   /* hover / focus / tap overlays */
-  var open = null, anchor = null;
+  var open = null, anchor = null, openedAt = 0;
   function place(el, tip){
     tip.classList.add('on');
     var r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
@@ -472,16 +475,16 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
     tip.style.left = Math.max(8, x) + 'px';
     tip.style.top = y + 'px';
   }
-  function show(el){ var t = document.getElementById(el.getAttribute('aria-describedby')); if (!t) return; if (open && open !== t) open.classList.remove('on'); place(el, t); open = t; anchor = el; }
+  function show(el){ var t = document.getElementById(el.getAttribute('aria-describedby')); if (!t) return; if (open && open !== t) open.classList.remove('on'); place(el, t); open = t; anchor = el; openedAt = Date.now(); }
   function hide(){ if (open) { open.classList.remove('on'); open = null; anchor = null; } }
   var bs = document.querySelectorAll('.b[aria-describedby]');
   for (var i = 0; i < bs.length; i++) {
     (function(el){
-      el.addEventListener('mouseenter', function(){ show(el); });
-      el.addEventListener('mouseleave', hide);
+      el.addEventListener('pointerenter', function(ev){ if (ev.pointerType === 'mouse') show(el); });
+      el.addEventListener('pointerleave', function(ev){ if (ev.pointerType === 'mouse') hide(); });
       el.addEventListener('focus', function(){ show(el); });
       el.addEventListener('blur', hide);
-      el.addEventListener('click', function(ev){ ev.stopPropagation(); var t = document.getElementById(el.getAttribute('aria-describedby')); if (open === t) hide(); else show(el); });
+      el.addEventListener('click', function(ev){ ev.stopPropagation(); var t = document.getElementById(el.getAttribute('aria-describedby')); if (open === t && Date.now() - openedAt > 350) hide(); else show(el); });
     })(bs[i]);
   }
   document.addEventListener('click', hide);
@@ -529,23 +532,23 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
       var r = new Rng(seed + ':' + name); for (var q = 0; q < 8; q++) r.next();
       return {next:function(){ return r.next() / 2; }};
     }
-    var b = R('body'), bodyCh = pick(b, ['@','#','8','%','&','O','=']), bodyCol = color(b, 58, 78);
+    var b = R('body'), bodyCh = pick(b, ['@','#','8','%','&','O','=']), bodyCol = color(b, 66, 84);
     var len = 3 + Math.floor(b.next() * 4), tall = 1 + Math.floor(b.next() * 2), size = 22 + Math.floor(b.next() * 10);
     var hw = (len - 1) / 2;
     for (var i = 0; i < len; i++) for (var j = 0; j < tall; j++) for (var z = -1; z <= 1; z += 2) P.push({n:'body', c:bodyCh, col:bodyCol, x:(i - hw) * 0.9, y:j * 0.9, z:z * 0.45, s:size});
-    var hd = R('head'), headCh = pick(hd, ['(',')','O','Q','0']), headCol = color(hd, 60, 80), hs = size + Math.floor(hd.next() * 8);
+    var hd = R('head'), headCh = pick(hd, ['(',')','O','Q','0']), headCol = color(hd, 66, 84), hs = size + Math.floor(hd.next() * 8);
     var hx = hw * 0.9 + 0.9, hy = (tall - 1) * 0.9 + 0.7;
     P.push({n:'head', c:headCh, col:headCol, x:hx, y:hy, z:0, s:hs * 1.6});
-    var ey = R('eyes'), eyeCh = pick(ey, ['o','*','^','.','0']), eyeCol = color(ey, 70, 85);
+    var ey = R('eyes'), eyeCh = pick(ey, ['o','*','^','.','0']), eyeCol = color(ey, 66, 84);
     P.push({n:'eyes', c:eyeCh, col:eyeCol, x:hx + 0.45, y:hy + 0.25, z:-0.35, s:hs * 0.8});
     P.push({n:'eyes', c:eyeCh, col:eyeCol, x:hx + 0.45, y:hy + 0.25, z:0.35, s:hs * 0.8});
-    var ea = R('ears'), earCh = pick(ea, ['^','v','A','<','~']), earCol = color(ea, 58, 80);
+    var ea = R('ears'), earCh = pick(ea, ['^','v','A','<','~']), earCol = color(ea, 66, 84);
     P.push({n:'ears', c:earCh, col:earCol, x:hx - 0.1, y:hy + 0.95, z:-0.4, s:hs});
     P.push({n:'ears', c:earCh, col:earCol, x:hx - 0.1, y:hy + 0.95, z:0.4, s:hs});
-    var no = R('nose'); P.push({n:'nose', c:pick(no, ['v','.','o','*']), col:color(no, 65, 85), x:hx + 0.75, y:hy - 0.05, z:0, s:hs * 0.8});
-    var mo = R('mouth'); P.push({n:'mouth', c:pick(mo, ['w','-','~','u','=']), col:color(mo, 65, 85), x:hx + 0.55, y:hy - 0.45, z:0, s:hs * 0.8});
-    var lg = R('legs'), pairs = 2 + Math.floor(lg.next() * 4), legCh = pick(lg, ['|','!','l','/','I']), legCol = color(lg, 58, 80), legLen = 1 + Math.floor(lg.next() * 2);
-    var ft = R('feet'), footCh = pick(ft, ['_','o','=','^','m']), footCol = color(ft, 58, 80);
+    var no = R('nose'); P.push({n:'nose', c:pick(no, ['v','.','o','*']), col:color(no, 66, 84), x:hx + 0.75, y:hy - 0.05, z:0, s:hs * 0.8});
+    var mo = R('mouth'); P.push({n:'mouth', c:pick(mo, ['w','-','~','u','=']), col:color(mo, 66, 84), x:hx + 0.55, y:hy - 0.45, z:0, s:hs * 0.8});
+    var lg = R('legs'), pairs = 2 + Math.floor(lg.next() * 4), legCh = pick(lg, ['|','!','l','/','I']), legCol = color(lg, 66, 84), legLen = 1 + Math.floor(lg.next() * 2);
+    var ft = R('feet'), footCh = pick(ft, ['_','o','=','^','m']), footCol = color(ft, 66, 84);
     for (var p = 0; p < pairs; p++) {
       var lx = pairs === 1 ? 0 : -hw * 0.9 + p * (2 * hw * 0.9) / (pairs - 1);
       for (var s2 = -1; s2 <= 1; s2 += 2) {
@@ -553,9 +556,9 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
         P.push({n:'feet', c:footCh, col:footCol, x:lx + 0.15, y:-(legLen + 1) * 0.8 + 0.2, z:s2 * 0.5, s:size});
       }
     }
-    var tl = R('tail'), tails = Math.floor(tl.next() * 3), tailCh = pick(tl, ['~','s','z','S','?']), tailCol = color(tl, 58, 80);
+    var tl = R('tail'), tails = Math.floor(tl.next() * 3), tailCh = pick(tl, ['~','s','z','S','?']), tailCol = color(tl, 66, 84);
     for (var t = 0; t < tails; t++) P.push({n:'tail', c:tailCh, col:tailCol, x:-hw * 0.9 - 0.9, y:tall * 0.9 - 0.2 + t * 0.5, z:(t - (tails - 1) / 2) * 0.5, s:size * 1.2});
-    var wg = R('wings'), hasW = wg.next() < 0.4, wCh = pick(wg, ['{','(','<','[']), wCol = color(wg, 60, 82);
+    var wg = R('wings'), hasW = wg.next() < 0.4, wCh = pick(wg, ['{','(','<','[']), wCol = color(wg, 66, 84);
     if (hasW) for (var s3 = -1; s3 <= 1; s3 += 2) P.push({n:'wings', c:wCh, col:wCol, x:0, y:tall * 0.9 + 0.5, z:s3 * 0.9, s:size * 1.5});
     var tp = R('temper');
     var knobs = {curious: tp.next(), bold: tp.next(), chatty: tp.next(), playful: tp.next()};
@@ -567,8 +570,8 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
     var words = w.map(function(i){ return i.value; });
     var seed = seedOf(words), pet = build(seed), a = Number(turn.value) * Math.PI / 180;
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    svg.appendChild(el('rect', {x:0, y:0, width:480, height:360, fill:'#0f1419'}));
-    svg.appendChild(el('ellipse', {cx:240, cy:290, rx:160, ry:24, fill:'#18212b'}));
+    svg.appendChild(el('rect', {x:0, y:0, width:480, height:360, fill:'var(--bg)'}));
+    svg.appendChild(el('ellipse', {cx:240, cy:290, rx:160, ry:24, fill:'var(--panel)'}));
     var cos = Math.cos(a), sin = Math.sin(a), f = 6, unit = 34;
     var drawn = pet.parts.map(function(p){
       var x = p.x * cos + p.z * sin, z = -p.x * sin + p.z * cos, k = f / (f + z);
@@ -578,8 +581,8 @@ svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
     drawn.forEach(function(d){ g.appendChild(el('text', {x:d.sx.toFixed(1), y:d.sy.toFixed(1), 'font-size':(d.p.s * d.k).toFixed(1), fill:d.p.col, 'class':'part', 'data-part':d.p.n}, d.p.c)); });
     svg.appendChild(g);
     var bg = el('g', {}); blockie(bg, seed, 12, 12, 7); svg.appendChild(bg);
-    svg.appendChild(el('text', {x:80, y:22, fill:'#e6edf3', 'font-size':16}, 'id ' + seed.slice(0, 3) + '-' + seed.slice(3)));
-    svg.appendChild(el('text', {x:470, y:22, fill:'#a9b6c2', 'font-size':13, 'text-anchor':'end'}, 'sketch, not final look'));
+    svg.appendChild(el('text', {x:80, y:22, fill:'var(--fg)', 'font-size':16}, 'id ' + seed.slice(0, 3) + '-' + seed.slice(3)));
+    svg.appendChild(el('text', {x:470, y:22, fill:'var(--muted)', 'font-size':13, 'text-anchor':'end'}, 'sketch, not final look'));
     info.textContent = 'seed ' + seed + ': ' + pet.legs + ' legs, ' + pet.tails + (pet.tails === 1 ? ' tail' : ' tails') + ', ' + (pet.wings ? 'wings' : 'no wings') + '.';
     kn.textContent = '';
     var cap = document.createElement('p'); cap.className = 'legend'; cap.textContent = 'Starting temperament (only where it starts):'; kn.appendChild(cap);
