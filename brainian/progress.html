@@ -65,7 +65,6 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 <div class="gantt"><svg id="gantt" role="img" aria-label="Build stages in order. Done stages on the left, planned stages to the right. No dates."></svg></div>
 <div class="legend" aria-label="Chart legend">
   <span><i class="sw done" style="background:var(--done)"></i>done</span>
-  <span><i class="sw wip"></i>design done, brainstorm open</span>
   <span><i class="sw planned"></i>planned, no estimate yet</span>
   <span><i class="swl" style="background:var(--done)"></i>built so far</span>
   <span><i class="swl" style="background:var(--blocked)"></i>next gap</span>
@@ -74,9 +73,9 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 
 <h2>Where it stands</h2>
 <ul class="bul" id="bullets">
-  <li class="s-wip" data-t="Design brief" data-d="Design brief (KB-3): the brainstorm is running and the brief is still being clarified with the user. Open questions remain. ETA: no ETA yet.">Design is still being talked through and refined.</li>
-  <li class="s-wip" data-t="Open questions decided" data-d="Design brief (KB-3): the open design questions were decided with advisor help. The brief is still being refined. ETA: no ETA yet.">Open questions decided (advisor).</li>
-  <li class="s-wip" data-t="Cell rule chosen (v0)" data-d="Design brief (KB-3): the first rule for how one brain cell fires and how links learn is chosen. Built later in Mechanism v0 (KB-15). ETA: no ETA yet.">Cell rule chosen (v0).</li>
+  <li class="s-done" data-t="Design brief" data-d="Design brief (KB-3): done. The design brief is finished; the formal design doc is next. Done at the time shown on the Design brief part.">Design brief finished.</li>
+  <li class="s-done" data-t="Open questions decided" data-d="Design brief (KB-3): the open design questions were decided with advisor help. The brief is finished. Formal design doc is next.">Open questions decided (advisor).</li>
+  <li class="s-done" data-t="Cell rule chosen (v0)" data-d="Design brief (KB-3): the first rule for how one brain cell fires and how links learn is chosen. Built later in Mechanism v0 (KB-15). ETA: no ETA yet.">Cell rule chosen (v0).</li>
   <li class="s-done" data-t="Resource reader" data-d="Resource reader (KB-5): done. Live free RAM, disk and processor reading; verify passed on dev laptop and Linux with 0 must-fix items. 4 small test/doc fixes are queued (KB-11, planned).">Machine-size reader is finished and checked.</li>
   <li class="s-blocked" data-t="Project setup" data-d="Project setup (KB-1): the folder is mostly set up. It waits for the user to accept the workspace trust dialog; a start warning stays until then. ETA: no ETA yet.">Project folder setup waits for one trust click.</li>
   <li class="s-done" data-t="Project pages" data-d="Project pages (KB-9): done. About page and progress page are live, and the publish script was added. Done at the time shown on the Project pages part.">These pages are finished and live.</li>
@@ -96,7 +95,7 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
   <svg id="lines" aria-hidden="true"></svg>
 
   <section class="cat"><h3>Project</h3><div class="row">
-    <button class="node wip" data-id="design" data-title="Design brief" data-status="wip" data-sum="Plain-language design of the brain: needs, energy, limits, how success is judged. Brainstorm still running, brief being clarified." data-eta="" data-card="KB-3"><b>Design brief</b><small>work in progress</small></button>
+    <button class="node done" data-id="design" data-title="Design brief" data-status="done" data-sum="Done: plain-language design brief finished (needs, energy, limits, how success is judged). Formal design doc is next." data-eta="" data-done="2026-12-21T10:26:53Z" data-card="KB-3"><b>Design brief</b><small>done</small></button>
     <button class="node blocked" data-id="setup" data-title="Project setup" data-status="blocked" data-sum="Folder, version control, tool config and board for the project. Blocked: waits for the user to accept the workspace trust dialog." data-eta="" data-card="KB-1"><b>Project setup</b><small>blocked</small></button>
     <button class="node done" data-id="pages" data-title="Project pages" data-status="done" data-sum="Done: about + progress pages live, publish script added" data-eta="" data-done="2026-12-21T05:13:00Z" data-card="KB-9"><b>Project pages</b><small>done</small></button>
   </div></section>
@@ -131,7 +130,7 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 <footer>Part of the brainian project. <a href="index.html">Back to the about page</a>. <a href="design.html">Read the design page</a>.</footer>
 
 <script>
-const UPDATED="2026-12-21T07:16:20Z";
+const UPDATED="2026-12-21T10:26:53Z";
 const EDGES=[["design","mech"],["reader","mech"],["mech","growth"],["mech","energy"],["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["needs","sentences"],["tests","growth"],["energy","watchdog"],["growth","watchdog"],["mech","body"],["reader","saves"],["saves","watchdog"],["body","lessons"]];
 const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
@@ -173,7 +172,7 @@ document.querySelectorAll("#bullets li").forEach((li,i)=>{mk(li,[li.dataset.t,li
 const STAGES=[
  {id:"KB-5",n:"Resource reader",s:"done",sum:"Reads free memory, disk and processor live. Refuses growth past a limit, with the reason.",done:"2026-12-21T05:28:00Z"},
  {id:"KB-9",n:"Project pages",s:"done",sum:"About page and progress page are live.",done:"2026-12-21T05:13:00Z"},
- {id:"KB-3",n:"Design brief",s:"part",sum:"Design is decided. The brainstorm is still open."},
+ {id:"KB-3",n:"Design brief",s:"done",sum:"Design brief finished. Formal design doc is next.",done:"2026-12-21T10:26:53Z"},
  {id:"KB-7",n:"Limits settings",s:"plan",sum:"Memory and disk limits for the target machine."},
  {id:"KB-17",n:"Body + text talk",s:"plan",sum:"How the brain reads and writes text, shouts, and gets fed."},
  {id:"KB-15",n:"Cell mechanism v0",s:"plan",sum:"How one brain cell fires and how links learn, first version."},
