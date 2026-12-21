@@ -70,13 +70,17 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
   <li data-t="Brain energy" data-d="Used mostly by building new cells and links. Low brain energy slows building and firing but does not kill.">Brain energy: used by building.</li>
   <li data-t="Sleep refills" data-d="Falling asleep is built in. Sleep refills brain energy, earned by cleanup work: moving cold parts to disk, dropping rebuildable buffers. Quiet rest is slow and still hears; deep sleep is fast and hears almost nothing.">Sleep refills it.</li>
   <li data-t="At zero: restart" data-d="If health or energy hits 0, the brain restarts at once at 50% energy. That energy is free, an emergency exception. The restart gives no relief signal, so the brain cannot learn that hitting 0 pays. An automatic fixer run then investigates. Normal sleep counts as working.">At 0: restart at 50%, auto fix run.</li>
-  <li data-t="Health" data-d="No formula for health exists yet, so the health restart does nothing for now.">Health formula: not set yet.</li>
+  <li data-t="Health" data-d="Decided by advisor at the user's request. Health drops with pain, by how bad the pain is. It drops slowly when a need is ignored for too long. It heals slowly when all needs are met. It arrives with the pain stage, not in the first version, so the health restart does nothing until then.">Health: pain hurts it, met needs heal it.</li>
+  <li data-t="Talking" data-d="Decided by advisor at the user's request. The first version has no sentences. The next goal is two-word talk: a need word plus more, or how bad. Full sentences are a research card, KB-25 (planned).">Talking: no sentences first, two words next.</li>
 </ul>
 
 <h2>How we know it works</h2>
 <ul class="bul hv">
   <li data-t="Pass line" data-d="Neuron count rises steadily: up in most measuring intervals and never back to the start. One burst, then flat, does not count. If it barely rises, read the metrics first to find out why.">Pass: steady rise in cell count.</li>
   <li data-t="Learning check" data-d="A separate run gets scrambled need signals. Both runs get equal fixed caps. Guards: time to relief falls, and most new cells still fire. This check is not the pass line.">Extra check vs scrambled-needs run.</li>
+  <li data-t="Test the test first" data-d="Decided by advisor at the user's request. First prove the check itself works, using a brain that has learning built in on purpose. Then scramble its learned links and see whether the brain gets worse. If the picture is still unclear, the result is undecided and never counts as a pass.">First prove the test works.</li>
+  <li data-t="Scramble the links" data-d="Learned links are scrambled and the brain should get worse. If it does not, the check cannot tell learning from luck.">Scramble links: brain must get worse.</li>
+  <li data-t="Unclear means undecided" data-d="When the result stays unclear, it is recorded as undecided. Undecided is never a pass.">Unclear = undecided, not a pass.</li>
 </ul>
 
 <h2>Limits on the machine</h2>
@@ -92,8 +96,8 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 <table>
   <tr><th>Mark</th><th>Meaning</th><th>Examples</th></tr>
   <tr class="hv" data-t="Agreed" data-d="The user said it in their own words. Includes: text only for now, ALL CAPS shouts, the need list, restart at 0 with 50% free energy and a fix run, 40 GB RAM ceiling, 20 GB reserve, disk rule, pass line." tabindex="0"><td><span class="pill agreed">Agreed (user)</span></td><td>User's own words</td><td>Restart at 0, memory and disk limits, pass line</td></tr>
-  <tr class="hv" data-t="Decided by advisor" data-d="The user asked an advisor model to answer the open questions: cell rule v0, shout numbers, text protocol, saves, boredom first version, helper first version. Not Agreed, easy to revise." tabindex="0"><td><span class="pill advisor">Advisor, at user's request</span></td><td>Easy to revise</td><td>Cell rule, shout numbers, text protocol, saves</td></tr>
-  <tr class="hv" data-t="Still open" data-d="Two items have no basis to decide yet: how the brain moves from need words to full sentences, and the health formula." tabindex="0"><td><span class="pill open">Still open</span></td><td>No answer yet</td><td>Need words to sentences; health formula</td></tr>
+  <tr class="hv" data-t="Decided by advisor" data-d="The user asked an advisor model to answer the open questions: cell rule v0, shout numbers, text protocol, saves, boredom first version, helper first version, health, talking, and how the learning check is trusted. Not Agreed, easy to revise." tabindex="0"><td><span class="pill advisor">Advisor, at user's request</span></td><td>Easy to revise</td><td>Cell rule, shout numbers, text protocol, saves, health, talking</td></tr>
+  <tr class="hv" data-t="Nothing left open" data-d="Every earlier open item is now decided: health by the advisor, talking by the advisor with full sentences moved to research card KB-25. Open items can return when new questions appear." tabindex="0"><td><span class="pill agreed">Nothing open</span></td><td>All decided</td><td>Health, talking, learning check</td></tr>
 </table>
 
 <h2>Build order</h2>
@@ -104,11 +108,11 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
   <li data-t="Energy + sleep (KB-19)" data-d="Brain energy, sleep, and cleanup work.">Energy + sleep (KB-19)</li>
   <li data-t="Watchdog (KB-13)" data-d="A separate process that restarts the brain and starts the fix run.">Watchdog (KB-13)</li>
 </ol>
-<p class="hint">Lessons (KB-23) come later.</p>
+<p class="hint">Lessons (KB-23) come later. Full sentences are research card KB-25.</p>
 
 <footer>Part of the brainian project. <a href="index.html">About</a> | <a href="progress.html">Progress</a>.</footer>
 <script>
-const UPDATED="2026-12-21T06:44:25Z";
+const UPDATED="2026-12-21T07:11:45Z";
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
 document.getElementById("upd").textContent=fmt.format(new Date(UPDATED));
 

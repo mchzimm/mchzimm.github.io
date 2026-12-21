@@ -102,6 +102,7 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
     <button class="node planned" data-id="text" data-title="Text in and out" data-status="planned" data-sum="Text goes in, text comes out. ALL CAPS means shouting. Two built-in reflexes: shout and fall asleep. Not started." data-eta=""><b>Text in/out + shout</b><small>planned</small></button>
     <button class="node planned" data-id="helper" data-title="Helper feeder script" data-status="planned" data-sum="A script that watches the output and feeds the brain with commands such as /give energy. Not started." data-eta=""><b>Helper feeder script</b><small>planned</small></button>
     <button class="node planned" data-id="body" data-title="Body + text talk" data-status="planned" data-sum="How the brain reads and writes text, shouts, and gets fed." data-eta="" data-card="KB-17"><b>Body + text talk</b><small>planned</small></button>
+    <button class="node planned" data-id="sentences" data-title="Words to sentences" data-status="planned" data-sum="Research: how need words could grow into sentences. First version has no sentences; two-word talk comes next." data-eta="" data-card="KB-25"><b>Words to sentences</b><small>planned</small></button>
     <button class="node planned" data-id="lessons" data-title="Lessons" data-status="planned" data-sum="A later stage: graded stories that teach the brain step by step." data-eta="" data-card="KB-23"><b>Lessons</b><small>planned</small></button>
   </div></section>
 
@@ -113,8 +114,8 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 <footer>Part of the brainian project. <a href="index.html">Back to the about page</a>. <a href="design.html">Read the design page</a>.</footer>
 
 <script>
-const UPDATED="2026-12-21T06:44:25Z";
-const EDGES=[["design","mech"],["reader","mech"],["mech","growth"],["mech","energy"],["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["tests","growth"],["energy","watchdog"],["growth","watchdog"],["mech","body"],["reader","saves"],["saves","watchdog"],["body","lessons"]];
+const UPDATED="2026-12-21T07:11:45Z";
+const EDGES=[["design","mech"],["reader","mech"],["mech","growth"],["mech","energy"],["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["needs","sentences"],["tests","growth"],["energy","watchdog"],["growth","watchdog"],["mech","body"],["reader","saves"],["saves","watchdog"],["body","lessons"]];
 const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
 function local(iso){return fmt.format(new Date(iso));}
