@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>brainian: about</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0e1117; --panel:#171c26; --text:#e6e9ef; --muted:#a9b1c0; --link:#6cb6ff; --line:#2c3445;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{padding:16px;max-width:760px;margin:0 auto}
+a{color:var(--link)}
+h1{font-size:1.8rem;margin:.3em 0}
+h2{font-size:1.2rem;margin:1.6em 0 .4em}
+.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0}
+ul{padding-left:1.2em}
+.big{font-size:1.1rem}
+footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="progress.html" class="big">See the progress page</a>
+  <span>Updated: <span id="upd"></span></span>
+</div>
+<h1>brainian</h1>
+<p>brainian is a brain made of code that is meant to grow on its own and stay switched on.</p>
+
+<h2>The big idea</h2>
+<div class="card">
+  <p>The code gives only the building rules. Little cells can pick their own jobs, and links grow between them.</p>
+  <p>No skill is written into the code. Anything it learns to do must come from how its cells connect.</p>
+</div>
+
+<h2>It has needs, like a body</h2>
+<div class="card">
+  <p>It can feel hungry, tired, icky, hurt in body, hurt in mind, or bored.</p>
+  <p>Each feeling is carried by pretend chemicals, a bit like in a real body.</p>
+</div>
+
+<h2>Food and sleep</h2>
+<div class="card">
+  <p>Food energy is eaten and burned. Thinking also drains a second kind, brain energy.</p>
+  <p>Sleep refills the brain energy. It can also fall asleep by itself when it runs low.</p>
+</div>
+
+<h2>Talking</h2>
+<div class="card">
+  <p>Text goes in and text comes out. Writing in ALL CAPS means shouting.</p>
+  <p>A small helper script watches what it says and feeds it, for example with <code>/give energy</code>.</p>
+  <p>Only two reflexes are built in: shouting and falling asleep.</p>
+</div>
+
+<h2>Staying safe on its computer</h2>
+<div class="card">
+  <p>It checks how much memory and disk space are free, again and again, all the time.</p>
+  <p>If growing would go past its limits, it says no and says why.</p>
+</div>
+
+<h2>How we tell it works</h2>
+<div class="card">
+  <p>If the number of cells keeps rising in a steady way, it is working.</p>
+</div>
+
+<h2>Pages of this project</h2>
+<ul>
+  <li><a href="progress.html">Progress page</a>: what is done, in progress, or blocked, as a picture.</li>
+  <li><a href="index.html">About page</a>: this page.</li>
+</ul>
+
+<footer>This page lists every page of the project.</footer>
+<script>
+const UPDATED="2026-12-21T05:12:09Z";
+const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
+document.getElementById("upd").textContent=fmt.format(new Date(UPDATED));
+</script>
+</body>
+</html>

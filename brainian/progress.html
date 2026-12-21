@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>brainian: progress</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0e1117; --panel:#171c26; --ov:#232a38; --text:#e6e9ef; --muted:#a9b1c0; --link:#6cb6ff;
+  --line:#5b6578; --done:#3fb950; --wip:#e3b341; --blocked:#f85149; --planned:#8b949e;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{padding:16px;max-width:1100px;margin:0 auto}
+a{color:var(--link)}
+h1{font-size:1.6rem;margin:.2em 0}
+h2{font-size:1.15rem;margin:1.4em 0 .5em}
+.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;color:var(--muted)}
+.lede{color:var(--muted);margin:.3em 0 1em}
+ul.bul{list-style:none;padding:0;margin:0}
+ul.bul li{display:flex;gap:10px;align-items:center;padding:6px 10px;margin:4px 0;background:var(--panel);border-left:4px solid var(--line);border-radius:4px;cursor:help}
+ul.bul li.s-done{border-left-color:var(--done)}
+ul.bul li.s-wip{border-left-color:var(--wip)}
+ul.bul li.s-blocked{border-left-color:var(--blocked)}
+ul.bul li.s-planned{border-left-color:var(--planned)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:.6em 0;color:var(--muted);font-size:.9rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:18px;height:14px;border-radius:3px;border:3px solid var(--line);background:var(--panel)}
+.sw.done{border-color:var(--done)} .sw.wip{border-color:var(--wip)} .sw.blocked{border-color:var(--blocked)} .sw.planned{border-color:var(--planned);border-style:dashed}
+.diagram{position:relative;margin-top:10px}
+.diagram svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.cat{position:relative;z-index:1;margin:0 0 22px;padding:8px 10px 12px;border:1px solid #2c3445;border-radius:8px;background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.cat h3{margin:0 0 8px;font-size:.85rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.node{position:relative;z-index:2;flex:1 1 200px;max-width:320px;min-width:140px;padding:10px 12px;background:var(--panel);color:var(--text);border:3px solid var(--line);border-radius:8px;font:inherit;text-align:left;cursor:pointer}
+.node:focus-visible,ul.bul li:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.node.done{border-color:var(--done)} .node.wip{border-color:var(--wip)} .node.blocked{border-color:var(--blocked)} .node.planned{border-color:var(--planned);border-style:dashed}
+.node b{display:block;font-size:1rem}
+.node small{color:var(--muted)}
+.tip{position:fixed;z-index:50;left:0;top:0;max-width:min(340px,calc(100vw - 16px));padding:10px 12px;border-radius:8px;border:1px solid #3a4459;
+  background:color-mix(in srgb,var(--ov) 75%,transparent);color:var(--text);font-size:.9rem;line-height:1.4;display:none;pointer-events:none}
+.tip.on{display:block}
+.tip .t{font-weight:700;margin-bottom:4px}
+.tip div{margin:2px 0}
+footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="index.html">About brainian</a>
+  <span>Updated: <span id="upd"></span></span>
+</div>
+<h1>brainian: progress</h1>
+<p class="lede">A brain program that grows itself. Here is what is built, in progress, or stuck.</p>
+
+<h2>Where it stands</h2>
+<ul class="bul" id="bullets">
+  <li class="s-wip" data-t="Design brief" data-d="Design brief (KB-3): the brainstorm is running and the brief is still being clarified with the user. Open questions remain. ETA: no ETA yet.">Design is still being talked through and refined.</li>
+  <li class="s-wip" data-t="Resource reader" data-d="Resource reader (KB-5): live free RAM, disk and processor reading. Fix rounds are done and it is in final review; two items are marked fixed but not yet verified. ETA: no ETA yet.">Machine-size reader is in its final check.</li>
+  <li class="s-blocked" data-t="Project setup" data-d="Project setup (KB-1): the folder is mostly set up. It waits for the user to accept the workspace trust dialog; a start warning stays until then. ETA: no ETA yet.">Project folder setup waits for one trust click.</li>
+  <li class="s-wip" data-t="Project pages" data-d="Project pages (KB-9): this page, the about page and the publish script are being built and published. ETA: no ETA yet.">These pages are being built right now.</li>
+  <li class="s-planned" data-t="Brain parts" data-d="Brain parts: growth engine, needs and chemicals, energy and sleep, text in and out, helper script and tests. None started; they wait for the design brief to settle. ETA: no ETA yet.">The brain parts themselves are not started yet.</li>
+</ul>
+
+<h2>Project parts</h2>
+<div class="legend" aria-label="Legend">
+  <span><i class="sw done"></i>done</span>
+  <span><i class="sw wip"></i>work in progress</span>
+  <span><i class="sw blocked"></i>blocked</span>
+  <span><i class="sw planned"></i>planned, not started</span>
+  <span>Lines: feeds into</span>
+</div>
+
+<div class="diagram" id="diagram">
+  <svg id="lines" aria-hidden="true"></svg>
+
+  <section class="cat"><h3>Project</h3><div class="row">
+    <button class="node wip" data-id="design" data-title="Design brief" data-status="wip" data-sum="Plain-language design of the brain: needs, energy, limits, how success is judged. Brainstorm still running, brief being clarified." data-eta="" data-card="KB-3"><b>Design brief</b><small>work in progress</small></button>
+    <button class="node blocked" data-id="setup" data-title="Project setup" data-status="blocked" data-sum="Folder, version control, tool config and board for the project. Blocked: waits for the user to accept the workspace trust dialog." data-eta="" data-card="KB-1"><b>Project setup</b><small>blocked</small></button>
+    <button class="node wip" data-id="pages" data-title="Project pages" data-status="wip" data-sum="This about page, this progress page and the script that publishes them." data-eta="" data-card="KB-9"><b>Project pages</b><small>work in progress</small></button>
+  </div></section>
+
+  <section class="cat"><h3>Machine safety</h3><div class="row">
+    <button class="node wip" data-id="reader" data-title="Resource reader" data-status="wip" data-sum="Reads free RAM, disk and processor live, and refuses brain growth past a limit, with the reason. Fix rounds done; in final review." data-eta="" data-card="KB-5"><b>Resource reader</b><small>work in progress</small></button>
+    <button class="node planned" data-id="limits" data-title="Limits for the target machine" data-status="planned" data-sum="Per-machine RAM ceiling and reserve, and the disk cap, for the target Linux machine, then a first real run there. Not started." data-eta="" data-card="KB-7"><b>Memory + disk limits</b><small>planned, target Linux machine</small></button>
+  </div></section>
+
+  <section class="cat"><h3>Brain</h3><div class="row">
+    <button class="node planned" data-id="growth" data-title="Growth engine" data-status="planned" data-sum="The mechanism only: cells form their own types and links form between them. No ability is coded. Success is a steady rise in cell count. Not started." data-eta=""><b>Growth engine</b><small>planned</small></button>
+    <button class="node planned" data-id="needs" data-title="Needs + chemicals" data-status="planned" data-sum="Hunger, tired, icky, physical pain, mental pain and boredom, carried by simulated chemicals. Not started." data-eta=""><b>Needs + chemicals</b><small>planned</small></button>
+    <button class="node planned" data-id="energy" data-title="Energy + sleep" data-status="planned" data-sum="Food energy that is eaten and burned. Brain energy that drains while thinking and refills in sleep. Not started." data-eta=""><b>Energy + sleep</b><small>planned</small></button>
+  </div></section>
+
+  <section class="cat"><h3>Talking and feeding</h3><div class="row">
+    <button class="node planned" data-id="text" data-title="Text in and out" data-status="planned" data-sum="Text goes in, text comes out. ALL CAPS means shouting. Two built-in reflexes: shout and fall asleep. Not started." data-eta=""><b>Text in/out + shout</b><small>planned</small></button>
+    <button class="node planned" data-id="helper" data-title="Helper feeder script" data-status="planned" data-sum="A script that watches the output and feeds the brain with commands such as /give energy. Not started." data-eta=""><b>Helper feeder script</b><small>planned</small></button>
+  </div></section>
+
+  <section class="cat"><h3>Checks</h3><div class="row">
+    <button class="node planned" data-id="tests" data-title="Tests" data-status="planned" data-sum="Repeatable checks that the mechanism works and that the cell count keeps rising. Not started." data-eta=""><b>Tests</b><small>planned</small></button>
+  </div></section>
+</div>
+
+<footer>Part of the brainian project. <a href="index.html">Back to the about page</a>.</footer>
+
+<script>
+const UPDATED="2026-12-21T05:12:09Z";
+const EDGES=[["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["tests","growth"]];
+const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
+const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
+function local(iso){return fmt.format(new Date(iso));}
+document.getElementById("upd").textContent=local(UPDATED);
+
+const tips=[];let pinned=null;
+function mk(trigger,lines,idx){
+  const t=document.createElement("div");t.className="tip";t.setAttribute("role","tooltip");t.id="tip"+idx;
+  lines.forEach((l,i)=>{const d=document.createElement("div");if(i===0)d.className="t";d.textContent=l;t.appendChild(d);});
+  document.body.appendChild(t);
+  trigger.setAttribute("aria-describedby",t.id);if(!trigger.hasAttribute("tabindex"))trigger.tabIndex=0;
+  tips.push({trigger,t});
+}
+function place(e){
+  const r=e.trigger.getBoundingClientRect(),t=e.t,m=8,vw=document.documentElement.clientWidth,vh=window.innerHeight;
+  t.classList.add("on");
+  const w=t.offsetWidth,h=t.offsetHeight;
+  let top=r.bottom+6; if(top+h>vh-m) top=r.top-h-6;
+  if(top<m) top=Math.max(m,Math.min(vh-h-m,r.bottom+6));
+  let left=Math.min(Math.max(m,r.left),vw-w-m);
+  t.style.left=left+"px";t.style.top=top+"px";
+}
+function show(e){tips.forEach(x=>{if(x!==e)x.t.classList.remove("on")});place(e);}
+function hide(e){if(pinned===e)return;e.t.classList.remove("on");}
+function closeAll(){pinned=null;tips.forEach(x=>x.t.classList.remove("on"));}
+
+document.querySelectorAll(".node").forEach((n,i)=>{
+  const d=n.dataset,to=EDGES.filter(e=>e[0]===d.id).map(e=>e[1]),from=EDGES.filter(e=>e[1]===d.id).map(e=>e[0]);
+  const name=id=>document.querySelector('.node[data-id="'+id+'"]').dataset.title;
+  const lines=[d.title,"Status: "+STATUS[d.status]+(d.card?" ("+d.card+")":""),d.sum,"ETA: "+(d.eta?local(d.eta):"no ETA yet")];
+  if(from.length)lines.push("Needs: "+from.map(name).join(", "));
+  if(to.length)lines.push("Feeds: "+to.map(name).join(", "));
+  mk(n,lines,i);
+});
+document.querySelectorAll("#bullets li").forEach((li,i)=>{mk(li,[li.dataset.t,li.dataset.d],100+i);});
+tips.forEach(e=>{
+  const tr=e.trigger;
+  tr.addEventListener("mouseenter",()=>show(e));
+  tr.addEventListener("mouseleave",()=>hide(e));
+  tr.addEventListener("focus",()=>show(e));
+  tr.addEventListener("blur",()=>hide(e));
+  tr.addEventListener("click",ev=>{ev.stopPropagation();if(pinned===e){closeAll();}else{pinned=e;show(e);}});
+  tr.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();tr.click();}});
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll();});
+document.addEventListener("click",closeAll);
+window.addEventListener("scroll",()=>{tips.forEach(e=>{if(e.t.classList.contains("on"))place(e)})},{passive:true});
+
+const NS="http://www.w3.org/2000/svg";
+function draw(){
+  const dg=document.getElementById("diagram"),svg=document.getElementById("lines"),b=dg.getBoundingClientRect();
+  svg.setAttribute("viewBox","0 0 "+b.width+" "+b.height);svg.replaceChildren();
+  EDGES.forEach(([a,c])=>{
+    const A=document.querySelector('.node[data-id="'+a+'"]').getBoundingClientRect(),C=document.querySelector('.node[data-id="'+c+'"]').getBoundingClientRect();
+    const x1=A.left-b.left+A.width/2,y1=A.top-b.top+A.height/2,x2=C.left-b.left+C.width/2,y2=C.top-b.top+C.height/2;
+    const p=document.createElementNS(NS,"path"),my=(y1+y2)/2;
+    p.setAttribute("d","M"+x1+" "+y1+" C"+x1+" "+my+" "+x2+" "+my+" "+x2+" "+y2);
+    p.setAttribute("fill","none");p.setAttribute("stroke","#7d879a");p.setAttribute("stroke-width","2");
+    svg.appendChild(p);
+  });
+}
+draw();window.addEventListener("resize",()=>{draw();closeAll();});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+</script>
+</body>
+</html>
