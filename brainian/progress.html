@@ -92,6 +92,7 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 <div class="legend" aria-label="Growth chart legend">
   <span><i class="swl gh-n"></i>Neurons (cells), left scale</span>
   <span><i class="swl gh-s"></i>Synapses (links), right scale</span>
+  <span>Time along the bottom is your local time</span>
 </div>
 </div>
 </div>
@@ -156,7 +157,7 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 <footer>Part of the brainian project. <a href="index.html">Back to the about page</a>. <a href="design.html">Read the design page</a>.</footer>
 
 <script>
-const UPDATED="2026-12-21T10:33:45Z";
+const UPDATED="2026-12-21T10:37:14Z";
 const EDGES=[["design","mech"],["reader","mech"],["mech","growth"],["mech","energy"],["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["needs","sentences"],["tests","growth"],["energy","watchdog"],["growth","watchdog"],["mech","body"],["reader","saves"],["saves","watchdog"],["body","lessons"]];
 const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
@@ -283,14 +284,14 @@ const GROWTH=[];
   function draw(){
     const E=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;};
     const W=Math.max(300,svg.parentNode.clientWidth-12),narrow=W<420,H=Math.round(Math.min(300,Math.max(220,W*.62)));
-    const L=narrow?44:54,R=narrow?44:54,T=14,B=38;
+    const L=narrow?44:54,R=narrow?44:54,T=30,B=44;
     svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("height",H);svg.replaceChildren();X=[];cur=-1;tip.classList.remove("on");
     const r=GROWTH.slice().sort((a,b)=>Date.parse(a.t)-Date.parse(b.t));
     E("line",{x1:L,x2:W-R,y1:H-B,y2:H-B,class:"gh-base"});
     E("line",{x1:L,x2:L,y1:T,y2:H-B,class:"gh-base"});E("line",{x1:W-R,x2:W-R,y1:T,y2:H-B,class:"gh-base"});
-    const ln=E("text",{transform:"rotate(-90)",x:-(T+(H-T-B)/2),y:11,"text-anchor":"middle",class:"gh-axn"});ln.textContent="Neurons";
-    const rn=E("text",{transform:"rotate(90)",x:T+(H-T-B)/2,y:-(W-11),"text-anchor":"middle",class:"gh-axs"});rn.textContent="Synapses";
-    const bt=E("text",{x:L+(W-L-R)/2,y:H-3,"text-anchor":"middle"});bt.textContent="Date and time (local)";
+    const keep=[],low=[];
+    const ln=E("text",{x:L,y:13,"text-anchor":"start",class:"gh-axn"});ln.textContent="Neurons";keep.push(ln);
+    const rn=E("text",{x:W-R,y:13,"text-anchor":"end",class:"gh-axs"});rn.textContent="Synapses";keep.push(rn);
     if(!r.length){
       const m=E("text",{x:L+(W-L-R)/2,y:T+(H-T-B)/2,"text-anchor":"middle",class:"gh-empty"});m.textContent="No data yet: first counts come when the brain runs (KB-15)";
       if(narrow){m.textContent="No data yet: first counts come";const m2=E("text",{x:L+(W-L-R)/2,y:T+(H-T-B)/2+17,"text-anchor":"middle",class:"gh-empty"});m2.textContent="when the brain runs (KB-15)";}
@@ -303,15 +304,20 @@ const GROWTH=[];
     const ny=rng(r.map(x=>x.neurons)),sy=rng(r.map(x=>x.synapses));
     const px=v=>L+(v-t0)/(t1-t0)*(W-L-R),pn=v=>T+(1-(v-ny[0])/(ny[1]-ny[0]))*(H-T-B),ps=v=>T+(1-(v-sy[0])/(sy[1]-sy[0]))*(H-T-B);
     X=t.map(px);
-    nice(ny[0],ny[1],4).forEach(v=>{const y=pn(v);E("line",{x1:L,x2:W-R,y1:y,y2:y,class:"gh-grid"});const a=E("text",{x:L-5,y:y+4,"text-anchor":"end",class:"gh-axn"});a.textContent=short(v);});
-    nice(sy[0],sy[1],4).forEach(v=>{const a=E("text",{x:W-R+5,y:ps(v)+4,class:"gh-axs"});a.textContent=short(v);});
+    nice(ny[0],ny[1],4).forEach(v=>{const y=pn(v);E("line",{x1:L,x2:W-R,y1:y,y2:y,class:"gh-grid"});const a=E("text",{x:L-5,y:y+4,"text-anchor":"end",class:"gh-axn"});a.textContent=short(v);low.push(a);});
+    nice(sy[0],sy[1],4).forEach(v=>{const a=E("text",{x:W-R+5,y:ps(v)+4,class:"gh-axs"});a.textContent=short(v);low.push(a);});
     const want=Math.max(2,Math.floor((W-L-R)/80)),step=STEPS.find(s=>(t1-t0)/s<=want)||STEPS[STEPS.length-1],off=new Date(t0).getTimezoneOffset()*6e4;
-    let lastDay="";
+    let lastDay="";const xt=[],xd=[];
     for(let v=Math.ceil((t0-off)/step)*step+off;v<=t1;v+=step){
       const x=px(v),d=new Date(v),dk=fD.format(d);
-      const a=E("text",{x:x,y:H-B+14,"text-anchor":"middle"});a.textContent=step<864e5?fT.format(d):dk;
-      if(step<864e5&&dk!==lastDay){const b=E("text",{x:x,y:H-B+26,"text-anchor":"middle"});b.textContent=dk;lastDay=dk;}
+      const a=E("text",{x:x,y:H-B+15,"text-anchor":"middle"});a.textContent=step<864e5?fT.format(d):dk;xt.push(a);
+      if(step<864e5&&dk!==lastDay){const b=E("text",{x:x,y:H-B+29,"text-anchor":"middle"});b.textContent=dk;lastDay=dk;xd.push(b);}
     }
+    const bb=e=>{const b=e.getBBox();return{l:b.x-3,r:b.x+b.width+3,t:b.y-1,b:b.y+b.height+1};};
+    const hit=(a,b)=>a.l<b.r&&b.l<a.r&&a.t<b.b&&b.t<a.b;
+    const kept=[];
+    keep.concat(xt,xd,low).forEach(e=>{const q=bb(e);
+      if(q.l<0||q.r>W||kept.some(k=>hit(k,q)))e.setAttribute("display","none");else kept.push(q);});
     const path=(f,k)=>r.map((x,i)=>(i?"L":"M")+X[i].toFixed(1)+" "+f(x[k]).toFixed(1)).join("");
     E("path",{d:path(pn,"neurons"),class:"gh-ln",stroke:CN});E("path",{d:path(ps,"synapses"),class:"gh-ln",stroke:CS});
     if(r.length===1){E("circle",{cx:X[0],cy:pn(r[0].neurons),r:4,fill:CN});E("circle",{cx:X[0],cy:ps(r[0].synapses),r:4,fill:CS});}
