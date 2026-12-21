@@ -57,7 +57,7 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 <h2>Where it stands</h2>
 <ul class="bul" id="bullets">
   <li class="s-wip" data-t="Design brief" data-d="Design brief (KB-3): the brainstorm is running and the brief is still being clarified with the user. Open questions remain. ETA: no ETA yet.">Design is still being talked through and refined.</li>
-  <li class="s-wip" data-t="Resource reader" data-d="Resource reader (KB-5): live free RAM, disk and processor reading. Fix rounds are done and it is in final review; two items are marked fixed but not yet verified. ETA: no ETA yet.">Machine-size reader is in its final check.</li>
+  <li class="s-done" data-t="Resource reader" data-d="Resource reader (KB-5): done. Live free RAM, disk and processor reading; verify passed on dev laptop and Linux with 0 must-fix items. 4 small test/doc fixes are queued (KB-11, planned).">Machine-size reader is finished and checked.</li>
   <li class="s-blocked" data-t="Project setup" data-d="Project setup (KB-1): the folder is mostly set up. It waits for the user to accept the workspace trust dialog; a start warning stays until then. ETA: no ETA yet.">Project folder setup waits for one trust click.</li>
   <li class="s-done" data-t="Project pages" data-d="Project pages (KB-9): done. About page and progress page are live, and the publish script was added. Done at the time shown on the Project pages part.">These pages are finished and live.</li>
   <li class="s-planned" data-t="Brain parts" data-d="Brain parts: growth engine, needs and chemicals, energy and sleep, text in and out, helper script and tests. None started; they wait for the design brief to settle. ETA: no ETA yet.">The brain parts themselves are not started yet.</li>
@@ -82,7 +82,7 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
   </div></section>
 
   <section class="cat"><h3>Machine safety</h3><div class="row">
-    <button class="node wip" data-id="reader" data-title="Resource reader" data-status="wip" data-sum="Reads free RAM, disk and processor live, and refuses brain growth past a limit, with the reason. Fix rounds done; in final review." data-eta="" data-card="KB-5"><b>Resource reader</b><small>work in progress</small></button>
+    <button class="node done" data-id="reader" data-title="Resource reader" data-status="done" data-sum="Done: reads free RAM, disk and processor live, and refuses brain growth past a limit, with the reason. Verify passed on dev laptop and Linux, 0 must-fix. 4 small test/doc fixes queued (KB-11, planned)." data-eta="" data-done="2026-12-21T05:28:00Z" data-card="KB-5"><b>Resource reader</b><small>done</small></button>
     <button class="node planned" data-id="limits" data-title="Limits for the target machine" data-status="planned" data-sum="Per-machine RAM ceiling and reserve, and the disk cap, for the target Linux machine, then a first real run there. Not started." data-eta="" data-card="KB-7"><b>Memory + disk limits</b><small>planned, target Linux machine</small></button>
   </div></section>
 
@@ -105,7 +105,7 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 <footer>Part of the brainian project. <a href="index.html">Back to the about page</a>.</footer>
 
 <script>
-const UPDATED="2026-12-21T05:13:37Z";
+const UPDATED="2026-12-21T05:28:32Z";
 const EDGES=[["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["tests","growth"]];
 const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
