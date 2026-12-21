@@ -64,6 +64,20 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 .gh-card .gh-empty{fill:var(--muted);font-size:13px}
 .gh-n{background:#338ced}.gh-s{background:#e76624}
 .gh-card svg:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.caps{display:grid;gap:8px;margin:.4em 0}
+.cap{background:var(--panel);border-left:4px solid var(--blocked);border-radius:6px;padding:8px 10px}
+.cap.g{border-left-color:var(--done)}.cap.y{border-left-color:var(--wip)}.cap.hdr{background:transparent;border-left-color:transparent;padding-top:0;padding-bottom:0}
+.cap-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;align-items:baseline}
+.cap-h small,.cap-n{color:var(--muted);font-size:.8rem}
+.cap-n{margin-top:4px;line-height:1.3}
+.track{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;margin-top:6px}
+.hl{text-align:center;font-size:10px;line-height:1.2;color:var(--muted);white-space:nowrap;overflow:hidden}
+.hl b{display:block;color:var(--text);font-size:11px}
+.stp{font:inherit;font-size:12px;color:#0e1117;background:transparent;border:2px solid #3a4459;border-radius:5px;height:28px;padding:0;cursor:help;min-width:0}
+.stp.past{background:#2c3445;border-color:#2c3445}
+.stp.now{background:var(--c);border-color:var(--c);font-weight:700}
+.stp:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.capfoot{color:var(--muted);font-size:.8rem;margin:.3em 0}
 </style>
 </head>
 <body>
@@ -96,6 +110,17 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 </div>
 </div>
 </div>
+<h2>Capabilities</h2>
+<p class="lede">All at L0: the brain does not run yet.</p>
+<div class="legend" aria-label="Capabilities legend">
+  <span><i class="sw done"></i>level passed, rising</span>
+  <span><i class="sw wip"></i>testing</span>
+  <span><i class="sw blocked"></i>not started (L0)</span>
+  <span>Filled step with a dot = level now. Hover or focus a step for its meaning and pass line.</span>
+</div>
+<div class="caps" id="caps"></div>
+<p class="capfoot">* = placeholder threshold, not proven. Levels compare behavior on held-out material, never brain size. Full ladder: docs/capabilities.md.</p>
+
 <p class="lede">A brain program that grows itself. Here is what is built, in progress, or stuck.</p>
 
 <h2>Where it stands</h2>
@@ -157,7 +182,44 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 <footer>Part of the brainian project. <a href="index.html">Back to the about page</a>. <a href="design.html">Read the design page</a>.</footer>
 
 <script>
-const UPDATED="2026-12-21T10:37:14Z";
+/* keep in sync with docs/capabilities.md and docs/metrics/cap-*.jsonl in the same commit */
+/* level 0..8 = L0 none, L1 reacts, L2 animal, L3 1 yo, L4 2 yo, L5 3 yo, L6 5 yo, L7 7+ yo, L8 adult. testing:true = yellow. m = meaning per level, p = pass line per level (* = placeholder). */
+const NA="n/a: reacting is not this skill";
+const CAPS=[
+ {name:"Text in/out",level:0,next_level_note:"L1: text changes activity; output depends on need state, beyond the shout reflex.",
+  m:["none","Text changes activity; output depends on state","Name-to-act learning like Chaser the dog","First words (about 12 mo)","Two-word combos; learns words by exclusion","3-word utterances (about 3 words per line)","Full sentences, past tense, retells a story","Reads: judges unseen written words","Adult reading and writing"],
+  p:["no pass line","Firing change > control + 3 SD*; output differs by need state (p < 0.01*)",">= 80%* correct on held-out contexts",">= 3* need-tied words, each used for one need in >= 80%* of uses",">= 50%* correct combos; >= 50* words; >= 80%* exclusion",">= 2.5* words per line, above control",">= 60%* story elements; >= 70%* made-up -ed verbs",">= 70%* rhyme; >= 75%* comprehension, above control",">= adult norm* (number and source set before run)"]},
+ {name:"Seeing images",level:0,blocked:"no channel",next_level_note:"L1: images change activity. Blocked until an image channel exists.",
+  m:["none","Image changes activity","Category from photos like pigeons","Recognizes known objects in new views","Points to named pictures; shape bias","Names basic colors and shapes","Letters; mental rotation of figures","Other viewpoint; mirror discrimination","Adult recognition and mental rotation"],
+  p:["no pass line","Rate change > control + 3 SD*",">= 80%* on held-out photos",">= 70%* correct pick of 4",">= 70%* picks; >= 70%* shape choices",">= 70%* for 4* colors, 3* shapes",">= 90%* letters; >= 75%* rotation",">= 70%* view; >= 75%* mirror",">= adult norm*; positive time-vs-angle slope"]},
+ {name:"Live video",level:0,blocked:"no channel",next_level_note:"L1: motion changes activity. Blocked until a video channel exists.",
+  m:["none","Motion changes activity","Biological motion, like cats","Predicts reappearance behind a screen","Imitates a 2-step action after a delay","Orders 3 events","Appearance vs reality","Liquid conservation on video","Predicts the next event in new scenes"],
+  p:["no pass line","Rate change > control + 3 SD*",">= 75%* walker vs scrambled",">= 70%* correct side, right time",">= 50%* steps reproduced",">= 60%* correct order",">= 75%* on test and control trials",">= 75%* on both trial types",">= adult norm*"]},
+ {name:"Hearing sounds",level:0,blocked:"no channel",next_level_note:"L1: sound changes activity. Blocked until an audio input exists.",
+  m:["none","Sound changes activity","Tone discrimination with a gradient, like pigeons","Finds words in a syllable stream (8 mo)","Understands spoken words; notices mispronunciations","Follows 2-step spoken instructions","Rhyme detection, syllable counting","Phoneme segmentation and deletion","Adult speech in noise"],
+  p:["no pass line","Rate change > control + 3 SD*","Peak near trained tone; <= 70%* of peak 2 steps away","Words vs part-words differ > control + 3 SD*",">= 70%* correct; drop >= 10 pts* on mispronounced",">= 60%* both steps right",">= 75%* correct",">= 70%* correct",">= adult norm* at 0* dB SNR"]},
+ {name:"Making sounds",level:0,blocked:"no channel",next_level_note:"L1: sound output exists and depends on state. Blocked until an audio output exists.",
+  m:["none","Sound output exists and depends on state","Copies a tutor song like zebra finches","Babble, then first words (6 to 12 mo)","Partly intelligible; two-word phrases","More intelligible; sings parts of a song","Mostly intelligible; sings a whole song","Late speech sounds; pitch-matches","Fluent speech; sings in tune"],
+  p:["no pass line","Differs by state beyond control and newborn (p < 0.01*)","Similarity >= 0.6*, control + 0.2*","Babble rate > control; >= 3* word forms",">= 35%* intelligible",">= 60%* intelligible; contour >= 60%*",">= 90%* intelligible; pitch error <= 2* semitones",">= 95%* sounds; pitch error <= 1.5*",">= adult norm*; pitch error <= 1*"]},
+ {name:"Short-term memory",level:0,next_level_note:"L1: activity from a pulse lasts longer than control and newborn.",
+  m:["none","Activity trace outlasts the input","Radial arm maze like rats","Hides cue at B after A, about 10 s delay (12 mo)","Span of about 2 items","Span about 3","Span about 4 to 5","Span about 5","Adult span about 6 to 7"],
+  p:["no pass line","Decay time > control + 3 SD* and > newborn + 3 SD*",">= 7* new arms in first 8 choices (chance about 5.3)",">= 75%* correct at 10 brain-s delay",">= 2* items",">= 3* items",">= 4* items",">= 5* items",">= 6* items"]},
+ {name:"Long-term memory",level:0,next_level_note:"L1: a learned change persists after input stops. Long delays need saves (KB-21).",
+  m:["none","Learned change persists after input stops","Water-maze retention like rats","Deferred imitation after 24 h","Recalls an event sequence after weeks","Recalls a one-time event after months","Source memory: who said it","Uses rehearsal (about 7 y)","Adult list learning with clustering"],
+  p:["no pass line","Retained gain > control + 3 SD*",">= 2x* chance time in target zone",">= 50%* acts reproduced",">= 50%* steps recalled",">= 40%* details recalled",">= 70%* source correct","First-items gain > control + 10 pts*",">= adult norm*; clustering > control + 0.2*"]},
+ {name:"World model",level:0,next_level_note:"L1: activity jumps when a learned pattern breaks.",
+  m:["none","Surprise when a learned pattern breaks","Latent learning like rats","Object permanence: finds a hidden object","Invisible displacement","Scale model stands for the room (3 y)","False belief: others hold wrong beliefs","Number conservation","Adult planning (Tower of London)"],
+  p:["no pass line","Response > control + 3 SD* and > newborn + 3 SD*","Fewer trials to criterion by >= 30%*",">= 75%* correct search",">= 70%* correct search",">= 70%* correct",">= 75%* on false- and true-belief trials",">= 75%* on both trial types",">= adult norm* per move count"]},
+ {name:"Basic reasoning",level:0,next_level_note:"L1 is n/a here. Next is L2: transitive inference like pigeons (needs graded lessons).",
+  m:["none",NA,"Transitive inference like pigeons","Means-end: pulls support to reach a toy","Tool use to reach an item","Causal inference (blicket detector)","Rule switching (card sort)","Class inclusion","Syllogisms with new content"],
+  p:["no pass line","no pass line (skipped, does not block)",">= 75%* on held-out pair",">= 60%* correct sequence (chance 6%)",">= 50%* solved",">= 75%* correct cause",">= 80%* before and after the switch",">= 60%* on both trial types",">= adult norm*"]},
+ {name:"Abstract reasoning",level:0,next_level_note:"L1 is n/a here. Next is L2: relational matching like crows (needs graded lessons).",
+  m:["none",NA,"Relational matching like crows","Abstract pattern rule ABA vs ABB (7 mo)","A token stands for another thing","Counting meaning: cardinal principle","Simple analogies A:B::C:?","Arithmetic on held-out problems","Adult matrix reasoning"],
+  p:["no pass line","no pass line (skipped, does not block)",">= 75%* correct",">control + 3 SD* output-rate change",">= 60%* correct substitutes","Highest N correct >= 5*",">= 60%* correct",">= 80%* correct",">= adult norm* (named Raven form)"]}
+];
+const LV=[["L0","none"],["L1","react"],["L2","anim"],["L3","1y"],["L4","2y"],["L5","3y"],["L6","5y"],["L7","7y+"],["L8","adult"]];
+const LVF=["none","reacts","animal-like","1 yo","2 yo","3 yo","5 yo","7+ yo","adult"];
+const UPDATED="2026-12-21T10:55:58Z";
 const EDGES=[["design","mech"],["reader","mech"],["mech","growth"],["mech","energy"],["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["needs","sentences"],["tests","growth"],["energy","watchdog"],["growth","watchdog"],["mech","body"],["reader","saves"],["saves","watchdog"],["body","lessons"]];
 const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
@@ -195,6 +257,35 @@ document.querySelectorAll(".node").forEach((n,i)=>{
 });
 document.querySelectorAll("#bullets li").forEach((li,i)=>{mk(li,[li.dataset.t,li.dataset.d],100+i);});
 
+
+/* Capabilities panel: reuses mk/show/hide tooltip code above */
+(function(){
+  const box=document.getElementById("caps");
+  const hd=document.createElement("div");hd.className="cap hdr";hd.setAttribute("aria-hidden","true");
+  const ht=document.createElement("div");ht.className="track";
+  LV.forEach(l=>{const c=document.createElement("div");c.className="hl";const b=document.createElement("b");b.textContent=l[0];c.appendChild(b);c.appendChild(document.createTextNode(l[1]));ht.appendChild(c);});
+  hd.appendChild(ht);box.appendChild(hd);
+  CAPS.forEach((c,ci)=>{
+    const cls=c.testing?"y":c.level>0?"g":"",stat=c.testing?"testing":c.level>0?"level passed, rising":"not started",col=c.testing?"var(--wip)":c.level>0?"var(--done)":"var(--blocked)";
+    const row=document.createElement("div");row.className="cap "+cls;row.style.setProperty("--c",col);
+    const h=document.createElement("div");h.className="cap-h";
+    const b=document.createElement("b");b.textContent=c.name;
+    const sm=document.createElement("small");sm.textContent="L"+c.level+" "+LVF[c.level]+" | "+stat+(c.blocked?" | blocked: "+c.blocked:"");
+    h.appendChild(b);h.appendChild(sm);row.appendChild(h);
+    const tr=document.createElement("div");tr.className="track";tr.setAttribute("role","group");tr.setAttribute("aria-label",c.name+": level "+c.level+" of 8, "+stat);
+    for(let L=0;L<9;L++){
+      const bt=document.createElement("button");bt.type="button";
+      bt.className="stp"+(L<c.level?" past":"")+(L===c.level?" now":"");
+      if(L===c.level)bt.textContent="\u25CF";
+      bt.setAttribute("aria-label",c.name+" L"+L+" "+LVF[L]+(L===c.level?" (now)":"")+": "+c.m[L]+". Pass line: "+c.p[L]);
+      tr.appendChild(bt);
+      mk(bt,[c.name+": L"+L+" "+LVF[L]+(L===c.level?" (now)":""),c.m[L],"Pass line: "+c.p[L]],300+ci*9+L);
+    }
+    row.appendChild(tr);
+    const n=document.createElement("div");n.className="cap-n";n.textContent="Next: "+c.next_level_note;row.appendChild(n);
+    box.appendChild(row);
+  });
+})();
 /* keep in sync with docs/KANBAN.md in the same commit as any card status change. Order = build order. s: done | part | plan. No dates for planned. */
 /* Coincident case (normal: no part-done stage): built edge (green, after last done) and gap start (red, first planned) share one x; drawGantt offsets them +-2px so both stay visible. Both lines derive from this array. */
 const STAGES=[
