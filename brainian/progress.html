@@ -51,6 +51,19 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 .gantt .bar:focus-visible rect.hit{stroke:var(--link);stroke-width:2}
 .gantt .bar{cursor:help}
 .swl{display:inline-block;width:3px;height:14px}
+.pair{display:grid;grid-template-columns:1fr;gap:0 20px}
+@media(min-width:900px){.pair{grid-template-columns:1fr 1fr}}
+.pcol{min-width:0}
+.gh-card{position:relative}
+.gh-card svg{height:auto}
+.gh-card text{font-size:11px}
+.gh-card .gh-axn{fill:#338ced}.gh-card .gh-axs{fill:#e76624}
+.gh-card .gh-grid{stroke:#2c3445;stroke-width:1}.gh-card .gh-base{stroke:#5b6578;stroke-width:1}
+.gh-card .gh-ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.gh-card .gh-vl{stroke:var(--muted);stroke-dasharray:3 3}
+.gh-card .gh-empty{fill:var(--muted);font-size:13px}
+.gh-n{background:#338ced}.gh-s{background:#e76624}
+.gh-card svg:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -60,6 +73,8 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
   <span>Updated: <span id="upd"></span></span>
 </div>
 <h1>brainian: progress</h1>
+<div class="pair">
+<div class="pcol">
 <h2 style="margin-top:.8em">Where we are</h2>
 <!-- keep in sync with docs/KANBAN.md in the same commit as any card status change (data array: STAGES in the script below) -->
 <div class="gantt"><svg id="gantt" role="img" aria-label="Build stages in order. Done stages on the left, planned stages to the right. No dates."></svg></div>
@@ -68,6 +83,17 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
   <span><i class="sw planned"></i>planned, no estimate yet</span>
   <span><i class="swl" style="background:var(--done)"></i>built so far</span>
   <span><i class="swl" style="background:var(--blocked)"></i>next gap</span>
+</div>
+</div>
+<div class="pcol">
+<h2 class="gh-h" style="margin-top:.8em">How it has grown so far</h2>
+<!-- GROWTH data: filled from brain metrics once KB-15 runs; keep in sync in the same commit. Rows {t: ISO UTC, neurons, synapses}. Never put invented numbers here. -->
+<div class="gantt gh-card"><svg id="gh-svg" role="img" tabindex="0" aria-label="Line chart of neuron count (left scale) and synapse count (right scale) over time. No data yet."></svg></div>
+<div class="legend" aria-label="Growth chart legend">
+  <span><i class="swl gh-n"></i>Neurons (cells), left scale</span>
+  <span><i class="swl gh-s"></i>Synapses (links), right scale</span>
+</div>
+</div>
 </div>
 <p class="lede">A brain program that grows itself. Here is what is built, in progress, or stuck.</p>
 
@@ -130,7 +156,7 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 <footer>Part of the brainian project. <a href="index.html">Back to the about page</a>. <a href="design.html">Read the design page</a>.</footer>
 
 <script>
-const UPDATED="2026-12-21T10:29:24Z";
+const UPDATED="2026-12-21T10:33:45Z";
 const EDGES=[["design","mech"],["reader","mech"],["mech","growth"],["mech","energy"],["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["needs","sentences"],["tests","growth"],["energy","watchdog"],["growth","watchdog"],["mech","body"],["reader","saves"],["saves","watchdog"],["body","lessons"]];
 const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
@@ -242,6 +268,88 @@ function draw(){
     svg.appendChild(p);
   });
 }
+/* GROWTH: filled from brain metrics once KB-15 runs; keep in sync in the same commit. Rows {t: ISO UTC, neurons, synapses}. */
+const GROWTH=[];
+(function(){
+  const svg=document.getElementById("gh-svg"),CN="#338ced",CS="#e76624";
+  const tip=document.createElement("div");tip.className="tip";tip.setAttribute("role","tooltip");tip.id="gh-tip";document.body.appendChild(tip);
+  const N=(n)=>n==null?"n/a":Number(n).toLocaleString("en-US"),SG=(n)=>(n>=0?"+":"")+N(n);
+  const short=v=>v>=1e6?(v/1e6).toFixed(1)+"M":v>=1e3?(v/1e3).toFixed(v>=1e5?0:1)+"k":String(Math.round(v));
+  const fT=new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+  const fD=new Intl.DateTimeFormat(undefined,{month:"short",day:"numeric"});
+  function nice(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f<1.5?1:f<3?2:f<7?5:10)*m,o=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)o.push(v);return o;}
+  const STEPS=[6e4,5*6e4,15*6e4,36e5,3*36e5,6*36e5,12*36e5,864e5,2*864e5,7*864e5,30*864e5];
+  let cur=-1,X=[],g=null;
+  function draw(){
+    const E=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;};
+    const W=Math.max(300,svg.parentNode.clientWidth-12),narrow=W<420,H=Math.round(Math.min(300,Math.max(220,W*.62)));
+    const L=narrow?44:54,R=narrow?44:54,T=14,B=38;
+    svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("height",H);svg.replaceChildren();X=[];cur=-1;tip.classList.remove("on");
+    const r=GROWTH.slice().sort((a,b)=>Date.parse(a.t)-Date.parse(b.t));
+    E("line",{x1:L,x2:W-R,y1:H-B,y2:H-B,class:"gh-base"});
+    E("line",{x1:L,x2:L,y1:T,y2:H-B,class:"gh-base"});E("line",{x1:W-R,x2:W-R,y1:T,y2:H-B,class:"gh-base"});
+    const ln=E("text",{transform:"rotate(-90)",x:-(T+(H-T-B)/2),y:11,"text-anchor":"middle",class:"gh-axn"});ln.textContent="Neurons";
+    const rn=E("text",{transform:"rotate(90)",x:T+(H-T-B)/2,y:-(W-11),"text-anchor":"middle",class:"gh-axs"});rn.textContent="Synapses";
+    const bt=E("text",{x:L+(W-L-R)/2,y:H-3,"text-anchor":"middle"});bt.textContent="Date and time (local)";
+    if(!r.length){
+      const m=E("text",{x:L+(W-L-R)/2,y:T+(H-T-B)/2,"text-anchor":"middle",class:"gh-empty"});m.textContent="No data yet: first counts come when the brain runs (KB-15)";
+      if(narrow){m.textContent="No data yet: first counts come";const m2=E("text",{x:L+(W-L-R)/2,y:T+(H-T-B)/2+17,"text-anchor":"middle",class:"gh-empty"});m2.textContent="when the brain runs (KB-15)";}
+      svg.setAttribute("aria-label","Growth chart of neuron count (left scale) and synapse count (right scale) over time. No data yet: first counts come when the brain runs (KB-15).");
+      return;
+    }
+    svg.setAttribute("aria-label","Line chart of neuron count (left scale) and synapse count (right scale) over time, "+r.length+" points. Use arrow keys to read values.");
+    const t=r.map(x=>Date.parse(x.t)),t0=t[0],t1=t[t.length-1]>t0?t[t.length-1]:t0+36e5;
+    const rng=a=>{let lo=Math.min(...a),hi=Math.max(...a);if(hi===lo){lo-=1;hi+=1;}const p=(hi-lo)*.08;return[Math.max(0,lo-p),hi+p];};
+    const ny=rng(r.map(x=>x.neurons)),sy=rng(r.map(x=>x.synapses));
+    const px=v=>L+(v-t0)/(t1-t0)*(W-L-R),pn=v=>T+(1-(v-ny[0])/(ny[1]-ny[0]))*(H-T-B),ps=v=>T+(1-(v-sy[0])/(sy[1]-sy[0]))*(H-T-B);
+    X=t.map(px);
+    nice(ny[0],ny[1],4).forEach(v=>{const y=pn(v);E("line",{x1:L,x2:W-R,y1:y,y2:y,class:"gh-grid"});const a=E("text",{x:L-5,y:y+4,"text-anchor":"end",class:"gh-axn"});a.textContent=short(v);});
+    nice(sy[0],sy[1],4).forEach(v=>{const a=E("text",{x:W-R+5,y:ps(v)+4,class:"gh-axs"});a.textContent=short(v);});
+    const want=Math.max(2,Math.floor((W-L-R)/80)),step=STEPS.find(s=>(t1-t0)/s<=want)||STEPS[STEPS.length-1],off=new Date(t0).getTimezoneOffset()*6e4;
+    let lastDay="";
+    for(let v=Math.ceil((t0-off)/step)*step+off;v<=t1;v+=step){
+      const x=px(v),d=new Date(v),dk=fD.format(d);
+      const a=E("text",{x:x,y:H-B+14,"text-anchor":"middle"});a.textContent=step<864e5?fT.format(d):dk;
+      if(step<864e5&&dk!==lastDay){const b=E("text",{x:x,y:H-B+26,"text-anchor":"middle"});b.textContent=dk;lastDay=dk;}
+    }
+    const path=(f,k)=>r.map((x,i)=>(i?"L":"M")+X[i].toFixed(1)+" "+f(x[k]).toFixed(1)).join("");
+    E("path",{d:path(pn,"neurons"),class:"gh-ln",stroke:CN});E("path",{d:path(ps,"synapses"),class:"gh-ln",stroke:CS});
+    if(r.length===1){E("circle",{cx:X[0],cy:pn(r[0].neurons),r:4,fill:CN});E("circle",{cx:X[0],cy:ps(r[0].synapses),r:4,fill:CS});}
+    g=E("g",{style:"display:none"});
+    E("line",{y1:T,y2:H-B,class:"gh-vl"},g);
+    E("circle",{r:5,fill:CN,stroke:"#171c26","stroke-width":2},g);E("circle",{r:5,fill:CS,stroke:"#171c26","stroke-width":2},g);
+    svg._r=r;svg._pn=pn;svg._ps=ps;svg._W=W;
+  }
+  function showAt(i){
+    const r=svg._r;if(!r||!r.length)return;cur=i;const x=r[i],p=i?r[i-1]:null,k=g.children;
+    g.style.display="";k[0].setAttribute("x1",X[i]);k[0].setAttribute("x2",X[i]);
+    k[1].setAttribute("cx",X[i]);k[1].setAttribute("cy",svg._pn(x.neurons));k[2].setAttribute("cx",X[i]);k[2].setAttribute("cy",svg._ps(x.synapses));
+    tip.replaceChildren();
+    const row=(txt,cls)=>{const d=document.createElement("div");if(cls)d.className=cls;d.textContent=txt;tip.appendChild(d);};
+    row(fmtFull(x.t),"t");
+    row("Neurons "+N(x.neurons)+" ("+(p?SG(x.neurons-p.neurons)+" since last point":"first point")+")");
+    row("Synapses "+N(x.synapses)+" ("+(p?SG(x.synapses-p.synapses)+" since last point":"first point")+")");
+    tip.classList.add("on");
+    const b=svg.getBoundingClientRect(),sx=b.width/svg._W,vw=document.documentElement.clientWidth,vh=window.innerHeight,m=8,w=tip.offsetWidth,h=tip.offsetHeight;
+    let left=b.left+X[i]*sx+12;if(left+w>vw-m)left=b.left+X[i]*sx-w-12;left=Math.min(Math.max(m,left),vw-w-m);
+    let top=Math.min(Math.max(m,b.top+8),vh-h-m);
+    tip.style.left=left+"px";tip.style.top=top+"px";
+  }
+  const fF=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
+  function fmtFull(iso){return fF.format(new Date(iso));}
+  function hide(){tip.classList.remove("on");if(g)g.style.display="none";cur=-1;}
+  function near(e){const b=svg.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*svg._W;let bi=0;for(let i=1;i<X.length;i++)if(Math.abs(X[i]-x)<Math.abs(X[bi]-x))bi=i;return bi;}
+  svg.addEventListener("pointermove",e=>{if(X.length)showAt(near(e));});
+  svg.addEventListener("pointerdown",e=>{e.stopPropagation();if(X.length)showAt(near(e));});
+  svg.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")hide();});
+  svg.addEventListener("blur",hide);
+  svg.addEventListener("focus",()=>{if(X.length&&cur<0)showAt(X.length-1);});
+  svg.addEventListener("keydown",e=>{if(!X.length)return;let i=cur<0?X.length-1:cur;
+    if(e.key==="ArrowLeft")i=Math.max(0,i-1);else if(e.key==="ArrowRight")i=Math.min(X.length-1,i+1);else if(e.key==="Home")i=0;else if(e.key==="End")i=X.length-1;else if(e.key==="Escape"){hide();return;}else return;
+    e.preventDefault();showAt(i);});
+  window.__ghDraw=draw;
+  draw();window.addEventListener("resize",draw);
+})();
 drawGantt();draw();window.addEventListener("resize",()=>{drawGantt();draw();closeAll();});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
 </script>
