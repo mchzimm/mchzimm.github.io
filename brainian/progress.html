@@ -57,6 +57,7 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 <h2>Where it stands</h2>
 <ul class="bul" id="bullets">
   <li class="s-wip" data-t="Design brief" data-d="Design brief (KB-3): the brainstorm is running and the brief is still being clarified with the user. Open questions remain. ETA: no ETA yet.">Design is still being talked through and refined.</li>
+  <li class="s-wip" data-t="Cell rule chosen (v0)" data-d="Design brief (KB-3): the first rule for how one brain cell fires and how links learn is chosen. Built later in Mechanism v0 (KB-15). ETA: no ETA yet.">Cell rule chosen (v0).</li>
   <li class="s-done" data-t="Resource reader" data-d="Resource reader (KB-5): done. Live free RAM, disk and processor reading; verify passed on dev laptop and Linux with 0 must-fix items. 4 small test/doc fixes are queued (KB-11, planned).">Machine-size reader is finished and checked.</li>
   <li class="s-blocked" data-t="Project setup" data-d="Project setup (KB-1): the folder is mostly set up. It waits for the user to accept the workspace trust dialog; a start warning stays until then. ETA: no ETA yet.">Project folder setup waits for one trust click.</li>
   <li class="s-done" data-t="Project pages" data-d="Project pages (KB-9): done. About page and progress page are live, and the publish script was added. Done at the time shown on the Project pages part.">These pages are finished and live.</li>
@@ -88,6 +89,7 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
   </div></section>
 
   <section class="cat"><h3>Brain</h3><div class="row">
+    <button class="node planned" data-id="mech" data-title="Mechanism v0" data-status="planned" data-sum="How one brain cell fires and how links learn, first version. Status: planned, not started." data-eta="" data-card="KB-15"><b>Mechanism v0</b><small>planned</small></button>
     <button class="node planned" data-id="growth" data-title="Growth engine" data-status="planned" data-sum="The mechanism only: cells form their own types and links form between them. No ability is coded. Success is a steady rise in cell count. Not started." data-eta=""><b>Growth engine</b><small>planned</small></button>
     <button class="node planned" data-id="needs" data-title="Needs + chemicals" data-status="planned" data-sum="Hunger, tired, icky, physical pain, mental pain and boredom, carried by simulated chemicals. Not started." data-eta=""><b>Needs + chemicals</b><small>planned</small></button>
     <button class="node planned" data-id="energy" data-title="Energy + sleep" data-status="planned" data-sum="Food energy that is eaten and burned. Brain energy that drains while thinking and refills in sleep. Not started." data-eta=""><b>Energy + sleep</b><small>planned</small></button>
@@ -106,8 +108,8 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 <footer>Part of the brainian project. <a href="index.html">Back to the about page</a>.</footer>
 
 <script>
-const UPDATED="2026-12-21T05:59:25Z";
-const EDGES=[["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["tests","growth"],["energy","watchdog"],["growth","watchdog"]];
+const UPDATED="2026-12-21T06:31:46Z";
+const EDGES=[["design","mech"],["reader","mech"],["mech","growth"],["mech","energy"],["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["tests","growth"],["energy","watchdog"],["growth","watchdog"]];
 const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
 function local(iso){return fmt.format(new Date(iso));}
