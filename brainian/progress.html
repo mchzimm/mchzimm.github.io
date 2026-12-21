@@ -225,7 +225,7 @@ const CAPS=[
 ];
 const LV=[["L0","none"],["L1","react"],["L2","anim"],["L3","1y"],["L4","2y"],["L5","3y"],["L6","5y"],["L7","7y+"],["L8","adult"]];
 const LVF=["none","reacts","animal-like","1 yo","2 yo","3 yo","5 yo","7+ yo","adult"];
-const UPDATED="2026-12-21T11:08:37Z";
+const UPDATED="2026-12-21T11:13:54Z";
 const EDGES=[["design","mech"],["reader","mech"],["mech","growth"],["mech","energy"],["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["needs","sentences"],["tests","growth"],["energy","watchdog"],["growth","watchdog"],["mech","body"],["reader","saves"],["saves","watchdog"],["body","lessons"]];
 const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
@@ -301,7 +301,7 @@ const STAGES=[
  {id:"KB-7",n:"Limits settings",s:"plan",sum:"Memory and disk limits for the target machine."},
  {id:"KB-17",n:"Body + text talk",s:"plan",sum:"How the brain reads and writes text, shouts, and gets fed."},
  {id:"KB-15",n:"Cell mechanism v0",s:"plan",sum:"How one brain cell fires and how links learn, first version."},
- {id:"KB-27",n:"Capability ladder",s:"plan",sum:"Levels per skill, from animal-like up to adult, each with a pass line. The doc and the capabilities panel are built; no test has run."},
+ {id:"KB-27",n:"Capability ladder",s:"part",st:"in progress: doc and panel built, no test run",sum:"Levels per skill, from animal-like up to adult, each with a pass line. The doc and the capabilities panel are built; no test has run."},
  {id:"KB-21",n:"Safe saves",s:"plan",sum:"Saves only what changed, so nothing learned is lost."},
  {id:"KB-19",n:"Energy + sleep",s:"plan",sum:"Brain energy drains while thinking and refills in sleep."},
  {id:"KB-29",n:"Plasticity by age",s:"plan",sum:"Growth and pruning strength follow the brain's maturity stage, with critical periods per sense."},
@@ -314,7 +314,7 @@ const PLAST=[
  {n:"Link learning",card:"KB-15",sum:"Links get stronger only when a cell's firing is followed by relief. This is how it learns."},
  {n:"Cell birth",card:"KB-15",sum:"A new brain cell is added when cells keep firing hard and there is room (neurogenesis)."},
  {n:"New links",card:"KB-15",sum:"A new cell is wired to the cells that were just active with it (synaptogenesis)."},
- {n:"Target rate",card:null,note:"no card yet",sum:"Cells would nudge themselves toward a steady firing rate (homeostatic). Today only a fixed target sits inside the birth rule."},
+ {n:"Target rate",card:"KB-29",sum:"Fourth dial (KB-29): each cell nudges itself toward a steady firing rate, so the brain balances itself (homeostatic). Today only a fixed target sits inside the birth rule."},
  {n:"Cell death",card:"KB-19",note:"after slice 1",sum:"Cells that stay silent with only weak links get removed. Not in slice 1; comes later with sleep."},
  {n:"Sleep pruning",card:"KB-19",sum:"Sleep drops weak links and moves cold ones to disk. Nothing learned is ever deleted."},
  {n:"Age stages",card:"KB-29",sum:"Growth and pruning strength follow the brain's maturity stage, with critical periods per sense."}
@@ -324,12 +324,12 @@ const STXT={done:"done",part:"design done, brainstorm open",plan:"planned, no es
 const GR=[],GP=[];
 PLAST.forEach((q,i)=>{
   const ph=document.createElement("span"),st=q.card?STAGES.find(g=>g.id===q.card):null;
-  mk(ph,["Plasticity: "+q.n,q.sum,q.card?"Card: "+q.card+" "+st.n+" ("+STXT[st.s]+")"+(q.note?"; "+q.note:""):"Card: "+q.note],600+i);
+  mk(ph,["Plasticity: "+q.n,q.sum,q.card?"Card: "+q.card+" "+st.n+" ("+(st.st||STXT[st.s])+")"+(q.note?"; "+q.note:""):"Card: "+q.note],600+i);
   GP.push(tips[tips.length-1]);
 });
 STAGES.forEach((g,i)=>{
   const ph=document.createElement("span");
-  mk(ph,[EMO[g.s]+" "+g.id+" "+g.n,"Step "+(i+1)+": "+STXT[g.s],g.sum,g.done?"Done at: "+local(g.done):"No estimate yet"],200+i);
+  mk(ph,[EMO[g.s]+" "+g.id+" "+g.n,"Step "+(i+1)+": "+(g.st||STXT[g.s]),g.sum,g.done?"Done at: "+local(g.done):"No estimate yet"],200+i);
   GR.push(tips[tips.length-1]);
 });
 function drawGantt(){
@@ -344,7 +344,7 @@ function drawGantt(){
     if(i%2==0)E("rect",{x:0,y:y,width:W,height:rh,fill:"#ffffff",opacity:.025});
     const t=E("text",{x:2,y:y+rh/2+4});t.textContent=narrow?g.id:g.id+" "+g.n;
     const col=E("text",{x:x+cw/2,y:11,"text-anchor":"middle"});col.textContent=i+1;
-    const bar=E("g",{class:"bar",tabindex:0,role:"img","aria-label":g.id+" "+g.n+": "+STXT[g.s]});
+    const bar=E("g",{class:"bar",tabindex:0,role:"img","aria-label":g.id+" "+g.n+": "+(g.st||STXT[g.s])});
     E("rect",{class:"hit",x:x-1,y:y+1,width:cw+2,height:rh-2,fill:"transparent"},bar);
     const bx=x+1,bw=Math.max(4,cw-2),by=y+5,bh=rh-10;
     if(g.s==="done")E("rect",{x:bx,y:by,width:bw,height:bh,rx:4,fill:"#3fb950"},bar);
@@ -374,7 +374,7 @@ function drawGantt(){
     }
     GP[i].trigger=bar;bar.setAttribute("aria-describedby",GP[i].t.id);bindTip(GP[i]);
   });
-  const lastDone=STAGES.map(g=>g.s).lastIndexOf("done")+1,firstPlan=STAGES.findIndex(g=>g.s==="plan");
+  const lastDone=STAGES.map(g=>g.s).lastIndexOf("done")+1,firstPlan=STAGES.findIndex(g=>g.s!=="done");
   const SEP=lastDone===firstPlan?2:0; // coincident: green 2px left, red 2px right (>=4px apart)
   [[lastDone,"#3fb950",-SEP],[firstPlan,"#f85149",SEP]].forEach(([k,c,o])=>{const x=lw+k*cw+o;E("line",{x1:x,y1:top-4,x2:x,y2:ph0-2,stroke:c,"stroke-width":3,"stroke-linecap":"round","pointer-events":"none"});});
 }
@@ -405,7 +405,8 @@ function draw(){
     svg.appendChild(p);
   });
 }
-/* GROWTH: filled from brain metrics once KB-15 runs; keep in sync in the same commit. Rows {t: ISO UTC, neurons, synapses, stage?}. stage 2..8 = lowest KB-27 level across all capabilities at that time ("at least"): 2 animal, 3 1 yo, 4 2 yo, 5 3 yo, 6 5 yo, 7 7+ yo, 8 adult; omit for L0/L1 (no stripe). A stripe runs from a row's t to the next row's t; the last run extends to the right edge (the x domain is padded) so the current stage shows. */
+/* GROWTH: filled from brain metrics once KB-15 runs; keep in sync in the same commit. Rows {t: ISO UTC, neurons, synapses, stage?}. stage 2..8 = lowest KB-27 level across the N testable capabilities at that time (capabilities with no input/output channel yet, marked blocked in CAPS, are left out) ("at least"): 2 animal, 3 1 yo, 4 2 yo, 5 3 yo, 6 5 yo, 7 7+ yo, 8 adult; omit for L0/L1 (no stripe). A stripe runs from a row's t to the next row's t; the last run extends to the right edge (the x domain is padded) so the current stage shows. */
+const NT=CAPS.filter(c=>!c.blocked).length;
 const GROWTH=[];
 (function(){
   const svg=document.getElementById("gh-svg"),CN="#338ced",CS="#e76624";
@@ -419,7 +420,7 @@ const GROWTH=[];
   const STG={2:"animal",3:"1 yo",4:"2 yo",5:"3 yo",6:"5 yo",7:"7+ yo",8:"adult"};
   const kb=document.getElementById("stkey");
   Object.keys(STG).forEach(k=>{const s=document.createElement("span");const i=document.createElement("i");i.className="k";i.style.background="var(--st"+k+")";s.appendChild(i);s.appendChild(document.createTextNode("L"+k+" "+STG[k]));kb.appendChild(s);});
-  const sn=document.createElement("span");sn.className="note";sn.textContent=GROWTH.length?"Background stripes: the lowest level reached across all capabilities (at least this stage).":"Stripes appear with first data. Each shows the lowest level reached across all capabilities.";kb.appendChild(sn);
+  const sn=document.createElement("span");sn.className="note";sn.textContent=GROWTH.length?"Background stripes: at least this stage on "+NT+" testable capabilities (those with an input or output channel).":"Stripes appear with first data. Each shows: at least this stage on "+NT+" testable capabilities.";kb.appendChild(sn);
   let cur=-1,X=[],g=null;
   function draw(){
     const E=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;};
@@ -486,7 +487,7 @@ const GROWTH=[];
     row(fmtFull(x.t),"t");
     row("Neurons "+N(x.neurons)+" ("+(p?SG(x.neurons-p.neurons)+" since last point":"first point")+")");
     row("Synapses "+N(x.synapses)+" ("+(p?SG(x.synapses-p.synapses)+" since last point":"first point")+")");
-    if(STG[x.stage])row("Stage: at least "+STG[x.stage]+" (L"+x.stage+")");
+    if(STG[x.stage])row("Stage: at least "+STG[x.stage]+" (L"+x.stage+") on "+NT+" testable capabilities");
     tip.classList.add("on");
     const b=svg.getBoundingClientRect(),sx=b.width/svg._W,vw=document.documentElement.clientWidth,vh=window.innerHeight,m=8,w=tip.offsetWidth,h=tip.offsetHeight;
     let left=b.left+X[i]*sx+12;if(left+w>vw-m)left=b.left+X[i]*sx-w-12;left=Math.min(Math.max(m,left),vw-w-m);
