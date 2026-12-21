@@ -8,7 +8,7 @@
 :root{
   color-scheme:dark;
   --bg:#0e1117; --panel:#171c26; --ov:#232a38; --text:#e6e9ef; --muted:#a9b1c0; --link:#6cb6ff;
-  --line:#5b6578; --done:#3fb950; --wip:#e3b341; --blocked:#f85149; --planned:#8b949e;
+  --line:#5b6578; --st2:#e868b8; --st3:#c4e2ff; --st4:#9bc8fb; --st5:#7fabf6; --st6:#6f94ee; --st7:#6a7ee6; --st8:#8068e0; --done:#3fb950; --wip:#e3b341; --blocked:#f85149; --planned:#8b949e;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -64,6 +64,11 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 .gh-card .gh-empty{fill:var(--muted);font-size:13px}
 .gh-n{background:#338ced}.gh-s{background:#e76624}
 .gh-card svg:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.gh-card .gh-stripe{opacity:.10;pointer-events:none}
+.gh-card .gh-stl{fill:var(--muted);font-size:10px}
+.stkey{margin-top:0}.stkey .k{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.stkey .note{flex-basis:100%}
+.ptype{cursor:help}
 .caps{display:grid;gap:8px;margin:.4em 0}
 .cap{background:var(--panel);border-left:4px solid var(--blocked);border-radius:6px;padding:8px 10px}
 .cap.g{border-left-color:var(--done)}.cap.y{border-left-color:var(--wip)}.cap.hdr{background:transparent;border-left-color:transparent;padding-top:0;padding-bottom:0}
@@ -91,12 +96,13 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 <div class="pcol">
 <h2 style="margin-top:.8em">Where we are</h2>
 <!-- keep in sync with docs/KANBAN.md in the same commit as any card status change (data array: STAGES in the script below) -->
-<div class="gantt"><svg id="gantt" role="img" aria-label="Build stages in order. Done stages on the left, planned stages to the right. No dates."></svg></div>
+<div class="gantt"><svg id="gantt" role="img" aria-label="Build stages in order. Done stages on the left, planned stages to the right. No dates. Below: neuroplasticity types, each marked on the card that builds it."></svg></div>
 <div class="legend" aria-label="Chart legend">
   <span><i class="sw done" style="background:var(--done)"></i>done</span>
   <span><i class="sw planned"></i>planned, no estimate yet</span>
   <span><i class="swl" style="background:var(--done)"></i>built so far</span>
   <span><i class="swl" style="background:var(--blocked)"></i>next gap</span>
+  <span><i class="sw" style="width:11px;height:11px;border:2px dashed #6cb6ff;transform:rotate(45deg);border-radius:2px;background:var(--panel)"></i>plasticity type, on its card (planned)</span>
 </div>
 </div>
 <div class="pcol">
@@ -108,6 +114,7 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
   <span><i class="swl gh-s"></i>Synapses (links), right scale</span>
   <span>Time along the bottom is your local time</span>
 </div>
+<div class="legend stkey" id="stkey" aria-label="Stage color key for the background stripes"></div>
 </div>
 </div>
 <h2>Capabilities</h2>
@@ -184,42 +191,41 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 <script>
 /* keep in sync with docs/capabilities.md and docs/metrics/cap-*.jsonl in the same commit */
 /* level 0..8 = L0 none, L1 reacts, L2 animal, L3 1 yo, L4 2 yo, L5 3 yo, L6 5 yo, L7 7+ yo, L8 adult. testing:true = yellow. m = meaning per level, p = pass line per level (* = placeholder). */
-const NA="n/a: reacting is not this skill";
 const CAPS=[
  {name:"Text in/out",level:0,next_level_note:"L1: text changes activity; output depends on need state, beyond the shout reflex.",
-  m:["none","Text changes activity; output depends on state","Name-to-act learning like Chaser the dog","First words (about 12 mo)","Two-word combos; learns words by exclusion","3-word utterances (about 3 words per line)","Full sentences, past tense, retells a story","Reads: judges unseen written words","Adult reading and writing"],
-  p:["no pass line","Firing change > control + 3 SD*; output differs by need state (p < 0.01*)",">= 80%* correct on held-out contexts",">= 3* need-tied words, each used for one need in >= 80%* of uses",">= 50%* correct combos; >= 50* words; >= 80%* exclusion",">= 2.5* words per line, above control",">= 60%* story elements; >= 70%* made-up -ed verbs",">= 70%* rhyme; >= 75%* comprehension, above control",">= adult norm* (number and source set before run)"]},
+  m:["none","Text changes activity; output depends on state","Name-to-act like Chaser the dog (Pilley & Reid 2011), basic name learning","First words (about 12 mo; Fenson et al. 1994 CDI)","Two-word combinations; word learning by exclusion (mutual exclusivity, about 17 to 24 mo; Halberda 2003); words grow fast (Fenson et al. 1994 median about 300 at 24 mo)","3-word utterances; MLU about 3 morphemes (Brown 1973, stage III)","Full sentences, past tense, retells a story (about 5 y)","Reads: judges unseen written words (end of grade 2, about 7 to 8 y)","Adult reading and writing"],
+  p:["-","Rate change > Ctrl + 3 SD*; output differs by need state (chi-square p < 0.01*) and that dependence beats Newborn",">= 80%* on held-out contexts",">= 3* such words, each used for one need or referent in >= 80%* of uses, count above Ctrl (shuffled need signals). Slice 1 (2 needs, no referents): one word per need present (>= 2)",">= 50%* of combos correct on held-out pairs; >= 50* distinct words (a floor: the late-talker cutoff, not typical); >= 80%* on exclusion AND on known-name control trials","MLU >= 2.5* words, above Ctrl = unigram resample of the brain's own tokens with line length from a geometric fit; marker rate in correct positions above word-order-shuffled Ctrl",">= 60%* elements; >= 70%* correct -ed on made-up verbs not ending in /t/ or /d/ (Berko: those ending in /t/, /d/ scored much lower; recorded, no line)",">= 70%* rhyme; >= 75%* comprehension, above letter-shuffled Ctrl","Comprehension >= adult norm* (number + source before run); rubric >= fixed score*"]},
  {name:"Seeing images",level:0,blocked:"no channel",next_level_note:"L1: images change activity. Blocked until an image channel exists.",
-  m:["none","Image changes activity","Category from photos like pigeons","Recognizes known objects in new views","Points to named pictures; shape bias","Names basic colors and shapes","Letters; mental rotation of figures","Other viewpoint; mirror discrimination","Adult recognition and mental rotation"],
-  p:["no pass line","Rate change > control + 3 SD*",">= 80%* on held-out photos",">= 70%* correct pick of 4",">= 70%* picks; >= 70%* shape choices",">= 70%* for 4* colors, 3* shapes",">= 90%* letters; >= 75%* rotation",">= 70%* view; >= 75%* mirror",">= adult norm*; positive time-vs-angle slope"]},
+  m:["none","Image changes activity","Category from photos like pigeons (Herrnstein & Loveland 1964: people present/absent)","Recognizes known objects in new views (by 12 mo)","Points to named pictures (about 15 to 18 mo); shape bias: new names extend by shape (about 24 mo; Landau, Smith & Jones 1988)","Names basic colors and shapes in new images (about 3.5 to 4 y; Wagner et al. 2013 (verify))","Letter recognition; mental rotation of simple figures (about 5 y; Marmor 1975)","Other viewpoint (three-mountains task; Piaget, about 7 to 9 y); mirror discrimination (b/d confusion fades by about 7 y)","Adult object recognition and mental rotation (Shepard & Metzler 1971: response time grows with angle)"],
+  p:["-","> Ctrl + 3 SD*",">= 80%* held-out, Ctrl (labels shuffled) near 50%",">= 70%*",">= 70%* picks; >= 70%* shape",">= 70%* for 4* colors, 3* shapes",">= 90%* letters; >= 75%* rotation",">= 70%* view; >= 75%* mirror",">= adult norm* (number + source before run); positive linear slope"]},
  {name:"Live video",level:0,blocked:"no channel",next_level_note:"L1: motion changes activity. Blocked until a video channel exists.",
-  m:["none","Motion changes activity","Biological motion, like cats","Predicts reappearance behind a screen","Imitates a 2-step action after a delay","Orders 3 events","Appearance vs reality","Liquid conservation on video","Predicts the next event in new scenes"],
-  p:["no pass line","Rate change > control + 3 SD*",">= 75%* walker vs scrambled",">= 70%* correct side, right time",">= 50%* steps reproduced",">= 60%* correct order",">= 75%* on test and control trials",">= 75%* on both trial types",">= adult norm*"]},
+  m:["none","Motion changes activity","Biological motion: point-light walker vs scrambled dots, like cats (Blake 1993 (verify))","Predicts reappearance behind an occluder (about 4 to 6 mo; Johnson et al. 2003)","Imitates a 2-step action seen on video after a delay (14 to 24 mo; Meltzoff 1988; video is harder than live, Barr & Hayne 1999)","Orders 3 events in arbitrary (non-causal) order (about 3 y)","Appearance vs reality / unexpected contents (about 4 to 5 y; Gopnik & Astington 1988 (verify))","Liquid conservation shown on video (Piaget, about 7 y)","Predicts the next event in unseen scenes"],
+  p:["-","> Ctrl + 3 SD*",">= 75%*",">= 70%*",">= 50%*",">= 60%*",">= 75%* on both",">= 75%* on both",">= adult norm* (number + source before run)"]},
  {name:"Hearing sounds",level:0,blocked:"no channel",next_level_note:"L1: sound changes activity. Blocked until an audio input exists.",
-  m:["none","Sound changes activity","Tone discrimination with a gradient, like pigeons","Finds words in a syllable stream (8 mo)","Understands spoken words; notices mispronunciations","Follows 2-step spoken instructions","Rhyme detection, syllable counting","Phoneme segmentation and deletion","Adult speech in noise"],
-  p:["no pass line","Rate change > control + 3 SD*","Peak near trained tone; <= 70%* of peak 2 steps away","Words vs part-words differ > control + 3 SD*",">= 70%* correct; drop >= 10 pts* on mispronounced",">= 60%* both steps right",">= 75%* correct",">= 70%* correct",">= adult norm* at 0* dB SNR"]},
+  m:["none","Sound changes activity","Tone discrimination with a generalization gradient like pigeons (Jenkins & Harrison 1960)","Finds words in a syllable stream by statistics (8 mo; Saffran, Aslin & Newport 1996)","Understands spoken words; notices mispronunciations (about 18 to 24 mo; Swingley & Aslin 2000)","Follows 2-step spoken instructions (about 3 y)","Rhyme detection, syllable counting (about 4 to 5 y)","Phoneme segmentation and deletion (about 6 to 7 y)","Adult speech in noise"],
+  p:["-","> Ctrl + 3 SD*","Peak within +/- 1 step of the trained tone; response at +/- 2 steps <= 70%* of peak on each side; Ctrl slope not different from 0","Difference > Ctrl + 3 SD*",">= 70%* correct; drop >= 10 pts*",">= 60%*",">= 75%*",">= 70%*",">= adult norm* (number + source before run)"]},
  {name:"Making sounds",level:0,blocked:"no channel",next_level_note:"L1: sound output exists and depends on state. Blocked until an audio output exists.",
-  m:["none","Sound output exists and depends on state","Copies a tutor song like zebra finches","Babble, then first words (6 to 12 mo)","Partly intelligible; two-word phrases","More intelligible; sings parts of a song","Mostly intelligible; sings a whole song","Late speech sounds; pitch-matches","Fluent speech; sings in tune"],
-  p:["no pass line","Differs by state beyond control and newborn (p < 0.01*)","Similarity >= 0.6*, control + 0.2*","Babble rate > control; >= 3* word forms",">= 35%* intelligible",">= 60%* intelligible; contour >= 60%*",">= 90%* intelligible; pitch error <= 2* semitones",">= 95%* sounds; pitch error <= 1.5*",">= adult norm*; pitch error <= 1*"]},
+  m:["none","Sound output exists and depends on state","Copies a tutor song like zebra finches (Immelmann 1969; Marler)","Canonical babble drifting toward ambient sounds, then first words (6 to 12 mo)","Partly intelligible to a stranger; two-word phrases (about 2 y; Hustad et al. 2021 (verify), lower than Coplan & Gleason 1988)","More intelligible; sings parts of a song (about 3 y)","Mostly intelligible (about 5 y); sings a whole simple song","Late speech sounds (/r/, /θ/) by about 7 to 8 y, most others by 5 (McLeod & Crowe 2018 (verify)); pitch-matches","Fluent speech with natural rhythm; sings in tune like an untrained adult (Pfordresher & Brown 2007; Dalla Bella et al. 2007)"],
+  p:["-","Differs by state beyond Ctrl and Newborn (p < 0.01*)",">= 0.6*, > Ctrl (no-tutor) + 0.2*, and above the brain's similarity to an unrelated tutor","Babble rate > Ctrl; >= 3* word forms tied to referents",">= 35%*",">= 60%*; contour >= 60%*",">= 90%*; error <= 2*",">= 95%*; error <= 1.5*",">= adult norm* (number + source before run); error <= 1*"]},
  {name:"Short-term memory",level:0,next_level_note:"L1: activity from a pulse lasts longer than control and newborn.",
-  m:["none","Activity trace outlasts the input","Radial arm maze like rats","Hides cue at B after A, about 10 s delay (12 mo)","Span of about 2 items","Span about 3","Span about 4 to 5","Span about 5","Adult span about 6 to 7"],
-  p:["no pass line","Decay time > control + 3 SD* and > newborn + 3 SD*",">= 7* new arms in first 8 choices (chance about 5.3)",">= 75%* correct at 10 brain-s delay",">= 2* items",">= 3* items",">= 4* items",">= 5* items",">= 6* items"]},
+  m:["none","Activity trace outlasts the input","Radial arm maze like rats (Olton & Samuelson 1976: about 7.6 of first 8 choices new)","A-not-B with delay: about 10 s at 12 mo (Diamond 1985; inhibition plus working memory)","Span of about 2 items (2 y)","Digit span about 3 (Dempster 1981)","Digit span about 4 to 5","Digit span about 5","Adult forward digit span about 6 to 7 (Miller 1956)"],
+  p:["-","> Ctrl + 3 SD* and > Newborn + 3 SD*",">= 7* (chance about 5.3)",">= 75%*",">= 2*",">= 3*",">= 4*",">= 5*",">= 6*"]},
  {name:"Long-term memory",level:0,next_level_note:"L1: a learned change persists after input stops. Long delays need saves (KB-21).",
-  m:["none","Learned change persists after input stops","Water-maze retention like rats","Deferred imitation after 24 h","Recalls an event sequence after weeks","Recalls a one-time event after months","Source memory: who said it","Uses rehearsal (about 7 y)","Adult list learning with clustering"],
-  p:["no pass line","Retained gain > control + 3 SD*",">= 2x* chance time in target zone",">= 50%* acts reproduced",">= 50%* steps recalled",">= 40%* details recalled",">= 70%* source correct","First-items gain > control + 10 pts*",">= adult norm*; clustering > control + 0.2*"]},
+  m:["none","Learned change persists after input stops","Morris water maze retention like rats (Morris 1981)","Deferred imitation after 24 h (9 to 14 mo; Meltzoff 1988)","Recalls an event sequence after weeks (about 2 y; Bauer)","Verbal recall of a one-time event after months, with what/where/when (about 3 y; Fivush & Hamond 1990)","Source memory: who said it (improves 4 to 6 y)","Uses rehearsal (about 7 y; Flavell, Beach & Chinsky 1966)","Adult list learning with category clustering (RAVLT norms; clustering appears about 9 to 11 y, Moely et al. 1969)"],
+  p:["-","> Ctrl + 3 SD*",">= 2x chance*",">= 50%*",">= 50%*",">= 40%*",">= 70%*","> Ctrl + 10 pts*",">= adult norm* (number + source before run); ARC > Ctrl + 0.2*"]},
  {name:"World model",level:0,next_level_note:"L1: activity jumps when a learned pattern breaks.",
-  m:["none","Surprise when a learned pattern breaks","Latent learning like rats","Object permanence: finds a hidden object","Invisible displacement","Scale model stands for the room (3 y)","False belief: others hold wrong beliefs","Number conservation","Adult planning (Tower of London)"],
-  p:["no pass line","Response > control + 3 SD* and > newborn + 3 SD*","Fewer trials to criterion by >= 30%*",">= 75%* correct search",">= 70%* correct search",">= 70%* correct",">= 75%* on false- and true-belief trials",">= 75%* on both trial types",">= adult norm* per move count"]},
+  m:["none","Surprise: activity jumps when a learned pattern breaks","Latent learning like rats (Tolman & Honzik 1930); shortcut (Tolman, Ritchie & Kalish 1946 (verify), contested)","Object permanence: searches for a hidden object (8 to 12 mo; Piaget)","Invisible displacement (18 to 24 mo; Piaget stage 6)","Scale model: model stands for room (3 y passes, 2.5 y fails; DeLoache 1987)","False belief: others hold wrong beliefs (4 to 5 y; Wellman et al. 2001)","Number conservation (about 7 y; Piaget)","Adult planning (Tower of London, Shallice 1982)"],
+  p:["-","> Ctrl + 3 SD* and > Newborn + 3 SD*","Fewer trials by >= 30%*; shortcut % recorded, no line",">= 75%*",">= 70%*",">= 70%*",">= 75%* on both",">= 75%* on both",">= adult norm* per move count (number + source before run)"]},
  {name:"Basic reasoning",level:0,next_level_note:"L1 is n/a here. Next is L2: transitive inference like pigeons (needs graded lessons).",
-  m:["none",NA,"Transitive inference like pigeons","Means-end: pulls support to reach a toy","Tool use to reach an item","Causal inference (blicket detector)","Rule switching (card sort)","Class inclusion","Syllogisms with new content"],
-  p:["no pass line","no pass line (skipped, does not block)",">= 75%* on held-out pair",">= 60%* correct sequence (chance 6%)",">= 50%* solved",">= 75%* correct cause",">= 80%* before and after the switch",">= 60%* on both trial types",">= adult norm*"]},
+  m:["none","n/a: reacting is not reasoning; reaction is covered by L1 of the input capabilities","Transitive inference like pigeons (von Fersen et al. 1991: B > D after A>B ... D>E); may be value transfer, so an associative-only brain may pass legitimately","Means-end: pulls support to reach a toy (9 to 12 mo; Willatts 1999)","Tool use to reach an out-of-reach item (about 2 y; Chen & Siegler 2000)","Causal inference from evidence (blicket detector; Gopnik & Sobel 2000, 3 to 4 y)","Rule switching (dimensional change card sort: 3 y fail, 4 to 5 y pass; Zelazo 2006)","Class inclusion (\"more roses or more flowers?\"; Piaget; 7 to 8 y with simplified wording, often 8 to 10 y)","Syllogisms with new content"],
+  p:["-","-",">= 75%*",">= 60%*",">= 50%*",">= 75%*",">= 80%* pre-switch and >= 80%* post-switch",">= 60%* on both",">= adult norm* (number + source before run)"]},
  {name:"Abstract reasoning",level:0,next_level_note:"L1 is n/a here. Next is L2: relational matching like crows (needs graded lessons).",
-  m:["none",NA,"Relational matching like crows","Abstract pattern rule ABA vs ABB (7 mo)","A token stands for another thing","Counting meaning: cardinal principle","Simple analogies A:B::C:?","Arithmetic on held-out problems","Adult matrix reasoning"],
-  p:["no pass line","no pass line (skipped, does not block)",">= 75%* correct",">control + 3 SD* output-rate change",">= 60%* correct substitutes","Highest N correct >= 5*",">= 60%* correct",">= 80%* correct",">= adult norm* (named Raven form)"]}
+  m:["none","n/a: reacting is not abstraction; reaction is covered by L1 of the input capabilities","Relational matching to sample like hooded crows (Smirnova et al. 2015)","Abstract pattern rule ABA vs ABB (7 mo; Marcus et al. 1999)","A token stands for another thing (symbolic play, 18 to 24 mo)","Counting meaning: cardinal principle (give-N, about 3.5 to 4 y; Wynn 1990)","Simple analogies A:B::C:? (4 to 5 y; Goswami & Brown 1989)","Arithmetic on held-out problems (sums, about 7 y)","Adult matrix reasoning (Raven-style)"],
+  p:["-","-",">= 75%*","> Ctrl + 3 SD*",">= 60%*",">= 5*; CP-knower = correct on all N <= 6* (recorded)",">= 60%*",">= 80%*",">= adult norm* (number + source before run)"]}
 ];
 const LV=[["L0","none"],["L1","react"],["L2","anim"],["L3","1y"],["L4","2y"],["L5","3y"],["L6","5y"],["L7","7y+"],["L8","adult"]];
 const LVF=["none","reacts","animal-like","1 yo","2 yo","3 yo","5 yo","7+ yo","adult"];
-const UPDATED="2026-12-21T10:55:58Z";
+const UPDATED="2026-12-21T11:02:35Z";
 const EDGES=[["design","mech"],["reader","mech"],["mech","growth"],["mech","energy"],["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["needs","sentences"],["tests","growth"],["energy","watchdog"],["growth","watchdog"],["mech","body"],["reader","saves"],["saves","watchdog"],["body","lessons"]];
 const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
@@ -295,15 +301,32 @@ const STAGES=[
  {id:"KB-7",n:"Limits settings",s:"plan",sum:"Memory and disk limits for the target machine."},
  {id:"KB-17",n:"Body + text talk",s:"plan",sum:"How the brain reads and writes text, shouts, and gets fed."},
  {id:"KB-15",n:"Cell mechanism v0",s:"plan",sum:"How one brain cell fires and how links learn, first version."},
+ {id:"KB-27",n:"Capability ladder",s:"plan",sum:"Levels per skill, from animal-like up to adult, each with a pass line. The doc and the capabilities panel are built; no test has run."},
  {id:"KB-21",n:"Safe saves",s:"plan",sum:"Saves only what changed, so nothing learned is lost."},
  {id:"KB-19",n:"Energy + sleep",s:"plan",sum:"Brain energy drains while thinking and refills in sleep."},
+ {id:"KB-29",n:"Plasticity by age",s:"plan",sum:"Growth and pruning strength follow the brain's maturity stage, with critical periods per sense."},
  {id:"KB-13",n:"Watchdog",s:"plan",sum:"Restarts the brain if health or energy hits zero."},
  {id:"KB-23",n:"Lessons",s:"plan",sum:"Later: graded stories that teach the brain step by step."},
  {id:"KB-25",n:"Words to sentences",s:"plan",sum:"Research: how need words could grow into sentences."}
 ];
+/* Neuroplasticity types, each tied to the card that builds it (null = no card yet). Keep in sync with docs/KANBAN.md and the brief's Birth/Death/Sleep rows. */
+const PLAST=[
+ {n:"Link learning",card:"KB-15",sum:"Links get stronger only when a cell's firing is followed by relief. This is how it learns."},
+ {n:"Cell birth",card:"KB-15",sum:"A new brain cell is added when cells keep firing hard and there is room (neurogenesis)."},
+ {n:"New links",card:"KB-15",sum:"A new cell is wired to the cells that were just active with it (synaptogenesis)."},
+ {n:"Target rate",card:null,note:"no card yet",sum:"Cells would nudge themselves toward a steady firing rate (homeostatic). Today only a fixed target sits inside the birth rule."},
+ {n:"Cell death",card:"KB-19",note:"after slice 1",sum:"Cells that stay silent with only weak links get removed. Not in slice 1; comes later with sleep."},
+ {n:"Sleep pruning",card:"KB-19",sum:"Sleep drops weak links and moves cold ones to disk. Nothing learned is ever deleted."},
+ {n:"Age stages",card:"KB-29",sum:"Growth and pruning strength follow the brain's maturity stage, with critical periods per sense."}
+];
 const EMO={done:"\u2705",part:"\u{1F7E1}",plan:"\u{1F5D3}\uFE0F"};
 const STXT={done:"done",part:"design done, brainstorm open",plan:"planned, no estimate yet"};
-const GR=[];
+const GR=[],GP=[];
+PLAST.forEach((q,i)=>{
+  const ph=document.createElement("span"),st=q.card?STAGES.find(g=>g.id===q.card):null;
+  mk(ph,["Plasticity: "+q.n,q.sum,q.card?"Card: "+q.card+" "+st.n+" ("+STXT[st.s]+")"+(q.note?"; "+q.note:""):"Card: "+q.note],600+i);
+  GP.push(tips[tips.length-1]);
+});
 STAGES.forEach((g,i)=>{
   const ph=document.createElement("span");
   mk(ph,[EMO[g.s]+" "+g.id+" "+g.n,"Step "+(i+1)+": "+STXT[g.s],g.sum,g.done?"Done at: "+local(g.done):"No estimate yet"],200+i);
@@ -311,7 +334,7 @@ STAGES.forEach((g,i)=>{
 });
 function drawGantt(){
   const svg=document.getElementById("gantt"),W=Math.max(300,svg.parentNode.clientWidth-12),narrow=W<520;
-  const lw=narrow?Math.round(W*.36):170,top=18,rh=24,cw=(W-lw-6)/STAGES.length,H=top+rh*STAGES.length+4;
+  const lw=narrow?Math.round(W*.36):170,top=18,rh=24,cw=(W-lw-6)/STAGES.length,ph0=top+rh*STAGES.length+6,prh=22,H=ph0+18+prh*PLAST.length+4;
   svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("height",H);svg.replaceChildren();
   const E=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;};
   const df=E("defs",{});const pt=E("pattern",{id:"hx",width:6,height:6,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},df);
@@ -329,9 +352,31 @@ function drawGantt(){
     else E("rect",{x:bx+1,y:by+1,width:bw-2,height:bh-2,rx:4,fill:"url(#hx)",stroke:"#8b949e","stroke-width":2,"stroke-dasharray":"4 3"},bar);
     GR[i].trigger=bar;bar.setAttribute("aria-describedby",GR[i].t.id);bindTip(GR[i]);
   });
+  const hy=ph0+12;
+  E("line",{x1:0,x2:W,y1:ph0,y2:ph0,stroke:"#2c3445","stroke-width":1});
+  const ht=E("text",{x:2,y:hy});ht.textContent=narrow?"Plasticity":"Plasticity types";ht.setAttribute("style","font-weight:700");
+  const hn=E("text",{x:lw+2,y:hy});hn.textContent="marker = card that builds it";
+  PLAST.forEach((q,i)=>{
+    const y=ph0+18+i*prh,cy=y+prh/2;
+    if(i%2==0)E("rect",{x:0,y:y,width:W,height:prh,fill:"#ffffff",opacity:.025});
+    const t=E("text",{x:2,y:cy+4});t.textContent=q.n;
+    const bar=E("g",{class:"bar ptype",tabindex:0,role:"img","aria-label":"Plasticity: "+q.n+", "+(q.card?q.card+(q.note?", "+q.note:""):q.note)});
+    const k=q.card?STAGES.findIndex(g=>g.id===q.card):-1;
+    if(k<0){
+      E("rect",{class:"hit",x:lw,y:y+1,width:cw*5,height:prh-2,fill:"transparent"},bar);
+      const nt=E("text",{x:lw+4,y:cy+4},bar);nt.textContent=q.note;nt.setAttribute("style","font-style:italic");
+    }else{
+      const cx=lw+k*cw+cw/2;
+      E("rect",{class:"hit",x:lw+k*cw-1,y:y+1,width:cw+2,height:prh-2,fill:"transparent"},bar);
+      E("line",{x1:lw,x2:cx,y1:cy,y2:cy,stroke:"#6cb6ff","stroke-width":1,"stroke-dasharray":"2 3",opacity:.5},bar);
+      E("rect",{x:cx-5,y:cy-5,width:10,height:10,rx:2,transform:"rotate(45 "+cx+" "+cy+")",fill:"#171c26",stroke:"#6cb6ff","stroke-width":2,"stroke-dasharray":"3 2"},bar);
+      if(q.note&&!narrow){const nt=E("text",{x:cx+10,y:cy+4},bar);nt.textContent=q.note;nt.setAttribute("style","font-style:italic");}
+    }
+    GP[i].trigger=bar;bar.setAttribute("aria-describedby",GP[i].t.id);bindTip(GP[i]);
+  });
   const lastDone=STAGES.map(g=>g.s).lastIndexOf("done")+1,firstPlan=STAGES.findIndex(g=>g.s==="plan");
   const SEP=lastDone===firstPlan?2:0; // coincident: green 2px left, red 2px right (>=4px apart)
-  [[lastDone,"#3fb950",-SEP],[firstPlan,"#f85149",SEP]].forEach(([k,c,o])=>{const x=lw+k*cw+o;E("line",{x1:x,y1:top-4,x2:x,y2:H-2,stroke:c,"stroke-width":3,"stroke-linecap":"round","pointer-events":"none"});});
+  [[lastDone,"#3fb950",-SEP],[firstPlan,"#f85149",SEP]].forEach(([k,c,o])=>{const x=lw+k*cw+o;E("line",{x1:x,y1:top-4,x2:x,y2:ph0-2,stroke:c,"stroke-width":3,"stroke-linecap":"round","pointer-events":"none"});});
 }
 function bindTip(e){
   const tr=e.trigger;
@@ -360,7 +405,7 @@ function draw(){
     svg.appendChild(p);
   });
 }
-/* GROWTH: filled from brain metrics once KB-15 runs; keep in sync in the same commit. Rows {t: ISO UTC, neurons, synapses}. */
+/* GROWTH: filled from brain metrics once KB-15 runs; keep in sync in the same commit. Rows {t: ISO UTC, neurons, synapses, stage?}. stage 2..8 = lowest KB-27 level across all capabilities at that time ("at least"): 2 animal, 3 1 yo, 4 2 yo, 5 3 yo, 6 5 yo, 7 7+ yo, 8 adult; omit for L0/L1 (no stripe). A stripe runs from a row's t to the next row's t. */
 const GROWTH=[];
 (function(){
   const svg=document.getElementById("gh-svg"),CN="#338ced",CS="#e76624";
@@ -371,6 +416,10 @@ const GROWTH=[];
   const fD=new Intl.DateTimeFormat(undefined,{month:"short",day:"numeric"});
   function nice(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f<1.5?1:f<3?2:f<7?5:10)*m,o=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)o.push(v);return o;}
   const STEPS=[6e4,5*6e4,15*6e4,36e5,3*36e5,6*36e5,12*36e5,864e5,2*864e5,7*864e5,30*864e5];
+  const STG={2:"animal",3:"1 yo",4:"2 yo",5:"3 yo",6:"5 yo",7:"7+ yo",8:"adult"};
+  const kb=document.getElementById("stkey");
+  Object.keys(STG).forEach(k=>{const s=document.createElement("span");const i=document.createElement("i");i.className="k";i.style.background="var(--st"+k+")";s.appendChild(i);s.appendChild(document.createTextNode("L"+k+" "+STG[k]));kb.appendChild(s);});
+  const sn=document.createElement("span");sn.className="note";sn.textContent=GROWTH.length?"Background stripes: the lowest level reached across all capabilities (at least this stage).":"Stripes appear with first data. Each shows the lowest level reached across all capabilities.";kb.appendChild(sn);
   let cur=-1,X=[],g=null;
   function draw(){
     const E=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;};
@@ -378,6 +427,7 @@ const GROWTH=[];
     const L=narrow?44:54,R=narrow?44:54,T=30,B=44;
     svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("height",H);svg.replaceChildren();X=[];cur=-1;tip.classList.remove("on");
     const r=GROWTH.slice().sort((a,b)=>Date.parse(a.t)-Date.parse(b.t));
+    const bg=E("g",{"pointer-events":"none","aria-hidden":"true"});
     E("line",{x1:L,x2:W-R,y1:H-B,y2:H-B,class:"gh-base"});
     E("line",{x1:L,x2:L,y1:T,y2:H-B,class:"gh-base"});E("line",{x1:W-R,x2:W-R,y1:T,y2:H-B,class:"gh-base"});
     const keep=[],low=[];
@@ -395,6 +445,14 @@ const GROWTH=[];
     const ny=rng(r.map(x=>x.neurons)),sy=rng(r.map(x=>x.synapses));
     const px=v=>L+(v-t0)/(t1-t0)*(W-L-R),pn=v=>T+(1-(v-ny[0])/(ny[1]-ny[0]))*(H-T-B),ps=v=>T+(1-(v-sy[0])/(sy[1]-sy[0]))*(H-T-B);
     X=t.map(px);
+    const stl=[];
+    for(let i=0;i<r.length;){
+      const s=r[i].stage;let j=i+1;while(j<r.length&&r[j].stage===s)j++;
+      if(STG[s]){const x0=X[i],x1=j<r.length?X[j]:W-R;
+        if(x1>x0){E("rect",{x:x0,y:T,width:x1-x0,height:H-B-T,class:"gh-stripe",style:"fill:var(--st"+s+")"},bg);
+          const tl=E("text",{x:x0+3,y:H-B-5,class:"gh-stl"},bg);tl.textContent=STG[s];tl._w=x1-x0;stl.push(tl);}}
+      i=j;
+    }
     nice(ny[0],ny[1],4).forEach(v=>{const y=pn(v);E("line",{x1:L,x2:W-R,y1:y,y2:y,class:"gh-grid"});const a=E("text",{x:L-5,y:y+4,"text-anchor":"end",class:"gh-axn"});a.textContent=short(v);low.push(a);});
     nice(sy[0],sy[1],4).forEach(v=>{const a=E("text",{x:W-R+5,y:ps(v)+4,class:"gh-axs"});a.textContent=short(v);low.push(a);});
     const want=Math.max(2,Math.floor((W-L-R)/80)),step=STEPS.find(s=>(t1-t0)/s<=want)||STEPS[STEPS.length-1],off=new Date(t0).getTimezoneOffset()*6e4;
@@ -407,7 +465,8 @@ const GROWTH=[];
     const bb=e=>{const b=e.getBBox();return{l:b.x-3,r:b.x+b.width+3,t:b.y-1,b:b.y+b.height+1};};
     const hit=(a,b)=>a.l<b.r&&b.l<a.r&&a.t<b.b&&b.t<a.b;
     const kept=[];
-    keep.concat(xt,xd,low).forEach(e=>{const q=bb(e);
+    keep.concat(xt,xd,low,stl).forEach(e=>{const q=bb(e);
+      if(e._w&&q.r-q.l-6>e._w){e.setAttribute("display","none");return;}
       if(q.l<0||q.r>W||kept.some(k=>hit(k,q)))e.setAttribute("display","none");else kept.push(q);});
     const path=(f,k)=>r.map((x,i)=>(i?"L":"M")+X[i].toFixed(1)+" "+f(x[k]).toFixed(1)).join("");
     E("path",{d:path(pn,"neurons"),class:"gh-ln",stroke:CN});E("path",{d:path(ps,"synapses"),class:"gh-ln",stroke:CS});
@@ -426,6 +485,7 @@ const GROWTH=[];
     row(fmtFull(x.t),"t");
     row("Neurons "+N(x.neurons)+" ("+(p?SG(x.neurons-p.neurons)+" since last point":"first point")+")");
     row("Synapses "+N(x.synapses)+" ("+(p?SG(x.synapses-p.synapses)+" since last point":"first point")+")");
+    if(STG[x.stage])row("Stage: at least "+STG[x.stage]+" (L"+x.stage+")");
     tip.classList.add("on");
     const b=svg.getBoundingClientRect(),sx=b.width/svg._W,vw=document.documentElement.clientWidth,vh=window.innerHeight,m=8,w=tip.offsetWidth,h=tip.offsetHeight;
     let left=b.left+X[i]*sx+12;if(left+w>vw-m)left=b.left+X[i]*sx-w-12;left=Math.min(Math.max(m,left),vw-w-m);
