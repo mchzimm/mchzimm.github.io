@@ -57,6 +57,7 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 <h2>Where it stands</h2>
 <ul class="bul" id="bullets">
   <li class="s-wip" data-t="Design brief" data-d="Design brief (KB-3): the brainstorm is running and the brief is still being clarified with the user. Open questions remain. ETA: no ETA yet.">Design is still being talked through and refined.</li>
+  <li class="s-wip" data-t="Open questions decided" data-d="Design brief (KB-3): the open design questions were decided with advisor help. The brief is still being refined. ETA: no ETA yet.">Open questions decided (advisor).</li>
   <li class="s-wip" data-t="Cell rule chosen (v0)" data-d="Design brief (KB-3): the first rule for how one brain cell fires and how links learn is chosen. Built later in Mechanism v0 (KB-15). ETA: no ETA yet.">Cell rule chosen (v0).</li>
   <li class="s-done" data-t="Resource reader" data-d="Resource reader (KB-5): done. Live free RAM, disk and processor reading; verify passed on dev laptop and Linux with 0 must-fix items. 4 small test/doc fixes are queued (KB-11, planned).">Machine-size reader is finished and checked.</li>
   <li class="s-blocked" data-t="Project setup" data-d="Project setup (KB-1): the folder is mostly set up. It waits for the user to accept the workspace trust dialog; a start warning stays until then. ETA: no ETA yet.">Project folder setup waits for one trust click.</li>
@@ -86,18 +87,21 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
     <button class="node done" data-id="reader" data-title="Resource reader" data-status="done" data-sum="Done: reads free RAM, disk and processor live, and refuses brain growth past a limit, with the reason. Verify passed on dev laptop and Linux, 0 must-fix. 4 small test/doc fixes queued (KB-11, planned)." data-eta="" data-done="2026-12-21T05:28:00Z" data-card="KB-5"><b>Resource reader</b><small>done</small></button>
     <button class="node planned" data-id="limits" data-title="Limits for the target machine" data-status="planned" data-sum="Per-machine RAM ceiling and reserve, and the disk cap, for the target Linux machine, then a first real run there. Not started." data-eta="" data-card="KB-7"><b>Memory + disk limits</b><small>planned, target Linux machine</small></button>
     <button class="node planned" data-id="watchdog" data-title="Watchdog" data-status="planned" data-sum="Keeps the brain always on. If health or energy hits 0, it restarts the brain at 50% energy, then runs an automatic fixer tool to investigate and fix the cause. Normal sleep does not count as stopped. Planned, not started." data-eta="" data-card="KB-13"><b>Watchdog</b><small>planned</small></button>
+    <button class="node planned" data-id="saves" data-title="Safe saves" data-status="planned" data-sum="Saves only the pieces that changed, so the brain never loses what it learned." data-eta="" data-card="KB-21"><b>Safe saves</b><small>planned</small></button>
   </div></section>
 
   <section class="cat"><h3>Brain</h3><div class="row">
     <button class="node planned" data-id="mech" data-title="Mechanism v0" data-status="planned" data-sum="How one brain cell fires and how links learn, first version. Status: planned, not started." data-eta="" data-card="KB-15"><b>Mechanism v0</b><small>planned</small></button>
     <button class="node planned" data-id="growth" data-title="Growth engine" data-status="planned" data-sum="The mechanism only: cells form their own types and links form between them. No ability is coded. Success is a steady rise in cell count. Not started." data-eta=""><b>Growth engine</b><small>planned</small></button>
     <button class="node planned" data-id="needs" data-title="Needs + chemicals" data-status="planned" data-sum="Hunger, tired, icky, physical pain, mental pain and boredom, carried by simulated chemicals. Not started." data-eta=""><b>Needs + chemicals</b><small>planned</small></button>
-    <button class="node planned" data-id="energy" data-title="Energy + sleep" data-status="planned" data-sum="Food energy that is eaten and burned. Brain energy that drains while thinking and refills in sleep. Not started." data-eta=""><b>Energy + sleep</b><small>planned</small></button>
+    <button class="node planned" data-id="energy" data-title="Energy + sleep" data-status="planned" data-sum="Food energy that is eaten and burned. Brain energy that drains while thinking and refills in sleep. Not started." data-eta="" data-card="KB-19"><b>Energy + sleep</b><small>planned</small></button>
   </div></section>
 
   <section class="cat"><h3>Talking and feeding</h3><div class="row">
     <button class="node planned" data-id="text" data-title="Text in and out" data-status="planned" data-sum="Text goes in, text comes out. ALL CAPS means shouting. Two built-in reflexes: shout and fall asleep. Not started." data-eta=""><b>Text in/out + shout</b><small>planned</small></button>
     <button class="node planned" data-id="helper" data-title="Helper feeder script" data-status="planned" data-sum="A script that watches the output and feeds the brain with commands such as /give energy. Not started." data-eta=""><b>Helper feeder script</b><small>planned</small></button>
+    <button class="node planned" data-id="body" data-title="Body + text talk" data-status="planned" data-sum="How the brain reads and writes text, shouts, and gets fed." data-eta="" data-card="KB-17"><b>Body + text talk</b><small>planned</small></button>
+    <button class="node planned" data-id="lessons" data-title="Lessons" data-status="planned" data-sum="A later stage: graded stories that teach the brain step by step." data-eta="" data-card="KB-23"><b>Lessons</b><small>planned</small></button>
   </div></section>
 
   <section class="cat"><h3>Checks</h3><div class="row">
@@ -108,8 +112,8 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 <footer>Part of the brainian project. <a href="index.html">Back to the about page</a>.</footer>
 
 <script>
-const UPDATED="2026-12-21T06:31:46Z";
-const EDGES=[["design","mech"],["reader","mech"],["mech","growth"],["mech","energy"],["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["tests","growth"],["energy","watchdog"],["growth","watchdog"]];
+const UPDATED="2026-12-21T06:37:56Z";
+const EDGES=[["design","mech"],["reader","mech"],["mech","growth"],["mech","energy"],["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["tests","growth"],["energy","watchdog"],["growth","watchdog"],["mech","body"],["reader","saves"],["saves","watchdog"],["body","lessons"]];
 const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
 function local(iso){return fmt.format(new Date(iso));}
