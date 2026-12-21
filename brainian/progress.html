@@ -38,7 +38,7 @@ ul.bul li.s-planned{border-left-color:var(--planned)}
 .node.done{border-color:var(--done)} .node.wip{border-color:var(--wip)} .node.blocked{border-color:var(--blocked)} .node.planned{border-color:var(--planned);border-style:dashed}
 .node b{display:block;font-size:1rem}
 .node small{color:var(--muted)}
-.tip{position:fixed;z-index:50;left:0;top:0;max-width:min(340px,calc(100vw - 16px));padding:10px 12px;border-radius:8px;border:1px solid #3a4459;
+.tip{position:fixed;z-index:50;left:0;top:0;max-width:min(340px,calc(100vw - 32px));padding:10px 12px;border-radius:8px;border:1px solid #3a4459;
   background:color-mix(in srgb,var(--ov) 75%,transparent);color:var(--text);font-size:.9rem;line-height:1.4;display:none;pointer-events:none}
 .tip.on{display:block}
 .tip .t{font-weight:700;margin-bottom:4px}
@@ -84,6 +84,7 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
   <section class="cat"><h3>Machine safety</h3><div class="row">
     <button class="node done" data-id="reader" data-title="Resource reader" data-status="done" data-sum="Done: reads free RAM, disk and processor live, and refuses brain growth past a limit, with the reason. Verify passed on dev laptop and Linux, 0 must-fix. 4 small test/doc fixes queued (KB-11, planned)." data-eta="" data-done="2026-12-21T05:28:00Z" data-card="KB-5"><b>Resource reader</b><small>done</small></button>
     <button class="node planned" data-id="limits" data-title="Limits for the target machine" data-status="planned" data-sum="Per-machine RAM ceiling and reserve, and the disk cap, for the target Linux machine, then a first real run there. Not started." data-eta="" data-card="KB-7"><b>Memory + disk limits</b><small>planned, target Linux machine</small></button>
+    <button class="node planned" data-id="watchdog" data-title="Watchdog" data-status="planned" data-sum="Keeps the brain always on. If health or energy hits 0, it restarts the brain at 50% energy, then runs an automatic fixer tool to investigate and fix the cause. Normal sleep does not count as stopped. Planned, not started." data-eta="" data-card="KB-13"><b>Watchdog</b><small>planned</small></button>
   </div></section>
 
   <section class="cat"><h3>Brain</h3><div class="row">
@@ -105,8 +106,8 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 <footer>Part of the brainian project. <a href="index.html">Back to the about page</a>.</footer>
 
 <script>
-const UPDATED="2026-12-21T05:28:32Z";
-const EDGES=[["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["tests","growth"]];
+const UPDATED="2026-12-21T05:59:25Z";
+const EDGES=[["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["tests","growth"],["energy","watchdog"],["growth","watchdog"]];
 const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
 function local(iso){return fmt.format(new Date(iso));}
