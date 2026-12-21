@@ -225,7 +225,7 @@ const CAPS=[
 ];
 const LV=[["L0","none"],["L1","react"],["L2","anim"],["L3","1y"],["L4","2y"],["L5","3y"],["L6","5y"],["L7","7y+"],["L8","adult"]];
 const LVF=["none","reacts","animal-like","1 yo","2 yo","3 yo","5 yo","7+ yo","adult"];
-const UPDATED="2026-12-21T11:02:35Z";
+const UPDATED="2026-12-21T11:08:37Z";
 const EDGES=[["design","mech"],["reader","mech"],["mech","growth"],["mech","energy"],["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["needs","sentences"],["tests","growth"],["energy","watchdog"],["growth","watchdog"],["mech","body"],["reader","saves"],["saves","watchdog"],["body","lessons"]];
 const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
@@ -405,7 +405,7 @@ function draw(){
     svg.appendChild(p);
   });
 }
-/* GROWTH: filled from brain metrics once KB-15 runs; keep in sync in the same commit. Rows {t: ISO UTC, neurons, synapses, stage?}. stage 2..8 = lowest KB-27 level across all capabilities at that time ("at least"): 2 animal, 3 1 yo, 4 2 yo, 5 3 yo, 6 5 yo, 7 7+ yo, 8 adult; omit for L0/L1 (no stripe). A stripe runs from a row's t to the next row's t. */
+/* GROWTH: filled from brain metrics once KB-15 runs; keep in sync in the same commit. Rows {t: ISO UTC, neurons, synapses, stage?}. stage 2..8 = lowest KB-27 level across all capabilities at that time ("at least"): 2 animal, 3 1 yo, 4 2 yo, 5 3 yo, 6 5 yo, 7 7+ yo, 8 adult; omit for L0/L1 (no stripe). A stripe runs from a row's t to the next row's t; the last run extends to the right edge (the x domain is padded) so the current stage shows. */
 const GROWTH=[];
 (function(){
   const svg=document.getElementById("gh-svg"),CN="#338ced",CS="#e76624";
@@ -440,7 +440,8 @@ const GROWTH=[];
       return;
     }
     svg.setAttribute("aria-label","Line chart of neuron count (left scale) and synapse count (right scale) over time, "+r.length+" points. Use arrow keys to read values.");
-    const t=r.map(x=>Date.parse(x.t)),t0=t[0],t1=t[t.length-1]>t0?t[t.length-1]:t0+36e5;
+    const t=r.map(x=>Date.parse(x.t)),tl0=t[0],tl1=t[t.length-1],sp=tl1-tl0,pw=W-L-R;
+    let t0=tl0,t1;if(sp>0){t1=tl1+Math.max(sp*.04,12*sp/(pw-12));}else{t0=tl0-18e5;t1=tl0+18e5;}
     const rng=a=>{let lo=Math.min(...a),hi=Math.max(...a);if(hi===lo){lo-=1;hi+=1;}const p=(hi-lo)*.08;return[Math.max(0,lo-p),hi+p];};
     const ny=rng(r.map(x=>x.neurons)),sy=rng(r.map(x=>x.synapses));
     const px=v=>L+(v-t0)/(t1-t0)*(W-L-R),pn=v=>T+(1-(v-ny[0])/(ny[1]-ny[0]))*(H-T-B),ps=v=>T+(1-(v-sy[0])/(sy[1]-sy[0]))*(H-T-B);
