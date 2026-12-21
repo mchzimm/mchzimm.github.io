@@ -130,7 +130,7 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 <footer>Part of the brainian project. <a href="index.html">Back to the about page</a>. <a href="design.html">Read the design page</a>.</footer>
 
 <script>
-const UPDATED="2026-12-21T10:26:53Z";
+const UPDATED="2026-12-21T10:29:24Z";
 const EDGES=[["design","mech"],["reader","mech"],["mech","growth"],["mech","energy"],["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["needs","sentences"],["tests","growth"],["energy","watchdog"],["growth","watchdog"],["mech","body"],["reader","saves"],["saves","watchdog"],["body","lessons"]];
 const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
@@ -169,6 +169,7 @@ document.querySelectorAll(".node").forEach((n,i)=>{
 document.querySelectorAll("#bullets li").forEach((li,i)=>{mk(li,[li.dataset.t,li.dataset.d],100+i);});
 
 /* keep in sync with docs/KANBAN.md in the same commit as any card status change. Order = build order. s: done | part | plan. No dates for planned. */
+/* Coincident case (normal: no part-done stage): built edge (green, after last done) and gap start (red, first planned) share one x; drawGantt offsets them +-2px so both stay visible. Both lines derive from this array. */
 const STAGES=[
  {id:"KB-5",n:"Resource reader",s:"done",sum:"Reads free memory, disk and processor live. Refuses growth past a limit, with the reason.",done:"2026-12-21T05:28:00Z"},
  {id:"KB-9",n:"Project pages",s:"done",sum:"About page and progress page are live.",done:"2026-12-21T05:13:00Z"},
@@ -211,7 +212,8 @@ function drawGantt(){
     GR[i].trigger=bar;bar.setAttribute("aria-describedby",GR[i].t.id);bindTip(GR[i]);
   });
   const lastDone=STAGES.map(g=>g.s).lastIndexOf("done")+1,firstPlan=STAGES.findIndex(g=>g.s==="plan");
-  [[lastDone,"#3fb950"],[firstPlan,"#f85149"]].forEach(([k,c])=>{const x=lw+k*cw;E("line",{x1:x,y1:top-4,x2:x,y2:H-2,stroke:c,"stroke-width":3,"stroke-linecap":"round","pointer-events":"none"});});
+  const SEP=lastDone===firstPlan?2:0; // coincident: green 2px left, red 2px right (>=4px apart)
+  [[lastDone,"#3fb950",-SEP],[firstPlan,"#f85149",SEP]].forEach(([k,c,o])=>{const x=lw+k*cw+o;E("line",{x1:x,y1:top-4,x2:x,y2:H-2,stroke:c,"stroke-width":3,"stroke-linecap":"round","pointer-events":"none"});});
 }
 function bindTip(e){
   const tr=e.trigger;
