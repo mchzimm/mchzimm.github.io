@@ -25,6 +25,7 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 <body>
 <div class="top">
   <a href="progress.html" class="big">See the progress page</a>
+  <a href="design.html" class="big">See the design page</a>
   <span>Updated: <span id="upd"></span></span>
 </div>
 <h1>brainian</h1>
@@ -69,12 +70,13 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 <h2>Pages of this project</h2>
 <ul>
   <li><a href="progress.html">Progress page</a>: what is done, in progress, or blocked, as a picture.</li>
+  <li><a href="design.html">Design page</a>: the plan in plain words, how the brain is meant to work.</li>
   <li><a href="index.html">About page</a>: this page.</li>
 </ul>
 
 <footer>This page lists every page of the project.</footer>
 <script>
-const UPDATED="2026-12-21T05:12:09Z";
+const UPDATED="2026-12-21T06:44:25Z";
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
 document.getElementById("upd").textContent=fmt.format(new Date(UPDATED));
 </script>

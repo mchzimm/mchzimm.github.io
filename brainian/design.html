@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>brainian: design</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0e1117; --panel:#171c26; --ov:#232a38; --text:#e6e9ef; --muted:#a9b1c0; --link:#6cb6ff; --line:#2c3445;
+  --agreed:#3fb950; --advisor:#e3b341; --open:#f85149;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{padding:16px;max-width:820px;margin:0 auto}
+a{color:var(--link)}
+h1{font-size:1.8rem;margin:.3em 0}
+h2{font-size:1.2rem;margin:1.6em 0 .4em}
+.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0}
+.hint{color:var(--muted);font-size:.9rem;margin:.2em 0 .6em}
+ul.bul{list-style:none;padding:0;margin:0}
+ul.bul li{padding:6px 10px;margin:4px 0;background:var(--panel);border-left:4px solid var(--line);border-radius:4px;cursor:help}
+ul.bul li:focus-visible,.pill:focus-visible,tr.hv:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted);font-weight:600}
+.pill{display:inline-block;padding:1px 10px;border-radius:99px;border:2px solid var(--line);font-size:.85rem;cursor:help}
+.pill.agreed{border-color:var(--agreed)} .pill.advisor{border-color:var(--advisor)} .pill.open{border-color:var(--open)}
+ol.order{padding-left:1.4em}
+ol.order li{cursor:help;margin:4px 0}
+.tip{position:fixed;z-index:50;left:0;top:0;max-width:min(340px,calc(100vw - 32px));padding:10px 12px;border-radius:8px;border:1px solid #3a4459;
+  background:color-mix(in srgb,var(--ov) 75%,transparent);color:var(--text);font-size:.9rem;line-height:1.4;display:none;pointer-events:none}
+.tip.on{display:block}
+.tip .t{font-weight:700;margin-bottom:4px}
+.tip div{margin:2px 0}
+footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="index.html">About brainian</a>
+  <a href="progress.html">Progress page</a>
+  <span>Updated: <span id="upd"></span></span>
+</div>
+<h1>brainian: design</h1>
+<p>brainian is a brain made of code. It is meant to stay switched on and to grow itself. The code gives only the building rules; every skill must come from how its cells connect.</p>
+<p class="hint">Hover, tap or focus a line for details.</p>
+
+<h2>How a brain cell works (first version)</h2>
+<ul class="bul hv">
+  <li data-t="Charge and fire" data-d="Each cell keeps a charge that leaks away a little every step. When the charge passes a line, the cell fires and resets. A short rest follows. The line rises a bit after each fire, so no cell fires all the time.">Cell charges up, then fires.</li>
+  <li data-t="Links learn only on relief" data-d="A link remembers who fired first. It only changes when relief arrives, which is a pretend chemical released when a need really drops. Earlier fire plus relief makes the link stronger.">Links learn only when a need eases.</li>
+  <li data-t="Types form on their own" data-d="Code has only a few fixed kinds at the edges: text in, text out, need sensors. Inner cells are all alike. A cell's type is a label worked out afterward from what drives it. Code never branches on it.">Cell types form on their own.</li>
+  <li data-t="New cells are born" data-d="A cell may spawn a new cell when it keeps firing above target, its firing was followed by relief, and the machine grants memory. In the first slice the cell count has a fixed cap and nothing dies.">New cells: busy and rewarded.</li>
+  <li data-t="Limits by memory and disk" data-d="Growth stops when memory or disk would run short, or when brain energy is low, or in sleep. The reason is logged.">Memory and disk set the limits.</li>
+</ul>
+
+<h2>Needs and shouting</h2>
+<ul class="bul hv">
+  <li data-t="Four needs shout" data-d="Hunger, icky, physical pain and mental pain shout when they get strong. A shout starts at 0.8 of worst and stops below 0.6, with a pause of about 30 s of brain time between shouts. Shouting costs energy and hurts the ears a little, capped so it cannot loop.">Hunger, icky, two pains shout.</li>
+  <li data-t="Boredom stays quiet" data-d="Boredom never shouts. It drives curiosity: the brain hunts for new input, such as story pieces. Repeated input counts less each time, and pure noise does not help.">Boredom is silent, drives curiosity.</li>
+  <li data-t="Tired falls asleep" data-d="Tired triggers the fall-asleep reflex. It shouts only if sleep is blocked.">Tired: falls asleep.</li>
+  <li data-t="Helper feeds" data-d="A small helper script reads the output and answers with slash commands such as /give energy, which fills food energy. In the first version it reacts to volume only, not to words.">Helper feeds with /give energy.</li>
+</ul>
+
+<h2>Energy</h2>
+<ul class="bul hv">
+  <li data-t="Food energy" data-d="Eaten, and burned mostly by firing and shouting. It also drains slowly in sleep.">Food energy: burned by firing.</li>
+  <li data-t="Brain energy" data-d="Used mostly by building new cells and links. Low brain energy slows building and firing but does not kill.">Brain energy: used by building.</li>
+  <li data-t="Sleep refills" data-d="Falling asleep is built in. Sleep refills brain energy, earned by cleanup work: moving cold parts to disk, dropping rebuildable buffers. Quiet rest is slow and still hears; deep sleep is fast and hears almost nothing.">Sleep refills it.</li>
+  <li data-t="At zero: restart" data-d="If health or energy hits 0, the brain restarts at once at 50% energy. That energy is free, an emergency exception. The restart gives no relief signal, so the brain cannot learn that hitting 0 pays. An automatic fixer run then investigates. Normal sleep counts as working.">At 0: restart at 50%, auto fix run.</li>
+  <li data-t="Health" data-d="No formula for health exists yet, so the health restart does nothing for now.">Health formula: not set yet.</li>
+</ul>
+
+<h2>How we know it works</h2>
+<ul class="bul hv">
+  <li data-t="Pass line" data-d="Neuron count rises steadily: up in most measuring intervals and never back to the start. One burst, then flat, does not count. If it barely rises, read the metrics first to find out why.">Pass: steady rise in cell count.</li>
+  <li data-t="Learning check" data-d="A separate run gets scrambled need signals. Both runs get equal fixed caps. Guards: time to relief falls, and most new cells still fire. This check is not the pass line.">Extra check vs scrambled-needs run.</li>
+</ul>
+
+<h2>Limits on the machine</h2>
+<ul class="bul hv">
+  <li data-t="Memory ceiling" data-d="On the target Linux machine the brain may use at most about 40 GB of RAM, and must always leave 20 GB free for other programs. The limit is the smaller of the ceiling and own use plus free minus reserve, read live.">Memory ceiling about 40 GB.</li>
+  <li data-t="Keep 20 GB free" data-d="If other programs take memory, growth is refused first. Then memory is given back in steps: drop rebuildable buffers, move rarely used parts to disk. Nothing is deleted.">Keep 20 GB free.</li>
+  <li data-t="Disk cap" data-d="The cap is the larger of 10 GB and 75% of the disk space free at that time. Saves write only the changed pieces. Growth is refused when live data plus one save piece would not fit.">Disk: larger of 10 GB or 75% free.</li>
+  <li data-t="Lower priority" data-d="The brain runs at lower processor and disk priority, set by the service that launches it, not by the program.">Runs at lower priority.</li>
+  <li data-t="Stop growing" data-d="When disk is short, growth stops and the reason is logged.">Disk short: stop growing.</li>
+</ul>
+
+<h2>Who decided</h2>
+<table>
+  <tr><th>Mark</th><th>Meaning</th><th>Examples</th></tr>
+  <tr class="hv" data-t="Agreed" data-d="The user said it in their own words. Includes: text only for now, ALL CAPS shouts, the need list, restart at 0 with 50% free energy and a fix run, 40 GB RAM ceiling, 20 GB reserve, disk rule, pass line." tabindex="0"><td><span class="pill agreed">Agreed (user)</span></td><td>User's own words</td><td>Restart at 0, memory and disk limits, pass line</td></tr>
+  <tr class="hv" data-t="Decided by advisor" data-d="The user asked an advisor model to answer the open questions: cell rule v0, shout numbers, text protocol, saves, boredom first version, helper first version. Not Agreed, easy to revise." tabindex="0"><td><span class="pill advisor">Advisor, at user's request</span></td><td>Easy to revise</td><td>Cell rule, shout numbers, text protocol, saves</td></tr>
+  <tr class="hv" data-t="Still open" data-d="Two items have no basis to decide yet: how the brain moves from need words to full sentences, and the health formula." tabindex="0"><td><span class="pill open">Still open</span></td><td>No answer yet</td><td>Need words to sentences; health formula</td></tr>
+</table>
+
+<h2>Build order</h2>
+<ol class="order hv">
+  <li data-t="Body + text (KB-17)" data-d="Body stats, text in and out over plain lines, shout detection, and a small helper.">Body + text (KB-17)</li>
+  <li data-t="Mechanism (KB-15)" data-d="The cell and link rule, first version, with a fixed cell cap.">Mechanism (KB-15)</li>
+  <li data-t="Saves (KB-21)" data-d="Save only the changed pieces at a fixed interval.">Saves (KB-21)</li>
+  <li data-t="Energy + sleep (KB-19)" data-d="Brain energy, sleep, and cleanup work.">Energy + sleep (KB-19)</li>
+  <li data-t="Watchdog (KB-13)" data-d="A separate process that restarts the brain and starts the fix run.">Watchdog (KB-13)</li>
+</ol>
+<p class="hint">Lessons (KB-23) come later.</p>
+
+<footer>Part of the brainian project. <a href="index.html">About</a> | <a href="progress.html">Progress</a>.</footer>
+<script>
+const UPDATED="2026-12-21T06:44:25Z";
+const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
+document.getElementById("upd").textContent=fmt.format(new Date(UPDATED));
+
+const tips=[];let pinned=null;
+function mk(trigger,lines,idx){
+  const t=document.createElement("div");t.className="tip";t.setAttribute("role","tooltip");t.id="tip"+idx;
+  lines.forEach((l,i)=>{const d=document.createElement("div");if(i===0)d.className="t";d.textContent=l;t.appendChild(d);});
+  document.body.appendChild(t);
+  trigger.setAttribute("aria-describedby",t.id);if(!trigger.hasAttribute("tabindex"))trigger.tabIndex=0;
+  tips.push({trigger,t});
+}
+function place(e){
+  const r=e.trigger.getBoundingClientRect(),t=e.t,m=8,vw=document.documentElement.clientWidth,vh=window.innerHeight;
+  t.classList.add("on");
+  const w=t.offsetWidth,h=t.offsetHeight;
+  let top=r.bottom+6; if(top+h>vh-m) top=r.top-h-6;
+  if(top<m) top=Math.max(m,Math.min(vh-h-m,r.bottom+6));
+  let left=Math.min(Math.max(m,r.left),vw-w-m);
+  t.style.left=left+"px";t.style.top=top+"px";
+}
+function show(e){tips.forEach(x=>{if(x!==e)x.t.classList.remove("on")});place(e);}
+function hide(e){if(pinned===e)return;e.t.classList.remove("on");}
+function closeAll(){pinned=null;tips.forEach(x=>x.t.classList.remove("on"));}
+document.querySelectorAll(".hv li, tr.hv").forEach((n,i)=>{mk(n,[n.dataset.t,n.dataset.d],i);});
+tips.forEach(e=>{
+  const tr=e.trigger;
+  tr.addEventListener("mouseenter",()=>show(e));
+  tr.addEventListener("mouseleave",()=>hide(e));
+  tr.addEventListener("focus",()=>show(e));
+  tr.addEventListener("blur",()=>hide(e));
+  tr.addEventListener("click",ev=>{ev.stopPropagation();if(pinned===e){closeAll();}else{pinned=e;show(e);}});
+  tr.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();tr.click();}});
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll();});
+document.addEventListener("click",closeAll);
+window.addEventListener("scroll",()=>{tips.forEach(e=>{if(e.t.classList.contains("on"))place(e)})},{passive:true});
+</script>
+</body>
+</html>
