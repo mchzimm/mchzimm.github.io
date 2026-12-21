@@ -44,6 +44,13 @@ ul.bul li.s-planned{border-left-color:var(--planned)}
 .tip .t{font-weight:700;margin-bottom:4px}
 .tip div{margin:2px 0}
 footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
+.gantt{background:var(--panel);border:1px solid #2c3445;border-radius:8px;padding:8px 6px 4px;margin:.4em 0 .6em}
+.gantt svg{display:block;width:100%;height:auto;overflow:visible}
+.gantt text{font:11px system-ui,sans-serif;fill:var(--muted)}
+.gantt .bar:focus-visible{outline:none}
+.gantt .bar:focus-visible rect.hit{stroke:var(--link);stroke-width:2}
+.gantt .bar{cursor:help}
+.swl{display:inline-block;width:3px;height:14px}
 </style>
 </head>
 <body>
@@ -53,6 +60,16 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
   <span>Updated: <span id="upd"></span></span>
 </div>
 <h1>brainian: progress</h1>
+<h2 style="margin-top:.8em">Where we are</h2>
+<!-- keep in sync with docs/KANBAN.md in the same commit as any card status change (data array: STAGES in the script below) -->
+<div class="gantt"><svg id="gantt" role="img" aria-label="Build stages in order. Done stages on the left, planned stages to the right. No dates."></svg></div>
+<div class="legend" aria-label="Chart legend">
+  <span><i class="sw done" style="background:var(--done)"></i>done</span>
+  <span><i class="sw wip"></i>design done, brainstorm open</span>
+  <span><i class="sw planned"></i>planned, no estimate yet</span>
+  <span><i class="swl" style="background:var(--done)"></i>built so far</span>
+  <span><i class="swl" style="background:var(--blocked)"></i>next gap</span>
+</div>
 <p class="lede">A brain program that grows itself. Here is what is built, in progress, or stuck.</p>
 
 <h2>Where it stands</h2>
@@ -114,7 +131,7 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 <footer>Part of the brainian project. <a href="index.html">Back to the about page</a>. <a href="design.html">Read the design page</a>.</footer>
 
 <script>
-const UPDATED="2026-12-21T07:11:45Z";
+const UPDATED="2026-12-21T07:16:20Z";
 const EDGES=[["design","mech"],["reader","mech"],["mech","growth"],["mech","energy"],["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["needs","sentences"],["tests","growth"],["energy","watchdog"],["growth","watchdog"],["mech","body"],["reader","saves"],["saves","watchdog"],["body","lessons"]];
 const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
@@ -151,7 +168,53 @@ document.querySelectorAll(".node").forEach((n,i)=>{
   mk(n,lines,i);
 });
 document.querySelectorAll("#bullets li").forEach((li,i)=>{mk(li,[li.dataset.t,li.dataset.d],100+i);});
-tips.forEach(e=>{
+
+/* keep in sync with docs/KANBAN.md in the same commit as any card status change. Order = build order. s: done | part | plan. No dates for planned. */
+const STAGES=[
+ {id:"KB-5",n:"Resource reader",s:"done",sum:"Reads free memory, disk and processor live. Refuses growth past a limit, with the reason.",done:"2026-12-21T05:28:00Z"},
+ {id:"KB-9",n:"Project pages",s:"done",sum:"About page and progress page are live.",done:"2026-12-21T05:13:00Z"},
+ {id:"KB-3",n:"Design brief",s:"part",sum:"Design is decided. The brainstorm is still open."},
+ {id:"KB-7",n:"Limits settings",s:"plan",sum:"Memory and disk limits for the target machine."},
+ {id:"KB-17",n:"Body + text talk",s:"plan",sum:"How the brain reads and writes text, shouts, and gets fed."},
+ {id:"KB-15",n:"Cell mechanism v0",s:"plan",sum:"How one brain cell fires and how links learn, first version."},
+ {id:"KB-21",n:"Safe saves",s:"plan",sum:"Saves only what changed, so nothing learned is lost."},
+ {id:"KB-19",n:"Energy + sleep",s:"plan",sum:"Brain energy drains while thinking and refills in sleep."},
+ {id:"KB-13",n:"Watchdog",s:"plan",sum:"Restarts the brain if health or energy hits zero."},
+ {id:"KB-23",n:"Lessons",s:"plan",sum:"Later: graded stories that teach the brain step by step."},
+ {id:"KB-25",n:"Words to sentences",s:"plan",sum:"Research: how need words could grow into sentences."}
+];
+const EMO={done:"\u2705",part:"\u{1F7E1}",plan:"\u{1F5D3}\uFE0F"};
+const STXT={done:"done",part:"design done, brainstorm open",plan:"planned, no estimate yet"};
+const GR=[];
+STAGES.forEach((g,i)=>{
+  const ph=document.createElement("span");
+  mk(ph,[EMO[g.s]+" "+g.id+" "+g.n,"Step "+(i+1)+": "+STXT[g.s],g.sum,g.done?"Done at: "+local(g.done):"No estimate yet"],200+i);
+  GR.push(tips[tips.length-1]);
+});
+function drawGantt(){
+  const svg=document.getElementById("gantt"),W=Math.max(300,svg.parentNode.clientWidth-12),narrow=W<520;
+  const lw=narrow?Math.round(W*.36):170,top=18,rh=24,cw=(W-lw-6)/STAGES.length,H=top+rh*STAGES.length+4;
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("height",H);svg.replaceChildren();
+  const E=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;};
+  const df=E("defs",{});const pt=E("pattern",{id:"hx",width:6,height:6,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},df);
+  E("rect",{width:6,height:6,fill:"#171c26"},pt);E("line",{x1:0,y1:0,x2:0,y2:6,stroke:"#8b949e","stroke-width":2,opacity:.55},pt);
+  STAGES.forEach((g,i)=>{
+    const y=top+i*rh,x=lw+i*cw;
+    if(i%2==0)E("rect",{x:0,y:y,width:W,height:rh,fill:"#ffffff",opacity:.025});
+    const t=E("text",{x:2,y:y+rh/2+4});t.textContent=narrow?g.id:g.id+" "+g.n;
+    const col=E("text",{x:x+cw/2,y:11,"text-anchor":"middle"});col.textContent=i+1;
+    const bar=E("g",{class:"bar",tabindex:0,role:"img","aria-label":g.id+" "+g.n+": "+STXT[g.s]});
+    E("rect",{class:"hit",x:x-1,y:y+1,width:cw+2,height:rh-2,fill:"transparent"},bar);
+    const bx=x+1,bw=Math.max(4,cw-2),by=y+5,bh=rh-10;
+    if(g.s==="done")E("rect",{x:bx,y:by,width:bw,height:bh,rx:4,fill:"#3fb950"},bar);
+    else if(g.s==="part"){E("rect",{x:bx,y:by,width:bw,height:bh,rx:4,fill:"url(#hx)",stroke:"#e3b341","stroke-width":2},bar);E("rect",{x:bx,y:by,width:bw/2,height:bh,rx:4,fill:"#e3b341"},bar);}
+    else E("rect",{x:bx+1,y:by+1,width:bw-2,height:bh-2,rx:4,fill:"url(#hx)",stroke:"#8b949e","stroke-width":2,"stroke-dasharray":"4 3"},bar);
+    GR[i].trigger=bar;bar.setAttribute("aria-describedby",GR[i].t.id);bindTip(GR[i]);
+  });
+  const lastDone=STAGES.map(g=>g.s).lastIndexOf("done")+1,firstPlan=STAGES.findIndex(g=>g.s==="plan");
+  [[lastDone,"#3fb950"],[firstPlan,"#f85149"]].forEach(([k,c])=>{const x=lw+k*cw;E("line",{x1:x,y1:top-4,x2:x,y2:H-2,stroke:c,"stroke-width":3,"stroke-linecap":"round","pointer-events":"none"});});
+}
+function bindTip(e){
   const tr=e.trigger;
   tr.addEventListener("mouseenter",()=>show(e));
   tr.addEventListener("mouseleave",()=>hide(e));
@@ -159,7 +222,8 @@ tips.forEach(e=>{
   tr.addEventListener("blur",()=>hide(e));
   tr.addEventListener("click",ev=>{ev.stopPropagation();if(pinned===e){closeAll();}else{pinned=e;show(e);}});
   tr.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();tr.click();}});
-});
+}
+tips.forEach(bindTip);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll();});
 document.addEventListener("click",closeAll);
 window.addEventListener("scroll",()=>{tips.forEach(e=>{if(e.t.classList.contains("on"))place(e)})},{passive:true});
@@ -177,7 +241,7 @@ function draw(){
     svg.appendChild(p);
   });
 }
-draw();window.addEventListener("resize",()=>{draw();closeAll();});
+drawGantt();draw();window.addEventListener("resize",()=>{drawGantt();draw();closeAll();});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
 </script>
 </body>
