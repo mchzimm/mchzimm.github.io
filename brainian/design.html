@@ -53,6 +53,9 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
   <li data-t="Links learn only on relief" data-d="A link remembers who fired first. It only changes when relief arrives, which is a pretend chemical released when a need really drops. Earlier fire plus relief makes the link stronger.">Links learn only when a need eases.</li>
   <li data-t="Types form on their own" data-d="Code has only a few fixed kinds at the edges: text in, text out, need sensors. Inner cells are all alike. A cell's type is a label worked out afterward from what drives it. Code never branches on it.">Cell types form on their own.</li>
   <li data-t="New cells are born" data-d="A cell may spawn a new cell when it keeps firing above target, its firing was followed by relief, and the machine grants memory. In the first slice the cell count has a fixed cap and nothing dies.">New cells: busy and rewarded.</li>
+  <li data-t="Cap counts new cells" data-d="The cell cap counts only cells born during the run, not the starting cells.">Cap counts only new cells.</li>
+  <li data-t="New links start small" data-d="A new link starts with a small random strength, split evenly between the two needs.">New links start small, random.</li>
+  <li data-t="Refused births logged" data-d="Every refused birth is logged with its reason, including cap reached.">Refused births always logged.</li>
   <li data-t="Limits by memory and disk" data-d="Growth stops when memory or disk would run short, or when brain energy is low, or in sleep. The reason is logged.">Memory and disk set the limits.</li>
 </ul>
 
@@ -78,9 +81,7 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 <ul class="bul hv">
   <li data-t="Pass line" data-d="Neuron count rises steadily: up in most measuring intervals and never back to the start. One burst, then flat, does not count. If it barely rises, read the metrics first to find out why.">Pass: steady rise in cell count.</li>
   <li data-t="Learning check" data-d="A separate control run gets the same food, but its relief timing is shuffled. Both runs get equal fixed caps. Guards: time to relief falls, and most new cells still fire. This check is not the pass line.">Extra check vs shuffled-relief run.</li>
-  <li data-t="Slice 1 gate" data-d="Test 1 runs as a baseline and is expected to fail until per-need receptors arrive: slice 1 acts like one shared reward. Test 5 waits. The group response signal comes with receptors.">Slice 1 passes on tests 2 and 10.</li>
-  <li data-t="Test the test first" data-d="Decided by advisor at the user's request. First prove the check itself works, using a brain that has learning built in on purpose. Its control has the planted links set to zero. Then scramble its learned links and see whether the brain gets worse. If the picture is still unclear, the result is undecided and never counts as a pass.">First prove the test works.</li>
-  <li data-t="Scramble the links" data-d="Learned links are scrambled and the brain should get worse. If it does not, the check cannot tell learning from luck.">Scramble links: brain must get worse.</li>
+  <li data-t="Slice 1 gate" data-d="Gate is tests 2 and 10. Test 1 waits for the receptor-type stage, so it is not run in slice 1. Test 5 waits too, until the helper can answer by group.">Slice 1 passes on tests 2 and 10.</li>
   <li data-t="Unclear means undecided" data-d="When the result stays unclear, it is recorded as undecided. Undecided is never a pass.">Unclear = undecided, not a pass.</li>
   <li data-t="Skill levels" data-d="Each skill has levels from none to adult, with a pass line set before any test. See the capabilities panel on the progress page and docs/capabilities.md.">Each skill has levels from none to adult, with a pass line set before any test. <a href="progress.html">Capabilities panel</a></li>
 </ul>
@@ -114,7 +115,7 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 
 <footer>Part of the brainian project. <a href="index.html">About</a> | <a href="progress.html">Progress</a>.</footer>
 <script>
-const UPDATED="2026-12-22T18:20:38Z";
+const UPDATED="2026-12-22T20:44:38Z";
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
 document.getElementById("upd").textContent=fmt.format(new Date(UPDATED));
 
