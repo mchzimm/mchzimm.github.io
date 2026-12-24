@@ -44,25 +44,25 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
   <span>Updated: <span id="upd"></span></span>
 </div>
 <h1>brainian: design</h1>
-<p>brainian is a brain made of code. It is meant to stay switched on and to grow itself. The code gives only the building rules; every skill must come from how its cells connect.</p>
+<p>brainian is a brain made of code. It is meant to stay switched on, except for restarts when its core code changes, and to grow itself. The code gives only the building rules; every skill must come from how its cells connect.</p>
 <p class="hint">Hover, tap or focus a line for details.</p>
 
 <h2>How a brain cell works (first version)</h2>
 <ul class="bul hv">
   <li data-t="Charge and fire" data-d="Each cell keeps a charge that leaks away a little every step. When the charge passes a line, the cell fires and resets. A short rest follows. The line rises a bit after each fire, so no cell fires all the time.">Cell charges up, then fires.</li>
   <li data-t="Links learn only on relief" data-d="A link remembers who fired first. It only changes when relief arrives, which is a pretend chemical released when a need really drops. Earlier fire plus relief makes the link stronger.">Links learn only when a need eases.</li>
-  <li data-t="Types form on their own" data-d="Code has only a few fixed kinds at the edges: text in, text out, need sensors. Inner cells are all alike. A cell's type is a label worked out afterward from what drives it. Code never branches on it.">Cell types form on their own.</li>
-  <li data-t="New cells are born" data-d="A cell may spawn a new cell when it keeps firing above target, its firing was followed by relief, and the machine grants memory. In the first slice the cell count has a fixed cap and nothing dies.">New cells: busy and rewarded.</li>
+  <li data-t="Types form on their own" data-d="Code has only a few fixed kinds at the edges: text in, text out, need sensors. Inner cells are all alike. Their types form from what the body needs and from skills the brain needs, such as memory, seeing, hearing and reasoning. A cell's type is a label worked out afterward from what drives it. Code never branches on it.">Cell types form on their own.</li>
+  <li data-t="New cells are born" data-d="A cell may spawn a new cell when it keeps firing above target, its firing was followed by relief, and, after the first slice, the machine grants memory. In the first slice the cell count has a fixed cap and nothing dies.">New cells: busy and rewarded.</li>
   <li data-t="Cap counts new cells" data-d="The cell cap counts only cells born during the run, not the starting cells.">Cap counts only new cells.</li>
   <li data-t="New links start small" data-d="A new link starts with a small random strength, split evenly between the two needs.">New links start small, random.</li>
   <li data-t="Refused births logged" data-d="Every refused birth is logged with its reason, including cap reached.">Refused births always logged.</li>
-  <li data-t="Limits by memory and disk" data-d="Growth stops when memory or disk would run short, or when brain energy is low, or in sleep. The reason is logged.">Memory and disk set the limits.</li>
+  <li data-t="Limits by memory and disk" data-d="After the first slice, growth stops when memory or disk would run short, or when brain energy is low, or in sleep. The reason is logged. The first slice uses fixed caps.">Later, memory and disk set the limits.</li>
 </ul>
 
 <h2>Needs and shouting</h2>
 <ul class="bul hv">
   <li data-t="Four needs shout" data-d="Hunger, icky, physical pain and mental pain shout when they get strong. A shout starts at 0.8 of worst and stops below 0.6, with a pause of about 30 s of brain time between shouts. Shouting costs energy and hurts the ears a little, capped so it cannot loop.">Hunger, icky, two pains shout.</li>
-  <li data-t="Boredom stays quiet" data-d="Boredom never shouts. It drives curiosity: the brain hunts for new input, such as story pieces. Repeated input counts less each time, and pure noise does not help.">Boredom is silent, drives curiosity.</li>
+  <li data-t="Boredom stays quiet" data-d="Boredom never shouts. It drives curiosity: the brain hunts for new input, such as story pieces. Repeated input counts less each time, and pure noise must not help.">Boredom is silent, drives curiosity.</li>
   <li data-t="Tired falls asleep" data-d="Tired triggers the fall-asleep reflex. It shouts only if sleep is blocked.">Tired: falls asleep.</li>
   <li data-t="Helper feeds" data-d="A small helper script reads the output and answers with slash commands such as /give energy, which fills food energy. In the first version it reacts to volume only, not to words.">Helper feeds with /give energy.</li>
 </ul>
@@ -72,7 +72,7 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
   <li data-t="Food energy" data-d="Eaten, and burned mostly by firing and shouting. It also drains slowly in sleep.">Food energy: burned by firing.</li>
   <li data-t="Brain energy" data-d="Used mostly by building new cells and links. Low brain energy slows building and firing but does not kill.">Brain energy: used by building.</li>
   <li data-t="Sleep refills" data-d="Falling asleep is built in. Sleep refills brain energy, earned by cleanup work: moving cold parts to disk, dropping rebuildable buffers. Quiet rest is slow and still hears; deep sleep is fast and hears almost nothing.">Sleep refills it.</li>
-  <li data-t="At zero: restart" data-d="If health or energy hits 0, the brain restarts at once at 50% energy. That energy is free, an emergency exception. The restart gives no relief signal, so the brain cannot learn that hitting 0 pays. An automatic fixer run then investigates. Normal sleep counts as working.">At 0: restart at 50%, auto fix run.</li>
+  <li data-t="At zero: restart" data-d="If health or energy hits 0, the brain restarts at once at 50% energy. That energy is free, an emergency exception. The restart gives no relief signal, so the brain cannot learn that hitting 0 pays. An automatic fixer run then investigates. Hitting 0 counts against the always-on rule; the only exception is a restart for new core code. After a computer reboot no fixer run starts; the cause and the off time are logged. Normal sleep counts as working.">At 0: restart at 50%, auto fix run.</li>
   <li data-t="Health" data-d="Decided by advisor at the user's request. Health drops with pain, by how bad the pain is. It drops slowly when a need is ignored for too long. It heals slowly when all needs are met. It arrives with the pain stage, not in the first version, so the health restart does nothing until then.">Health: pain hurts it, met needs heal it.</li>
   <li data-t="Talking" data-d="Decided by advisor at the user's request. The first version has no sentences. The next goal is two-word talk: a need word plus more, or how bad. Full sentences are a research card, KB-25 (planned).">Talking: no sentences first, two words next.</li>
 </ul>
@@ -89,9 +89,9 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 <h2>Limits on the machine</h2>
 <ul class="bul hv">
   <li data-t="Memory ceiling" data-d="On the target Linux machine the brain may use at most about 40 GB of RAM, and must always leave 20 GB free for other programs. The limit is the smaller of the ceiling and own use plus free minus reserve, read live.">Memory ceiling about 40 GB.</li>
-  <li data-t="Keep 20 GB free" data-d="If other programs take memory, growth is refused first. Then memory is given back in steps: drop rebuildable buffers, move rarely used parts to disk. Nothing is deleted.">Keep 20 GB free.</li>
-  <li data-t="Disk cap" data-d="The cap is the larger of 10 GB and 75% of the disk space free at that time. Saves write only the changed pieces. Growth is refused when live data plus one save piece would not fit.">Disk: larger of 10 GB or 75% free.</li>
-  <li data-t="Lower priority" data-d="The brain runs at lower processor and disk priority, set by the service that launches it, not by the program.">Runs at lower priority.</li>
+  <li data-t="Keep 20 GB free" data-d="If other programs take memory, growth is refused first. Then memory is given back in steps: drop rebuildable buffers, move rarely used parts to disk. Nothing is deleted. The last resort is a clean shutdown. It is logged and investigated, as the cause may be another app.">Keep 20 GB free.</li>
+  <li data-t="Disk cap" data-d="The cap is the larger of 10 GB and 75% of (free disk space plus what the brain already holds). Counting its own data in was decided by an advisor at the user's request. Saves write only the changed pieces. Growth is refused when live data plus one save piece would not fit.">Disk: larger of 10 GB or 75% of free + own.</li>
+  <li data-t="Lower priority" data-d="The brain runs at lower processor priority, set by the service that launches it, not by the program. Lower disk priority was tested on the target machine and did not protect other programs' reads (2 of 10 tries), so the program itself will have to pace its writes (proposed, KB-64).">Runs at lower priority.</li>
   <li data-t="Stop growing" data-d="When disk is short, growth stops and the reason is logged.">Disk short: stop growing.</li>
 </ul>
 
@@ -100,7 +100,7 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
   <tr><th>Mark</th><th>Meaning</th><th>Examples</th></tr>
   <tr class="hv" data-t="Agreed" data-d="The user said it in their own words. Includes: text only for now, ALL CAPS shouts, the need list, restart at 0 with 50% free energy and a fix run, 40 GB RAM ceiling, 20 GB reserve, disk rule, pass line." tabindex="0"><td><span class="pill agreed">Agreed (user)</span></td><td>User's own words</td><td>Restart at 0, memory and disk limits, pass line</td></tr>
   <tr class="hv" data-t="Decided by advisor" data-d="The user asked an advisor model to answer the open questions: cell rule v0, shout numbers, text protocol, saves, boredom first version, helper first version, health, talking, and how the learning check is trusted. Not Agreed, easy to revise." tabindex="0"><td><span class="pill advisor">Advisor, at user's request</span></td><td>Easy to revise</td><td>Cell rule, shout numbers, text protocol, saves, health, talking</td></tr>
-  <tr class="hv" data-t="Nothing left open" data-d="Every earlier open item is now decided: health by the advisor, talking by the advisor with full sentences moved to research card KB-25. Open items can return when new questions appear." tabindex="0"><td><span class="pill agreed">Nothing open</span></td><td>All decided</td><td>Health, talking, learning check</td></tr>
+  <tr class="hv" data-t="Still open" data-d="Not decided yet: whether the brain's ease of change should shift with age (a proposal until a test settles it, KB-29), and which signal would set it (steps lived or cell count); how each need teaches its own cells (KB-33; stays open until that part is built); what follows when another app caused a low-memory shutdown (KB-44); a hard memory stop and how to slow save traffic (KB-7); the page script language (KB-37); trial counts, margins and some sources for skill levels (KB-27, KB-31); a check for new against old facts (KB-42); lessons beyond scoring (KB-40). Questions for the user and full list: docs/KANBAN.md." tabindex="0"><td><span class="pill open">Open</span></td><td>Not decided yet</td><td>If and how change slows with age, how each need teaches, and more</td></tr>
 </table>
 
 <h2>Build order</h2>
@@ -111,11 +111,11 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
   <li data-t="Energy + sleep (KB-19)" data-d="Brain energy, sleep, and cleanup work.">Energy + sleep (KB-19)</li>
   <li data-t="Watchdog (KB-13)" data-d="A separate process that restarts the brain and starts the fix run.">Watchdog (KB-13)</li>
 </ol>
-<p class="hint">Lessons (KB-23) come later. Full sentences are research card KB-25.</p>
+<p class="hint">Lessons (KB-23) and receptor types (KB-33) come later. Full sentences are research card KB-25.</p>
 
 <footer>Part of the brainian project. <a href="index.html">About</a> | <a href="progress.html">Progress</a>.</footer>
 <script>
-const UPDATED="2026-12-22T23:01:09Z";
+const UPDATED="2026-12-24T02:39:20Z";
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
 document.getElementById("upd").textContent=fmt.format(new Date(UPDATED));
 
