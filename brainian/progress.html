@@ -176,7 +176,7 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
   <section class="cat"><h3>Talking and feeding</h3><div class="row">
     <button class="node wip" data-id="text" data-title="Text in and out" data-status="wip" data-sum="Text goes in, text comes out. ALL CAPS means shouting. Two built-in reflexes: shout and fall asleep. The shout and the text lines are built; the brain got text from a stand-in helper in its first run." data-eta=""><b>Text in/out + shout</b><small>in progress</small></button>
     <button class="node planned" data-id="helper" data-title="Helper feeder script" data-status="planned" data-sum="A script that watches the output and feeds the brain with commands such as /give energy. Not started." data-eta=""><b>Helper feeder script</b><small>planned</small></button>
-    <button class="node wip" data-id="body" data-title="Body + text talk" data-status="wip" data-sum="How the brain reads and writes text, shouts, and gets fed. Built: settings, clock, random source, draft stories (step 1), body and shout (step 2), both checked by a second agent; text lines and a stand-in helper (step 3), second check open. The brain core has since had its first run with them." data-eta="" data-card="KB-17"><b>Body + text talk</b><small>in progress</small></button>
+    <button class="node wip" data-id="body" data-title="Body + text talk" data-status="wip" data-sum="How the brain reads and writes text, shouts, and gets fed. Built: settings, clock, random source, draft stories (step 1), body and shout (step 2), text lines and a stand-in helper (step 3), all three checked by a second agent. The brain core has since had its first run with them." data-eta="" data-card="KB-17"><b>Body + text talk</b><small>in progress</small></button>
     <button class="node planned" data-id="sentences" data-title="Words to sentences" data-status="planned" data-sum="Research: how need words could grow into sentences. First version has no sentences; two-word talk comes next." data-eta="" data-card="KB-25"><b>Words to sentences</b><small>planned</small></button>
     <button class="node planned" data-id="lessons" data-title="Lessons" data-status="planned" data-sum="A later stage: graded stories that teach the brain step by step." data-eta="" data-card="KB-23"><b>Lessons</b><small>planned</small></button>
   </div></section>
@@ -225,7 +225,7 @@ const CAPS=[
 ];
 const LV=[["L0","none"],["L1","react"],["L2","anim"],["L3","1y"],["L4","2y"],["L5","3y"],["L6","5y"],["L7","7y+"],["L8","adult"]];
 const LVF=["none","reacts","animal-like","1 yo","2 yo","3 yo","5 yo","7+ yo","adult"];
-const UPDATED="2026-12-25T05:01:22Z";
+const UPDATED="2026-12-25T05:11:47Z";
 const EDGES=[["design","mech"],["reader","mech"],["mech","growth"],["mech","energy"],["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["needs","sentences"],["tests","growth"],["energy","watchdog"],["growth","watchdog"],["mech","body"],["reader","saves"],["saves","watchdog"],["body","lessons"]];
 const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
@@ -298,7 +298,7 @@ const STAGES=[
  {id:"KB-5",n:"Resource reader",s:"done",sum:"Reads free memory, disk and processor live. Refuses growth past a limit, with the reason.",done:"2026-12-21T05:28:00Z"},
  {id:"KB-9",n:"Project pages",s:"done",sum:"About page and progress page are live.",done:"2026-12-21T05:13:00Z"},
  {id:"KB-3",n:"Design brief",s:"done",sum:"Design brief finished. Formal design doc written (2026-12-22).",done:"2026-12-21T10:26:53Z"},
- {id:"KB-17",n:"Body + text talk",s:"part",st:"in progress: steps 1 and 2 built and checked (settings, clock, random source, body, shout); step 3 built (text lines, stand-in helper), check open; the brain core has had its first run with it",sum:"How the brain reads and writes text, shouts, and gets fed."},
+ {id:"KB-17",n:"Body + text talk",s:"part",st:"in progress: steps 1 to 3 built and checked (settings, clock, random source, body, shout, text lines, stand-in helper); the brain core has had its first run with it",sum:"How the brain reads and writes text, shouts, and gets fed."},
  {id:"KB-15",n:"Cell mechanism v0",s:"part",st:"in progress: run recorder and batch runner built; every run records cell and link counts at intervals; the growth chart point writer and page copy script are built; the first chart point comes from the verdict run of test 10; the two verdict runs wait for user decisions",sum:"How one brain cell fires and how links learn, first version."},
  {id:"KB-7",n:"Limits settings",s:"plan",sum:"Memory and disk limits for the target machine."},
  {id:"KB-27",n:"Capability ladder",s:"part",st:"in progress: doc and panel built, no test run",sum:"Levels per skill, from animal-like up to adult, each with a pass line. The doc and the capabilities panel are built; no test has run."},
