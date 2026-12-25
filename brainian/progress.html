@@ -169,8 +169,8 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
   <section class="cat"><h3>Brain</h3><div class="row">
     <button class="node wip" data-id="mech" data-title="Mechanism v0" data-status="wip" data-sum="How one brain cell fires and how links learn, first version. Built and checked: brain cells, links between them, the learning rule, cell births, count caps, the event log and the run command. First run done, with body, world and brain together: in 20,000 steps cells went from 192 to 242 and links from 9,215 to 9,665. Since then the count caps are set from measured memory use, and the run recorder and batch runner are built: every run now records cell and link counts at intervals. The two verdict runs wait for user decisions. The growth chart is built: a finished batch of test 10 writes one point and a script copies it into this page. No point yet: the first comes from the verdict run of test 10, which waits for user decisions." data-eta="" data-card="KB-15"><b>Mechanism v0</b><small>in progress</small></button>
     <button class="node wip" data-id="growth" data-title="Growth engine" data-status="wip" data-sum="The mechanism only: cells form their own types and links form between them. No ability is coded. Success is a steady rise in cell count. Cell births and links are built. In the first short run cells went from 192 to 242 and links from 9,215 to 9,665; a steady rise over time is not shown yet." data-eta=""><b>Growth engine</b><small>in progress</small></button>
-    <button class="node planned" data-id="needs" data-title="Needs + chemicals" data-status="planned" data-sum="Hunger, tired, icky, physical pain, mental pain and boredom, carried by simulated chemicals. Not started." data-eta=""><b>Needs + chemicals</b><small>planned</small></button>
-    <button class="node planned" data-id="energy" data-title="Energy + sleep" data-status="planned" data-sum="Food energy that is eaten and burned. Brain energy that drains while thinking and refills in sleep. Not started." data-eta="" data-card="KB-19"><b>Energy + sleep</b><small>planned</small></button>
+    <button class="node wip" data-id="needs" data-title="Needs + chemicals" data-status="wip" data-sum="Feelings that steer the brain. Built and checked: hunger (food ends it) and boredom (a new story ends it). Not built: tired, icky, physical pain, mental pain and the simulated chemicals. The verdict run on both needs waits for user decisions." data-eta=""><b>Needs + chemicals</b><small>in progress</small></button>
+    <button class="node wip" data-id="energy" data-title="Energy + sleep" data-status="wip" data-sum="Built and checked: food energy. It drains all the time, a shout costs a little, a meal fills it up again. Not built: brain energy, which drains while thinking, and sleep, which refills it." data-eta="" data-card="KB-19"><b>Energy + sleep</b><small>in progress</small></button>
   </div></section>
 
   <section class="cat"><h3>Talking and feeding</h3><div class="row">
@@ -182,7 +182,7 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
   </div></section>
 
   <section class="cat"><h3>Checks</h3><div class="row">
-    <button class="node planned" data-id="tests" data-title="Tests" data-status="planned" data-sum="Repeatable checks that the mechanism works and that the cell count keeps rising. Not started." data-eta=""><b>Tests</b><small>planned</small></button>
+    <button class="node wip" data-id="tests" data-title="Tests" data-status="wip" data-sum="Repeatable checks that the mechanism works and that the cell count keeps rising. Built and checked: the logic of test 2 (are hunger and boredom felt, and does food or a story end them?) and of test 10 (is the growth real?). No verdict yet: both verdict runs wait for user decisions." data-eta=""><b>Tests</b><small>in progress</small></button>
   </div></section>
 </div>
 
@@ -225,7 +225,7 @@ const CAPS=[
 ];
 const LV=[["L0","none"],["L1","react"],["L2","anim"],["L3","1y"],["L4","2y"],["L5","3y"],["L6","5y"],["L7","7y+"],["L8","adult"]];
 const LVF=["none","reacts","animal-like","1 yo","2 yo","3 yo","5 yo","7+ yo","adult"];
-const UPDATED="2026-12-25T05:11:47Z";
+const UPDATED="2026-12-25T06:01:00Z";
 const EDGES=[["design","mech"],["reader","mech"],["mech","growth"],["mech","energy"],["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["needs","sentences"],["tests","growth"],["energy","watchdog"],["growth","watchdog"],["mech","body"],["reader","saves"],["saves","watchdog"],["body","lessons"]];
 const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
