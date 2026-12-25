@@ -81,7 +81,7 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 <ul class="bul hv">
   <li data-t="Pass line" data-d="Neuron count rises steadily: up in most measuring intervals and never back to the start. One burst, then flat, does not count. If it barely rises, read the metrics first to find out why.">Pass: steady rise in cell count.</li>
   <li data-t="Learning check" data-d="A separate control run gets the same food, but its relief timing is shuffled. Both runs get equal fixed caps. Guards: time to relief falls, and most new cells still fire. This check is not the pass line.">Extra check vs shuffled-relief run.</li>
-  <li data-t="Slice 1 gate" data-d="Gate is tests 2 and 10. Test 1 waits for the receptor-type stage, so it is not run in slice 1. Test 5 waits too, until the stage that adds a helper which remembers sounds.">Slice 1 passes on tests 2 and 10.</li>
+  <li data-t="Slice 1 gate" data-d="Gate is tests 2 and 10. Each needs at least 8 of 10 runs to pass. Both passed on 2026-12-25. Test 2: the need is felt and the remedy ends it. Test 10: the timing of relief matters for cell births, nothing more. Nothing about learning is shown yet. Test 1 waits for the receptor-type stage, so it is not run in slice 1. Test 5 waits too, until the stage that adds a helper which remembers sounds.">Slice 1 passes on tests 2 and 10: both passed.</li><li data-t="Boredom pass is weak evidence" data-d="The wait of the helper between stories and the gain of the need sensors were chosen when it was already known how boredom would land in its pass band. So the boredom part of test 2 is weak evidence.">Boredom pass is weak: settings were picked knowing where it lands.</li><li data-t="New cells alone are no proof" data-d="The birth settings were picked by the number of new cells they gave. So new cells are no evidence in test 10. What counts is the gap to the run with shuffled relief times, and that the new cells still fire.">New cells alone prove nothing: births were tuned to happen.</li>
   <li data-t="Unclear means undecided" data-d="When the result stays unclear, it is recorded as undecided. Undecided is never a pass.">Unclear = undecided, not a pass.</li>
   <li data-t="Skill levels" data-d="Each skill has levels from none to adult, with a pass line set before any test. See the capabilities panel on the progress page and docs/capabilities.md.">Each skill has levels from none to adult, with a pass line set before any test. <a href="progress.html">Capabilities panel</a></li>
 </ul>
@@ -105,8 +105,8 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 
 <h2>Build order</h2>
 <ol class="order hv">
-  <li data-t="Body + text (KB-17)" data-d="Body stats, text in and out over plain lines, shout detection, and a small helper.">Body + text (KB-17)</li>
-  <li data-t="Mechanism (KB-15)" data-d="The cell and link rule, first version, with a fixed cell cap.">Mechanism (KB-15)</li>
+  <li data-t="Body + text (KB-17)" data-d="Body stats, text in and out over plain lines, shout detection, and a small helper.">Body + text (KB-17): done</li>
+  <li data-t="Mechanism (KB-15)" data-d="The cell and link rule, first version, with a fixed cell cap.">Mechanism (KB-15): done</li>
   <li data-t="Saves (KB-21)" data-d="Save only the changed pieces at a fixed interval.">Saves (KB-21)</li>
   <li data-t="Energy + sleep (KB-19)" data-d="Brain energy, sleep, and cleanup work.">Energy + sleep (KB-19)</li>
   <li data-t="Watchdog (KB-13)" data-d="A separate process that restarts the brain and starts the fix run.">Watchdog (KB-13)</li>
@@ -115,7 +115,7 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 
 <footer>Part of the brainian project. <a href="index.html">About</a> | <a href="progress.html">Progress</a>.</footer>
 <script>
-const UPDATED="2026-12-24T02:39:20Z";
+const UPDATED="2026-12-25T20:36:53Z";
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
 document.getElementById("upd").textContent=fmt.format(new Date(UPDATED));
 
