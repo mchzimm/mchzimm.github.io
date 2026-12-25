@@ -83,7 +83,7 @@ body{max-width:1240px}
 <section id="links"><h2>How they connect</h2><ul></ul></section>
 </main>
 <script>
-const UPDATED='2026-12-25T18:07:34Z';
+const UPDATED='2026-12-25T18:56:44Z';
 const GROUPS=[{id:'world',name:'World'},{id:'body',name:'Body'},{id:'core',name:'Brain core'},{id:'birth',name:'At birth'},{id:'motion',name:'Moving'},{id:'watch',name:'Watching'},{id:'design',name:'Design'},{id:'pages',name:'These pages'}];
 const DESIGN='not started; still in design',DECIDED='not started; decided in design',NO_ETA='no ETA yet';
 const PARTS=[
@@ -93,14 +93,14 @@ const PARTS=[
   {id:'needs',name:'Needs',group:'body',status:'wip',summary:'Hunger and sleepiness: the body runs low or gets tired, and the brain feels it.',statusText:DESIGN,eta:NO_ETA},
   {id:'signals',name:'Electrical signals',group:'core',status:'wip',summary:'Fast messages that jump from neuron to neuron.',statusText:DESIGN,eta:NO_ETA},
   {id:'neurons',name:'Neurons',group:'core',status:'wip',summary:'Tiny cells that fire when enough signal reaches them.',statusText:DESIGN,eta:NO_ETA},
-  {id:'chemicals',name:'Brain chemicals',group:'core',status:'wip',summary:'Slow messengers spread through the brain; how much of each, and which mix, steers how signals travel and what gets learned.',statusText:DESIGN,eta:NO_ETA},
+  {id:'chemicals',name:'Brain chemicals',group:'core',status:'wip',summary:'Slow messengers spread through the brain; how much of each, and which mix, steers how signals travel and (assumed until the project owner answers) what gets learned.',statusText:DESIGN,eta:NO_ETA},
   {id:'synapses',name:'Synapses',group:'core',status:'wip',summary:'Connections between neurons that grow stronger or weaker with use; this is where memory lives.',statusText:DESIGN,eta:NO_ETA},
   {id:'instincts',name:'Built-in instincts',group:'birth',status:'wip',summary:'A small "genome" data file with built-in needs and reflexes, stored as data, not as code. On by default. With a blank file ava would have to evolve its instincts over many lives through dying; that is a separate side experiment.',statusText:DECIDED,eta:NO_ETA},
   {id:'blank-genome',name:'Blank genome',group:'birth',status:'wip',summary:'A separate side experiment, not the main goal: ava starts with a blank genome file and would have to evolve its instincts over many lives through dying.',statusText:'not started; in the backlog (card KB-8)',eta:NO_ETA},
   {id:'movement',name:'Movement organs',group:'motion',status:'wip',summary:'How ava acts: signals from the brain control movement. ava starts in a simulated world; a robot body is the last stage. Each movement output is a plug-in with an on/off switch.',statusText:DECIDED,eta:NO_ETA},
   {id:'live-view',name:'Live view',group:'watch',status:'wip',summary:'A window to watch the brain work and grow in real time; this is the main test.',statusText:DESIGN,eta:NO_ETA},
   {id:'quick-checks',name:'Quick checks',group:'watch',status:'wip',summary:'Short checks of about 1 minute at most each, instead of long test runs.',statusText:DESIGN,eta:NO_ETA},
-  {id:'core-design',name:'Core design',group:'design',status:'wip',summary:'How the four core parts work together. Three designs were drafted and judged; mean scores out of 10: "One Tissue, Five Chemicals" 6.6, "Body First Ava" 6.2, "Fast Binder" 5.4. Recommended, not decided: the first one (the smallest core), repaired, with parts taken from the other two.',statusText:'in progress (card KB-2): design panel finished, waiting for the project owner to pick; nothing gets built before that',eta:NO_ETA},
+  {id:'core-design',name:'Core design',group:'design',status:'wip',summary:'How the four core parts work together. Three designs were drafted and judged; mean scores out of 10: "One Tissue, Five Chemicals" 6.6, "Body First Ava" 6.2, "Fast Binder" 5.4. Recommended, not decided: the first one (the smallest core), repaired, with parts taken from the other two. Critics checked it: 60 findings, 0 refuted, 13 groups of fixes before building. The proposed first milestone needs three repairs first.',statusText:'in progress (card KB-2): design panel and critic check finished, waiting for the project owner to pick; nothing gets built before that',eta:NO_ETA},
   {id:'public-pages',name:'Public pages',group:'pages',status:'done',summary:'The about page and this progress page. Published and independently checked: 108 automatic checks, 0 failed, at phone and desktop width.',statusText:'done (card KB-4)',eta:'finished'},
   {id:'page-tooling',name:'Page tooling',group:'pages',status:'blocked',summary:'Helpers for these pages. The automatic page checker is verified: it caught 35 of 35 planted faults. The publish script is written but has never been run.',statusText:'blocked (card KB-6): the publish script test needs the project owner\'s approval; until then the pages are published with plain git commands',eta:NO_ETA}
 ];
@@ -111,7 +111,7 @@ const ARROWS=[
   {from:'senses',to:'signals',label:'messages in'},
   {from:'needs',to:'chemicals',label:'hunger, sleepiness'},
   {from:'chemicals',to:'signals',label:'steer'},
-  {from:'chemicals',to:'synapses',label:'teach'},
+  {from:'chemicals',to:'synapses',label:'may teach'},
   {from:'neurons',to:'synapses',label:'connect',both:true},
   {from:'g-core',to:'g-body',label:'controls'},
   {from:'g-body',to:'g-world',label:'acts'},
