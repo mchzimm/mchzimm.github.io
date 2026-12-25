@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ava: progress</title>
+<link rel="icon" href="data:,">
+<!-- To update: change only UPDATED, PARTS and ARROWS in the script. The page draws itself from them.
+     status: done | wip | blocked. eta: a UTC ISO time such as 2027-01-31T18:00:00Z, or 'no ETA yet'. UPDATED: the current UTC time. -->
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0e1217; --panel:#161c25; --box:#1d2530; --tip:#0a0d12;
+  --text:#e7ebf1; --muted:#adb7c5; --link:#7cc0ff; --line:#33404f; --arrow:#8fa0b5;
+  --done:#3fb950; --wip:#e0a526; --blocked:#f85149;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0 auto;padding:20px 18px 48px;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--link)}
+h1{font-size:2rem;line-height:1.2;margin:.7em 0 .3em}
+h2{font-size:1.2rem;line-height:1.3;margin:1.9em 0 .4em}
+p{margin:.5em 0}
+.stamp{margin:0;color:var(--muted);font-size:.92rem}
+:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+.tip{position:fixed;z-index:10;left:0;top:0;width:max-content;max-width:340px;overflow:auto;
+  padding:10px 13px;border:1px solid var(--arrow);border-radius:8px;
+  background:color-mix(in srgb,var(--tip) 75%,transparent);backdrop-filter:blur(6px);
+  color:var(--text);font-size:.92rem;line-height:1.45;text-align:left}
+.tip[hidden]{display:none}
+.tip p{margin:0 0 .4em}
+.tip p:last-child{margin:0}
+.tip b{color:var(--muted);font-weight:600}
+
+body{max-width:1240px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;padding:0;margin:14px 0 18px;font-size:.95rem}
+.legend li{display:flex;align-items:center;gap:8px}
+.legend i{width:26px;height:16px;border:3px solid;border-radius:5px}
+.done{border-color:var(--done)!important}
+.wip{border-color:var(--wip)!important}
+.blocked{border-color:var(--blocked)!important}
+#map{position:relative;display:grid;gap:16px}
+#map svg{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px 16px}
+.group h2{width:fit-content;margin:0 0 10px;font-size:1rem;line-height:24px;color:var(--muted)}
+.parts{display:grid;gap:12px}
+.part{display:flex;flex-direction:column;justify-content:center;min-height:68px;padding:8px 12px;cursor:help;
+  background:var(--box);border:3px solid;border-radius:9px;font-weight:650;line-height:1.25}
+.part small{font-weight:400;font-size:.82rem;color:var(--muted);margin-top:3px}
+#links h2{font-size:1rem;margin:24px 0 6px}
+#links ul{list-style:none;padding:0;margin:0;font-size:.95rem}
+#links li{padding:5px 0;border-bottom:1px solid var(--line)}
+#links span{color:var(--muted)}
+@media(min-width:1000px){
+  #map{grid-template-columns:1fr 1fr 2.7fr;gap:76px 132px;padding-top:58px;align-items:start}
+  #map svg{display:block}
+  #g-world{grid-area:1/1}
+  #g-body{grid-area:1/2}
+  #g-core{grid-area:1/3}
+  #g-watch{grid-area:2/3}
+  .part{height:78px}
+  .parts{row-gap:76px;column-gap:100px}
+  #g-core .parts,#g-watch .parts{grid-template-columns:1fr 1fr}
+  #links{display:none}
+}
+#map line,#map path{stroke:var(--arrow);stroke-width:2;fill:none}
+#map marker path{fill:var(--arrow);stroke:none}
+#map text{fill:var(--text);font-size:14px;text-anchor:middle;dominant-baseline:central}
+#map rect{fill:var(--bg)}
+#map .in rect{fill:var(--panel)}
+</style>
+</head>
+<body>
+<header>
+<p class="stamp">Last updated <time id="upd"></time></p>
+<a href="./">About ava</a>
+<h1>ava: progress</h1>
+<p>The parts of ava and how they connect. Hover over, tap or tab to a part for details.</p>
+<ul class="legend" id="legend"></ul>
+</header>
+<main>
+<div id="map"></div>
+<section id="links"><h2>How they connect</h2><ul></ul></section>
+</main>
+<script>
+const UPDATED='2026-12-25T15:10:55Z';
+const GROUPS=[{id:'world',name:'World'},{id:'body',name:'Body'},{id:'core',name:'Brain core'},{id:'watch',name:'Watching'}];
+const DESIGN='design in progress, card KB-2',NO_ETA='no ETA yet';
+const PARTS=[
+  {id:'world-place',name:'World',group:'world',status:'wip',summary:'The place ava lives in, where things happen. Open question: a simulated world, or a real microphone and camera.',statusText:DESIGN,eta:NO_ETA},
+  {id:'senses',name:'Senses',group:'body',status:'wip',summary:'Sound, touch, sight, smell and taste: how the world reaches the brain.',statusText:DESIGN,eta:NO_ETA},
+  {id:'needs',name:'Needs',group:'body',status:'wip',summary:'Hunger and sleepiness: the body runs low or gets tired, and the brain feels it.',statusText:DESIGN,eta:NO_ETA},
+  {id:'signals',name:'Electrical signals',group:'core',status:'wip',summary:'Fast messages that jump from neuron to neuron.',statusText:DESIGN,eta:NO_ETA},
+  {id:'neurons',name:'Neurons',group:'core',status:'wip',summary:'Tiny cells that fire when enough signal reaches them.',statusText:DESIGN,eta:NO_ETA},
+  {id:'chemicals',name:'Brain chemicals',group:'core',status:'wip',summary:'Slow messengers spread through the brain; how much of each, and which mix, steers how signals travel and what gets learned.',statusText:DESIGN,eta:NO_ETA},
+  {id:'synapses',name:'Synapses',group:'core',status:'wip',summary:'Connections between neurons that grow stronger or weaker with use; this is where memory lives.',statusText:DESIGN,eta:NO_ETA},
+  {id:'live-view',name:'Live view',group:'watch',status:'wip',summary:'A window to watch the brain work and grow in real time; this is the main test.',statusText:DESIGN,eta:NO_ETA},
+  {id:'quick-checks',name:'Quick checks',group:'watch',status:'wip',summary:'Short checks of about 1 minute at most each, instead of long test runs.',statusText:DESIGN,eta:NO_ETA}
+];
+// from / to: a part id, or 'g-' + a group id for the whole group
+const ARROWS=[
+  {from:'world-place',to:'senses',label:'events'},
+  {from:'senses',to:'signals',label:'messages in'},
+  {from:'needs',to:'chemicals',label:'hunger, sleepiness'},
+  {from:'chemicals',to:'signals',label:'steer'},
+  {from:'chemicals',to:'synapses',label:'teach'},
+  {from:'neurons',to:'synapses',label:'connect',both:true},
+  {from:'g-core',to:'g-world',label:'acts'},
+  {from:'live-view',to:'g-core',label:'watch'},
+  {from:'quick-checks',to:'g-core',label:'check'}
+];
+const WORD={done:'done',wip:'in progress',blocked:'blocked'};
+
+// UTC ISO -> viewer's local time, 24h
+function local(iso){
+  return new Intl.DateTimeFormat('en-US',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'}).format(new Date(iso));
+}
+const upd=document.getElementById('upd');
+upd.dateTime=UPDATED; upd.textContent=local(UPDATED);
+
+// overlays: hover, focus or tap opens; Esc or click-away closes
+let cur=null,pinned=false,timer=0;
+const tipOf=el=>document.getElementById(el.getAttribute('aria-describedby'));
+function place(){
+  if(!cur)return;
+  const t=tipOf(cur),r=cur.getBoundingClientRect(),W=document.documentElement.clientWidth,H=window.innerHeight,g=8;
+  t.style.maxHeight='';t.style.maxWidth=Math.min(340,W-2*g)+'px';
+  const below=H-r.bottom-2*g,above=r.top-2*g,h=t.offsetHeight,down=h<=below||below>=above;
+  t.style.maxHeight=Math.max(40,down?below:above)+'px';
+  const w=t.offsetWidth,hh=t.offsetHeight;
+  t.style.left=Math.max(g,Math.min(r.left+r.width/2-w/2,W-w-g))+'px';
+  t.style.top=(down?r.bottom+g:r.top-g-hh)+'px';
+}
+function close(){clearTimeout(timer);if(cur)tipOf(cur).hidden=true;cur=null;pinned=false}
+function open(el){clearTimeout(timer);if(cur!==el){close();cur=el;tipOf(el).hidden=false}place()}
+function later(){clearTimeout(timer);if(!pinned)timer=setTimeout(close,150)}
+function wire(el){
+  const t=tipOf(el);
+  el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')open(el)});
+  el.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')later()});
+  t.addEventListener('pointerenter',()=>clearTimeout(timer));
+  t.addEventListener('pointerleave',later);
+  el.addEventListener('focus',()=>open(el));
+  el.addEventListener('blur',()=>{if(cur===el)close()});
+  el.addEventListener('click',()=>{if(cur===el&&pinned)close();else{open(el);pinned=true}});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}});
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+document.addEventListener('click',e=>{if(cur&&!cur.contains(e.target)&&!tipOf(cur).contains(e.target))close()});
+addEventListener('scroll',place,{passive:true});
+addEventListener('resize',place);
+
+const $=id=>document.getElementById(id),map=$('map');
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+const COLOR={done:'Green',wip:'Yellow',blocked:'Red'};
+for(const s in WORD){
+  const li=el('li'),n=PARTS.filter(p=>p.status===s).length;
+  li.append(el('i',s),COLOR[s]+' = '+WORD[s]+' ('+n+')');$('legend').append(li);
+}
+for(const g of GROUPS){
+  const s=el('section','group'),box=el('div','parts');
+  s.id='g-'+g.id;s.append(el('h2','',g.name),box);map.append(s);
+  for(const p of PARTS.filter(p=>p.group===g.id)){
+    const d=el('div','part '+p.status,p.name),t=el('div','tip');
+    d.id=p.id;d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-describedby','tip-'+p.id);
+    d.append(el('small','',WORD[p.status]));
+    t.id='tip-'+p.id;t.setAttribute('role','tooltip');t.hidden=true;
+    const row=(k,v)=>{const r=el('p');r.append(el('b','',k+': '),v);return r};
+    t.append(el('p','',p.summary),row('Status',p.statusText),row('ETA',p.eta===NO_ETA?p.eta:local(p.eta)));
+    box.append(d);document.body.append(t);wire(d);
+  }
+}
+const nameOf=id=>(PARTS.find(p=>p.id===id)||GROUPS.find(g=>'g-'+g.id===id)).name;
+for(const a of ARROWS){
+  const li=el('li','',nameOf(a.from)+(a.both?' \u2194 ':' \u2192 ')+nameOf(a.to));
+  li.append(el('span','',': '+a.label));document.querySelector('#links ul').append(li);
+}
+// arrows: straight when the two boxes line up, else over the top
+const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');
+svg.setAttribute('role','img');
+svg.setAttribute('aria-label',ARROWS.map(a=>nameOf(a.from)+' to '+nameOf(a.to)+': '+a.label).join('; '));
+map.append(svg);
+function draw(){
+  svg.innerHTML='<defs><marker id="tipm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>';
+  if(getComputedStyle(svg).display==='none')return;
+  const o=map.getBoundingClientRect();
+  const box=id=>{const r=$(id).getBoundingClientRect();return{l:r.left-o.left,r:r.right-o.left,t:r.top-o.top,b:r.bottom-o.top,x:(r.left+r.right)/2-o.left,y:(r.top+r.bottom)/2-o.top}};
+  for(const a of ARROWS){
+    const f=box(a.from),t=box(a.to),g=document.createElementNS(NS,'g');
+    let d,lx,ly;
+    if(f.x>t.l&&f.x<t.r){const up=t.b<=f.t,y1=up?f.t:f.b,y2=up?t.b:t.t;d=`M${f.x} ${y1}V${y2}`;lx=f.x;ly=(y1+y2)/2}
+    else if(Math.abs(f.y-t.y)<6){const rt=t.l>=f.r,x1=rt?f.r:f.l,x2=rt?t.l:t.r;d=`M${x1} ${f.y}H${x2}`;lx=(x1+x2)/2;ly=f.y-15}
+    else{const y=Math.min(f.t,t.t)-30;d=`M${f.x} ${f.t}V${y}H${t.x}V${t.t}`;lx=(f.x+t.x)/2;ly=y}
+    const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('marker-end','url(#tipm)');
+    if(a.both)p.setAttribute('marker-start','url(#tipm)');
+    const x=document.createElementNS(NS,'text');x.setAttribute('x',lx);x.setAttribute('y',ly);x.textContent=a.label;
+    const same=$(a.from).closest('.group')===$(a.to).closest('.group');
+    if(same)g.setAttribute('class','in');
+    g.append(p,x);svg.append(g);
+    const b=x.getBBox(),r=document.createElementNS(NS,'rect');
+    r.setAttribute('x',b.x-5);r.setAttribute('y',b.y);r.setAttribute('width',b.width+10);r.setAttribute('height',b.height);
+    g.insertBefore(r,x);
+  }
+}
+draw();new ResizeObserver(draw).observe(map);
+</script>
+</body>
+</html>
