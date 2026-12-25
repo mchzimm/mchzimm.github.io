@@ -83,7 +83,7 @@ body{max-width:1240px}
 <section id="links"><h2>How they connect</h2><ul></ul></section>
 </main>
 <script>
-const UPDATED='2026-12-25T18:56:44Z';
+const UPDATED='2026-12-25T19:52:33Z';
 const GROUPS=[{id:'world',name:'World'},{id:'body',name:'Body'},{id:'core',name:'Brain core'},{id:'birth',name:'At birth'},{id:'motion',name:'Moving'},{id:'watch',name:'Watching'},{id:'design',name:'Design'},{id:'pages',name:'These pages'}];
 const DESIGN='not started; still in design',DECIDED='not started; decided in design',NO_ETA='no ETA yet';
 const PARTS=[
@@ -100,7 +100,7 @@ const PARTS=[
   {id:'movement',name:'Movement organs',group:'motion',status:'wip',summary:'How ava acts: signals from the brain control movement. ava starts in a simulated world; a robot body is the last stage. Each movement output is a plug-in with an on/off switch.',statusText:DECIDED,eta:NO_ETA},
   {id:'live-view',name:'Live view',group:'watch',status:'wip',summary:'A window to watch the brain work and grow in real time; this is the main test.',statusText:DESIGN,eta:NO_ETA},
   {id:'quick-checks',name:'Quick checks',group:'watch',status:'wip',summary:'Short checks of about 1 minute at most each, instead of long test runs.',statusText:DESIGN,eta:NO_ETA},
-  {id:'core-design',name:'Core design',group:'design',status:'wip',summary:'How the four core parts work together. Three designs were drafted and judged; mean scores out of 10: "One Tissue, Five Chemicals" 6.6, "Body First Ava" 6.2, "Fast Binder" 5.4. Recommended, not decided: the first one (the smallest core), repaired, with parts taken from the other two. Critics checked it: 60 findings, 0 refuted, 13 groups of fixes before building. The proposed first milestone needs three repairs first.',statusText:'in progress (card KB-2): design panel and critic check finished, waiting for the project owner to pick; nothing gets built before that',eta:NO_ETA},
+  {id:'core-design',name:'Core design',group:'design',status:'wip',summary:'How the four core parts work together. Three designs were drafted and judged; mean scores out of 10: "One Tissue, Five Chemicals" 6.6, "Body First Ava" 6.2, "Fast Binder" 5.4. Recommended, not decided (medium confidence): the first one (the smallest core) with the repairs its own judges asked for. All three are now compared on one basis; which gets smarter fastest is not settled. Critics checked an earlier mixed design, not this one: 60 findings, 0 refuted. The proposed first milestone needs two repairs first.',statusText:'in progress (card KB-2): design panel and comparison finished, waiting for the project owner to pick; nothing gets built before that',eta:NO_ETA},
   {id:'public-pages',name:'Public pages',group:'pages',status:'done',summary:'The about page and this progress page. Published and independently checked: 108 automatic checks, 0 failed, at phone and desktop width.',statusText:'done (card KB-4)',eta:'finished'},
   {id:'page-tooling',name:'Page tooling',group:'pages',status:'blocked',summary:'Helpers for these pages. The automatic page checker is verified: it caught 35 of 35 planted faults. The publish script is written but has never been run.',statusText:'blocked (card KB-6): the publish script test needs the project owner\'s approval; until then the pages are published with plain git commands',eta:NO_ETA}
 ];
