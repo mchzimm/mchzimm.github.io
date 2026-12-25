@@ -83,29 +83,36 @@ body{max-width:1240px}
 <section id="links"><h2>How they connect</h2><ul></ul></section>
 </main>
 <script>
-const UPDATED='2026-12-25T15:10:55Z';
-const GROUPS=[{id:'world',name:'World'},{id:'body',name:'Body'},{id:'core',name:'Brain core'},{id:'watch',name:'Watching'}];
-const DESIGN='design in progress, card KB-2',NO_ETA='no ETA yet';
+const UPDATED='2026-12-25T16:19:49Z';
+const GROUPS=[{id:'world',name:'World'},{id:'body',name:'Body'},{id:'core',name:'Brain core'},{id:'birth',name:'At birth'},{id:'motion',name:'Moving'},{id:'watch',name:'Watching'}];
+const DESIGN='design in progress',DECIDED='decided in design, not built yet',NO_ETA='no ETA yet';
 const PARTS=[
-  {id:'world-place',name:'World',group:'world',status:'wip',summary:'The place ava lives in, where things happen. Open question: a simulated world, or a real microphone and camera.',statusText:DESIGN,eta:NO_ETA},
-  {id:'senses',name:'Senses',group:'body',status:'wip',summary:'Sound, touch, sight, smell and taste: how the world reaches the brain.',statusText:DESIGN,eta:NO_ETA},
+  {id:'world-place',name:'World',group:'world',status:'wip',summary:'The place ava lives in, where things happen. ava starts as a creature in a small simulated world.',statusText:DECIDED,eta:NO_ETA},
+  {id:'teachers',name:'Teachers',group:'world',status:'wip',summary:'Optional helpers. By default the world, life events and ava\'s own body teach. People who talk to ava can teach it too; a teacher can also be a defined role, an AI assistant, a script or similar. Next open question, waiting for the project owner: how ava meets language (words tied to the world from birth, world first and words later, or reading first).',statusText:DECIDED,eta:NO_ETA},
+  {id:'senses',name:'Senses',group:'body',status:'wip',summary:'Sound, touch, sight, smell and taste: how the world reaches the brain. Simulated first; real organs follow in stages: text input, microphone, camera, robot body. Each sense is a plug-in with an on/off switch.',statusText:DECIDED,eta:NO_ETA},
   {id:'needs',name:'Needs',group:'body',status:'wip',summary:'Hunger and sleepiness: the body runs low or gets tired, and the brain feels it.',statusText:DESIGN,eta:NO_ETA},
   {id:'signals',name:'Electrical signals',group:'core',status:'wip',summary:'Fast messages that jump from neuron to neuron.',statusText:DESIGN,eta:NO_ETA},
   {id:'neurons',name:'Neurons',group:'core',status:'wip',summary:'Tiny cells that fire when enough signal reaches them.',statusText:DESIGN,eta:NO_ETA},
   {id:'chemicals',name:'Brain chemicals',group:'core',status:'wip',summary:'Slow messengers spread through the brain; how much of each, and which mix, steers how signals travel and what gets learned.',statusText:DESIGN,eta:NO_ETA},
   {id:'synapses',name:'Synapses',group:'core',status:'wip',summary:'Connections between neurons that grow stronger or weaker with use; this is where memory lives.',statusText:DESIGN,eta:NO_ETA},
+  {id:'instincts',name:'Built-in instincts',group:'birth',status:'wip',summary:'A small "genome" data file with built-in needs and reflexes, stored as data, not as code. On by default. With a blank file ava would have to evolve its instincts over many lives; that is a separate side experiment.',statusText:DECIDED,eta:NO_ETA},
+  {id:'movement',name:'Movement organs',group:'motion',status:'wip',summary:'How ava acts: signals from the brain control movement. ava starts in a simulated world; a robot body is the last stage. Each movement output is a plug-in with an on/off switch.',statusText:DECIDED,eta:NO_ETA},
   {id:'live-view',name:'Live view',group:'watch',status:'wip',summary:'A window to watch the brain work and grow in real time; this is the main test.',statusText:DESIGN,eta:NO_ETA},
   {id:'quick-checks',name:'Quick checks',group:'watch',status:'wip',summary:'Short checks of about 1 minute at most each, instead of long test runs.',statusText:DESIGN,eta:NO_ETA}
 ];
 // from / to: a part id, or 'g-' + a group id for the whole group
 const ARROWS=[
   {from:'world-place',to:'senses',label:'events'},
+  {from:'teachers',to:'world-place',label:'teach'},
   {from:'senses',to:'signals',label:'messages in'},
   {from:'needs',to:'chemicals',label:'hunger, sleepiness'},
   {from:'chemicals',to:'signals',label:'steer'},
   {from:'chemicals',to:'synapses',label:'teach'},
   {from:'neurons',to:'synapses',label:'connect',both:true},
-  {from:'g-core',to:'g-world',label:'acts'},
+  {from:'g-core',to:'g-body',label:'controls'},
+  {from:'g-body',to:'g-world',label:'acts'},
+  {from:'movement',to:'g-body',label:'moves'},
+  {from:'instincts',to:'movement',label:'reflexes'},
   {from:'live-view',to:'g-core',label:'watch'},
   {from:'quick-checks',to:'g-core',label:'check'}
 ];

@@ -49,7 +49,7 @@ li{margin:.45em 0}
 <main>
 <h1>ava</h1>
 <p>ava will be a digital brain. The idea is simple: copy how living brains work, and keep the core small enough to understand.</p>
-<p>Like a living brain, it should learn, remember, get smarter, and one day form ideas of its own.</p>
+<p>Like a living brain, it should learn, remember, get smarter, and one day form ideas of its own. The main goal right now: become smarter as fast as possible.</p>
 
 <h2>The four parts</h2>
 <dl>
@@ -60,8 +60,8 @@ li{margin:.45em 0}
 </dl>
 
 <h2>How it learns</h2>
-<p>ava gets a body with needs. It can become hungry or sleepy. It also gets senses: sound, touch, sight, smell and taste.</p>
-<p>Things happen, and the body and senses tell the brain how that went. The brain then adjusts itself. Nobody teaches it the answers.</p>
+<p>ava gets a body with needs. It can become hungry or sleepy. It also gets senses: sound, touch, sight, smell and taste. At first it lives in a small simulated world, and all its senses are simulated.</p>
+<p>Things happen, and the body and senses tell the brain how that went. The brain then adjusts itself. People who talk to ava can teach it too, but it does not depend on them.</p>
 
 <h2>How we know it works</h2>
 <p>You watch it get smarter, live. That is the main test. Any single check takes about a minute at most.</p>
@@ -75,17 +75,31 @@ li{margin:.45em 0}
 </ul>
 </main>
 <script>
-const UPDATED='2026-12-25T15:10:55Z';
+const UPDATED='2026-12-25T16:19:49Z';
 // one entry per bullet: line = up to 12 plain words, more = full detail shown in the overlay
 const STATUS=[
-  {line:'We are still designing ava; nothing is built yet.',
-   more:'Design started on December 25, 2026 (card KB-2, "Design ava core"). The four parts and the way the chemicals steer the signals are a proposal, not a final decision. No ETA yet.'},
-  {line:'Learning and memory from simple brain rules is known ground.',
-   more:'Others have already shown small simulated brains that learn and remember by making connections stronger or weaker. ava builds on that idea. It has not been shown in ava itself yet.'},
+  {line:'We are still designing ava; no brain code exists yet.',
+   more:'ava is at the design stage. A research round is done, but nothing is built, so ava has learned nothing yet. No ETA yet.'},
+  {line:'ava will start as a creature in a small simulated world.',
+   more:'Decided on December 25, 2026. At first all its senses are simulated. Real organs follow in stages: text input first, then a microphone, then a camera, then a robot body (sensor data as input, signals that control movement as output).'},
+  {line:'Every sense or movement organ can be switched on or off.',
+   more:'Decided in design, not built yet. Each sense and each movement output is a plug-in. Switching one off simulates blindness, deafness, paralysis or numbness, or loss of taste and smell.'},
+  {line:'The world and ava\'s own body teach it by default.',
+   more:'By design ava needs no teacher person: the world, life events and its own body teach by default. People who talk to ava, by text or voice, can teach it too. A teacher can also be a defined role, or an AI assistant, a script or similar.'},
+  {line:'ava is born with a small set of built-in instincts.',
+   more:'Decided in design, not built yet. A small "genome" data file holds built-in needs and reflexes, stored as data, not as code. This is the default and can be switched off: with a blank genome file ava would have to evolve its instincts over many lives through dying. That is a separate side experiment, not the main goal.'},
+  {line:'Main goal: ava gets smarter as fast as possible.',
+   more:'Set by the project owner. Smarter means developing and using capabilities such as abstract thoughts, understanding written and spoken language, math, philosophical concepts, possibly even emotions and what it means to be alive.'},
+  {line:'A research round checked the idea against earlier work.',
+   more:'100 findings from 6 angles; 72 were double-checked: 49 confirmed, 23 corrected, 0 refuted. The other 28 were not double-checked. It led to 7 corrections of the first design sketch, among them: one relief chemical per need; reward comes from a need getting smaller, not from its level; brakes (stop-neurons) come first; growing more neurons is not the same as learning; every "ava got smarter" claim is shown beside a twin whose learning is frozen.'},
   {line:'Abstract thought from the same rules is an open experiment.',
-   more:'Nobody can promise that forming abstract ideas will come out of these simple rules. ava is a way to try it and watch what happens. The result may be no.'},
-  {line:'Where ava will live is still an open question.',
-   more:'Two options are open: a simulated world inside the computer, or the real world through a microphone and a camera. This is part of the design work (card KB-2). No ETA yet.'}
+   more:'Others have shown learning and memory from simple local rules; ava has not yet. Nobody has shown language, math or abstract thought growing from these four parts alone, so the answer may be no. Proposed first milestone, not decided: telling "same" from "different" on things never seen before, which bees can do.'},
+  {line:'Next open question: how ava meets language.',
+   more:'Waiting for the project owner\'s answer. Options: words tied to the world from birth, where a teacher names what ava senses and does (recommended); world first and words later; or reading first.'},
+  {line:'Tooling for these pages is being built and checked.',
+   more:'Last work item, in progress (card KB-6): a publish script and a headless page checker for these pages.'},
+  {line:'No goal reached yet; ava is not built.',
+   more:'Verdict so far: no goal reached yet. ava is at the design stage; nothing is built, so it has learned nothing yet.'}
 ];
 
 // UTC ISO -> viewer's local time, 24h
