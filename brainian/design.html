@@ -90,7 +90,7 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 <ul class="bul hv">
   <li data-t="Memory ceiling" data-d="On the target Linux machine the brain may use at most about 40 GB of RAM, and must always leave 20 GB free for other programs. The limit is the smaller of the ceiling and own use plus free minus reserve, read live.">Memory ceiling about 40 GB.</li>
   <li data-t="Keep 20 GB free" data-d="If other programs take memory, growth is refused first. Then memory is given back in steps: drop rebuildable buffers, move rarely used parts to disk. Nothing is deleted. The last resort is a clean shutdown. It is logged and investigated, as the cause may be another app.">Keep 20 GB free.</li>
-  <li data-t="Disk cap" data-d="The cap is the larger of 10 GB and 75% of (free disk space plus what the brain already holds). Counting its own data in was decided by an advisor at the user's request. Saves write only the changed pieces. Growth is refused when live data plus one save piece would not fit.">Disk: larger of 10 GB or 75% of free + own.</li>
+  <li data-t="Disk cap" data-d="The cap is the larger of 10 GB and 75% of (free disk space plus what the brain already holds). Counting its own data in was decided by an advisor at the user's request. Now each save writes the whole brain; later, saves write only the changed pieces. Growth is refused when live data plus one save piece would not fit.">Disk: larger of 10 GB or 75% of free + own.</li>
   <li data-t="Lower priority" data-d="The brain runs at lower processor priority, set by the service that launches it, not by the program. Lower disk priority was tested on the target machine and did not protect other programs' reads (2 of 10 tries), so the program itself will have to pace its writes (proposed, KB-64).">Runs at lower priority.</li>
   <li data-t="Stop growing" data-d="When disk is short, growth stops and the reason is logged.">Disk short: stop growing.</li>
 </ul>
@@ -107,7 +107,7 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 <ol class="order hv">
   <li data-t="Body + text (KB-17)" data-d="Body stats, text in and out over plain lines, shout detection, and a small helper.">Body + text (KB-17): done</li>
   <li data-t="Mechanism (KB-15)" data-d="The cell and link rule, first version, with a fixed cell cap.">Mechanism (KB-15): done</li>
-  <li data-t="Saves (KB-21)" data-d="Save only the changed pieces at a fixed interval.">Saves (KB-21)</li>
+  <li data-t="Saves (KB-21)" data-d="Now the whole brain is saved every 5 minutes and at each stop. Later: only the changed pieces.">Saves (KB-21): whole-brain saves run</li>
   <li data-t="Energy + sleep (KB-19)" data-d="Brain energy, sleep, and cleanup work.">Energy + sleep (KB-19)</li>
   <li data-t="Watchdog (KB-13)" data-d="A separate process that restarts the brain and starts the fix run.">Watchdog (KB-13)</li>
 </ol>
@@ -115,7 +115,7 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 
 <footer>Part of the brainian project. <a href="index.html">About</a> | <a href="progress.html">Progress</a>.</footer>
 <script>
-const UPDATED="2026-12-25T20:36:53Z";
+const UPDATED="2026-12-27T11:35:09Z";
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
 document.getElementById("upd").textContent=fmt.format(new Date(UPDATED));
 
