@@ -61,7 +61,7 @@ b.proj{color:var(--link);font-weight:650}
 <ul id="earlier" class="tiplist"></ul>
 <h3>How ava compares</h3>
 <ul id="compare" class="tiplist"></ul>
-<p>Numbers are the projects' own records, read around December 25, 2026; no test was run again. Two of the projects are still active, so their numbers can change. Ava has no code and no results yet.</p>
+<p>Numbers are the projects' own records, read around December 25, 2026; no test was run again. Two of the projects are still active, so their numbers can change. Ava is not built and has no results of its own yet.</p>
 
 <h2>The four parts</h2>
 <dl>
@@ -87,7 +87,7 @@ b.proj{color:var(--link);font-weight:650}
 </ul>
 </main>
 <script>
-const UPDATED='2026-12-27T16:07:12Z';
+const UPDATED='2026-12-30T07:50:55Z';
 // earlier projects: name and line are visible, more = detail in the overlay
 const EARLIER=[
   {name:'x3rx35',line:'Let reasoning and language emerge from a self-growing network of virtual brain cells. Strong: set its pass marks in advance and recorded misses honestly. Weak: naming objects never clearly beat guessing.',
@@ -103,12 +103,12 @@ const EARLIER=[
 ];
 // comparison items: rel = names from EARLIER
 const COMPARE=[
-  {line:'Ava is a design with no code and no results yet, while the earlier projects ran and were measured.',rel:['x3rx35','entity.brain','growing-brain','brainiac','brainian'],
-   more:'Nothing about ava\'s learning can be claimed yet. The earlier projects have real numbers, good and bad. For example, growing-brain lived about 144 simulated days, brainiac named three shapes after one naming each, and brainian passed a growth test in 10 of 10 runs. entity.brain measured the speed of its simulator, and x3rx35 measured word learning. Ava must be built and tested before any fair comparison of skill is possible.'},
+  {line:'Ava is a design, not built yet, while the earlier projects ran and were measured.',rel:['x3rx35','entity.brain','growing-brain','brainiac','brainian'],
+   more:'Nothing about ava\'s learning can be claimed yet. The earlier projects have real numbers, good and bad. For example, growing-brain lived about 144 simulated days, brainiac named three shapes after one naming each, and brainian passed a growth test in 10 of 10 runs. entity.brain measured the speed of its simulator, and x3rx35 measured word learning. Ava has design code that can be simulated for estimates, but that is not ava. Ava must be built and tested before any fair comparison of skill is possible.'},
   {line:'Ava plans a small sheet of about 1,000 cells first, and does not count size as skill.',rel:['growing-brain','x3rx35','brainiac'],
    more:'growing-brain reached 191,744 cells, but its first-letter score stayed at guessing level: 3.90 percent against 3.85 percent. In x3rx35, ten times more cells gave the same result on a test of remembering a signal: 1 of 25 test brains passed. brainiac\'s own public page says that more cells do not mean more ability. Ava therefore plans to treat the number of cells as body size, not as a sign of progress.'},
   {line:'Ava plans a small core: few parts, little code, and switches only where needed.',rel:['brainiac','growing-brain','entity.brain','brainian'],
-   more:'brainiac holds about 383,000 lines of code, tests included, and 1,168 named settings. growing-brain had 281 settings. entity.brain had 74,019 lines of documents beside 18,610 lines of simulator code. brainian uses one settings file for its first version, with 60 entries, but has about 703,000 words of documents. For an earlier ava draft, one judge estimated about 160 to 260 numbers set by hand. That is a different kind of count, but it is not fewer than every earlier project had. Ava\'s plan is to stay small enough to understand. Whether it can hold that line once building starts is not known.'},
+   more:'brainiac holds about 383,000 lines of code, tests included, and 1,168 named settings. growing-brain had 281 settings. entity.brain had 74,019 lines of documents beside 18,610 lines of simulator code. brainian uses one settings file for its first version, with 60 entries, but has about 703,000 words of documents. Ava\'s plan is to stay small enough to understand. Whether it can hold that line once building starts is not known.'},
   {line:'Ava is meant to learn from its own needs and senses, with teachers optional. This is still a bet.',rel:['growing-brain','x3rx35','brainiac','brainian'],
    more:'x3rx35 used a simulated caregiver and brainiac a teacher to name things. Earlier results with needs are a warning. In growing-brain, the eating cell fired only 1.09 times as often when hungry. In x3rx35, a starving brain beat a well-fed one at naming in 0 of 5 cases. In brainiac\'s hunger game, no learner passed the survival test. brainian has working hunger and boredom, but no learned ability yet. Ava has not shown that needs can drive learning either.'},
   {line:'Ava\'s main proof should be a live brain visibly getting smarter; every other test should take about one minute at most.',rel:['brainiac','brainian'],
@@ -122,16 +122,20 @@ const COMPARE=[
 ];
 // one entry per bullet: line = up to 12 plain words, more = full detail shown in the overlay
 const STATUS=[
-  {line:'Nothing is built yet; no goal is reached yet.',
-   more:'Verdict so far: no goal reached yet. No code of ava itself exists, so ava has learned nothing yet; the only test with firing cells was throwaway code. No ETA yet.'},
-  {line:'New goal: build without waiting for approvals.',
-   more:'The project owner set the goal of building ava through growth steps 1 to 6 and gave up approval gates. Points that were still open are now decided by an assistant agent; earlier decisions of the project owner stay unless the goal replaces them.'},
-  {line:'The design was rewritten as a building plan.',
-   more:'The two main design drafts were combined and rewritten as one design meant to be built from. It replaces the eight separate draft texts. One brain grows bit by bit, without being born again.'},
-  {line:'Design checks are still running; not clean yet.',
-   more:'Six checkers now read the whole design at once, each looking for something different, and the problems are then fixed. Totals per round: 113, 79, 54. Earlier single checks found 26, 9, 18 and 13. The pass rule is unchanged: two clean checks in a row, a count of 0 for contradictions and gaps; style does not count. The six-checker rounds never count as a clean check. No ETA yet.'},
-  {line:'Next: a work plan and tasks, then building.',
-   more:'After the design checks are clean: write the build plan and the task list, then build growth steps 1 to 6. No ETA yet.'},
+  {line:'Nothing is built; the design is not approved.',
+   more:'No part of ava is built, so ava has learned nothing yet. The design was rewritten small, as a runnable listing with tables. No ETA yet.'},
+  {line:'Design checks are not clean yet.',
+   more:'The last two checks of the small design found 73 and then 76 points, against a limit of 25. After fixing, one full check found 15 points. The rule: two checks in a row must find no gap or contradiction. Only the project owner can change it. They have been asked to count only points that could make a test result wrong, lose what ava learned, or stop the first build stage.'},
+  {line:'The project owner is asked about the check rule.',
+   more:'The rule: two checks in a row must find no gap or contradiction. Only the project owner can change it. They have been asked to count only points that could make a test result wrong, lose what ava learned, or stop the first build stage.'},
+  {line:'Simulation: step 6 odds are clearly better.',
+   more:'Change adopted: while a search runs (something asks), the random wandering of the action cells counts half. Idle ava keeps all of it, because it must try things to find what pays, while an answer must rest on what it sees. No pass line, control copy or test form changed, and no answer is in the code. Step 6, copies held out from tuning, before and after: passes on every line 74 to 89 of 96 (18 better, 3 worse, p 0.0015). Chance to pass in one attempt 45% to 79%. New trials right 13.9 to 15.3 of 16. These are estimates from simulating the design\'s code, not results from ava.'},
+  {line:'Step 5 looks higher, but is not proven.',
+   more:'Step 5, understand words by looking: passes on every line 76 to 85 of 96 (14 better, 5 worse, p 0.064), so the gain is within noise. Chance to pass in one attempt 49% to 68.5%, an estimate only. These are estimates from simulating the design\'s code, not results from ava.'},
+  {line:'Other steps did not get worse beyond noise.',
+   more:'Passes on every line, before and after, of 24: step 1 24 and 24; step 2 24 and 24; Thirst proof 22 and 23; step 3 22 and 24; step 4 23 and 23. One single line, 20 points above the copy that cannot learn, fell from 24 to 23 in the Thirst proof and in step 4, one copy each, within noise. The rule for adopting the change was fixed before these copies were read: step 6 better at p below 0.05, step 5 not lower, other steps not lower beyond noise. It was met. Before and after are compared only within the same test setup. These are estimates from simulating the design\'s code, not results from ava.'},
+  {line:'Next: design approval, then plan and building.',
+   more:'After the design is approved: the work plan and task list, then build growth steps 1 to 6. The project owner set the build to run without approval gates; spending money, deleting data and a few other things are still asked first. No ETA yet.'},
   {line:'Six growth steps now; three more later.',
    more:'1: get used to a tone and turn away from a bump. 2: find out which object is food. 3: change its mind after a swap. 4: remember tomorrow. 5: understand words by looking. 6: tell same from different for new things. Each must pass twice against a copy that cannot learn. Steps 7 to 9 are a separate later goal.'},
   {line:'Full viewer comes after steps 1 and 2.',
@@ -146,14 +150,12 @@ const STATUS=[
    more:'Decided in design, not built yet. A small "genome" data file holds built-in needs and reflexes, stored as data, not as code. This is the default and can be switched off: with a blank genome file ava would have to evolve its instincts over many lives through dying. That is a separate side experiment, not the main goal.'},
   {line:'Main goal: ava gets smarter as fast as possible.',
    more:'Set by the project owner. Smarter means developing and using capabilities such as abstract thoughts, understanding written and spoken language, math, philosophical concepts, possibly even emotions and what it means to be alive.'},
-  {line:'Accepted: a weak lesson may fade overnight.',
-   more:'Accepted by the project owner for the first ava: after only 5 to 7 unpaid tries in a day, it may forget overnight that a food stopped paying off. Every lesson is therefore offered at least 9 times a day. Paper calculation only; no brain has run it.'},
-  {line:'Honest odds: early steps likely, later uncertain.',
-   more:'Judgments, not calculations: step 1 likely; step 2 likely, perhaps only with a fallback; step 3 unknown; steps 4 to 6 about a coin flip each; later steps long shots. No known route leads from this design to sentences, math or philosophy.'},
+  {line:'Accepted: a lesson tried twice may fade.',
+   more:'Accepted by the project owner for the first ava: a lesson tried only twice may be forgotten overnight, three tries are kept, and ava starts with a known weakness in unlearning. Each lesson is offered nine times a day. From the design; no brain has run it.'},
+  {line:'No known route yet to sentences or math.',
+   more:'Step 5 is a first meaning, not language: a word makes ava look for the thing. Steps 7 to 9 are a later goal. No known route leads from this design to sentences, math or philosophy.'},
   {line:'First small test with firing cells: passed, with limits.',
-   more:'Passed on December 26, 2026, in a check with 13 firing cells: can ava\'s planned alert signal notice by itself that something is new? 45 of 47 tries held; 45 of 50 were needed, and the run stopped when that was reached. On a scale from 0 to 1, the alert was about 0.69 for something new and 0.12 for something shown 40 times. With learning switched off, 0 of 47 held. A separate recount and rerun gave the same result. Limits: only one familiar pattern; no night in between; the calming cells were matched by hand; 40 showings took 840 seconds of brain time, against about 60 planned; new mixtures of known parts are not noticed as new. This was a throwaway test, not ava: ava itself has not run or learned anything. How many close tries are kept overnight was not measured.'},
-  {line:'Five earlier brain projects were read and fact-checked.',
-   more:'159 statements about them were checked against the projects\' own records by separate checkers: 123 confirmed, 36 corrected before use, 0 refuted. The summary is the first section of this page.'}
+   more:'Passed on December 26, 2026, in a check with 13 firing cells: can ava\'s planned alert signal notice by itself that something is new? 45 of 47 tries held; 45 of 50 were needed, and the run stopped when that was reached. On a scale from 0 to 1, the alert was about 0.69 for something new and 0.12 for something shown 40 times. With learning switched off, 0 of 47 held. A separate recount and rerun gave the same result. Limits: only one familiar pattern; no night in between; the calming cells were matched by hand; 40 showings took 840 seconds of brain time, against about 60 planned; new mixtures of known parts are not noticed as new. This was a throwaway test, not ava: ava itself has not run or learned anything. How many close tries are kept overnight was not measured.'}
 ];
 
 // UTC ISO -> viewer's local time, 24h
