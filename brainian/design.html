@@ -74,7 +74,7 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
   <li data-t="Sleep refills" data-d="Falling asleep is built in. Sleep refills brain energy, earned by cleanup work: moving cold parts to disk, dropping rebuildable buffers. Quiet rest is slow and still hears; deep sleep is fast and hears almost nothing.">Sleep refills it.</li>
   <li data-t="At zero: restart" data-d="If health or energy hits 0, the brain restarts at once at 50% energy. That energy is free, an emergency exception. The restart gives no relief signal, so the brain cannot learn that hitting 0 pays. An automatic fixer run then investigates. Hitting 0 counts against the always-on rule; the only exception is a restart for new core code. After a computer reboot no fixer run starts; the cause and the off time are logged. Normal sleep counts as working.">At 0: restart at 50%, auto fix run.</li>
   <li data-t="Health" data-d="Decided by advisor at the user's request. Health drops with pain, by how bad the pain is. It drops slowly when a need is ignored for too long. It heals slowly when all needs are met. It arrives with the pain stage, not in the first version, so the health restart does nothing until then.">Health: pain hurts it, met needs heal it.</li>
-  <li data-t="Talking" data-d="Decided by advisor at the user's request. The first version has no sentences. The next goal is two-word talk: a need word and how strong the need is, like eat big. The tool that reads such talk is built; no brain says two words by itself yet (KB-25, in progress). Full sentences come later.">Talking: no sentences first, two words next.</li>
+  <li data-t="Talking" data-d="Decided by advisor at the user's request. The first version has no sentences. The next goal is two-word talk: a need word and how strong the need is, like eat big. Small model brains have learned it with two extra cells, one for a weak and one for a strong need; the full brain is next (KB-25, KB-376). Full sentences come later.">Talking: no sentences first, two words next.</li>
 </ul>
 
 <h2>How we know it works</h2>
@@ -115,7 +115,7 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 
 <footer>Part of the brainian project. <a href="index.html">About</a> | <a href="progress.html">Progress</a>.</footer>
 <script>
-const UPDATED="2027-01-01T16:42:43Z";
+const UPDATED="2027-01-01T17:10:42Z";
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
 document.getElementById("upd").textContent=fmt.format(new Date(UPDATED));
 
