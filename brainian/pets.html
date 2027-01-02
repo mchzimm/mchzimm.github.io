@@ -103,8 +103,8 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 <div class="legend" id="legend"><span><i class="sw g"></i>green: passed its test</span><span><i class="sw y"></i>yellow: being built or tested</span><span><i class="sw r"></i>red: planned, waits for earlier steps</span><span><i class="sw"></i>gray: later, or no status</span></div>
 <ul class="bul hv" id="stand">
   <li class="r" data-t="No app yet" data-d="There is nothing to download or to play with yet, apart from the scripted demo on this page. The app is stage 4 of the plan (KB-396). It waits for the lessons of the stages before it.">The pet app is planned, not built.</li>
-  <li class="y" data-t="A body that moves" data-d="A made-up body with four legs follows four typed words in tests: 120 of 120 right in each of five runs. Nothing of that is learned. The links from word to act were set by hand, and so is the leg motion. A mode of the viewer can draw it. A second agent has to repeat the test first. Not in the main code yet (KB-392).">A four-legged body moves in tests, all set by hand.</li>
-  <li class="y" data-t="First lessons" data-d="A brain without a body is to learn four words for four acts, with food as the only teacher. The code is written, the deciding test has given no result yet. Not in the main code yet (KB-388).">The first word lessons are being built.</li>
+  <li class="y" data-t="A body that moves" data-d="A made-up body with four legs follows four typed words in tests: 120 of 120 right in each of five runs. Nothing of that is learned. The links from word to act were set by hand, and so is the leg motion. A second agent repeated the test and got the same. A mode of the viewer draws it. Still open: a look at its window on a real screen (KB-392).">A four-legged body moves in tests, all set by hand.</li>
+  <li class="g" data-t="First lessons" data-d="Small test brains without a body learned four words for four acts, with food as the only teacher. 9 of 10 passed, 8 were needed. A second agent got the same numbers. A limit: it knows the letters, not the words. 29 to 38 of 40 other lines start an act too, like a story line that is no command. Whole words are the next step, KB-390 (KB-388).">Test brains learned four words, but other words set them off too.</li>
 </ul>
 
 <h2>What the window will look like</h2>
@@ -143,7 +143,7 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 <h2>How it works</h2>
 <div class="flow hv2">
   <div class="box r" data-t="Your words" data-d="You type a short word. The brain gets it letter by letter. First sit, walk, left and down, later right and stop. Whole sentences are not planned.">You type a word<small>one letter at a time</small></div>
-  <div class="box y" data-t="brainian" data-d="Cells for the word pass their charge on to a cell for an act. The strongest act wins. Which word leads to which act is learned: these links start at zero, and only food after the right act makes them stronger. The first version of this is being built (KB-388).">brainian picks an act<small>this part is learned</small></div>
+  <div class="box g" data-t="brainian" data-d="Cells for the word pass their charge on to a cell for an act. The strongest act wins. Which word leads to which act is learned: these links start at zero, and only food after the right act makes them stronger. Small test brains can do this, still without a body (KB-388).">brainian picks an act<small>this part is learned</small></div>
   <div class="box y" data-t="Numbers to the legs" data-d="Each leg has two motors. Each motor gets one number, from -1 to +1. The sign says which way to turn, the size says how fast. At first a hand-made program makes these numbers from the act. Later the brain makes them, one motor after the other (KB-402, KB-404).">Numbers go to the legs<small>hand-made at first</small></div>
   <div class="box y" data-t="The body moves" data-d="A program works out where each leg, foot and the body are, 100 times per second. The floor is flat. Nothing has weight, so the pet cannot fall. This says nothing about a real robot.">The body moves<small>a made-up world</small></div>
   <div class="box r" data-t="What the body feels" data-d="How far each joint is turned, and which foot touches the floor. At first these numbers are only shown. They are to reach the brain in stage 8 (KB-404).">The body feels it<small>reaches the brain later</small></div>
@@ -152,7 +152,7 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 <div class="card"><b>Food is the only teacher.</b> The pet is hungry. Right act, then a treat: the hunger eases, and the link from that word to that act grows a little. No points, no list of right answers in the brain.</div>
 <div class="two">
   <div><h3>What it has to learn</h3><ul class="bul hv" id="learned">
-    <li class="y" data-t="Which word starts which act" data-d="Planned claim after school: it learned four words for four acts. No more than that. It takes about 32 treats until a word works, by our sums; no brain has shown it yet.">Which word starts which act.</li>
+    <li class="g" data-t="Which word starts which act" data-d="Shown in small test brains without a body: four words for four acts. No more than that. A word worked for good after it was typed 87 to 171 times. The pet on the screen does not use this yet (KB-388, KB-394).">Which word starts which act.</li>
     <li class="r" data-t="Ordinary talk starts nothing" data-d="Single letters are not enough for this. By our sums, 93 of 100 ordinary lines would start some act. So the brain needs cells for whole words (KB-390).">That other words start nothing.</li>
     <li class="r" data-t="Moving its own legs" data-d="From stage 7 on the brain makes the numbers for the motors, first for one leg. In stage 8 it has to find out which feeling belongs to which motor (KB-402, KB-404).">Later: how to turn its own legs.</li>
   </ul></div>
@@ -226,7 +226,7 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 <table id="compare">
   <tr><th>Window</th><th>Shows</th><th>You can</th><th>Status</th></tr>
   <tr><td>Brain viewer</td><td data-h="Shows">cells, words and numbers of the brain</td><td data-h="You can">watch and look back</td><td data-h="Status">built, in use</td></tr>
-  <tr><td>Pet picture in the viewer</td><td data-h="Shows">legs, floor, motor numbers</td><td data-h="You can">watch</td><td data-h="Status">built, being checked, not in the main code yet</td></tr>
+  <tr><td>Pet picture in the viewer</td><td data-h="Shows">legs, floor, motor numbers</td><td data-h="You can">watch</td><td data-h="Status">built and tested; not yet seen on a real screen</td></tr>
   <tr><td>Pet app</td><td data-h="Shows">the pet, its hunger, what it heard and did</td><td data-h="You can">type and feed</td><td data-h="Status">planned</td></tr>
   <tr><td>Web page</td><td data-h="Shows">the same pet in a browser</td><td data-h="You can">type and feed, if the owner lets you</td><td data-h="Status">planned, comes last</td></tr>
 </table>
@@ -258,9 +258,9 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 <h2>The road</h2>
 <div class="legend"><span><i class="sw g"></i>passed its test</span><span><i class="sw y"></i>being built or tested</span><span><i class="sw r"></i>planned, waits for earlier steps</span></div>
 <ol class="road hv" id="road">
-  <li class="y" data-card="KB-388" data-t="Stage 1: four words start four acts" data-d="A toy without a body. Food after the right act is all that teaches. Passes if 8 of 10 new brains get 128 of 160 commands right. Being built, not in the main code yet. KB-388."><b>1</b>Learns four words for four acts</li>
+  <li class="g" data-card="KB-388" data-t="Stage 1: four words start four acts" data-d="A toy without a body. Food after the right act is all that teaches. Passed: 9 of 10 new brains, 8 were needed, and a second agent got the same. Other lines still start acts too; stage 1b has to mend that. KB-388."><b>1</b>Learns four words for four acts</li>
   <li class="r" data-card="KB-390" data-t="Stage 1b: whole words" data-d="Cells for whole words. Passes if the commands still work and at most 4 of 40 other lines start an act. Waits for stage 1. KB-390."><b>1b</b>Other words start nothing</li>
-  <li class="y" data-card="KB-392" data-t="Stage 2: a body with four legs" data-d="The body did 120 of 120 typed words right in each of five test runs, with links set by hand; nothing is learned. A mode of the viewer draws it. Waits for a second agent to repeat the test. Not in the main code yet. KB-392."><b>2</b>A body with four legs on the screen</li>
+  <li class="y" data-card="KB-392" data-t="Stage 2: a body with four legs" data-d="The body did 120 of 120 typed words right in each of five test runs, with links set by hand; nothing is learned. A second agent repeated the test and got the same. A mode of the viewer draws it. Still open: a look at its window on a real screen. KB-392."><b>2</b>A body with four legs on the screen</li>
   <li class="r" data-card="KB-394" data-t="Stage 3: school" data-d="Learned words move the body. A program types, watches the body and feeds. It never looks into the brain. Waits for stages 1b and 2. KB-394."><b>3</b>School: learned words move the body</li>
   <li class="r" data-card="KB-396" data-t="Stage 4: the pet app" data-d="You type, feed and see it, in a window of its own. Of 80 typed commands 72 must be right; 95 of 100 must start within 0.2 seconds. Waits for stage 3. KB-396."><b>4</b>The pet app on your computer</li>
   <li class="r" data-card="KB-398" data-t="Stage 5: six commands" data-d="Right and stop are added. The older words must still work after a long time of mixed talk. Waits for stage 3. KB-398."><b>5</b>Two more words, nothing forgotten</li>
@@ -295,7 +295,7 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 
 <footer>Part of the brainian project. <a href="index.html">About</a> | <a href="progress.html">Progress</a> | <a href="design.html">Design</a>.</footer>
 <script>
-const UPDATED="2027-01-02T06:42:25Z";
+const UPDATED="2027-01-02T08:19:34Z";
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
 document.getElementById("upd").textContent=fmt.format(new Date(UPDATED));
 
