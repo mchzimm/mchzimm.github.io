@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>brainian: pet</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0e1117; --panel:#171c26; --ov:#232a38; --text:#e6e9ef; --muted:#a9b1c0; --link:#6cb6ff; --line:#2c3445;
+  --done:#3fb950; --wip:#e3b341; --blocked:#f85149; --scene:#121824; --grid:#2a3346; --front:#ff9d5c; --plus:#6cb6ff; --minus:#ff9d5c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{padding:16px;max-width:980px;margin:0 auto}
+a{color:var(--link)}
+h1{font-size:1.8rem;margin:.3em 0}
+h2{font-size:1.2rem;margin:1.8em 0 .4em}
+h3{font-size:1rem;margin:1em 0 .3em}
+.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;color:var(--muted)}
+.hint{color:var(--muted);font-size:.9rem;margin:.2em 0 .6em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0}
+ul.bul,ol.road{list-style:none;padding:0;margin:0}
+ul.bul li,ol.road li{padding:6px 10px;margin:4px 0;background:var(--panel);border-left:4px solid var(--line);border-radius:4px;cursor:help}
+[data-d]:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.g{border-color:var(--done)!important} .y{border-color:var(--wip)!important} .r{border-color:var(--blocked)!important}
+.two{display:grid;gap:0 14px}
+.tag{display:inline-block;margin-left:6px;padding:0 8px;border:1px solid var(--line);border-radius:99px;color:var(--muted);font-size:.78rem;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--muted);font-size:.85rem;margin:6px 0}
+.sw{display:inline-block;width:14px;height:14px;border:3px solid var(--line);border-radius:4px;vertical-align:-2px;margin-right:6px}
+/* the drawn window */
+#petapp{border:1px solid #46526b;border-radius:10px;overflow:hidden;background:var(--panel);margin:8px 0}
+.bar{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;justify-content:space-between;padding:6px 12px;background:#222a39;font-size:.85rem}
+.bar i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#56617a;margin-right:5px}
+.fake{color:#ffd37a;font-weight:600}
+.win{display:grid}
+canvas{display:block;width:100%;background:var(--scene)}
+#scene{height:280px}
+.side{padding:10px 12px;border-top:1px solid var(--line);font-size:.9rem}
+.side dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;align-items:center}
+.side dt{color:var(--muted)} .side dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.meter{height:12px;border-radius:6px;background:#0c1018;border:1px solid var(--line);overflow:hidden}
+.meter b{display:block;height:100%;background:var(--front)} #energy b{background:#9bd27f}
+#servos{display:flex;gap:3px;height:56px;margin:6px 0 2px}
+#servos span{position:relative;flex:1 1 0;max-width:18px;background:#0c1018;border-radius:3px;overflow:hidden}
+#servos span:nth-child(4n+1),#servos span:nth-child(4n+2){background:#1b2333}
+#servos b{position:absolute;left:0;right:0;height:0}
+.small{color:var(--muted);font-size:.8rem;margin:0}
+.ctl{padding:10px 12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl form{display:flex;gap:8px;flex:1 1 260px;min-width:0}
+input,select,button{font:inherit;font-size:1rem;color:var(--text);background:#0c1018;border:1px solid #56617a;border-radius:6px;padding:6px 10px;min-height:38px}
+input{flex:1;min-width:0;width:100%} button{background:#2a3448;cursor:pointer} button:hover{background:#35415a}
+#treat{border-color:var(--front);min-width:112px} #heard,#did{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #treat.now{background:#7a3d10;box-shadow:0 0 0 2px var(--front)}
+.later{border-style:dashed}
+.ctl .k{flex-basis:100%;color:var(--muted);font-size:.85rem;margin-bottom:-4px}
+/* flows */
+.flow{display:grid;gap:22px;margin:10px 0}
+.box{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:8px 10px;cursor:help;text-align:center}
+.box small{display:block;color:var(--muted);font-size:.82rem;line-height:1.35}
+.flow .box:not(:last-child)::after{content:"\2193";position:absolute;left:50%;bottom:-25px;transform:translateX(-50%);color:var(--link);font-size:1.1rem;line-height:24px}
+.back{text-align:center;color:var(--link);font-size:.9rem;margin:0}
+.home{border:2px dashed #56617a;border-radius:10px;padding:10px}
+.home>p{margin:0 0 8px;color:var(--muted);font-size:.85rem}
+.link{display:grid;gap:8px;align-items:center}
+.wire{text-align:center;font-size:.85rem;color:var(--link);line-height:1.5}
+.wire span{display:block} .ar{display:inline-block;font-style:normal;transform:rotate(90deg)}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted);font-weight:600}
+#park{height:200px;border:1px solid var(--line);border-radius:8px}
+ol.road li{display:flex;gap:10px;align-items:baseline}
+ol.road b{flex:0 0 2.2em;text-align:center;color:var(--muted);font-weight:600}
+.tip{position:fixed;z-index:50;left:0;top:0;max-width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 16px);overflow:auto;padding:10px 12px;border-radius:8px;border:1px solid #3a4459;
+  background:color-mix(in srgb,var(--ov) 75%,transparent);backdrop-filter:blur(7px);color:var(--text);font-size:.9rem;line-height:1.4;display:none}
+.tip.on{display:block}
+.tip .t{font-weight:700;margin-bottom:4px}
+footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
+@media (max-width:620px){
+  table,tbody,tr,td{display:block} tr:first-child{display:none} tr{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:var(--panel)}
+  td{border:0;padding:3px 10px} td:first-child{font-weight:700;padding-top:8px} td:last-child{padding-bottom:8px} td[data-h]::before{content:attr(data-h) ": ";color:var(--muted)}
+}
+@media (min-width:760px){
+  .two{grid-template-columns:1fr 1fr}
+  .win{grid-template-columns:1fr 270px} .side{border-top:0;border-left:1px solid var(--line)} #scene{height:340px}
+  .flow{grid-template-columns:repeat(5,1fr)} .flow .box:not(:last-child)::after{content:"\2192";left:auto;right:-22px;bottom:auto;top:50%;transform:translateY(-50%)}
+  .link.three{grid-template-columns:1fr auto 1fr auto 1fr} .link.pair{grid-template-columns:1fr auto 1fr}
+  #park{height:300px} .ar{transform:none}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="index.html">About brainian</a>
+  <a href="progress.html">Progress page</a>
+  <a href="design.html">Design page</a>
+  <span>Updated: <span id="upd"></span></span>
+</div>
+<h1>brainian: a pet you type to</h1>
+<p>A small pet with legs lives in a window on your computer. You type a word, it does something. Its brain is brainian, and food is its only teacher.</p>
+<p class="hint">Hover, tap or focus a line for details.</p>
+
+<h2 style="margin-top:.8em">Where it stands</h2>
+<ul class="bul hv" id="stand">
+  <li class="r" data-t="No app yet" data-d="There is nothing to download or to play with yet, apart from the scripted demo on this page. The app is stage 4 of the plan (KB-396). It waits for the lessons of the stages before it.">The pet app is planned, not built.</li>
+  <li class="y" data-t="A body that moves" data-d="A made-up body with four legs follows four typed words in tests: 120 of 120 right in each of five runs. Nothing of that is learned. The links from word to act were set by hand, and so is the leg motion. A mode of the viewer can draw it. A second agent has to repeat the test first. Not in the main code yet (KB-392).">A four-legged body moves in tests, all set by hand.</li>
+  <li class="y" data-t="First lessons" data-d="A brain without a body is to learn four words for four acts, with food as the only teacher. The code is written, the deciding test has given no result yet. Not in the main code yet (KB-388).">The first word lessons are being built.</li>
+</ul>
+
+<h2>What the window will look like</h2>
+<p class="hint">This is a drawing, not a picture of a real app. You can play with it, but it is a scripted demo with no brain behind it: a plain list ties each word to a move. Nothing you type is saved or sent.</p>
+<div id="petapp">
+  <div class="bar"><span><i></i><i></i><i></i>brainian pet</span><span class="fake">Drawing. Scripted demo, no brain.</span></div>
+  <div class="win">
+    <canvas id="scene" role="img" aria-label="Drawing of a small four-legged pet standing on a floor with lines. It sits, walks, turns and lies down when a word is typed."></canvas>
+    <div class="side">
+      <dl>
+        <dt>Heard</dt><dd id="heard">nothing yet</dd>
+        <dt>Did</dt><dd id="did">stands</dd>
+        <dt>Hungry</dt><dd><div class="meter" id="hunger" role="img" aria-label="Hunger"><b></b></div></dd>
+        <dt>Energy</dt><dd><div class="meter" id="energy" role="img" aria-label="Energy, comes later"><b></b></div></dd>
+      </dl>
+      <div id="servos" role="img" aria-label="One bar per motor in the legs: up is plus, down is minus"></div>
+      <p class="small">One bar per leg motor. Blue up: plus. Orange down: minus.</p>
+      <p class="small">Green foot: on the floor. Red foot: in the air.</p>
+      <p class="small" id="says">It hears words and does not answer yet.</p>
+    </div>
+  </div>
+  <div class="ctl">
+    <form id="line"><input id="word" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Type a word for the demo pet" placeholder="type: sit"><button>Enter</button></form>
+    <button id="treat" type="button">Treat</button>
+    <span class="k">Words of the plan</span>
+    <button type="button" data-w="sit">sit</button><button type="button" data-w="walk">walk</button><button type="button" data-w="left">left</button><button type="button" data-w="down">down</button><button type="button" data-w="right">right</button><button type="button" data-w="stop">stop</button>
+    <span class="k">Moves for later</span>
+    <button type="button" class="later" data-w="run">run</button><button type="button" class="later" data-w="jump">jump</button><button type="button" class="later" data-w="wag">wag</button><button type="button" class="later" data-w="fetch">fetch</button>
+    <span class="k">Only in this demo</span>
+    <label class="small">Legs <select id="legs"><option>4</option><option>6</option><option>8</option><option>10</option></select></label>
+    <button type="button" id="look">Other look</button><button type="button" id="pause" aria-pressed="false">Pause</button>
+  </div>
+</div>
+<p class="hint">Look: <span id="words"></span>. Try <b>hello</b> too: a word it does not know starts nothing.</p>
+
+<h2>How it works</h2>
+<div class="flow hv2">
+  <div class="box r" data-t="Your words" data-d="You type a short word. The brain gets it letter by letter. First sit, walk, left and down, later right and stop. Whole sentences are not planned.">You type a word<small>one letter at a time</small></div>
+  <div class="box y" data-t="brainian" data-d="Cells for the word pass their charge on to a cell for an act. The strongest act wins. Which word leads to which act is learned: these links start at zero, and only food after the right act makes them stronger. The first version of this is being built (KB-388).">brainian picks an act<small>this part is learned</small></div>
+  <div class="box y" data-t="Numbers to the legs" data-d="Each leg has two motors. Each motor gets one number, from -1 to +1. The sign says which way to turn, the size says how fast. At first a hand-made program makes these numbers from the act. Later the brain makes them, one motor after the other (KB-402, KB-404).">Numbers go to the legs<small>hand-made at first</small></div>
+  <div class="box y" data-t="The body moves" data-d="A program works out where each leg, foot and the body are, 100 times per second. The floor is flat. Nothing has weight, so the pet cannot fall. This says nothing about a real robot.">The body moves<small>a made-up world</small></div>
+  <div class="box r" data-t="What the body feels" data-d="How far each joint is turned, and which foot touches the floor. At first these numbers are only shown. They are to reach the brain in stage 8 (KB-404).">The body feels it<small>reaches the brain later</small></div>
+</div>
+<p class="back">&#8634; and back to brainian, again and again</p>
+<div class="card"><b>Food is the only teacher.</b> The pet is hungry. Right act, then a treat: the hunger eases, and the link from that word to that act grows a little. No points, no list of right answers in the brain.</div>
+<div class="two">
+  <div><h3>What it has to learn</h3><ul class="bul hv" id="learned">
+    <li class="y" data-t="Which word starts which act" data-d="Planned claim after school: it learned four words for four acts. No more than that. It takes about 32 treats until a word works, by our sums; no brain has shown it yet.">Which word starts which act.</li>
+    <li class="r" data-t="Ordinary talk starts nothing" data-d="Single letters are not enough for this. By our sums, 93 of 100 ordinary lines would start some act. So the brain needs cells for whole words (KB-390).">That other words start nothing.</li>
+    <li class="r" data-t="Moving its own legs" data-d="From stage 7 on the brain makes the numbers for the motors, first for one leg. In stage 8 it has to find out which feeling belongs to which motor (KB-402, KB-404).">Later: how to turn its own legs.</li>
+  </ul></div>
+  <div><h3>What is made by hand for now</h3><ul class="bul hv" id="handmade">
+    <li data-t="Leg motion" data-d="How a walk, a turn, a sit and a lie-down look is written by people. The window will say so: choice learned, motion hand-made. It is replaced motor by motor from stage 7 on.">How the legs walk, turn and sit.</li>
+    <li data-t="The body" data-d="A file lists the legs: where each one sits, how long its two parts are, how far its motors turn. The brain does not grow a body.">The shape of the body.</li>
+    <li data-t="Trying things" data-d="A hungry pet that hears a word and does nothing sometimes does a random act. That is how it can be lucky and get food. The rule for trying is built in; what it learns from it is not.">The habit of trying something when hungry.</li>
+  </ul></div>
+</div>
+
+<h2>What it does</h2>
+<div class="two" id="moves">
+  <ul class="bul hv">
+    <li class="y" data-t="Stands" data-d="With nothing to do it stands still. Moves in tests, made by hand (KB-392).">Stands still.</li>
+    <li class="y" data-t="Walks" data-d="At least one body length ahead. A foot on the floor stays where it is until it lifts. Moves in tests, made by hand (KB-392).">Walks.</li>
+    <li class="y" data-t="Turns left" data-d="At least 30 degrees. Moves in tests, made by hand (KB-392).">Turns left.</li>
+    <li class="y" data-t="Sits" data-d="The rear goes down, the front stays up. Moves in tests, made by hand (KB-392).">Sits.</li>
+    <li class="y" data-t="Lies down" data-d="Front and rear go down. Moves in tests, made by hand (KB-392).">Lies down.</li>
+    <li class="r" data-t="Turns right, stops" data-d="Two more words, taught one at a time. The older words must still work afterward (KB-398).">Turns right and stops.</li>
+  </ul>
+  <ul class="bul hv">
+    <li data-t="Runs" data-d="A faster walk with moments when no foot is on the floor. Later, no card yet.">Runs. <span class="tag">later</span></li>
+    <li data-t="Jumps" data-d="Crouch, push off, fly, land. Later, no card yet.">Jumps. <span class="tag">later</span></li>
+    <li data-t="Wags its tail" data-d="A wave from the base of the tail to its tip. The first body has no tail that moves. Later, no card yet.">Wags its tail. <span class="tag">later</span></li>
+    <li data-t="Fetches a ball" data-d="Run to the ball, pick it up, turn, bring it back, drop it, sit. It has to remember what it was doing, and brainian has no short-term memory yet. Later, no card yet.">Fetches a ball. <span class="tag">later</span></li>
+    <li data-t="Comes when called" data-d="It has to remember where you are, so it also waits for short-term memory. Later, no card yet.">Comes when called. <span class="tag">later</span></li>
+    <li class="r" data-t="Answers" data-d="First one short answer to a greeting, learned by heart (KB-410). Before that it hears you and says nothing. Real talk comes much later.">Answers a greeting.</li>
+  </ul>
+</div>
+
+<h2>Its body</h2>
+<ul class="bul hv two" id="body">
+  <li data-t="Legs" data-d="Each leg has an upper and a lower part with a motor at the hip and one at the knee. Four legs have 8 motors.">Each leg has a hip and a knee motor.</li>
+  <li data-t="Any number of legs" data-d="Four legs come first. Six, eight and ten legs, and a body with unequal legs, need only another body file: same program, same settings (KB-400). Until the brain moves the legs itself, that shows something about the program and nothing about the brain.">Four legs first, then any number.</li>
+  <li data-t="Head, ears, eyes, tail" data-d="Decoration in this drawing. The real body of the first version has a trunk and legs.">Head and tail are decoration at first.</li>
+  <li data-t="A look of its own" data-d="Idea: three made-up words become a number, and the number picks colors and sizes. Same words, same pet. The button Other look shows it. Later, no card yet.">Three words could make its look. <span class="tag">later</span></li>
+</ul>
+
+<h2>Caring for it</h2>
+<ul class="bul hv two" id="care">
+  <li class="r" data-t="Treat button" data-d="One press gives one treat. Hunger falls. A small light, treat now, shows when a treat teaches best: right after the act. A treat five seconds late should teach nothing; that is one of the tests (KB-396).">You press Treat to feed it.</li>
+  <li class="r" data-t="Hunger" data-d="It gets hungry slowly: a treat is used up in about a minute, a full pet is empty after about five. Hunger makes it try things. It obeys with a full belly too (KB-396).">It gets hungry slowly.</li>
+  <li data-t="Energy and sleep" data-d="brainian is to get tired from building new cells, and sleep fills that up again. This is not built (KB-19). The energy bar in the drawing stands for it.">Energy and sleep come later. <span class="tag">later</span></li>
+  <li data-t="Naps" data-d="Idea: if nobody is there, the brain is saved and pauses, and wakes up when you come back. Later, no card yet.">It naps when you are away. <span class="tag">later</span></li>
+  <li class="r" data-t="Saved brain" data-d="What it has learned is saved and loaded again, and the next steps must be exactly the same as without the break (KB-396).">It keeps what it learned when closed.</li>
+  <li data-t="Needs it says" data-d="The brain that runs today already says what it needs, such as eat or fun, and how much. One brain that talks and obeys is stage 10 (KB-408).">Later it also says what it needs.</li>
+</ul>
+
+<h2>Later: a park</h2>
+<p class="hint">A drawing of an idea. None of this is built, and it has no cards yet.</p>
+<canvas id="park" role="img" aria-label="Drawing of a park: a tree, a ball, a charger, a pet with four legs that wags, one with six legs that walks in a circle and one with eight legs that naps at the charger."></canvas>
+<ul class="bul hv two" id="parklist" style="margin-top:8px">
+  <li data-t="Toys" data-d="A ball to fetch, a tree to walk around. Each toy is only worth it once the pet can use it.">A ball and a tree.</li>
+  <li data-t="Charger" data-d="When its battery runs low it walks to the charger by itself. Full again means that a need is eased, so this can teach like food does.">A charger it walks to by itself.</li>
+  <li data-t="Several pets" data-d="Each pet has a brain of its own and a folder of its own. They share no memories. How many can be awake at once depends on your computer and has to be measured.">Several pets, each with its own brain.</li>
+  <li data-t="Follow or wander" data-d="Follow: it walks behind you, that is, behind your pointer. Wander: it picks by itself where to go.">It follows you or wanders.</li>
+  <li data-t="Character" data-d="Two pets start a little different, for example how often they try something. The rest has to grow from what each one lives through. It is never written in.">A character that grows.</li>
+  <li data-t="Moods" data-d="Happy, grumpy or sleepy today. Needs more body feelings than hunger and boredom.">Moods.</li>
+</ul>
+
+<h2>First: an app on your own computer</h2>
+<p>A program of its own, made like the window that shows the brainian brain today.</p>
+<div class="home" id="native">
+  <p>All of this is on your computer. No internet, no chat app, no account.</p>
+  <div class="link pair hv2">
+    <div class="box y" data-t="Brain and body" data-d="One program runs the brain of the pet and its made-up body. It goes on when the window is closed. It has its own folder, so the brainian brain that runs today is not touched.">Brain and body<small>run without the window</small></div>
+    <div class="wire"><span>picture <i class="ar">&#8594;</i></span><span><i class="ar">&#8592;</i> words, treats</span><span class="small">small files</span></div>
+    <div class="box r" data-t="Pet window" data-d="Written in Rust, like the viewer. It reads a small file with the state of the body and draws it. Your words and treats go into another small file that the pet reads. Planned in KB-396.">Pet window<small>you type and feed here</small></div>
+  </div>
+</div>
+<table id="compare">
+  <tr><th>Window</th><th>Shows</th><th>You can</th><th>Status</th></tr>
+  <tr><td>Brain viewer</td><td data-h="Shows">cells, words and numbers of the brain</td><td data-h="You can">watch and look back</td><td data-h="Status">built, in use</td></tr>
+  <tr><td>Pet picture in the viewer</td><td data-h="Shows">legs, floor, motor numbers</td><td data-h="You can">watch</td><td data-h="Status">built, being checked, not in the main code yet</td></tr>
+  <tr><td>Pet app</td><td data-h="Shows">the pet, its hunger, what it heard and did</td><td data-h="You can">type and feed</td><td data-h="Status">planned</td></tr>
+  <tr><td>Web page</td><td data-h="Shows">the same pet in a browser</td><td data-h="You can">type and feed, if the owner lets you</td><td data-h="Status">planned, comes last</td></tr>
+</table>
+<ul class="bul hv" id="nativelist">
+  <li data-t="What the viewer gives it" data-d="The viewer is a Rust program of its own. It only reads a small file, and the brain never waits for it. The pet picture comes there first, as a mode of the viewer. The pet app then takes over this drawing code and adds the text line, the Treat button and the hunger bar.">It reuses the drawing code of the viewer.</li>
+  <li data-t="Why not inside the viewer" data-d="The viewer only watches, and it should stay that way: a window that cannot change a brain cannot harm it. The pet app does change its brain, by words and food. So it is a second program.">It is a second program: the viewer only watches.</li>
+  <li data-t="Private" data-d="What you type stays in the folder of the pet on your computer. The app opens no connection.">What you type stays with you.</li>
+</ul>
+
+<h2>Later: the same pet on a web page</h2>
+<p>Planned, and only after the app works. The brain stays at home. The web page is a second window to it.</p>
+<div class="link three hv2" id="web">
+  <div class="box r" data-t="Web page" data-d="Draws the pet in a browser, like the demo on this page. It has no brain in it. It sends your words and treats and shows what comes back.">Web page<small>in any browser</small></div>
+  <div class="wire"><span>words, treats <i class="ar">&#8594;</i></span><span><i class="ar">&#8592;</i> pet state, answers</span></div>
+  <div class="box r" data-t="One channel in harmonia" data-d="harmonia is a chat system. A gateway is a server of it, where people meet in channels. A private gateway has a list and lets in only the people on it; the list starts empty, and the owner adds people. One channel there would be used for this pet and nothing else.">Private gateway<small>one channel, only for the pet</small></div>
+  <div class="wire"><span>words, treats <i class="ar">&#8594;</i></span><span><i class="ar">&#8592;</i> pet state, answers</span></div>
+  <div class="box r" data-t="The pet at home" data-d="The same brain and body as with the app. A small helper passes messages between the channel and the small files. The brain itself knows nothing of harmonia.">Brain and body<small>on the owner's computer</small></div>
+</div>
+<h3>To be settled first</h3>
+<ul class="bul hv" id="settle">
+  <li class="r" data-t="Who may send commands" data-d="A treat teaches. So a stranger with a Treat button could teach the pet wrong things. Our proposal: all people let into the channel may watch; only people picked by the owner may type and feed. The helper checks this, not the web page.">Who may type and feed?</li>
+  <li class="r" data-t="What is sent, and how often" data-d="The body makes 100 steps per second. A chat channel is not made for that. Our proposal: send the act, the place, the direction and the hunger when they change, and a short sign of life in between. The web page then moves the legs by itself, so its legs are a copy of the motion and not the real numbers. How often is fine has to be measured.">What is sent, and how often?</li>
+  <li class="r" data-t="Lost connection" data-d="Our proposal: the pet at home goes on as if nothing happened. The web page says that it has no news and lets the pet stand. A word or treat that arrives late is dropped, because late food can teach the wrong thing.">What if the connection drops?</li>
+  <li class="r" data-t="One pet, many watchers" data-d="Our proposal: the body at home decides where the pet is, and all pages follow it. Words count in the order in which they arrive there. Two treats at once count as one.">One pet, many watchers: who counts?</li>
+  <li class="r" data-t="Delay" data-d="Food has to come right after the act. Over the internet it comes later. If the delay is too long to teach, the web page is for commands only and lessons stay in the app. Has to be measured.">Is a treat over the web fast enough?</li>
+  <li class="r" data-t="Who listens" data-d="What people type in the channel reaches a brain that learns. The page has to say so, and the owner needs a switch to make the pet deaf. What it heard in one place it must not say in another.">Everybody must see that the pet listens.</li>
+</ul>
+
+<h2>The road</h2>
+<div class="legend"><span><i class="sw g"></i>passed its test</span><span><i class="sw y"></i>being built or tested</span><span><i class="sw r"></i>waits for a step before it</span></div>
+<ol class="road hv" id="road">
+  <li class="y" data-card="KB-388" data-t="Stage 1: four words start four acts" data-d="A toy without a body. Food after the right act is all that teaches. Passes if 8 of 10 new brains get 128 of 160 commands right. Being built, not in the main code yet. KB-388."><b>1</b>Learns four words for four acts</li>
+  <li class="r" data-card="KB-390" data-t="Stage 1b: whole words" data-d="Cells for whole words. Passes if the commands still work and at most 4 of 40 other lines start an act. Waits for stage 1. KB-390."><b>1b</b>Other words start nothing</li>
+  <li class="y" data-card="KB-392" data-t="Stage 2: a body with four legs" data-d="The body did 120 of 120 typed words right in each of five test runs, with links set by hand; nothing is learned. A mode of the viewer draws it. Waits for a second agent to repeat the test. Not in the main code yet. KB-392."><b>2</b>A body with four legs on the screen</li>
+  <li class="r" data-card="KB-394" data-t="Stage 3: school" data-d="Learned words move the body. A program types, watches the body and feeds. It never looks into the brain. Waits for stages 1b and 2. KB-394."><b>3</b>School: learned words move the body</li>
+  <li class="r" data-card="KB-396" data-t="Stage 4: the pet app" data-d="You type, feed and see it, in a window of its own. Of 80 typed commands 72 must be right; 95 of 100 must start within 0.2 seconds. Waits for stage 3. KB-396."><b>4</b>The pet app on your computer</li>
+  <li class="r" data-card="KB-398" data-t="Stage 5: six commands" data-d="Right and stop are added. The older words must still work after a long time of mixed talk. Waits for stage 3. KB-398."><b>5</b>Two more words, nothing forgotten</li>
+  <li class="r" data-card="KB-400" data-t="Stage 6: other numbers of legs" data-d="Six, eight and ten legs and a body with unequal legs, with the same program. No result about the brain, as it does not feel its legs yet. Waits for stage 3. KB-400."><b>6</b>Six, eight and ten legs</li>
+  <li class="r" data-card="KB-402" data-t="Stage 7: the brain turns one leg" data-d="The brain itself makes the plus or minus number for one motor, from a typed word. Waits for stages 1b and 2. KB-402."><b>7</b>The brain moves one leg itself</li>
+  <li class="r" data-card="KB-404" data-t="Stage 8: it feels its legs" data-d="A stream of numbers from the joints reaches the brain. It has to find out which motor belongs to which feeling, for one motor, two, all eight, then on six legs and with a changed leg. This is the step to any number of legs. The chance is about even at best. Waits for stage 7. KB-404."><b>8</b>It feels its legs and steers them</li>
+  <li class="r" data-card="KB-406" data-t="Stage 9: research" data-d="Can it find out by itself how to sit? First sums on paper; no build is planned. Waits for stage 8. KB-406."><b>9</b>Research: it finds out how to sit</li>
+  <li class="r" data-card="KB-408" data-t="Stage 10: talks and obeys" data-d="One brain says what it needs and also follows typed words. Waits for stage 5. KB-408."><b>10</b>One brain talks and obeys</li>
+  <li class="r" data-card="KB-410" data-t="Stage 10b: one short answer" data-d="One short answer to a typed greeting, learned by heart. Waits for stage 10. KB-410."><b>10b</b>One short answer to a greeting</li>
+  <li class="r" data-card="KB-412" data-t="Stage 11: the live brain" data-d="The brainian brain that runs all the time learns to follow typed words. Waits for stage 10 and a second try by another agent. KB-412."><b>11</b>The always-on brain obeys too</li>
+  <li class="r" data-card="KB-414" data-t="Last: the web page" data-d="The pet in a browser, over a private gateway of harmonia and one channel. Waits for the app, stage 4, and for the questions above. It comes last. KB-414."><b>12</b>The pet on a web page</li>
+</ol>
+
+<h2>Open questions</h2>
+<ul class="bul hv" id="open">
+  <li data-t="Who judges" data-d="May an owner who watches the body decide about food? We say yes for acts of the body: a person who feeds a dog does the same. It has to be settled before school (F1 in the plan).">May a watching owner decide about food?</li>
+  <li data-t="Hand-made motion" data-d="brainian's rule is that no skill is written into the code. We say that hand-made leg motion is a part of the body for now, as long as it is labeled and goes away later (F2 in the plan).">Is hand-made leg motion allowed?</li>
+  <li data-t="Body channels" data-d="So far brainian works with text only. Motors and feelings of a made-up body need an exception (F3 in the plan).">May brainian use more than text?</li>
+</ul>
+
+<h2>Left out on purpose</h2>
+<p class="hint">Compared with the <a href="../brainiac/eli5-pets.html">pets page of another project</a>, which is also a plan.</p>
+<ul class="bul hv two" id="leftout">
+  <li data-t="Coins and hats" data-d="A shop for dress-up items says nothing about a brain and costs work that the pet needs.">A shop, coins and hats.</li>
+  <li data-t="Paid bigger brains" data-d="There are no paid accounts. The size of a brain depends on your computer and on tests.">Bigger brains for money.</li>
+  <li data-t="A grid of machines" data-d="The brain of this pet runs on your own computer.">Many machines that run many brains.</li>
+  <li data-t="Chat ids, face pictures and doors" data-d="Ids, small face pictures and doors between chat rooms belong to a chat app. The first version has one window and no chat. The web page would use one channel, so it needs no doors.">Chat ids, face pictures, doors between rooms.</li>
+  <li data-t="Posting by itself" data-d="A pet that writes into a chat by itself needs real talk first. The web page would only show its learned answers.">A pet that posts in a chat.</li>
+  <li data-t="Sizes of 3D blocks" data-d="Tables of part sizes and patterns are about looks. The body file with its leg lengths takes their place.">Tables of part sizes and patterns.</li>
+</ul>
+
+<footer>Part of the brainian project. <a href="index.html">About</a> | <a href="progress.html">Progress</a> | <a href="design.html">Design</a>.</footer>
+<script>
+const UPDATED="2027-01-02T05:40:11Z";
+const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
+document.getElementById("upd").textContent=fmt.format(new Date(UPDATED));
+
+const tips=[];let pinned=null;
+function mk(trigger,lines,idx){
+  const t=document.createElement("div");t.className="tip";t.setAttribute("role","tooltip");t.id="tip"+idx;
+  lines.forEach((l,i)=>{const d=document.createElement("div");if(i===0)d.className="t";d.textContent=l;t.appendChild(d);});
+  document.body.appendChild(t);
+  trigger.setAttribute("aria-describedby",t.id);trigger.tabIndex=0;
+  t.addEventListener("click",ev=>ev.stopPropagation());
+  tips.push({trigger,t});
+}
+function place(e){
+  const r=e.trigger.getBoundingClientRect(),t=e.t,m=8,vw=document.documentElement.clientWidth,vh=window.innerHeight;
+  t.classList.add("on");
+  const w=t.offsetWidth,h=t.offsetHeight;
+  let top=r.bottom+6; if(top+h>vh-m) top=r.top-h-6;
+  if(top<m) top=Math.max(m,Math.min(vh-h-m,r.bottom+6));
+  const left=Math.min(Math.max(m,r.left),vw-w-m);
+  t.style.left=left+"px";t.style.top=top+"px";
+}
+function show(e){tips.forEach(x=>{if(x!==e)x.t.classList.remove("on")});place(e);}
+function hide(e){if(pinned===e)return;e.t.classList.remove("on");}
+function closeAll(){pinned=null;tips.forEach(x=>x.t.classList.remove("on"));}
+document.querySelectorAll("[data-d]").forEach((n,i)=>mk(n,[n.dataset.t,n.dataset.d],i));
+tips.forEach(e=>{
+  const tr=e.trigger;
+  tr.addEventListener("mouseenter",()=>show(e));
+  tr.addEventListener("mouseleave",()=>hide(e));
+  tr.addEventListener("focus",()=>show(e));
+  tr.addEventListener("blur",()=>hide(e));
+  tr.addEventListener("click",ev=>{ev.stopPropagation();if(pinned===e){closeAll();}else{pinned=e;show(e);}});
+  tr.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();tr.click();}});
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll();});
+document.addEventListener("click",closeAll);
+window.addEventListener("scroll",()=>{tips.forEach(e=>{if(e.t.classList.contains("on"))place(e)})},{passive:true});
+</script>
+<script>
+// The drawing. A script, no brain: every move below is written by hand. Lengths in cm, angles in radians.
+const PI=Math.PI,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const UPPER=10,LOWER=10,STAND=16.5,WIDE=6,MOTOR=6; // MOTOR: top turning speed
+const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
+class Pet{
+  constructor(legs,look,at={}){Object.assign(this,{x:0,z:0,h:0,v:0,w:0,vg:0,wg:0,hf:STAND,hr:STAND,pose:"stand",ph:0,T:.8,D:.6,air:0,crouch:0,wag:0,wagT:0,dip:0,dipG:0,t:0,todo:[],ball:false,look},at);this.build(legs);}
+  build(legs){
+    this.n=legs;this.L=24+(legs/2-2)*10;this.feet=[];
+    for(let i=0;i<legs/2;i++)for(const s of [-1,1]){
+      const f={u:.5-i/(legs/2-1),s,off:((i%2)*.5+(s>0?.5:0))%1,p:0,up:false,lift:0,num:[0,0]};
+      [f.x,f.z]=this.rest(f);this.solve(f,0);this.feet.push(f);
+    }
+  }
+  // Where a foot wants to stand, t seconds from now.
+  rest(f,t=0){
+    const k=this.pose==="sit"?(f.u<0?-12*f.u:0):this.pose==="down"?(f.u>0?8:5):0,h=this.h+this.w*t,a=f.u*this.L+k+this.v*t,c=Math.cos(h),s=Math.sin(h);
+    return [this.x+c*a-s*f.s*WIDE,this.z+s*a+c*f.s*WIDE];
+  }
+  step(dt){
+    this.t+=dt;
+    while(this.todo.length&&this.todo[0](dt))this.todo.shift();
+    this.v+=clamp(this.vg-this.v,-90*dt,90*dt);this.w+=clamp(this.wg-this.w,-6*dt,6*dt);
+    this.h+=this.w*dt;this.x+=Math.cos(this.h)*this.v*dt;this.z+=Math.sin(this.h)*this.v*dt;
+    const k=1-Math.exp(-6*dt),low=this.pose==="down"?5:0;
+    this.hf=mix(this.hf,low||STAND-this.crouch,k);this.hr=mix(this.hr,low||(this.pose==="sit"?6:STAND-this.crouch),k);
+    this.wag=mix(this.wag,this.wagT>this.t?1:0,k);this.dip=mix(this.dip,this.dipG,k);
+    const moving=Math.abs(this.v)>.5||Math.abs(this.w)>.05,far=f=>Math.hypot(this.rest(f)[0]-f.x,this.rest(f)[1]-f.z)>1;
+    if(moving||this.feet.some(f=>f.up||far(f)))this.ph+=dt/this.T;else this.ph=0;
+    for(const f of this.feet){
+      const p=(this.ph+f.off)%1;
+      if(p>=this.D&&f.p<this.D&&!f.up&&(moving||far(f))){f.up=true;f.from=[f.x,f.z];}
+      f.p=p;
+      if(f.up){
+        const q=p>=this.D?(p-this.D)/(1-this.D):1,to=this.rest(f,(1-q)*(1-this.D)*this.T+this.T*this.D/2*(moving?1:0));
+        f.x=mix(f.from[0],to[0],ease(q));f.z=mix(f.from[1],to[1],ease(q));f.lift=4*Math.sin(PI*q);
+        if(q>=1){f.up=false;f.lift=0;}
+      }
+      this.solve(f,dt);
+    }
+  }
+  at(a,y,s){const c=Math.cos(this.h),d=Math.sin(this.h);return [this.x+c*a-d*s,y,this.z+d*a+c*s];}
+  // Hip and knee from the place of the foot; the numbers of the two motors from how the angles change.
+  solve(f,dt){
+    const H=this.at(f.u*this.L,mix(this.hr,this.hf,f.u+.5)+this.air,f.s*WIDE),F=[f.x,f.lift+this.air,f.z],V=F.map((v,i)=>v-H[i]),len=Math.hypot(...V)||1,d=clamp(len,1,UPPER+LOWER-.05),e=V.map(v=>v/len);
+    const k=f.u<-.01?1:-1,w=[Math.cos(this.h)*k,0,Math.sin(this.h)*k],g=w[0]*e[0]+w[2]*e[2],b=w.map((v,i)=>v-e[i]*g),bl=Math.hypot(...b)||1;
+    const ca=(UPPER*UPPER+d*d-LOWER*LOWER)/(2*UPPER*d),sa=Math.sqrt(Math.max(0,1-ca*ca));
+    f.hip=H;f.knee=H.map((v,i)=>v+UPPER*(e[i]*ca+b[i]/bl*sa));f.foot=H.map((v,i)=>v+e[i]*d);f.short=len-d;
+    const ahead=(f.knee[0]-H[0])*Math.cos(this.h)+(f.knee[2]-H[2])*Math.sin(this.h),now=[Math.atan2(ahead,H[1]-f.knee[1]),2*Math.acos(clamp(d/(UPPER+LOWER),0,1))*-k];
+    if(f.ang&&dt)f.num=now.map((v,i)=>mix(f.num[i],clamp(turn(v-f.ang[i])/dt/MOTOR,-1,1),.4));
+    f.ang=now;
+  }
+  // Acts
+  still(){this.vg=this.wg=0;this.T=.8;this.D=.6;this.air=this.crouch=this.dipG=0;this.todo=[];}
+  act(name){
+    this.still();this.pose=name==="sit"||name==="down"?name:"stand";
+    if(name==="walk")this.go(20,5);
+    if(name==="run"){this.T=.46;this.D=.42;this.go(48,3);}
+    if(name==="left"||name==="right"){const to=this.h+(name==="left"?-1:1)*PI/3;this.todo=[()=>{const m=Math.min(1.1,33/this.L);this.wg=clamp((to-this.h)*4,-m,m);if(Math.abs(to-this.h)>.02)return false;this.wg=0;return true;}];}
+    if(name==="wag")this.wagT=this.t+3;
+    if(name==="jump"){let t=0;this.todo=[dt=>{this.crouch=6;return (t+=dt)>.35;},dt=>{this.crouch=0;t+=dt;const q=(t-.35)/.5;this.air=Math.max(0,36*q*(1-q));return q>=1;},()=>{this.air=0;this.crouch=0;return true;}];}
+  }
+  go(speed,secs){const end=this.t+secs;this.todo=[()=>{this.vg=speed;if(this.t<end)return false;this.vg=0;return true;}];}
+  // Walks to a place; true when the head is there.
+  reach(x,z){
+    const a=Math.atan2(z-this.z,x-this.x),off=turn(a-this.h),far=Math.hypot(x-this.x,z-this.z)-this.L/2-11;
+    const m=36/this.L;this.wg=clamp(off*3,-m,m);this.vg=Math.abs(off)<.5?clamp(far*2.5,-12,34):0;
+    if(Math.abs(far)>1||Math.abs(off)>.06)return false;
+    this.vg=this.wg=0;return true;
+  }
+  fetch(ball){
+    this.still();this.pose="stand";
+    const r=this.L/2+34,from=[this.x+Math.cos(this.h)*8,this.z+Math.sin(this.h)*8],to=[this.x+Math.cos(this.h)*r,this.z+Math.sin(this.h)*r],home=[this.x-Math.cos(this.h)*6,this.z-Math.sin(this.h)*6];let t=0;
+    const wait=(s,f)=>{let u=0;return dt=>{f?.();return (u+=dt)>=s;};};
+    this.todo=[dt=>{t+=dt;const q=Math.min(1,t/.8);ball.on=true;ball.x=mix(from[0],to[0],q);ball.z=mix(from[1],to[1],q);ball.y=2+Math.abs(Math.sin(q*PI*2))*16*(1-q);return q>=1;},
+      ()=>this.reach(...to),wait(.45,()=>{this.dipG=1;}),()=>{this.ball=true;ball.on=false;this.dipG=0;return true;},wait(.3),
+      ()=>this.reach(...home),wait(.45,()=>{this.dipG=1;}),()=>{this.ball=false;[ball.x,,ball.z]=this.nose();ball.y=2;ball.on=true;this.dipG=0;return true;},wait(.4),()=>{this.pose="sit";this.wagT=this.t+3;return true;}];
+  }
+  nose(){const a=this.L/2+mix(7,11,this.dip)+6;return this.at(a,this.hf+this.air+mix(8,-13,this.dip),0);}
+  // Round sticks and balls for the painter.
+  draw(P){
+    const {look}=this,c=look.body,dark=look.dark,n=this.n,y=this.air,L=this.L;
+    const pts=[];for(let i=0;i<=n;i++){const u=-.5+i/n;pts.push(this.at(u*(L+3),mix(this.hr,this.hf,u+.5)+y+1.5,0));}
+    for(let i=0;i<n;i++)P.stick(pts[i],pts[i+1],5.4,c,0,i%2&&look.spots?dark:null);
+    for(const f of this.feet){
+      const side=P.depth(f.hip)>P.depth(this.at(f.u*L,0,0)),col=side?c:dark;
+      P.stick(f.hip,f.knee,2.5,col);P.stick(f.knee,f.foot,1.9,col);P.ball(f.foot,1.9,f.up||this.air>.5?css("--blocked"):css("--done"),4);
+    }
+    const a0=L/2+mix(7,11,this.dip),hy=this.hf+y+mix(9.5,-9,this.dip),H=this.at(a0,hy,0);
+    P.stick(this.at(L/2,this.hf+y+3,0),H,3.2,c);P.ball(H,5.2,c);P.stick(this.at(a0+3,hy-1.2,0),this.at(a0+6.5,hy-1.8,0),2.6,look.snout,.2);P.ball(this.at(a0+9,hy-1,0),1.1,"#1b1d25",.6);
+    for(const s of [-1,1]){
+      P.stick(this.at(a0-1,hy+4,s*3.2),this.at(a0-2.5,hy+4+look.ear,s*4.4),1.6,dark,.1);
+      const e=this.at(a0+3.9,hy+1.6,s*2.6);P.ball(e,1.15,"#f5f7ff",.9);P.ball(this.at(a0+4.7,hy+1.6,s*2.8),.65,"#11131a",1.2);
+    }
+    if(this.ball)P.ball(this.nose(),2,css("--front"),1);
+    let q=this.at(-L/2-3,this.hr+y+3.5,0),yaw=0;
+    for(let i=0;i<3;i++){yaw=this.wag*.55*Math.sin(this.t*13-i*.8)+.05*Math.sin(this.t*2-i);const l=3.6,r=[q[0]-Math.cos(this.h+yaw)*l*.75,q[1]+l*.7,q[2]-Math.sin(this.h+yaw)*l*.75];P.stick(q,r,1.5,i===2?dark:c);q=r;}
+  }
+}
+// A fixed camera from the side and above. Collects round shapes and paints the far ones first.
+class Painter{
+  constructor(id){this.cv=document.getElementById(id);this.cx=this.cv.getContext("2d");this.ca=Math.cos(-.5);this.sa=Math.sin(-.5);this.ce=Math.cos(.34);this.se=Math.sin(.34);this.at=[0,0];this.s=6;}
+  begin(){
+    const r=Math.min(2,devicePixelRatio||1),w=this.cv.clientWidth,h=this.cv.clientHeight;
+    if(this.cv.width!==Math.round(w*r)||this.cv.height!==Math.round(h*r)){this.cv.width=Math.round(w*r);this.cv.height=Math.round(h*r);}
+    Object.assign(this,{w,h,items:[],box:[1e9,1e9,-1e9,-1e9]});this.cx.setTransform(r,0,0,r,0,0);this.cx.clearRect(0,0,w,h);
+  }
+  depth(p){return -(p[0]-this.at[0])*this.sa+(p[2]-this.at[1])*this.ca+p[1]*.3;}
+  put(p){const x=p[0]-this.at[0],z=p[2]-this.at[1];return [this.w/2+(x*this.ca+z*this.sa)*this.s,this.h*.7-(p[1]*this.ce-(-x*this.sa+z*this.ca)*this.se)*this.s];}
+  seen(q,r){const b=this.box;b[0]=Math.min(b[0],q[0]-r);b[1]=Math.min(b[1],q[1]-r);b[2]=Math.max(b[2],q[0]+r);b[3]=Math.max(b[3],q[1]+r);}
+  stick(a,b,r,col,near=0,mark=null){
+    const p=this.put(a),q=this.put(b),R=r*this.s,c=this.cx;this.seen(p,R);this.seen(q,R);
+    const line=(w,dy,col,al)=>{c.globalAlpha=al;c.strokeStyle=col;c.lineWidth=w;c.lineCap="round";c.beginPath();c.moveTo(p[0],p[1]+dy);c.lineTo(q[0]+.01,q[1]+dy);c.stroke();c.globalAlpha=1;};
+    this.items.push([(this.depth(a)+this.depth(b))/2+near,()=>{line(2*R,0,col,1);if(mark)line(.7*R,R*.3,mark,.8);line(.7*R,-.45*R,"#fff",.2);}]);
+  }
+  ball(a,r,col,near=0){const p=this.put(a),R=r*this.s,c=this.cx;this.seen(p,R);
+    this.items.push([this.depth(a)+near,()=>{c.fillStyle=col;c.beginPath();c.arc(...p,R,0,2*PI);c.fill();c.globalAlpha=.25;c.fillStyle="#fff";c.beginPath();c.arc(p[0]-R*.25,p[1]-R*.35,R*.45,0,2*PI);c.fill();c.globalAlpha=1;}]);}
+  floor(step,reach){
+    const c=this.cx,[x0,z0]=this.at.map(v=>Math.round(v/step)*step);c.strokeStyle=css("--grid");c.lineWidth=1;c.beginPath();
+    for(let i=-reach;i<=reach;i+=step){c.moveTo(...this.put([x0+i,0,z0-reach]));c.lineTo(...this.put([x0+i,0,z0+reach]));c.moveTo(...this.put([x0-reach,0,z0+i]));c.lineTo(...this.put([x0+reach,0,z0+i]));}
+    c.stroke();
+  }
+  shade(x,z,rx,rz,h){const c=this.cx;c.globalAlpha=.4;c.fillStyle="#000";c.beginPath();for(let i=0;i<=24;i++){const a=i/12*PI,u=Math.cos(a)*rx,v=Math.sin(a)*rz;c.lineTo(...this.put([x+u*Math.cos(h)-v*Math.sin(h),0,z+u*Math.sin(h)+v*Math.cos(h)]));}c.fill();c.globalAlpha=1;}
+  end(){this.items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());}
+}
+const WORDS=[["mossy","tiny","quiet","copper","windy","sleepy","brave","paper"],["river","button","cloud","pepper","window","acorn","teapot","comet"],["hopper","socks","lantern","whistle","pillow","biscuit","garden","drum"]];
+function lookOf(words){
+  let n=7;for(const c of words.join(" "))n=(n*31+c.charCodeAt(0))>>>0;
+  const hue=180+n%140;return {words,body:`hsl(${hue} 48% 66%)`,dark:`hsl(${hue-15} 42% 47%)`,snout:`hsl(${hue} 40% 82%)`,ear:2+(n>>9)%4,spots:(n>>5)%2===1};
+}
+let roll=0;const pick=()=>{const r=roll++;return lookOf(WORDS.map((w,i)=>w[(r*[3,5,7][i]+[3,1,5][i])%w.length]));};
+const $=id=>document.getElementById(id);
+const DEMO={pet:new Pet(4,pick()),ball:{on:false,x:0,y:2,z:0},view:new Painter("scene"),hungry:.6,energy:.8,light:0,tour:true,paused:matchMedia("(prefers-reduced-motion: reduce)").matches,
+  DID:{sit:"sits",walk:"walks",left:"turns left",right:"turns right",down:"lies down",stop:"stops",run:"runs",jump:"jumps",wag:"wags",fetch:"fetches the ball"},
+  say(text){
+    const w=text.trim().toLowerCase();if(!w)return;
+    $("heard").textContent=w;
+    if(!Object.hasOwn(this.DID,w)){$("did").textContent="nothing: unknown word";this.light=0;return;}
+    this.ball.on=false;this.pet.ball=false;$("did").textContent=this.DID[w];this.light=2.5;
+    w==="fetch"?this.pet.fetch(this.ball):this.pet.act(w);
+  },
+  treat(){$("did").textContent=this.light>0?"eats, in time to learn":"eats, too late to learn";this.hungry=Math.max(0,this.hungry-.2);this.light=0;this.pet.wagT=this.pet.t+1.5;this.meters();},
+  legs(n){this.ball.on=false;const p=this.pet;this.pet=new Pet(n,p.look,{h:p.h});$("servos").replaceChildren(...Array.from({length:2*n},()=>{const s=document.createElement("span");s.append(document.createElement("b"));return s;}));this.bars();},
+  step(dt){
+    this.pet.step(dt);this.light=Math.max(0,this.light-dt);this.hungry=Math.min(1,this.hungry+dt*.2/60);
+    this.energy=clamp(this.energy+dt*(this.pet.pose==="down"?.03:-.002-Math.abs(this.pet.v)*.0002),.05,1);
+  },
+  bars(){[...$("servos").children].forEach((s,i)=>{const v=this.pet.feet[i>>1].num[i%2],b=s.firstChild,h=Math.abs(v)*50;b.style.cssText=`height:${h.toFixed(1)}%;${v>0?"bottom:50%":"top:50%"};background:var(${v>0?"--plus":"--minus"})`;});},
+  meters(){$("hunger").firstChild.style.width=this.hungry*100+"%";$("energy").firstChild.style.width=this.energy*100+"%";$("treat").classList.toggle("now",this.light>0);$("treat").textContent=this.light>0?"Treat now":"Treat";},
+  paint(){
+    const V=this.view,p=this.pet,b=this.ball;V.begin();
+    const mid=b.on?[(p.x+b.x)/2,(p.z+b.z)/2]:[p.x+Math.cos(p.h)*4,p.z+Math.sin(p.h)*4],wide=p.L+(b.on||p.ball?Math.hypot(b.x-p.x,b.z-p.z)+36:46),s=Math.min(V.h/(48+p.L*.45),V.w/wide);
+    if(this.cam){const k=.12;V.at=V.at.map((v,i)=>mix(v,mid[i],k));V.s=Math.min(mix(V.s,s,k),V.w/(p.L+42));}else{V.at=mid;V.s=s;this.cam=true;}
+    V.floor(10,140);V.shade(p.x,p.z,p.L/2+6,7.5,p.h);if(b.on)V.ball([b.x,b.y,b.z],2,css("--front"));
+    p.draw(V);V.end();this.bars();this.meters();
+  }};
+const PARK={view:new Painter("park"),pets:[new Pet(4,lookOf(["copper","acorn","drum"]),{x:-4,z:14,h:.35}),new Pet(6,lookOf(["windy","teapot","socks"]),{x:-34,z:-30}),new Pet(8,lookOf(["quiet","cloud","pillow"]),{x:44,z:-14,h:.15})],
+  step(dt){const [a,b,c]=this.pets;a.wagT=a.t+1;b.vg=14;b.wg=.42;c.pose="down";this.pets.forEach(p=>p.step(dt));},
+  paint(){
+    const V=this.view;V.begin();V.at=[0,-10];V.s=Math.min(V.w/172,V.h/72);V.floor(20,240);
+    for(const p of this.pets){V.shade(p.x,p.z,p.L/2+6,7.5,p.h);p.draw(V);}
+    V.shade(-58,-8,11,11,0);V.stick([-58,0,-8],[-58,20,-8],2.6,"#8a6444");for(const [x,y,z,r] of [[-58,32,-8,11],[-65,26,-4,8],[-50,27,-10,8]])V.ball([x,y,z],r,"#3f8f4f");
+    V.ball([24,2.4,26],2.4,css("--front"));
+    V.stick([78,0,-22],[78,15,-22],4,"#8fa0bd");V.ball([78,20,-22],3,"#ffe27a",1);V.end();
+    const q=V.put([44+24,22,-14]),c=V.cx;c.fillStyle=css("--text");c.font="600 14px system-ui";c.textAlign="center";c.fillText("z z",q[0],q[1]);
+  }};
+DEMO.legs(4);const names=()=>{$("words").textContent=DEMO.pet.look.words.join(" ");};names();
+// One clock for both drawings. It rests while paused or out of sight.
+const seen=new Set();let last=0,typed=0;
+const TOUR=["sit","walk","left","down"];
+function tour(dt){const before=typed;typed+=dt;const i=Math.floor(typed/4.5)%TOUR.length,w=TOUR[i],q=typed%4.5,b=before%4.5;$("word").value=q<.8?w.slice(0,Math.ceil(q/.8*w.length)):q<1.1?w:"";if(b<1.1&&q>=1.1)DEMO.say(w);}
+function frame(now){
+  requestAnimationFrame(frame);
+  if(now-last<30)return;
+  const dt=Math.min(.05,(now-last)/1000);last=now;if(DEMO.paused||document.hidden)return;
+  if(seen.has("scene")){if(DEMO.tour)tour(dt);DEMO.step(dt/2);DEMO.step(dt/2);DEMO.paint();}
+  if(seen.has("park")){PARK.step(dt/2);PARK.step(dt/2);PARK.paint();}
+}
+new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?seen.add(e.target.id):seen.delete(e.target.id))).observe($("scene"));
+new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?seen.add(e.target.id):seen.delete(e.target.id))).observe($("park"));
+const mine=()=>{if(DEMO.tour){DEMO.tour=false;$("word").value="";$("heard").setAttribute("aria-live","polite");$("did").setAttribute("aria-live","polite");}};
+const play=on=>{DEMO.paused=!on;$("pause").textContent=on?"Pause":"Play";$("pause").setAttribute("aria-pressed",String(!on));};
+$("word").addEventListener("focus",mine);
+$("line").addEventListener("submit",e=>{e.preventDefault();mine();play(true);DEMO.say($("word").value);$("word").value="";});
+document.querySelectorAll("[data-w]").forEach(b=>b.addEventListener("click",()=>{mine();play(true);DEMO.say(b.dataset.w);}));
+$("treat").addEventListener("click",()=>{mine();DEMO.treat();});
+$("legs").addEventListener("change",e=>{DEMO.legs(+e.target.value);DEMO.cam=false;DEMO.paint();});
+$("look").addEventListener("click",()=>{DEMO.pet.look=pick();names();DEMO.paint();});
+$("pause").addEventListener("click",()=>play(DEMO.paused));
+window.addEventListener("resize",()=>{DEMO.cam=false;DEMO.paint();PARK.paint();});
+for(let i=0;i<160;i++)PARK.step(1/60);
+play(!DEMO.paused);DEMO.paint();PARK.paint();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

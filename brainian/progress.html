@@ -104,7 +104,7 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 <body>
 <div class="top">
   <a href="index.html">About brainian</a>
-  <a href="design.html">Design page</a>
+  <a href="design.html">Design page</a> <a href="pets.html">Pet page</a>
   <span>Updated: <span id="upd"></span></span>
 </div>
 <h1>brainian: progress</h1>
@@ -216,7 +216,7 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
   </div></section>
 </div>
 
-<footer>Part of the brainian project. <a href="index.html">Back to the about page</a>. <a href="design.html">Read the design page</a>.</footer>
+<footer>Part of the brainian project. <a href="index.html">Back to the about page</a>. <a href="design.html">Read the design page</a>. <a href="pets.html">See the pet page</a>.</footer>
 
 <script>
 /* keep in sync with docs/capabilities.md and docs/metrics/cap-*.jsonl in the same commit */
@@ -255,7 +255,7 @@ const CAPS=[
 ];
 const LV=[["L0","none"],["L1","react"],["L2","anim"],["L3","1y"],["L4","2y"],["L5","3y"],["L6","5y"],["L7","7y+"],["L8","adult"]];
 const LVF=["none","reacts","animal-like","1 yo","2 yo","3 yo","5 yo","7+ yo","adult"];
-const UPDATED="2027-01-02T04:45:14Z";
+const UPDATED="2027-01-02T05:23:56Z";
 const EDGES=[["design","mech"],["reader","mech"],["mech","growth"],["mech","energy"],["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["needs","sentences"],["tests","growth"],["energy","watchdog"],["growth","watchdog"],["mech","body"],["reader","saves"],["saves","watchdog"],["body","lessons"]];
 const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
@@ -389,7 +389,8 @@ const TREE=[
  {k:"secrets",later:1,n:"Keeps secrets",s:"",w:"What it hears in a private room it never says in another one. How a learning brain can keep to that is an open question."},
  {k:"several",later:1,n:"Several pets",s:"",w:"Many pets in one park, each with a brain of its own. They can talk to each other."},
  {k:"character",later:1,n:"Own character",s:"",w:"Bold or shy, chatty or quiet. It starts out a bit different in each pet and grows with play and talk."},
- {k:"moods",later:1,n:"Moods",s:"",w:"Happy, grumpy or sleepy today. Decides with the rest whether it feels like an answer."}
+ {k:"moods",later:1,n:"Moods",s:"",w:"Happy, grumpy or sleepy today. Decides with the rest whether it feels like an answer."},
+ {k:"web",later:1,n:"Pet in browser",s:"",card:"KB-414",w:"The same pet on a web page. The brain stays at home, and a private chat channel carries words one way and the state of the pet the other way."}
 ];
 /* [from, to, kind, reason, where the reason stands]. */
 const LINKS=[
@@ -486,6 +487,7 @@ const LINKS=[
  ["place","wander","needs","it goes to a place, only picked by itself","pets page"],
  ["place","rooms","needs","the door is a place to walk to","pets page"],
  ["talk","secrets","needs","only a pet that talks can tell on you","pets page"],
+ ["pet4","web","needs","the web page is a second window to the same pet, so the app comes first","KB-414"],
  ["pet4","several","needs","each has its own brain, so one has to work first","our reading of the pets page"],
  ["pet4","character","needs","it grows from play, training and talk","pets page"],
  ["character","moods","needs","the plan puts moods after the first pets","pets page"],
