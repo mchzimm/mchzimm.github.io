@@ -255,7 +255,7 @@ const CAPS=[
 ];
 const LV=[["L0","none"],["L1","react"],["L2","anim"],["L3","1y"],["L4","2y"],["L5","3y"],["L6","5y"],["L7","7y+"],["L8","adult"]];
 const LVF=["none","reacts","animal-like","1 yo","2 yo","3 yo","5 yo","7+ yo","adult"];
-const UPDATED="2027-01-02T04:25:23Z";
+const UPDATED="2027-01-02T04:33:21Z";
 const EDGES=[["design","mech"],["reader","mech"],["mech","growth"],["mech","energy"],["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["needs","sentences"],["tests","growth"],["energy","watchdog"],["growth","watchdog"],["mech","body"],["reader","saves"],["saves","watchdog"],["body","lessons"]];
 const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
@@ -333,9 +333,11 @@ const TREE=[
  {k:"text",c:0,cap:0},
  {k:"saves",c:1,n:"Safe saves",s:"y",card:"KB-21",w:"The whole brain is saved every minute. Saving only what changed is still to come."},
  {k:"cmd",c:0,n:"First commands",s:"",card:"KB-388",w:"Four typed words start four acts: sit, walk, left, down. A toy without a body. Food after the right act is all that teaches."},
- {k:"walk",c:2,n:"Stands and walks",s:"",card:"KB-392",w:"It stands, and walks at least one body length. At first this motion is made by hand, and the screen says so. Nobody falls: the world has no weight."},
+ {k:"walk",c:2,n:"Stands and walks",s:"",card:"KB-392",w:"It stands still when idle, and walks at least one body length. At first this motion is made by hand, and the screen says so. Nobody falls: the world has no weight."},
  {k:"turns",c:2,n:"Turns around",s:"",card:"KB-392",w:"It turns left or right. At first this motion is made by hand."},
- {k:"tricks",c:1,n:"Sits, lies down",s:"",card:"KB-392",w:"Its first tricks. At first the motion is made by hand. Jumping and wagging the tail can come later."},
+ {k:"tricks",c:1,n:"Sits, lies down",s:"",card:"KB-392",w:"Its first tricks. At first the motion is made by hand."},
+ {k:"run",c:2,n:"Runs",s:"",w:"Faster than a walk, with each foot on the ground for a shorter time. It needs this to fetch. Not in the first plan."},
+ {k:"wag",c:1,n:"Wags its tail",s:"",w:"Happy to see you: it wags, slow or fast, small or big. A pet with no tail wiggles its rump. Not in the first plan."},
  {k:"kept",c:0,n:"Growth keeps words",s:"g",card:"KB-374",w:"A brain grows on and still says its words. Passed in test brains; in the live brain growth is off."},
  {k:"two",c:0,n:"Two words",s:"y",card:"KB-25",w:"It says what it needs and how strongly, like eat big. Works in test brains and in the live brain; the card is still open."},
  {k:"pairs",c:0,n:"New word pairs",s:"",card:"KB-382",w:"It puts two words together that it never heard together, while it grows. Without the grown letter cells it can; with them it only says pairs it has heard."},
@@ -353,7 +355,7 @@ const TREE=[
  {k:"place",c:1,n:"Comes to you",s:"",w:"It walks to a spot, such as to you when you call it. Not in the first plan, as it has to remember where to go."},
  {k:"limbs",c:2,n:"Own limbs",s:"",card:"KB-404",w:"It finds out which servo turns which limb. Nobody tells it the shape of the body."},
  {k:"both",c:0,n:"Talks and obeys",s:"",card:"KB-408",w:"One brain does both: it says what it needs, and it does what you type."},
- {k:"fetch",c:1,n:"Fetches",s:"",w:"It runs for the ball, picks it up, turns, brings it back and sits. Not in the first plan."},
+ {k:"fetch",c:1,n:"Fetches",s:"",w:"It runs for the ball, picks it up, turns, brings it back and sits with a wag. Not in the first plan."},
  {k:"charge",c:1,n:"Goes to charge",s:"",w:"When its battery runs low it walks to the charger by itself. Full again means that a need is eased. Not in the first plan."},
  {k:"changed",c:2,n:"Changed body",s:"",card:"KB-404",w:"A leg comes back with its wires swapped, or a new brain gets six legs. It learns to move again, faster than a new brain would."},
  {k:"moves",c:1,n:"Own moves",s:"",card:"KB-406",w:"It finds a move by itself, such as sit, with no hand-made motion. Research: nobody knows yet how."},
@@ -378,6 +380,7 @@ const TREE=[
  {k:"reason",later:1,cap:8},
  {k:"abstract",later:1,cap:9},
  {k:"math",later:1,n:"Math",s:"",w:"Numbers and counting first, then sums, algebra and more. It comes with the lessons (KB-40)."},
+ {k:"jump",later:1,n:"Jumps",s:"",w:"It crouches, pushes off, flies and lands, as high and as far as its brain says. None of its other tricks uses a jump."},
  {k:"looks",later:1,n:"Look from words",s:"",w:"Three words make a number, and the number makes the look of the pet: legs, head, tail, colors. A program, not a skill of the brain."},
  {k:"naps",later:1,n:"Naps",s:"",w:"Nobody near: the brain of the pet is saved and pauses. It wakes up when somebody comes by."},
  {k:"follow",later:1,n:"Follows you",s:"",w:"It walks behind its owner."},
@@ -411,6 +414,8 @@ const LINKS=[
  ["body4","walk","needs","it is a motion of this body","KB-392"],
  ["body4","turns","needs","it is a motion of this body","KB-392"],
  ["body4","tricks","needs","sit and lie down fold the legs of this body","KB-392"],
+ ["walk","run","needs","the same legs and steps, only faster","our reading of the pets page"],
+ ["body4","wag","needs","it is a motion of this body","pets page"],
  ["reads","obey","needs","with single letters most ordinary talk would start an act","KB-394"],
  ["walk","obey","needs","walk is one of the four words it learns","KB-394"],
  ["turns","obey","needs","left is one of the four words it learns","KB-394"],
@@ -434,6 +439,7 @@ const LINKS=[
  ["short","place","needs","come needs short-term memory","docs/designs/pet.md"],
  ["place","fetch","needs","it has to get to the ball and back","pets page"],
  ["tricks","fetch","needs","fetch ends with a sit","pets page"],
+ ["run","fetch","needs","it runs to the ball and back","pets page"],
  ["play","fetch","needs","there has to be a ball","pets page"],
  ["place","charge","needs","the charger stands somewhere else","demo 0 page"],
  ["play","charge","needs","there has to be a charger","demo 0 page"],
@@ -444,6 +450,7 @@ const LINKS=[
  ["fetch","pet","needs","fetch is one of its planned tricks","pets page"],
  ["charge","pet","needs","pets build on stand, walk, turn and recharge","pets page"],
  ["robot","pet","needs","the brain of a pet moves all its body parts itself","pets page"],
+ ["wag","fetch","order","fetch ends with a wag, but works without one","pets page"],
  ["growth","sensors","order","a stream of many sensors will likely ask for more cells","KB-386"],
  ["short","limbs","order","it helps to remember the last move while feeling its effect","KB-386"],
  ["long","keeps","order","lasting memory makes old skills easier to keep","our reading"],
@@ -469,9 +476,10 @@ const LINKS=[
  ["lessons","abstract","needs","it is taught with graded material","capability levels"],
  ["lessons","math","needs","numbers, then algebra, come in through the grades","KB-40"],
  ["growth","types","needs","kinds of cells form as new cells are born","KB-33"],
- ["needs","types","needs","body needs are one of the two things that shape them","KB-33"],
+ ["needs","types","needs","body needs are one of the two things that shape them","docs/pillars.md"],
  ["growth","aging","needs","age sets how strongly cells are born, so births come first","KB-29"],
  ["images","video","needs","video is a stream of pictures on the same input","capability levels"],
+ ["body4","jump","needs","the legs of this body push off and land","pets page"],
  ["body4","looks","needs","the number shapes a body, so there has to be one","pets page"],
  ["saves","naps","needs","it is saved before it pauses","pets page"],
  ["place","follow","needs","your spot is a place that moves","our reading of the pets page"],
