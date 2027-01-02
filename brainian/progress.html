@@ -83,6 +83,17 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 .stp.now{background:var(--c);border-color:var(--c);font-weight:700}
 .stp:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .lives{list-style:none;margin:.3em 0 0;padding:0;font-size:.85rem} .lives li{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:2px 8px;align-items:center;padding:5px 4px;min-height:28px;cursor:help} .lives li:nth-child(odd){background:rgba(255,255,255,.025)} .lives li:focus-visible{outline:2px solid var(--link);outline-offset:1px} .lives .lb{color:var(--muted)} .lives .bx{display:flex;align-items:center;gap:6px;min-width:0} .lives .br{flex:0 1 auto;height:12px;min-width:3px;border-radius:3px;background:#338ced} .lives .vl{flex:none;white-space:nowrap} .lives .sy{grid-column:2;color:var(--muted)} .sub{font-size:.95rem;margin:.8em 0 .2em} @media(max-width:519px){body{padding:12px}.node{max-width:none}.cat{padding:8px}.legend{gap:6px 14px}} .capfoot{color:var(--muted);font-size:.8rem;margin:.3em 0}
+/* capability tree */
+.tree{position:relative;background:var(--panel);border:1px solid #2c3445;border-radius:8px;margin:.4em 0 .6em}
+.tree svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.tree path{fill:none;stroke-width:1.5;stroke-linejoin:round} .tree .ln-needs{stroke:#a9b1c0} .tree .ln-order{stroke:#6cb6ff;stroke-dasharray:5 3}
+.tree .ah{stroke:none} .tree .ah.ln-needs{fill:#a9b1c0} .tree .ah.ln-order{fill:#6cb6ff} .tree .lit{stroke:#fff;stroke-width:2.5} .tree .ah.lit{fill:#fff;stroke:none}
+.tn{position:absolute;display:flex;align-items:center;gap:7px;height:30px;padding:0 7px 0 4px;background:var(--bg);color:var(--text);border:2px solid var(--blocked);border-radius:6px;font:12px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left;white-space:nowrap;cursor:help}
+.tn.g{border-color:var(--done)} .tn.y{border-color:var(--wip)} .tn.goal{font-weight:700}
+.tn i{flex:none;min-width:18px;font-style:normal;font-size:11px;text-align:center;color:var(--muted)}
+.tn:focus-visible{outline:2px solid var(--link);outline-offset:1px}
+.key-n{display:inline-block;width:26px;height:0;border-top:2px solid #a9b1c0} .key-o{display:inline-block;width:26px;height:0;border-top:2px dashed #6cb6ff}
+/* end capability tree */
 </style>
 </head>
 <body>
@@ -128,6 +139,20 @@ footer{margin:26px 0 8px;color:var(--muted);font-size:.9rem}
 <div class="caps" id="caps"></div>
 <p class="capfoot">* = placeholder threshold, not proven. Levels compare behavior on held-out material, never brain size. Full ladder: docs/capabilities.md.</p>
 
+<!-- capability tree -->
+<h2>What can come after what</h2>
+<p class="lede">All skills, and the order in which they can be built.</p>
+<div class="legend" aria-label="Capability tree legend">
+  <span><i class="sw done"></i>passed</span>
+  <span><i class="sw wip"></i>in progress or testing</span>
+  <span><i class="sw blocked"></i>not started</span>
+  <span><i class="key-n"></i>needs: the first has to be there</span>
+  <span><i class="key-o"></i>suggested order: it helps, but is no must</span>
+  <span>Number = earliest turn, if both kinds of lines are followed. Same number: can be built side by side.</span>
+</div>
+<div class="tree" id="tree" role="group" aria-label="Tree of capabilities: each one stands behind the one it needs"></div>
+<p class="capfoot">Hover, tap or focus a box for what it is and why each line is there. Every skill needs brain cells; a line that follows from others is not drawn. The suggested order is a proposal and easy to change. Nothing of the robot is built.</p>
+<!-- end capability tree -->
 <p class="lede">A brain program that grows itself. Here is what is built, in progress, or stuck.</p>
 
 <h2>Where it stands</h2>
@@ -225,7 +250,7 @@ const CAPS=[
 ];
 const LV=[["L0","none"],["L1","react"],["L2","anim"],["L3","1y"],["L4","2y"],["L5","3y"],["L6","5y"],["L7","7y+"],["L8","adult"]];
 const LVF=["none","reacts","animal-like","1 yo","2 yo","3 yo","5 yo","7+ yo","adult"];
-const UPDATED="2027-01-02T03:36:18Z";
+const UPDATED="2027-01-02T03:51:12Z";
 const EDGES=[["design","mech"],["reader","mech"],["mech","growth"],["mech","energy"],["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["needs","sentences"],["tests","growth"],["energy","watchdog"],["growth","watchdog"],["mech","body"],["reader","saves"],["saves","watchdog"],["body","lessons"]];
 const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
@@ -292,6 +317,146 @@ document.querySelectorAll("#bullets li,#decided li").forEach((li,i)=>{mk(li,[li.
     box.appendChild(row);
   });
 })();
+/* capability tree */
+/* Keep in sync with docs/KANBAN.md and docs/capabilities.md (Dependencies) in the same commit. cap = row of CAPS: name and color come from there. s: "g" passed, "y" in progress, "" not started; card = the one board card whose section gives s. Order here = order of the rows. scripts/kb15_pages/check.py reads both lists. */
+const TREE=[
+ {k:"cells",n:"Brain cells",s:"g",card:"KB-15",w:"Cells that fire, and links between them that learn. Everything else stands on them. Test 10 passed."},
+ {k:"needs",n:"Body needs",s:"g",card:"KB-17",w:"Hunger and boredom are felt, and food or a story ends them. Test 2 passed."},
+ {k:"text",cap:0},
+ {k:"two",n:"Two words",s:"y",card:"KB-25",w:"It says what it needs and how strongly, like eat big. Works in test brains and in the live brain; the card is still open."},
+ {k:"sentences",n:"Sentences",s:"",w:"Three words and more, in a good order, such as: me want eat. No brain does it yet. On the same card as two words (KB-25)."},
+ {k:"short",cap:5},
+ {k:"long",cap:6},
+ {k:"facts",n:"Current facts",s:"",card:"KB-42",w:"When a fact changes, it answers with the new one and can still recall the old one."},
+ {k:"keeps",n:"Keeps old skills",s:"",card:"KB-126",w:"An old skill still works after a new one is learned. The test is planned, not run."},
+ {k:"world",cap:7},
+ {k:"lessons",n:"Graded lessons",s:"",card:"KB-23",w:"Lessons in grades, animal level first, then human. The next grade starts only after a pass. The content of the grades is on card KB-40."},
+ {k:"reason",cap:8},
+ {k:"abstract",cap:9},
+ {k:"math",n:"Math",s:"",w:"Numbers and counting first, then sums, algebra and more. It comes with the lessons (KB-40)."},
+ {k:"voice",cap:4},
+ {k:"curious",n:"Curiosity",s:"",card:"KB-128",w:"Boredom ends because it gets better at guessing what comes next, not because somebody tells a story."},
+ {k:"pain",n:"Pain",s:"",card:"KB-56",w:"The brain feels pain, and it is logged. The stage has a card, nothing is built."},
+ {k:"sleep",n:"Energy + sleep",s:"",card:"KB-19",w:"Building new cells and links makes it tired, sleep refills it. Food energy is built already; brain energy and sleep are not."},
+ {k:"icky",n:"Feeling icky",s:"",card:"KB-124",w:"Burning food makes waste, the brain feels icky, and cleaning fixes it."},
+ {k:"growth",n:"Growth",s:"y",w:"New cells are born while it lives. Births are built, and in tests a brain can grow on and keep its words (KB-374). In the live brain this is off. Making new word pairs while it grows is open (KB-382)."},
+ {k:"types",n:"Own cell types",s:"",card:"KB-33",w:"Cells turn into different kinds by themselves, for body needs and for skills such as memory or seeing."},
+ {k:"aging",n:"Growing up",s:"",card:"KB-29",w:"How strongly it grows and prunes changes with its age. A proposal until a test settles it."},
+ {k:"saves",n:"Safe saves",s:"y",card:"KB-21",w:"The whole brain is saved every minute. Saving only what changed is still to come."},
+ {k:"images",cap:1},
+ {k:"video",cap:2},
+ {k:"hearing",cap:3},
+ {k:"servos",n:"Servo control",s:"",card:"KB-386",w:"Robot, part 1. The brain sends a number to each servo, which turns the limb on it. Plus or minus is the direction, the size is the speed: +20 turns slowly one way, -80 fast the other way."},
+ {k:"sensors",n:"Sensor stream",s:"",card:"KB-386",w:"Robot, part 2. A stream of numbers from sensors comes in, such as how far a joint is turned and how fast. The brain has to find out by itself what they mean."},
+ {k:"limbs",n:"Own limbs",s:"",card:"KB-386",w:"Robot, part 3. It tries numbers, feels what moves, and so learns which servo turns which limb. Nobody tells it the shape of the body."},
+ {k:"changed",n:"Changed body",s:"",card:"KB-386",w:"Robot, part 4. A limb is added, taken off or swapped. It learns to move again, faster than a new brain would."},
+ {k:"robot",n:"n-shaped robot control",s:"",card:"KB-386",goal:1,w:"The goal: one brain moves a robot of any shape, with any number of limbs. It makes sense of streamed sensor numbers and answers with + and - numbers that turn the limbs. An idea with a card; nothing is built, and there is no robot and no robot world yet."}
+];
+/* [from, to, kind, reason]. The first "needs" line of a box is its place in the tree. */
+const LINKS=[
+ ["cells","needs","needs","a need reaches the brain as firing cells"],
+ ["cells","growth","needs","growing means that new cells are born and linked"],
+ ["cells","saves","needs","the cells and their links are what is saved"],
+ ["cells","images","needs","a picture comes in as firing cells"],
+ ["cells","hearing","needs","sound comes in as firing cells"],
+ ["cells","sensors","needs","sensor numbers come in as firing cells"],
+ ["cells","servos","needs","a servo number is read from firing cells"],
+ ["needs","text","needs","what it says has to depend on what it needs"],
+ ["needs","voice","needs","its first level asks for sounds that depend on what it needs"],
+ ["needs","curious","needs","it is another way to end boredom, which is a need"],
+ ["needs","pain","needs","its test needs the shout, which came with the body"],
+ ["needs","sleep","needs","tired is one more need of the same body"],
+ ["sleep","icky","needs","the plan starts it after brain energy, a part of sleep"],
+ ["text","two","needs","letters and single words come before pairs"],
+ ["two","sentences","needs","two words are the step between one word and a sentence"],
+ ["text","short","needs","it is taught and tested through text"],
+ ["text","long","needs","it is taught and tested through text"],
+ ["saves","long","needs","memory over days has to outlast a stop"],
+ ["text","world","needs","its tests are small worlds made of text"],
+ ["text","lessons","needs","the lessons are stories in text"],
+ ["text","keeps","needs","there has to be a first skill to keep; the first ones are words"],
+ ["long","facts","needs","old and new fact both have to stay in memory"],
+ ["lessons","reason","needs","it is taught with graded material"],
+ ["lessons","abstract","needs","it is taught with graded material"],
+ ["lessons","math","needs","numbers, then algebra, come in through the grades"],
+ ["growth","types","needs","kinds of cells form as new cells are born"],
+ ["needs","types","needs","body needs are one of the two things that shape them"],
+ ["growth","aging","needs","age sets how strongly cells are born, so births come first"],
+ ["images","video","needs","video is a stream of pictures on the same input"],
+ ["sensors","limbs","needs","it has to feel which limb moved"],
+ ["servos","limbs","needs","it has to move a limb to learn which one it is"],
+ ["needs","limbs","needs","learning pays only when a need is met, such as charging when hungry"],
+ ["limbs","changed","needs","only a body it once knew can be learned again"],
+ ["changed","robot","needs","any shape means that the shape can change"],
+ ["reason","abstract","order","simple rules before ideas about rules"],
+ ["images","abstract","order","only its adult test uses pictures"],
+ ["abstract","math","order","counting and sums are tested as part of it"],
+ ["growth","sentences","order","more words will likely ask for more cells"],
+ ["growth","sensors","order","a stream of many sensors will likely ask for more cells"],
+ ["hearing","voice","order","to copy a sound it has to hear it"],
+ ["sleep","aging","order","pruning is planned as a part of sleep"],
+ ["long","keeps","order","lasting memory makes old skills easier to keep"],
+ ["short","limbs","order","it helps to remember the last move while feeling its effect"],
+ ["keeps","changed","order","the old body should not be forgotten while it learns the new one"]
+];
+const TURN={}; /* earliest turn: one more than the latest thing before it */
+(function(){
+  const box=document.getElementById("tree"),by={},kids={},NSS="http://www.w3.org/2000/svg";
+  TREE.forEach(q=>{by[q.k]=q;kids[q.k]=[];if(q.cap!=null){const c=CAPS[q.cap];q.n=c.name;q.s=c.testing||c.now?"y":c.level>0?"g":"";q.w=(c.now||"Next: "+c.next_level_note)+" See its row in Capabilities.";}});
+  const turn=(k,seen=[])=>{if(seen.includes(k))throw new Error("circle in the tree: "+[...seen,k]);return TURN[k]??=1+Math.max(0,...LINKS.filter(l=>l[1]===k).map(l=>turn(l[0],[...seen,k])));};
+  TREE.forEach(q=>{turn(q.k);const l=LINKS.find(l=>l[1]===q.k&&l[2]==="needs");if(l){q.up=l[0];l.main=1;kids[l[0]].push(q);}});
+  const ROWS=[];(function walk(q,d){q.d=d;ROWS.push(q);kids[q.k].forEach(c=>walk(c,d+1));})(TREE[0],0);
+  const svg=document.createElementNS(NSS,"svg");svg.setAttribute("aria-hidden","true");box.appendChild(svg);
+  const WORD={g:"passed",y:"in progress","":"not started"};
+  ROWS.forEach((q,i)=>{
+    const b=document.createElement("button"),no=document.createElement("i");b.type="button";b.className="tn "+q.s+(q.goal?" goal":"");b.dataset.k=q.k;
+    no.textContent=TURN[q.k];b.appendChild(no);const s=document.createElement("span");s.textContent=q.n;b.appendChild(s);q.b=b;box.appendChild(b);
+    const ls=(t,f)=>LINKS.filter(f).map(l=>t+by[l[f.o]].n+(f.o?"":": "+l[3]+".")),f=(a,kind)=>Object.assign(l=>l[1-a]===q.k&&l[2]===kind,{o:a});
+    const up=[...ls("Needs ",f(0,"needs")),...ls("Better after ",f(0,"order"))],down=ls("",f(1,"needs"));
+    b.setAttribute("aria-label",q.n+", turn "+TURN[q.k]+", "+WORD[q.s]);
+    mk(b,[q.n,"Turn "+TURN[q.k]+", "+WORD[q.s]+(q.card?" ("+q.card+")":""),q.w,...up,...(down.length?["Needed for: "+down.join(", ")+"."]:[])],800+i);
+    const lit=on=>svg.querySelectorAll('[data-a="'+q.k+'"],[data-b="'+q.k+'"]').forEach(p=>p.classList.toggle("lit",on));
+    b.addEventListener("mouseenter",()=>lit(true));b.addEventListener("mouseleave",()=>lit(false));b.addEventListener("focus",()=>lit(true));b.addEventListener("blur",()=>lit(false));
+  });
+  /* A lane per line: no two lines that run side by side share one. */
+  const lane=(lanes,a,b)=>{const lo=Math.min(a,b)-4,hi=Math.max(a,b)+4;let i=lanes.findIndex(x=>x.every(([p,q])=>hi<p||lo>q));if(i<0)i=lanes.push([])-1;lanes[i].push([lo,hi]);return i;};
+  function drawTree(){
+    const W=box.clientWidth,wide=W>=1040,H=30,pad=10,pts=new Map(),rest=LINKS.filter(l=>!l.main);
+    const out=l=>l[2]==="needs"?5:10,into=l=>-out(l),mid=q=>q.y+H/2;
+    if(wide){ /* columns from left to right; a box stands beside its first child */
+      const cols=Math.max(...ROWS.map(q=>q.d))+1,gp=46,cw=(W-2*pad-26+gp)/cols,w=cw-gp,step=H+16;let row=-1;
+      ROWS.forEach((q,i)=>{if(!i||ROWS[i-1].d>=q.d)row++;q.x=pad+q.d*cw;q.w=w;q.y=pad+4+Math.max(row,0)*step;});
+      const gap=Array.from({length:cols},()=>[]),gut={},lx=(g,a,b)=>pad+g*cw+w+15+5*lane(gap[g],a,b);
+      LINKS.filter(l=>l.main).forEach(l=>{const a=by[l[0]],b=by[l[1]],x=a.x+w+10;pts.set(l,[[a.x+w,mid(a)],[x,mid(a)],[x,mid(b)],[b.x,mid(b)]]);});
+      rest.sort((a,b)=>Math.abs(by[a[0]].y-by[a[1]].y)-Math.abs(by[b[0]].y-by[b[1]].y)).forEach(l=>{
+        const a=by[l[0]],b=by[l[1]],ya=mid(a)+out(l),yb=mid(b)+into(l),d=b.d-a.d;
+        if(d===1||d===0||d===-1){const x=lx(d<0?b.d:a.d,ya,yb);pts.set(l,[[d<0?a.x:a.x+w,ya],[x,ya],[x,yb],[d===1?b.x:b.x+w,yb]]);return;}
+        if(d<0)throw new Error("no way drawn for "+l);
+        const g=b.y-3-4*lane(gut[b.y]??=[],a.x+w,b.x),x1=lx(a.d,ya,g),x2=lx(b.d-1,g,yb);
+        pts.set(l,[[a.x+w,ya],[x1,ya],[x1,g],[x2,g],[x2,yb],[b.x,yb]]);
+      });
+    }else{ /* one box per row, the tree on the left, all other lines in lanes on the right */
+      const ind=W<500?15:26,step=H+6,lanes=[];
+      ROWS.forEach((q,i)=>{q.x=pad+q.d*ind;q.y=pad+i*step;});
+      const no=new Map();
+      rest.sort((a,b)=>Math.abs(by[a[0]].y-by[a[1]].y)-Math.abs(by[b[0]].y-by[b[1]].y)).forEach(l=>no.set(l,lane(lanes,mid(by[l[0]])+out(l),mid(by[l[1]])+into(l))));
+      const lw=W<500?6:10,right=W-pad-10-lw*lanes.length;ROWS.forEach(q=>{q.w=Math.min(right-q.x,420);});
+      const edge=q=>q.x+q.w,far=Math.max(...ROWS.map(edge));ROWS.forEach(q=>{q.w=far-q.x;});
+      LINKS.filter(l=>l.main).forEach(l=>{const a=by[l[0]],b=by[l[1]],x=a.x+6;pts.set(l,[[x,a.y+H],[x,mid(b)],[b.x,mid(b)]]);});
+      rest.forEach(l=>{const a=by[l[0]],b=by[l[1]],x=far+12+lw*no.get(l),ya=mid(a)+out(l),yb=mid(b)+into(l);pts.set(l,[[far,ya],[x,ya],[x,yb],[far,yb]]);});
+    }
+    const h=Math.max(...ROWS.map(q=>q.y))+H+pad;box.style.height=h+2+"px";svg.setAttribute("viewBox","0 0 "+W+" "+h);svg.style.height=h+"px";svg.replaceChildren();
+    ROWS.forEach(q=>{Object.assign(q.b.style,{left:q.x+"px",top:q.y+"px",width:q.w+"px"});});
+    const E=(l,d,c)=>{const p=document.createElementNS(NSS,"path");p.setAttribute("d",d);p.setAttribute("class",c+"ln-"+l[2]);p.dataset.a=l[0];p.dataset.b=l[1];svg.appendChild(p);};
+    [...LINKS].sort((a,b)=>(b[2]==="order")-(a[2]==="order")).forEach(l=>{
+      const p=pts.get(l),[x,y]=p[p.length-1],s=Math.sign(x-p[p.length-2][0]);
+      E(l,"M"+p.map(q=>q.join(" ")).join(" L"),"");E(l,"M"+x+" "+y+" l"+-6*s+" -3 v6 z","ah ");
+    });
+  }
+  drawTree();let lastW=window.innerWidth;
+  window.addEventListener("resize",()=>{if(window.innerWidth!==lastW){lastW=window.innerWidth;drawTree();}});
+})();
+/* end capability tree */
 /* keep in sync with docs/KANBAN.md in the same commit as any card status change. Order = build order. s: done | part | plan. No dates for planned. */
 /* Coincident case (normal: no part-done stage): built edge (green, after last done) and gap start (red, first planned) share one x; drawGantt offsets them +-2px so both stay visible. Both lines derive from this array. */
 const STAGES=[
