@@ -16,7 +16,7 @@ body{padding:16px;max-width:1100px;margin:0 auto}
 a{color:var(--link)}
 h1{font-size:1.6rem;margin:.2em 0}
 h2{font-size:1.15rem;margin:1.4em 0 .5em}
-.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;color:var(--muted)}
+.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;color:var(--muted)} .top a{display:inline-block;padding:9px 0}
 .lede{color:var(--muted);margin:.3em 0 1em}
 ul.bul{list-style:none;padding:0;margin:0}
 ul.bul li{display:flex;gap:10px;align-items:center;padding:6px 10px;margin:4px 0;background:var(--panel);border-left:4px solid var(--line);border-radius:4px;cursor:help}
@@ -255,7 +255,7 @@ const CAPS=[
 ];
 const LV=[["L0","none"],["L1","react"],["L2","anim"],["L3","1y"],["L4","2y"],["L5","3y"],["L6","5y"],["L7","7y+"],["L8","adult"]];
 const LVF=["none","reacts","animal-like","1 yo","2 yo","3 yo","5 yo","7+ yo","adult"];
-const UPDATED="2027-01-02T05:23:56Z";
+const UPDATED="2027-01-02T06:42:25Z";
 const EDGES=[["design","mech"],["reader","mech"],["mech","growth"],["mech","energy"],["setup","pages"],["design","growth"],["design","needs"],["reader","limits"],["limits","growth"],["growth","needs"],["needs","energy"],["text","needs"],["helper","text"],["needs","sentences"],["tests","growth"],["energy","watchdog"],["growth","watchdog"],["mech","body"],["reader","saves"],["saves","watchdog"],["body","lessons"]];
 const STATUS={done:"done",wip:"work in progress",blocked:"blocked",planned:"planned, not started"};
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
@@ -326,16 +326,16 @@ document.querySelectorAll("#bullets li,#decided li").forEach((li,i)=>{mk(li,[li.
 /* Keep in sync with docs/KANBAN.md and docs/capabilities.md (Dependencies) in the same commit. cap = row of CAPS: name and color come from there. s: "g" passed, "y" in progress, "" not started; card = the one board card whose section gives s. c = column on a wide screen. later:1 = the pet does not need it; exactly the boxes from which no line leads to the goal. scripts/kb15_pages/check.py reads both lists. */
 const TREE=[
  {k:"cells",c:1,n:"Brain cells",s:"g",card:"KB-15",w:"Cells that fire, and links between them that learn. Test 10 passed."},
- {k:"body4",c:2,n:"4-leg body",s:"",card:"KB-392",w:"A made-up body on the screen: 4 legs, each with a hip and a knee. This is a program around the brain, not a skill of it."},
+ {k:"body4",c:2,n:"4-leg body",s:"y",card:"KB-392",w:"A made-up body on the screen: 4 legs, each with a hip and a knee. This is a program around the brain, not a skill of it."},
  {k:"needs",c:1,n:"Body needs",s:"g",card:"KB-17",w:"Hunger and boredom are felt, and food or a story ends them. Test 2 passed."},
  {k:"growth",c:0,n:"Growth",s:"y",w:"New cells are born while it lives. Births are built and work in tests. In the live brain this is off."},
  {k:"reward",c:1,n:"Reward by need",s:"g",card:"KB-15",w:"The only reward is that a need gets eased. Nobody hands out points. Test 10 passed: the timing of that relief matters for the birth of cells."},
  {k:"text",c:0,cap:0},
  {k:"saves",c:1,n:"Safe saves",s:"y",card:"KB-21",w:"The whole brain is saved every minute. Saving only what changed is still to come."},
- {k:"cmd",c:0,n:"First commands",s:"",card:"KB-388",w:"Four typed words start four acts: sit, walk, left, down. A toy without a body. Food after the right act is all that teaches."},
- {k:"walk",c:2,n:"Stands and walks",s:"",card:"KB-392",w:"It stands still when idle, and walks at least one body length. At first this motion is made by hand, and the screen says so. Nobody falls: the world has no weight."},
- {k:"turns",c:2,n:"Turns around",s:"",card:"KB-392",w:"It turns left or right. At first this motion is made by hand."},
- {k:"tricks",c:1,n:"Sits, lies down",s:"",card:"KB-392",w:"Its first tricks. At first the motion is made by hand."},
+ {k:"cmd",c:0,n:"First commands",s:"y",card:"KB-388",w:"Four typed words start four acts: sit, walk, left, down. A toy without a body. Food after the right act is all that teaches."},
+ {k:"walk",c:2,n:"Stands and walks",s:"y",card:"KB-392",w:"It stands still when idle, and walks at least one body length. At first this motion is made by hand, and the screen says so. Nobody falls: the world has no weight."},
+ {k:"turns",c:2,n:"Turns around",s:"y",card:"KB-392",w:"It turns left or right. At first this motion is made by hand."},
+ {k:"tricks",c:1,n:"Sits, lies down",s:"y",card:"KB-392",w:"Its first tricks. At first the motion is made by hand."},
  {k:"run",c:2,n:"Runs",s:"",w:"Faster than a walk, with each foot on the ground for a shorter time. It needs this to fetch. Not in the first plan."},
  {k:"wag",c:1,n:"Wags its tail",s:"",w:"Happy to see you: it wags, slow or fast, small or big. A pet with no tail wiggles its rump. Not in the first plan."},
  {k:"kept",c:0,n:"Growth keeps words",s:"g",card:"KB-374",w:"A brain grows on and still says its words. Passed in test brains; in the live brain growth is off."},

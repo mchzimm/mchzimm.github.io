@@ -8,7 +8,7 @@
 :root{
   color-scheme:dark;
   --bg:#0e1117; --panel:#171c26; --ov:#232a38; --text:#e6e9ef; --muted:#a9b1c0; --link:#6cb6ff; --line:#2c3445;
-  --done:#3fb950; --wip:#e3b341; --blocked:#f85149; --scene:#121824; --grid:#2a3346; --front:#ff9d5c; --plus:#6cb6ff; --minus:#ff9d5c;
+  --done:#3fb950; --wip:#e3b341; --blocked:#f85149; --later:#7d879c; --scene:#121824; --grid:#2a3346; --front:#ff9d5c; --plus:#6cb6ff; --minus:#ff9d5c;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -17,17 +17,17 @@ a{color:var(--link)}
 h1{font-size:1.8rem;margin:.3em 0}
 h2{font-size:1.2rem;margin:1.8em 0 .4em}
 h3{font-size:1rem;margin:1em 0 .3em}
-.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;color:var(--muted)}
+.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;color:var(--muted)} .top a{display:inline-block;padding:9px 0}
 .hint{color:var(--muted);font-size:.9rem;margin:.2em 0 .6em}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0}
 ul.bul,ol.road{list-style:none;padding:0;margin:0}
-ul.bul li,ol.road li{padding:6px 10px;margin:4px 0;background:var(--panel);border-left:4px solid var(--line);border-radius:4px;cursor:help}
+ul.bul li,ol.road li{padding:6px 10px;margin:4px 0;background:var(--panel);border-left:4px solid var(--later);border-radius:4px;cursor:help}
 [data-d]:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .g{border-color:var(--done)!important} .y{border-color:var(--wip)!important} .r{border-color:var(--blocked)!important}
 .two{display:grid;gap:0 14px}
 .tag{display:inline-block;margin-left:6px;padding:0 8px;border:1px solid var(--line);border-radius:99px;color:var(--muted);font-size:.78rem;white-space:nowrap}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--muted);font-size:.85rem;margin:6px 0}
-.sw{display:inline-block;width:14px;height:14px;border:3px solid var(--line);border-radius:4px;vertical-align:-2px;margin-right:6px}
+.sw{display:inline-block;width:14px;height:14px;border:3px solid var(--later);border-radius:4px;vertical-align:-2px;margin-right:6px}
 /* the drawn window */
 #petapp{border:1px solid #46526b;border-radius:10px;overflow:hidden;background:var(--panel);margin:8px 0}
 .bar{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;justify-content:space-between;padding:6px 12px;background:#222a39;font-size:.85rem}
@@ -40,7 +40,7 @@ canvas{display:block;width:100%;background:var(--scene)}
 .side dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;align-items:center}
 .side dt{color:var(--muted)} .side dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .meter{height:12px;border-radius:6px;background:#0c1018;border:1px solid var(--line);overflow:hidden}
-.meter b{display:block;height:100%;background:var(--front)} #energy b{background:#9bd27f}
+.meter b{display:block;height:100%;background:var(--front)} #energy{border-style:dashed} #energy b{background:#4b6142}
 #servos{display:flex;gap:3px;height:56px;margin:6px 0 2px}
 #servos span{position:relative;flex:1 1 0;max-width:18px;background:#0c1018;border-radius:3px;overflow:hidden}
 #servos span:nth-child(4n+1),#servos span:nth-child(4n+2){background:#1b2333}
@@ -100,6 +100,7 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 <p class="hint">Hover, tap or focus a line for details.</p>
 
 <h2 style="margin-top:.8em">Where it stands</h2>
+<div class="legend" id="legend"><span><i class="sw g"></i>green: passed its test</span><span><i class="sw y"></i>yellow: being built or tested</span><span><i class="sw r"></i>red: planned, waits for earlier steps</span><span><i class="sw"></i>gray: later, or no status</span></div>
 <ul class="bul hv" id="stand">
   <li class="r" data-t="No app yet" data-d="There is nothing to download or to play with yet, apart from the scripted demo on this page. The app is stage 4 of the plan (KB-396). It waits for the lessons of the stages before it.">The pet app is planned, not built.</li>
   <li class="y" data-t="A body that moves" data-d="A made-up body with four legs follows four typed words in tests: 120 of 120 right in each of five runs. Nothing of that is learned. The links from word to act were set by hand, and so is the leg motion. A mode of the viewer can draw it. A second agent has to repeat the test first. Not in the main code yet (KB-392).">A four-legged body moves in tests, all set by hand.</li>
@@ -117,7 +118,7 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
         <dt>Heard</dt><dd id="heard">nothing yet</dd>
         <dt>Did</dt><dd id="did">stands</dd>
         <dt>Hungry</dt><dd><div class="meter" id="hunger" role="img" aria-label="Hunger"><b></b></div></dd>
-        <dt>Energy</dt><dd><div class="meter" id="energy" role="img" aria-label="Energy, comes later"><b></b></div></dd>
+        <dt>Energy (later)</dt><dd><div class="meter" id="energy" role="img" aria-label="Energy, comes later"><b></b></div></dd>
       </dl>
       <div id="servos" role="img" aria-label="One bar per motor in the legs: up is plus, down is minus"></div>
       <p class="small">One bar per leg motor. Blue up: plus. Orange down: minus.</p>
@@ -255,7 +256,7 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
 </ul>
 
 <h2>The road</h2>
-<div class="legend"><span><i class="sw g"></i>passed its test</span><span><i class="sw y"></i>being built or tested</span><span><i class="sw r"></i>waits for a step before it</span></div>
+<div class="legend"><span><i class="sw g"></i>passed its test</span><span><i class="sw y"></i>being built or tested</span><span><i class="sw r"></i>planned, waits for earlier steps</span></div>
 <ol class="road hv" id="road">
   <li class="y" data-card="KB-388" data-t="Stage 1: four words start four acts" data-d="A toy without a body. Food after the right act is all that teaches. Passes if 8 of 10 new brains get 128 of 160 commands right. Being built, not in the main code yet. KB-388."><b>1</b>Learns four words for four acts</li>
   <li class="r" data-card="KB-390" data-t="Stage 1b: whole words" data-d="Cells for whole words. Passes if the commands still work and at most 4 of 40 other lines start an act. Waits for stage 1. KB-390."><b>1b</b>Other words start nothing</li>
@@ -289,11 +290,12 @@ footer{margin:30px 0 8px;color:var(--muted);font-size:.9rem}
   <li data-t="Chat ids, face pictures and doors" data-d="Ids, small face pictures and doors between chat rooms belong to a chat app. The first version has one window and no chat. The web page would use one channel, so it needs no doors.">Chat ids, face pictures, doors between rooms.</li>
   <li data-t="Posting by itself" data-d="A pet that writes into a chat by itself needs real talk first. The web page would only show its learned answers.">A pet that posts in a chat.</li>
   <li data-t="Sizes of 3D blocks" data-d="Tables of part sizes and patterns are about looks. The body file with its leg lengths takes their place.">Tables of part sizes and patterns.</li>
+  <li data-t="Wings, a slide, pets that chat, a view you can turn" data-d="Wings are only for looks: this pet does not fly. A slide needs weight, and nothing in the first world has weight. Pets that chat with each other need real talk first. The drawing has one fixed view, which is enough to see every leg.">Wings, a slide, pets that chat, a view you can turn.</li>
 </ul>
 
 <footer>Part of the brainian project. <a href="index.html">About</a> | <a href="progress.html">Progress</a> | <a href="design.html">Design</a>.</footer>
 <script>
-const UPDATED="2027-01-02T05:40:11Z";
+const UPDATED="2027-01-02T06:42:25Z";
 const fmt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"});
 document.getElementById("upd").textContent=fmt.format(new Date(UPDATED));
 
@@ -489,15 +491,16 @@ const DEMO={pet:new Pet(4,pick()),ball:{on:false,x:0,y:2,z:0},view:new Painter("
     V.floor(10,140);V.shade(p.x,p.z,p.L/2+6,7.5,p.h);if(b.on)V.ball([b.x,b.y,b.z],2,css("--front"));
     p.draw(V);V.end();this.bars();this.meters();
   }};
-const PARK={view:new Painter("park"),pets:[new Pet(4,lookOf(["copper","acorn","drum"]),{x:-4,z:14,h:.35}),new Pet(6,lookOf(["windy","teapot","socks"]),{x:-34,z:-30}),new Pet(8,lookOf(["quiet","cloud","pillow"]),{x:44,z:-14,h:.15})],
-  step(dt){const [a,b,c]=this.pets;a.wagT=a.t+1;b.vg=14;b.wg=.42;c.pose="down";this.pets.forEach(p=>p.step(dt));},
+// The pet with six legs walks around the tree; the others stand clear of its circle. layout.mjs measures the gaps for a full lap.
+const PARK={view:new Painter("park"),tree:[-42,-14],post:[80,-30],ball:[62,26],pets:[new Pet(4,lookOf(["copper","acorn","drum"]),{x:22,z:30,h:.2}),new Pet(6,lookOf(["windy","teapot","socks"]),{x:-42,z:-40}),new Pet(8,lookOf(["quiet","cloud","pillow"]),{x:46,z:-22,h:.15})],
+  step(dt){const [a,b,c]=this.pets;a.wagT=a.t+1;b.vg=11;b.wg=.42;c.pose="down";this.pets.forEach(p=>p.step(dt));},
   paint(){
-    const V=this.view;V.begin();V.at=[0,-10];V.s=Math.min(V.w/172,V.h/72);V.floor(20,240);
+    const V=this.view,[tx,tz]=this.tree,[px,pz]=this.post;V.begin();V.at=[0,-10];V.s=Math.min(V.w/172,V.h/76);V.floor(20,240);
     for(const p of this.pets){V.shade(p.x,p.z,p.L/2+6,7.5,p.h);p.draw(V);}
-    V.shade(-58,-8,11,11,0);V.stick([-58,0,-8],[-58,20,-8],2.6,"#8a6444");for(const [x,y,z,r] of [[-58,32,-8,11],[-65,26,-4,8],[-50,27,-10,8]])V.ball([x,y,z],r,"#3f8f4f");
-    V.ball([24,2.4,26],2.4,css("--front"));
-    V.stick([78,0,-22],[78,15,-22],4,"#8fa0bd");V.ball([78,20,-22],3,"#ffe27a",1);V.end();
-    const q=V.put([44+24,22,-14]),c=V.cx;c.fillStyle=css("--text");c.font="600 14px system-ui";c.textAlign="center";c.fillText("z z",q[0],q[1]);
+    V.shade(tx,tz,11,11,0);V.stick([tx,0,tz],[tx,20,tz],2.6,"#8a6444");for(const [x,y,z,r] of [[0,32,0,11],[-7,26,4,8],[8,27,-2,8]])V.ball([tx+x,y,tz+z],r,"#3f8f4f");
+    V.ball([this.ball[0],2.4,this.ball[1]],2.4,css("--front"));
+    V.stick([px,0,pz],[px,15,pz],4,"#8fa0bd");V.ball([px,20,pz],3,"#ffe27a",1);V.end();
+    const q=V.put([this.pets[2].x+24,22,this.pets[2].z]),c=V.cx;c.fillStyle=css("--text");c.font="600 14px system-ui";c.textAlign="center";c.fillText("z z",q[0],q[1]);
   }};
 DEMO.legs(4);const names=()=>{$("words").textContent=DEMO.pet.look.words.join(" ");};names();
 // One clock for both drawings. It rests while paused or out of sight.
